@@ -444,8 +444,7 @@ public class MainActivity extends Activity {
     }
 
     private int barHeightPx() {
-        int slots = effectiveSlotCount();
-        int height = dp(slots * 56 + 48 + 16);
+        int height = dp(barSlots * 56 + 48 + 16);
         int available = content.getHeight();
         if (available > 0) {
             height = Math.min(height, available);
@@ -453,17 +452,10 @@ public class MainActivity extends Activity {
         return height;
     }
 
-    private int effectiveSlotCount() {
-        return Math.max(barSlots, visibleShortcutCount());
-    }
-
-    private int visibleShortcutCount() {
-        return (showMute ? 1 : 0) + (showReload ? 1 : 0) + 1;
-    }
-
     private List<String> visibleSlots() {
-        return SideBarOrder.visibleSlots(
-                SideBarOrder.parse(AppConfig.sideOrder(this)), effectiveSlotCount());
+        String fitted = SideBarOrder.fitOrder(
+                AppConfig.sideOrder(this), barSlots, showMute, showReload);
+        return SideBarOrder.visibleSlots(SideBarOrder.split(fitted), barSlots);
     }
 
     private int aboveCountFor(List<String> slots) {
@@ -491,6 +483,9 @@ public class MainActivity extends Activity {
     }
 
     private void layoutSideButtons(int barHeight) {
+        sideReload.setVisibility(View.GONE);
+        sideMute.setVisibility(View.GONE);
+        sideOverflow.setVisibility(View.GONE);
         List<String> slots = visibleSlots();
         int aboveCount = aboveCountFor(slots);
         int slot = slotHeight(barHeight, slots.size());
@@ -501,6 +496,7 @@ public class MainActivity extends Activity {
             if (button == null) {
                 continue;
             }
+            button.setVisibility(View.VISIBLE);
             int centerY;
             if (i < aboveCount) {
                 int slotIndex = aboveCount - 1 - i;
@@ -731,7 +727,9 @@ public class MainActivity extends Activity {
             return;
         }
         int target = Math.max(0, Math.min(targetIndex(y), slots.size() - 1));
-        String order = SideBarOrder.swap(AppConfig.sideOrder(this), from, target);
+        String fitted = SideBarOrder.fitOrder(
+                AppConfig.sideOrder(this), barSlots, showMute, showReload);
+        String order = SideBarOrder.swap(fitted, from, target);
         AppConfig.setSideOrder(this, order);
         layoutSideButtons(sideBar.getHeight());
     }
@@ -821,14 +819,14 @@ public class MainActivity extends Activity {
     }
 
     private void updateMuteVisibility() {
-        if (sideMute != null) {
-            sideMute.setVisibility(showMute ? View.VISIBLE : View.GONE);
+        if (sideMute != null && !showMute) {
+            sideMute.setVisibility(View.GONE);
         }
     }
 
     private void updateReloadVisibility() {
-        if (sideReload != null) {
-            sideReload.setVisibility(showReload ? View.VISIBLE : View.GONE);
+        if (sideReload != null && !showReload) {
+            sideReload.setVisibility(View.GONE);
         }
     }
 

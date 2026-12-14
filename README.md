@@ -40,6 +40,8 @@ mostraria, com atalhos e avisos que faltam no navegador.
   abrir, quando a barra está oculta, é transparente. Segure e arraste um ícone
   para mudar a ordem; a ordem fica salva. O arrasto troca o ícone de posição
   com o slot de destino, então dá para deixar um espaço vazio entre os botões.
+  Com 2 atalhos, a barra mostra exatamente duas posições; os botões que não
+  cabem ficam ocultos e a engrenagem continua sempre visível.
 - A página começa silenciada. O botão de silenciar alterna o som e pode ser
   escondido nas configurações; o controle de silenciar fica sempre na tela
   **Configurar**.

@@ -67,4 +67,32 @@ public class SideBarOrderTest {
         assertEquals(SideBarOrder.MAX_SLOTS,
                 SideBarOrder.parse("reload,mute,gear,empty,empty,empty,empty,empty,extra").size());
     }
+
+    @Test
+    public void encaixaDoisSlotsSemSumirComEngrenagem() {
+        String fitted = SideBarOrder.fitOrder("reload,mute,empty,gear", 2, true, true);
+        assertEquals(Arrays.asList("reload", "gear"),
+                SideBarOrder.visibleSlots(SideBarOrder.split(fitted), 2));
+    }
+
+    @Test
+    public void preservaVazioQuandoTodosCabem() {
+        String fitted = SideBarOrder.fitOrder("reload,mute,empty,gear", 4, true, true);
+        assertEquals(Arrays.asList("reload", "mute", "empty", "gear"),
+                SideBarOrder.visibleSlots(SideBarOrder.split(fitted), 4));
+    }
+
+    @Test
+    public void encaixaDoisSlotsComBotaoEscondido() {
+        String fitted = SideBarOrder.fitOrder("reload,gear,mute,empty", 2, true, false);
+        assertEquals(Arrays.asList("gear", "mute"),
+                SideBarOrder.visibleSlots(SideBarOrder.split(fitted), 2));
+    }
+
+    @Test
+    public void mantemEngrenagemComOsOutrosBotoesEscondidos() {
+        String fitted = SideBarOrder.fitOrder("reload,mute,empty,gear", 2, false, false);
+        List<String> slots = SideBarOrder.visibleSlots(SideBarOrder.split(fitted), 2);
+        assertEquals(Arrays.asList("empty", "gear"), slots);
+    }
 }

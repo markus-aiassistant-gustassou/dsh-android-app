@@ -22,6 +22,7 @@ Roteiro para conferir uma versão nova no aparelho. Marque cada item.
 - [ ] Tema: **Escuro** deixa a barra preta e os ícones claros; **Claro** deixa a barra branca e os ícones escuros, sem recarregar a página.
 - [ ] Posição: **Esquerda** e **Direita** movem a barra.
 - [ ] Altura da barra: **2**, **4**, **6** e **8 atalhos** mudam o comprimento, com os botões acima e abaixo da seta.
+- [ ] Com **2 atalhos**, a barra fica curta, mostra no máximo dois botões e não deixa botão sobrando nas extremidades; a engrenagem continua visível.
 - [ ] Velocidade: **Rápida**, **Normal** e **Lenta** mudam a animação.
 - [ ] **Manter tela ligada** fica salvo.
 - [ ] **Silenciar a página** reflete no botão da barra.
