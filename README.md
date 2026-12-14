@@ -17,7 +17,7 @@ mostraria, com atalhos e avisos que faltam no navegador.
 - A engrenagem da barra abre **Configurar**, que reúne tema, posição e
   animação da barra, tela ligada, silêncio, visibilidade dos botões,
   credenciais, recuperação e recarregar. No fim aparece a versão do app.
-  Não há botão de salvar: as opções valem na hora.
+  Não há botão de salvar: as opções são aplicadas ao voltar.
 - Segue o tema do sistema, com a barra branca no claro e preta no
   escuro, e permite forçar claro ou escuro no **Tema** em Configurar.
 - A barra pode ficar na esquerda ou na direita, e o padrão é a direita. Ela
@@ -60,7 +60,8 @@ Toque em **Testar conexão** para conferir antes de salvar. O endereço pode ser
 trocado a qualquer momento pela tela **Credenciais**. A tela **Configurar**
 reúne tema, posição e animação da barra, tela ligada, silêncio, visibilidade
 do botão de silenciar, do botão de recarregar, credenciais, recuperação e
-recarregar. As opções valem na hora, e a versão do app aparece no fim da tela.
+recarregar. As opções são aplicadas ao voltar, e a versão do app aparece no fim
+da tela.
 
 ## Como compilar
 
@@ -75,6 +76,15 @@ echo "sdk.dir=/caminho/do/Android/Sdk" > local.properties
 O APK sai em `app/build/outputs/apk/debug/app-debug.apk`. O build de debug é
 assinado pela chave de debug do ambiente.
 
+Para conferir os avisos do lint e rodar os testes:
+
+```bash
+./gradlew :app:lintDebug
+./gradlew :app:testDebugUnitTest
+```
+
+O roteiro manual de testes fica em [docs/CHECKLIST.md](docs/CHECKLIST.md).
+
 ## Como instalar
 
 ```bash
@@ -87,8 +97,11 @@ adb install -r app/build/outputs/apk/debug/app-debug.apk
   (WireGuard). Se o endereço for usado fora de uma rede confiável, os dados
   trafegam sem TLS.
 - A senha fica no sandbox do aplicativo, em texto, nas preferências privadas.
-  O backup do app está desligado (`allowBackup="false"`) para não copiar a senha
-  para fora do aparelho.
+  O backup do app está desligado (`allowBackup="false"`), e as regras de
+  `dataExtractionRules` e `backupRules` também excluem as preferências para não
+  copiar a senha para fora do aparelho.
+- O WebView não acessa arquivos locais. As credenciais só são entregues para o
+  mesmo host, porta e esquema do endereço configurado.
 - O APK é de debug e não é publicado em loja.
 - Este é um projeto pessoal, sem vínculo oficial com o DeepSeek Harness.
 
@@ -103,10 +116,16 @@ aqui apenas para identificar o serviço. Este projeto não é oficial.
 app/src/main/
 ├── AndroidManifest.xml
 ├── java/dev/markus/dsh/
-│   ├── AppConfig.java      configuração e validação do endereço
-│   ├── MainActivity.java   WebView, Basic Auth, menu e erros
-│   └── SetupActivity.java  tela de configuração e teste de conexão
-└── res/                    layouts, textos, cores, tema e ícone
+│   ├── AppConfig.java          preferências e configuração
+│   ├── CredentialsActivity.java endereço, usuário e senha
+│   ├── MainActivity.java       WebView, autenticação, barra lateral e erros
+│   ├── SetupActivity.java      tema, barra, silêncio e atalhos
+│   ├── ThemeUtil.java          tema claro ou escuro
+│   └── UrlRules.java           normalização e validação do endereço
+└── res/                        layouts, textos, tema, ícones e mute.js
+
+app/src/test/java/dev/markus/dsh/UrlRulesTest.java
+docs/CHECKLIST.md
 ```
 
 ## Licença

@@ -2,7 +2,6 @@ package dev.markus.dsh;
 
 import android.content.Context;
 import android.content.SharedPreferences;
-import android.net.Uri;
 
 /**
  * Guarda e valida a configuração do app.
@@ -30,7 +29,6 @@ final class AppConfig {
     static final int THEME_LIGHT = 1;
     static final int THEME_DARK = 2;
     static final int ANIMATION_DEFAULT = 200;
-    static final int POSITION_TOP = 0;
     static final int POSITION_LEFT = 1;
     static final int POSITION_RIGHT = 2;
 
@@ -88,7 +86,8 @@ final class AppConfig {
     }
 
     static void setBarPosition(Context context, int position) {
-        prefs(context).edit().putInt(KEY_BAR_POSITION, position).apply();
+        int safe = position == POSITION_LEFT ? POSITION_LEFT : POSITION_RIGHT;
+        prefs(context).edit().putInt(KEY_BAR_POSITION, safe).apply();
     }
 
     static boolean isMuted(Context context) {
@@ -132,33 +131,13 @@ final class AppConfig {
     }
 
     static String normalize(String raw) {
-        String url = raw == null ? "" : raw.trim();
-        if (!url.isEmpty() && !url.contains("://")) {
-            // Aceita "100.x.y.z:3080" e também "meu-host" sem esquema.
-            url = "http://" + url;
-        }
-        while (url.endsWith("/")) {
-            url = url.substring(0, url.length() - 1);
-        }
-        return url;
+        return UrlRules.normalize(raw);
     }
 
     /**
      * Devolve a mensagem de erro, ou null quando o endereço serve.
      */
     static String validate(String raw) {
-        String url = normalize(raw);
-        if (url.isEmpty()) {
-            return "Informe o endereço do DSH.";
-        }
-        Uri uri = Uri.parse(url);
-        String scheme = uri.getScheme();
-        if (scheme == null || (!"http".equals(scheme) && !"https".equals(scheme))) {
-            return "O endereço precisa começar com http:// ou https://.";
-        }
-        if (uri.getHost() == null || uri.getHost().isEmpty()) {
-            return "Endereço sem host válido.";
-        }
-        return null;
+        return UrlRules.validate(raw);
     }
 }
