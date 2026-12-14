@@ -60,6 +60,17 @@ Roteiro para conferir uma versão nova no aparelho. Marque cada item.
 - [ ] `adb shell dumpsys notification --noredact | grep dev.markus.dsh` mostra os canais `dsh_atencao`, `dsh_mensagens` e `dsh_servico`.
 - [ ] `adb forward tcp:9222 localabstract:webview_devtools_remote_<pid>` e o console da página mostra `[DSHNotify] pronto`.
 
+## Toque
+
+- [ ] Com a barra lateral visível, o botão **Abrir barra lateral direita** do DSH, o menu **Mais ações** e o botão **Enviar** ou **Parar** ficam livres e tocáveis.
+- [ ] Esconder e mostrar a barra devolve e reserva o espaço sem cobrir o DSH.
+- [ ] Barra à esquerda e barra à direita reservam o lado certo.
+- [ ] **Modo toque** ligado aumenta os botões do cabeçalho, do composer, das abas e da barra direita; desligado volta ao tamanho padrão.
+- [ ] **Tamanho do texto do DSH** em Normal, Grande e Muito grande muda o chat sem estourar o layout.
+- [ ] Com o teclado aberto e a barra visível, a barra cabe na altura restante e o composer fica acima do teclado.
+- [ ] Com a barra direita do DSH aberta, os botões de Dividir, Sair da tela cheia e Recolher ficam tocáveis e a barra abre em tela cheia.
+- [ ] Com a conversa rolada até o fim e o modo toque ligado, a última mensagem fica acima do composer.
+
 ## Barra lateral
 
 - [ ] A barra fica centrada, com o comprimento da largura da tela.

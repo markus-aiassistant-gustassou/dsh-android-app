@@ -28,11 +28,13 @@ public class SetupActivity extends Activity {
     private Spinner positionSpinner;
     private Spinner barSlotsSpinner;
     private Spinner animationSpinner;
+    private Spinner textSizeSpinner;
     private CheckBox checkKeepScreen;
     private CheckBox checkMuted;
     private CheckBox checkShowMute;
     private CheckBox checkShowReload;
     private CheckBox checkPullRefresh;
+    private CheckBox checkTouchMode;
     private CheckBox checkNotifyAttention;
     private CheckBox checkNotifyTurn;
     private CheckBox checkNotifyBackground;
@@ -51,11 +53,13 @@ public class SetupActivity extends Activity {
         positionSpinner = findViewById(R.id.spinPosition);
         barSlotsSpinner = findViewById(R.id.spinBarSlots);
         animationSpinner = findViewById(R.id.spinAnimation);
+        textSizeSpinner = findViewById(R.id.spinTextSize);
         checkKeepScreen = findViewById(R.id.checkKeepScreen);
         checkMuted = findViewById(R.id.checkMuted);
         checkShowMute = findViewById(R.id.checkShowMute);
         checkShowReload = findViewById(R.id.checkShowReload);
         checkPullRefresh = findViewById(R.id.checkPullRefresh);
+        checkTouchMode = findViewById(R.id.checkTouchMode);
         checkNotifyAttention = findViewById(R.id.checkNotifyAttention);
         checkNotifyTurn = findViewById(R.id.checkNotifyTurn);
         checkNotifyBackground = findViewById(R.id.checkNotifyBackground);
@@ -67,11 +71,13 @@ public class SetupActivity extends Activity {
         setupPositionSpinner();
         setupBarSlotsSpinner();
         setupAnimationSpinner();
+        setupTextSizeSpinner();
         checkKeepScreen.setChecked(AppConfig.isKeepScreenOn(this));
         checkMuted.setChecked(AppConfig.isMuted(this));
         checkShowMute.setChecked(AppConfig.isShowMute(this));
         checkShowReload.setChecked(AppConfig.isShowReload(this));
         checkPullRefresh.setChecked(AppConfig.isPullRefresh(this));
+        checkTouchMode.setChecked(AppConfig.isTouchMode(this));
         checkNotifyAttention.setChecked(AppConfig.isNotifyAttention(this));
         checkNotifyTurn.setChecked(AppConfig.isNotifyTurn(this));
         checkNotifyBackground.setChecked(AppConfig.isNotifyBackground(this));
@@ -86,6 +92,8 @@ public class SetupActivity extends Activity {
                 AppConfig.setShowReload(SetupActivity.this, isChecked));
         checkPullRefresh.setOnCheckedChangeListener((buttonView, isChecked) ->
                 AppConfig.setPullRefresh(SetupActivity.this, isChecked));
+        checkTouchMode.setOnCheckedChangeListener((buttonView, isChecked) ->
+                AppConfig.setTouchMode(SetupActivity.this, isChecked));
         checkNotifyAttention.setOnCheckedChangeListener((buttonView, isChecked) ->
                 AppConfig.setNotifyAttention(SetupActivity.this, isChecked));
         checkNotifyTurn.setOnCheckedChangeListener((buttonView, isChecked) ->
@@ -250,6 +258,25 @@ public class SetupActivity extends Activity {
                     @Override
                     public void onItemSelected(AdapterView<?> parent, View view, int selected, long id) {
                         AppConfig.setBarSlots(SetupActivity.this, slotsFor(selected));
+                    }
+
+                    @Override
+                    public void onNothingSelected(AdapterView<?> parent) {
+                    }
+                }));
+    }
+
+    private void setupTextSizeSpinner() {
+        ArrayAdapter<CharSequence> adapter = ArrayAdapter.createFromResource(
+                this, R.array.text_sizes, android.R.layout.simple_spinner_item);
+        adapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
+        textSizeSpinner.setAdapter(adapter);
+        textSizeSpinner.setSelection(AppConfig.textSize(this));
+        textSizeSpinner.post(() -> textSizeSpinner.setOnItemSelectedListener(
+                new AdapterView.OnItemSelectedListener() {
+                    @Override
+                    public void onItemSelected(AdapterView<?> parent, View view, int selected, long id) {
+                        AppConfig.setTextSize(SetupActivity.this, selected);
                     }
 
                     @Override

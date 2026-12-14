@@ -1,0 +1,35 @@
+@media (max-width: 700px) {
+  [data-composer-seat] button {
+    min-height: 40px;
+    min-width: 40px;
+  }
+
+  [data-composer-dock] button {
+    min-height: 22px;
+    min-width: 0;
+  }
+
+  [data-composer-input] {
+    min-height: 44px;
+    font-size: 16px;
+  }
+
+  [data-sidebar-opener],
+  [data-session-panel-toggle],
+  [data-context-menu-trigger],
+  [data-sidebar-right-expand] {
+    min-width: 32px;
+    min-height: 32px;
+    transform: translateY(-4px);
+  }
+
+  [data-conversation-tabs] button {
+    min-height: 35px;
+    min-width: 32px;
+  }
+
+  [data-sidebar-right-session] button {
+    min-width: 36px;
+    min-height: 36px;
+  }
+}

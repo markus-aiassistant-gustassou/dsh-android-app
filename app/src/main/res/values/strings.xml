@@ -55,6 +55,14 @@
     <string name="label_show_mute">Mostrar botão de silenciar na barra</string>
     <string name="label_show_reload">Mostrar botão de recarregar na barra</string>
     <string name="label_pull_refresh">Puxar o topo da tela para baixo recarrega o DSH</string>
+    <string name="touch_section">Toque</string>
+    <string name="label_touch_mode">Modo toque: botões maiores e layout adaptado</string>
+    <string name="label_text_size">Tamanho do texto do DSH</string>
+    <string-array name="text_sizes">
+        <item>Normal</item>
+        <item>Grande</item>
+        <item>Muito grande</item>
+    </string-array>
     <string name="notify_section">Avisos</string>
     <string name="label_notify_attention">Avisar quando o DSH precisar de mim (autorizações e perguntas)</string>
     <string name="label_notify_turn">Avisar quando o agente terminar a resposta</string>

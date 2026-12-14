@@ -18,6 +18,7 @@ import android.view.HapticFeedbackConstants;
 import android.view.MotionEvent;
 import android.view.View;
 import android.view.ViewTreeObserver;
+import android.view.ViewGroup;
 import android.view.WindowManager;
 import android.view.animation.AccelerateInterpolator;
 import android.view.animation.DecelerateInterpolator;
@@ -44,6 +45,8 @@ import android.widget.Toast;
 
 import androidx.swiperefreshlayout.widget.SwipeRefreshLayout;
 
+import org.json.JSONObject;
+
 import java.io.ByteArrayOutputStream;
 import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
@@ -57,6 +60,7 @@ public class MainActivity extends Activity {
 
     private static final String TAG = "DSH";
     private static final String TAILSCALE_PACKAGE = "com.tailscale.ipn";
+    private static final int BAR_WIDTH_DP = 56;
     private static final int REQ_FILE = 1001;
     private static final int REQ_SETUP = 1002;
     private static final int REQ_CREDENTIALS = 1003;
@@ -95,6 +99,10 @@ public class MainActivity extends Activity {
     private int barSlots;
     private int appliedBarSlots;
     private int appliedTheme;
+    private boolean appliedTouchMode;
+    private int appliedTextSize;
+    private int lastContentHeight;
+    private ViewTreeObserver.OnGlobalLayoutListener layoutListener;
     private String baseUrl;
     private Uri baseUri;
 
@@ -136,6 +144,8 @@ public class MainActivity extends Activity {
         showReload = AppConfig.isShowReload(this);
         pullRefresh = AppConfig.isPullRefresh(this);
         appliedTheme = AppConfig.themeMode(this);
+        appliedTouchMode = AppConfig.isTouchMode(this);
+        appliedTextSize = AppConfig.textSize(this);
         keepScreenOn = AppConfig.isKeepScreenOn(this);
         buildLayout();
         installHideGesture(sideHide);
@@ -189,7 +199,7 @@ public class MainActivity extends Activity {
                 new Intent(MainActivity.this, CredentialsActivity.class), REQ_CREDENTIALS));
 
         applyBarVisibility();
-        rebuildBarAfterLayout();
+        installLayoutWatcher();
         loadPath("");
     }
 
@@ -294,6 +304,16 @@ public class MainActivity extends Activity {
                 buildLayout();
                 applyBarVisibility();
             }
+            boolean newTouchMode = AppConfig.isTouchMode(this);
+            int newTextSize = AppConfig.textSize(this);
+            if (newTouchMode != appliedTouchMode) {
+                appliedTouchMode = newTouchMode;
+                applyTouchCss();
+            }
+            if (newTextSize != appliedTextSize) {
+                appliedTextSize = newTextSize;
+                applyTextSize();
+            }
             keepScreenOn = AppConfig.isKeepScreenOn(this);
             applyKeepScreen();
             muted = AppConfig.isMuted(this);
@@ -315,25 +335,30 @@ public class MainActivity extends Activity {
         if (web != null && AppConfig.themeMode(this) == AppConfig.THEME_SYSTEM) {
             applyThemeInPlace();
         }
-        rebuildBarAfterLayout();
+        buildLayout();
+        applyBarVisibility();
     }
 
-    private void rebuildBarAfterLayout() {
+    private void installLayoutWatcher() {
         if (content == null) {
             return;
         }
-        content.getViewTreeObserver().addOnGlobalLayoutListener(
-                new ViewTreeObserver.OnGlobalLayoutListener() {
-                    @Override
-                    public void onGlobalLayout() {
-                        if (!content.getViewTreeObserver().isAlive()) {
-                            return;
-                        }
-                        content.getViewTreeObserver().removeOnGlobalLayoutListener(this);
-                        buildLayout();
-                        applyBarVisibility();
-                    }
-                });
+        layoutListener = new ViewTreeObserver.OnGlobalLayoutListener() {
+            @Override
+            public void onGlobalLayout() {
+                if (content == null) {
+                    return;
+                }
+                int height = content.getHeight();
+                if (height == lastContentHeight) {
+                    return;
+                }
+                lastContentHeight = height;
+                buildLayout();
+                applyBarVisibility();
+            }
+        };
+        content.getViewTreeObserver().addOnGlobalLayoutListener(layoutListener);
     }
 
     @Override
@@ -350,6 +375,12 @@ public class MainActivity extends Activity {
     protected void onDestroy() {
         NotificationCenter.setAppVisible(false);
         NotifyService.stop(this);
+        if (content != null && layoutListener != null) {
+            ViewTreeObserver observer = content.getViewTreeObserver();
+            if (observer.isAlive()) {
+                observer.removeOnGlobalLayoutListener(layoutListener);
+            }
+        }
         if (web != null) {
             web.destroy();
             web = null;
@@ -420,6 +451,9 @@ public class MainActivity extends Activity {
         }
         barHidden = hidden;
         AppConfig.setBarHidden(this, hidden);
+        if (!hidden) {
+            updateWebInset();
+        }
         animateSideBar(hidden);
     }
 
@@ -434,7 +468,7 @@ public class MainActivity extends Activity {
 
         sideBar.setVisibility(View.VISIBLE);
         int barHeight = barHeightPx();
-        FrameLayout.LayoutParams lp = new FrameLayout.LayoutParams(dp(56), barHeight);
+        FrameLayout.LayoutParams lp = new FrameLayout.LayoutParams(dp(BAR_WIDTH_DP), barHeight);
         lp.gravity = (position == AppConfig.POSITION_LEFT ? Gravity.LEFT : Gravity.RIGHT)
                 | Gravity.CENTER_VERTICAL;
         sideBar.setLayoutParams(lp);
@@ -769,19 +803,19 @@ public class MainActivity extends Activity {
         lp.rightMargin = 0;
         lp.bottomMargin = 0;
         if (position == AppConfig.POSITION_LEFT) {
-            lp.width = dp(28);
+            lp.width = dp(36);
             lp.height = dp(64);
             lp.gravity = Gravity.LEFT | Gravity.CENTER_VERTICAL;
             lp.leftMargin = dp(6);
             restoreBar.setImageResource(R.drawable.ic_chevron_right);
-            restoreBar.setPadding(dp(2), dp(2), dp(2), dp(2));
+            restoreBar.setPadding(dp(6), dp(6), dp(6), dp(6));
         } else {
-            lp.width = dp(28);
+            lp.width = dp(36);
             lp.height = dp(64);
             lp.gravity = Gravity.RIGHT | Gravity.CENTER_VERTICAL;
             lp.rightMargin = dp(6);
             restoreBar.setImageResource(R.drawable.ic_chevron_left);
-            restoreBar.setPadding(dp(2), dp(2), dp(2), dp(2));
+            restoreBar.setPadding(dp(6), dp(6), dp(6), dp(6));
         }
         restoreBar.setLayoutParams(lp);
     }
@@ -799,6 +833,29 @@ public class MainActivity extends Activity {
         content.setTranslationY(0f);
         restoreBar.setVisibility(barHidden ? View.VISIBLE : View.GONE);
         restoreBar.setAlpha(1f);
+        updateWebInset();
+    }
+
+    private void updateWebInset() {
+        if (swipe == null || content == null) {
+            return;
+        }
+        int inset = barHidden ? 0 : dp(BAR_WIDTH_DP);
+        applyInset(swipe, inset);
+        if (errorPanel != null) {
+            applyInset(errorPanel, inset);
+        }
+    }
+
+    private void applyInset(View view, int inset) {
+        if (!(view.getLayoutParams() instanceof FrameLayout.LayoutParams)) {
+            return;
+        }
+        FrameLayout.LayoutParams lp = (FrameLayout.LayoutParams) view.getLayoutParams();
+        lp.width = ViewGroup.LayoutParams.MATCH_PARENT;
+        lp.leftMargin = position == AppConfig.POSITION_LEFT ? inset : 0;
+        lp.rightMargin = position == AppConfig.POSITION_RIGHT ? inset : 0;
+        view.setLayoutParams(lp);
     }
 
     private void toggleMute() {
@@ -896,6 +953,34 @@ public class MainActivity extends Activity {
         }
     }
 
+    private void applyTouchCss() {
+        if (web == null) {
+            return;
+        }
+        String css = AppConfig.isTouchMode(this) ? readRaw(R.raw.touch) : "";
+        String js = "(function(){"
+                + "var id='dsh-touch-style';"
+                + "var old=document.getElementById(id);if(old)old.remove();"
+                + (css.isEmpty() ? "" : "var s=document.createElement('style');s.id=id;"
+                        + "s.textContent=" + JSONObject.quote(css) + ";document.head.appendChild(s);")
+                + "})();";
+        web.evaluateJavascript(js, null);
+    }
+
+    private void applyTextSize() {
+        if (web == null) {
+            return;
+        }
+        String css = TouchStyle.fontCss(AppConfig.textSize(this));
+        String js = "(function(){"
+                + "var id='dsh-font-style';"
+                + "var old=document.getElementById(id);if(old)old.remove();"
+                + "var s=document.createElement('style');s.id=id;"
+                + "s.textContent=" + JSONObject.quote(css) + ";document.head.appendChild(s);"
+                + "})();";
+        web.evaluateJavascript(js, null);
+    }
+
     private String readRaw(int resId) {
         try (InputStream in = getResources().openRawResource(resId)) {
             ByteArrayOutputStream out = new ByteArrayOutputStream();
@@ -921,7 +1006,7 @@ public class MainActivity extends Activity {
     }
 
     private void animateSideBar(final boolean hidden) {
-        final int extent = dp(56);
+        final int extent = dp(BAR_WIDTH_DP);
         final int duration = AppConfig.animationDuration(this);
         final int handleDuration = Math.max(80, duration / 2);
         final float offset = position == AppConfig.POSITION_RIGHT ? extent : -extent;
@@ -940,6 +1025,7 @@ public class MainActivity extends Activity {
                                 return;
                             }
                             sideBar.setVisibility(View.GONE);
+                            updateWebInset();
                             sideBar.setTranslationX(0f);
                             sideBar.setAlpha(1f);
                             restoreBar.setVisibility(View.VISIBLE);
@@ -1112,6 +1198,8 @@ public class MainActivity extends Activity {
             }
             applyMute();
             applyNotifyScript();
+            applyTouchCss();
+            applyTextSize();
         }
 
         @Override

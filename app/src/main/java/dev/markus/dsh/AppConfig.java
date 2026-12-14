@@ -32,6 +32,8 @@ final class AppConfig {
     private static final String KEY_NOTIFY_BACKGROUND = "notifyBackground";
     private static final String KEY_NOTIFY_SCREEN_OFF = "notifyScreenOff";
     private static final String KEY_NOTIFY_ASKED = "notifyAsked";
+    private static final String KEY_TOUCH_MODE = "touchMode";
+    private static final String KEY_TEXT_SIZE = "textSize";
 
     static final int THEME_SYSTEM = 0;
     static final int THEME_LIGHT = 1;
@@ -194,6 +196,22 @@ final class AppConfig {
 
     static void setNotifyAsked(Context context, boolean asked) {
         prefs(context).edit().putBoolean(KEY_NOTIFY_ASKED, asked).apply();
+    }
+
+    static boolean isTouchMode(Context context) {
+        return prefs(context).getBoolean(KEY_TOUCH_MODE, true);
+    }
+
+    static void setTouchMode(Context context, boolean on) {
+        prefs(context).edit().putBoolean(KEY_TOUCH_MODE, on).apply();
+    }
+
+    static int textSize(Context context) {
+        return TouchStyle.clampTextSize(prefs(context).getInt(KEY_TEXT_SIZE, TouchStyle.TEXT_NORMAL));
+    }
+
+    static void setTextSize(Context context, int mode) {
+        prefs(context).edit().putInt(KEY_TEXT_SIZE, TouchStyle.clampTextSize(mode)).apply();
     }
 
     static void save(Context context, String url, String user, String pass) {
