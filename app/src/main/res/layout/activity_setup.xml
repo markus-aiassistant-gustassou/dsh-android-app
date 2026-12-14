@@ -103,6 +103,21 @@
             android:layout_height="wrap_content"
             android:minHeight="48dp" />
 
+        <CheckBox
+            android:id="@+id/checkMuted"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="20dp"
+            android:text="@string/label_muted"
+            android:textColor="?android:attr/textColorPrimary" />
+
+        <CheckBox
+            android:id="@+id/checkShowMute"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="@string/label_show_mute"
+            android:textColor="?android:attr/textColorPrimary" />
+
         <Button
             android:id="@+id/btnTest"
             android:layout_width="match_parent"

@@ -128,23 +128,6 @@
             android:background="?android:attr/colorPrimary"
             android:elevation="4dp">
 
-            <TextView
-                android:id="@+id/sideTitle"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_gravity="top|center_horizontal"
-                android:layout_marginTop="8dp"
-                android:autoSizeMaxTextSize="16sp"
-                android:autoSizeMinTextSize="8sp"
-                android:autoSizeStepGranularity="1sp"
-                android:autoSizeTextType="uniform"
-                android:gravity="center"
-                android:maxLines="1"
-                android:singleLine="true"
-                android:text="@string/app_name"
-                android:textColor="?android:attr/textColorPrimary"
-                android:textSize="14sp" />
-
             <ImageButton
                 android:id="@+id/sideHide"
                 android:layout_width="44dp"
@@ -156,6 +139,17 @@
                 android:tint="?android:attr/textColorPrimary" />
 
             <ImageButton
+                android:id="@+id/sideMute"
+                android:layout_width="44dp"
+                android:layout_height="44dp"
+                android:layout_gravity="bottom|center_horizontal"
+                android:layout_marginBottom="64dp"
+                android:background="?android:attr/selectableItemBackgroundBorderless"
+                android:contentDescription="@string/action_mute"
+                android:src="@drawable/ic_volume_off"
+                android:tint="?android:attr/textColorPrimary" />
+
+            <ImageButton
                 android:id="@+id/sideOverflow"
                 android:layout_width="48dp"
                 android:layout_height="48dp"
@@ -163,7 +157,7 @@
                 android:layout_marginBottom="8dp"
                 android:background="?android:attr/selectableItemBackgroundBorderless"
                 android:contentDescription="@string/overflow_menu"
-                android:src="@drawable/ic_more_vert"
+                android:src="@drawable/ic_gear"
                 android:tint="?android:attr/textColorPrimary" />
         </FrameLayout>
     </FrameLayout>

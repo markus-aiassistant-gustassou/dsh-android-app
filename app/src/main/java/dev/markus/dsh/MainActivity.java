@@ -38,6 +38,10 @@ import android.widget.PopupMenu;
 import android.widget.TextView;
 import android.widget.Toast;
 
+import java.io.ByteArrayOutputStream;
+import java.io.InputStream;
+import java.nio.charset.StandardCharsets;
+
 /**
  * Tela principal: mostra a interface do DSH dentro de um WebView e resolve o
  * Basic Auth do proxy sem incomodar o usuário a cada abertura.
@@ -56,6 +60,7 @@ public class MainActivity extends Activity {
     private View sideBar;
     private ImageButton sideHide;
     private ImageButton sideOverflow;
+    private ImageButton sideMute;
     private View content;
     private ImageButton restoreBar;
     private ValueCallback<Uri[]> fileCallback;
@@ -64,6 +69,8 @@ public class MainActivity extends Activity {
     private boolean rendererGone;
     private boolean keepScreenOn;
     private boolean barHidden;
+    private boolean muted;
+    private boolean showMute;
     private int position;
     private int appliedPosition;
     private String baseUrl;
@@ -93,11 +100,14 @@ public class MainActivity extends Activity {
         sideBar = findViewById(R.id.sideBar);
         sideHide = findViewById(R.id.sideHide);
         sideOverflow = findViewById(R.id.sideOverflow);
+        sideMute = findViewById(R.id.sideMute);
         content = findViewById(R.id.content);
         restoreBar = findViewById(R.id.restoreBar);
         position = AppConfig.barPosition(this);
         appliedPosition = position;
         barHidden = AppConfig.isBarHidden(this);
+        muted = AppConfig.isMuted(this);
+        showMute = AppConfig.isShowMute(this);
         View overflowButton = findViewById(R.id.overflow);
         View hideButton = findViewById(R.id.hideBar);
         buildLayout();
@@ -107,6 +117,9 @@ public class MainActivity extends Activity {
         installHideGesture(sideHide);
         installBarGesture();
         installRestoreGesture();
+        sideMute.setOnClickListener(v -> toggleMute());
+        updateMuteUi();
+        updateMuteVisibility();
 
         boolean debuggable = (getApplicationInfo().flags & ApplicationInfo.FLAG_DEBUGGABLE) != 0;
         if (debuggable) {
@@ -224,6 +237,11 @@ public class MainActivity extends Activity {
             recreate();
             return;
         }
+        muted = AppConfig.isMuted(this);
+        showMute = AppConfig.isShowMute(this);
+        updateMuteUi();
+        updateMuteVisibility();
+        applyMute();
         if (web != null) {
             web.onResume();
         }
@@ -478,6 +496,49 @@ public class MainActivity extends Activity {
         content.setTranslationY(0f);
         restoreBar.setVisibility(barHidden ? View.VISIBLE : View.GONE);
         restoreBar.setAlpha(1f);
+    }
+
+    private void toggleMute() {
+        muted = !muted;
+        AppConfig.setMuted(this, muted);
+        updateMuteUi();
+        applyMute();
+    }
+
+    private void updateMuteUi() {
+        if (sideMute == null) {
+            return;
+        }
+        sideMute.setImageResource(muted ? R.drawable.ic_volume_off : R.drawable.ic_volume_up);
+        sideMute.setContentDescription(getString(muted
+                ? R.string.action_unmute : R.string.action_mute));
+    }
+
+    private void updateMuteVisibility() {
+        if (sideMute != null) {
+            sideMute.setVisibility(showMute ? View.VISIBLE : View.GONE);
+        }
+    }
+
+    private void applyMute() {
+        if (web != null) {
+            web.evaluateJavascript(muteScript(muted), null);
+        }
+    }
+
+    private String muteScript(boolean muted) {
+        try (InputStream in = getResources().openRawResource(R.raw.mute)) {
+            ByteArrayOutputStream out = new ByteArrayOutputStream();
+            byte[] chunk = new byte[4096];
+            int read;
+            while ((read = in.read(chunk)) > 0) {
+                out.write(chunk, 0, read);
+            }
+            String script = new String(out.toByteArray(), StandardCharsets.UTF_8);
+            return script.replace("__MUTED__", muted ? "true" : "false");
+        } catch (Exception e) {
+            return "";
+        }
     }
 
     private void animateBar(final boolean hidden) {
@@ -748,6 +809,7 @@ public class MainActivity extends Activity {
         @Override
         public void onPageFinished(WebView view, String url) {
             progress.setVisibility(View.GONE);
+            applyMute();
         }
 
         @Override

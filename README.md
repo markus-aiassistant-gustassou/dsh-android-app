@@ -19,8 +19,11 @@ mostraria, com atalhos e avisos que faltam no navegador.
   escuro, e permite forçar claro ou escuro no menu **Tema**.
 - A barra pode ficar no topo ou nas laterais, e o padrão é a direita. Nas
   laterais, ela vira um painel flutuante sobre o DSH, com o comprimento da
-  largura da tela, centralizado, cantos internos arredondados e o "DSH" na
-  horizontal.
+  largura da tela, centralizado e cantos internos arredondados. A lateral tem
+  uma engrenagem para o menu e um botão de silenciar acima dela.
+- A página começa silenciada. O botão de silenciar alterna o som e pode ser
+  escondido nas configurações; o controle de silenciar fica sempre na tela
+  **Configurar**.
 - Arraste a barra para cima no topo ou para o lado nas laterais, ou toque na
   seta, para escondê-la com animação. Deslize a alça para dentro, ou toque
   nela, para mostrar de novo. O item **Tela cheia** do menu faz o mesmo, e o

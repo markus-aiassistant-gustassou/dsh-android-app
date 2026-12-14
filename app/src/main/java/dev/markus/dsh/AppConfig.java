@@ -21,6 +21,8 @@ final class AppConfig {
     private static final String KEY_BAR_HIDDEN = "barHidden";
     private static final String KEY_ANIMATION = "animDuration";
     private static final String KEY_BAR_POSITION = "barPosition";
+    private static final String KEY_MUTED = "muted";
+    private static final String KEY_SHOW_MUTE = "showMute";
 
     static final int THEME_SYSTEM = 0;
     static final int THEME_LIGHT = 1;
@@ -83,6 +85,22 @@ final class AppConfig {
 
     static void setBarPosition(Context context, int position) {
         prefs(context).edit().putInt(KEY_BAR_POSITION, position).apply();
+    }
+
+    static boolean isMuted(Context context) {
+        return prefs(context).getBoolean(KEY_MUTED, true);
+    }
+
+    static void setMuted(Context context, boolean muted) {
+        prefs(context).edit().putBoolean(KEY_MUTED, muted).apply();
+    }
+
+    static boolean isShowMute(Context context) {
+        return prefs(context).getBoolean(KEY_SHOW_MUTE, true);
+    }
+
+    static void setShowMute(Context context, boolean show) {
+        prefs(context).edit().putBoolean(KEY_SHOW_MUTE, show).apply();
     }
 
     static void save(Context context, String url, String user, String pass) {

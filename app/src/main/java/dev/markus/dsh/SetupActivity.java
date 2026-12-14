@@ -11,6 +11,7 @@ import android.webkit.CookieManager;
 import android.widget.AdapterView;
 import android.widget.ArrayAdapter;
 import android.widget.Button;
+import android.widget.CheckBox;
 import android.widget.EditText;
 import android.widget.Spinner;
 import android.widget.TextView;
@@ -39,6 +40,8 @@ public class SetupActivity extends Activity {
     private Button testButton;
     private Spinner animationSpinner;
     private Spinner positionSpinner;
+    private CheckBox checkMuted;
+    private CheckBox checkShowMute;
     private final Handler main = new Handler(Looper.getMainLooper());
     private static final int[] ANIMATION_DURATIONS = {120, 200, 350};
 
@@ -55,6 +58,8 @@ public class SetupActivity extends Activity {
         testButton = findViewById(R.id.btnTest);
         animationSpinner = findViewById(R.id.spinAnimation);
         positionSpinner = findViewById(R.id.spinPosition);
+        checkMuted = findViewById(R.id.checkMuted);
+        checkShowMute = findViewById(R.id.checkShowMute);
 
         urlField.setText(AppConfig.url(this));
         userField.setText(AppConfig.user(this));
@@ -62,6 +67,12 @@ public class SetupActivity extends Activity {
 
         setupAnimationSpinner();
         setupPositionSpinner();
+        checkMuted.setChecked(AppConfig.isMuted(this));
+        checkShowMute.setChecked(AppConfig.isShowMute(this));
+        checkMuted.setOnCheckedChangeListener((buttonView, isChecked) ->
+                AppConfig.setMuted(SetupActivity.this, isChecked));
+        checkShowMute.setOnCheckedChangeListener((buttonView, isChecked) ->
+                AppConfig.setShowMute(SetupActivity.this, isChecked));
         testButton.setOnClickListener(v -> test());
         findViewById(R.id.btnSave).setOnClickListener(v -> save());
     }
@@ -175,6 +186,8 @@ public class SetupActivity extends Activity {
         AppConfig.save(this, url, userField.getText().toString().trim(), passField.getText().toString());
         AppConfig.setAnimationDuration(this, durationFor(animationSpinner.getSelectedItemPosition()));
         AppConfig.setBarPosition(this, positionSpinner.getSelectedItemPosition());
+        AppConfig.setMuted(this, checkMuted.isChecked());
+        AppConfig.setShowMute(this, checkShowMute.isChecked());
         if (!url.equals(previous)) {
             // Troca de servidor: descarta cookies da sessão antiga.
             CookieManager.getInstance().removeAllCookies(null);
