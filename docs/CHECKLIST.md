@@ -62,10 +62,10 @@ Roteiro para conferir uma versão nova no aparelho. Marque cada item.
 
 ## Toque
 
-- [ ] Com a barra lateral visível, o botão **Abrir barra lateral direita** do DSH, o menu **Mais ações** e o botão **Enviar** ou **Parar** ficam livres e tocáveis.
-- [ ] Esconder e mostrar a barra devolve e reserva o espaço sem cobrir o DSH.
-- [ ] Barra à esquerda e barra à direita reservam o lado certo.
-- [ ] **Modo toque** ligado aumenta os botões do cabeçalho, do composer, das abas e da barra direita; desligado volta ao tamanho padrão.
+- [ ] A barra lateral flutua sobre o DSH e não diminui a largura do navegador.
+- [ ] Esconder e mostrar a barra não redimensiona o navegador.
+- [ ] Com a barra visível, o botão **Abrir barra lateral direita** do DSH fica coberto; esconder a barra libera o botão.
+- [ ] **Modo toque** ligado aumenta os botões do cabeçalho (36 px), do composer (44 px), do campo de texto (48 px) e da barra direita (36 px); desligado volta ao tamanho padrão.
 - [ ] **Tamanho do texto do DSH** em Normal, Grande e Muito grande muda o chat sem estourar o layout.
 - [ ] Com o teclado aberto e a barra visível, a barra cabe na altura restante e o composer fica acima do teclado.
 - [ ] Com a barra direita do DSH aberta, os botões de Dividir, Sair da tela cheia e Recolher ficam tocáveis e a barra abre em tela cheia.

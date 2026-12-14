@@ -18,7 +18,6 @@ import android.view.HapticFeedbackConstants;
 import android.view.MotionEvent;
 import android.view.View;
 import android.view.ViewTreeObserver;
-import android.view.ViewGroup;
 import android.view.WindowManager;
 import android.view.animation.AccelerateInterpolator;
 import android.view.animation.DecelerateInterpolator;
@@ -451,9 +450,6 @@ public class MainActivity extends Activity {
         }
         barHidden = hidden;
         AppConfig.setBarHidden(this, hidden);
-        if (!hidden) {
-            updateWebInset();
-        }
         animateSideBar(hidden);
     }
 
@@ -833,29 +829,6 @@ public class MainActivity extends Activity {
         content.setTranslationY(0f);
         restoreBar.setVisibility(barHidden ? View.VISIBLE : View.GONE);
         restoreBar.setAlpha(1f);
-        updateWebInset();
-    }
-
-    private void updateWebInset() {
-        if (swipe == null || content == null) {
-            return;
-        }
-        int inset = barHidden ? 0 : dp(BAR_WIDTH_DP);
-        applyInset(swipe, inset);
-        if (errorPanel != null) {
-            applyInset(errorPanel, inset);
-        }
-    }
-
-    private void applyInset(View view, int inset) {
-        if (!(view.getLayoutParams() instanceof FrameLayout.LayoutParams)) {
-            return;
-        }
-        FrameLayout.LayoutParams lp = (FrameLayout.LayoutParams) view.getLayoutParams();
-        lp.width = ViewGroup.LayoutParams.MATCH_PARENT;
-        lp.leftMargin = position == AppConfig.POSITION_LEFT ? inset : 0;
-        lp.rightMargin = position == AppConfig.POSITION_RIGHT ? inset : 0;
-        view.setLayoutParams(lp);
     }
 
     private void toggleMute() {
@@ -1025,7 +998,6 @@ public class MainActivity extends Activity {
                                 return;
                             }
                             sideBar.setVisibility(View.GONE);
-                            updateWebInset();
                             sideBar.setTranslationX(0f);
                             sideBar.setAlpha(1f);
                             restoreBar.setVisibility(View.VISIBLE);

@@ -42,7 +42,7 @@ mostraria, com atalhos e avisos que faltam no navegador.
   com o slot de destino, então dá para deixar um espaço vazio entre os botões.
   Com 2 atalhos, a barra mostra exatamente duas posições; os botões que não
   cabem ficam ocultos e a engrenagem continua sempre visível.
-- A barra lateral reserva o próprio espaço e não cobre o conteúdo do DSH. Em
+- A barra lateral flutua sobre o DSH, sem diminuir a largura do navegador. Em
   **Configurar**, a seção **Toque** liga ou desliga os botões maiores e escolhe
   o tamanho do texto do DSH: Normal, Grande ou Muito grande. A barra também se
   ajusta quando o teclado do celular abre.
