@@ -19,8 +19,9 @@ Roteiro para conferir uma versão nova no aparelho. Marque cada item.
 ## Configurar
 
 - [ ] A engrenagem abre **Configurar** direto, sem menu.
-- [ ] Tema: **Escuro** deixa a barra preta; **Sistema** volta a seguir o aparelho, sem recarregar a página.
+- [ ] Tema: **Escuro** deixa a barra preta e os ícones claros; **Claro** deixa a barra branca e os ícones escuros, sem recarregar a página.
 - [ ] Posição: **Esquerda** e **Direita** movem a barra.
+- [ ] Altura da barra: **2**, **4**, **6** e **8 atalhos** mudam o comprimento, com os botões acima e abaixo da seta.
 - [ ] Velocidade: **Rápida**, **Normal** e **Lenta** mudam a animação.
 - [ ] **Manter tela ligada** fica salvo.
 - [ ] **Silenciar a página** reflete no botão da barra.
@@ -34,6 +35,7 @@ Roteiro para conferir uma versão nova no aparelho. Marque cada item.
 ## Atualizar puxando
 
 - [ ] Com a página no topo, puxar de cima para baixo mostra o indicador e recarrega o DSH.
+- [ ] O gesto só funciona na faixa superior; no chat, arrastar rola a conversa sem recarregar.
 - [ ] Com a página rolada para baixo, puxar não recarrega; só rola.
 - [ ] Desmarcar a opção em Configurar desliga o gesto.
 - [ ] Marcar de novo religa.
@@ -42,6 +44,7 @@ Roteiro para conferir uma versão nova no aparelho. Marque cada item.
 
 - [ ] A barra fica centrada, com o comprimento da largura da tela.
 - [ ] A seta esconde; a alça mostra.
+- [ ] A alça de abrir, com a barra oculta, tem fundo transparente.
 - [ ] O botão de recarregar recarrega.
 - [ ] O botão de silenciar alterna o som e o ícone.
 - [ ] A engrenagem abre **Configurar**.

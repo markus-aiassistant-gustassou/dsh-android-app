@@ -7,6 +7,7 @@ import android.content.res.ColorStateList;
 import android.content.res.Configuration;
 import android.content.pm.ApplicationInfo;
 import android.graphics.Bitmap;
+import android.graphics.Color;
 import android.graphics.drawable.GradientDrawable;
 import android.net.Uri;
 import android.os.Bundle;
@@ -79,6 +80,8 @@ public class MainActivity extends Activity {
     private boolean pullRefresh;
     private int position;
     private int appliedPosition;
+    private int barSlots;
+    private int appliedBarSlots;
     private int appliedTheme;
     private String baseUrl;
     private Uri baseUri;
@@ -113,6 +116,8 @@ public class MainActivity extends Activity {
         restoreBar = findViewById(R.id.restoreBar);
         position = AppConfig.barPosition(this);
         appliedPosition = position;
+        barSlots = AppConfig.barSlots(this);
+        appliedBarSlots = barSlots;
         barHidden = AppConfig.isBarHidden(this);
         muted = AppConfig.isMuted(this);
         showMute = AppConfig.isShowMute(this);
@@ -249,20 +254,32 @@ public class MainActivity extends Activity {
     protected void onResume() {
         super.onResume();
         if (web != null) {
-            if (AppConfig.barPosition(this) != appliedPosition) {
-                recreate();
-                return;
-            }
+            int pos = AppConfig.barPosition(this);
+            int slots = AppConfig.barSlots(this);
+            boolean newShowMute = AppConfig.isShowMute(this);
+            boolean newShowReload = AppConfig.isShowReload(this);
+            boolean layoutChanged = pos != appliedPosition
+                    || slots != appliedBarSlots
+                    || newShowMute != showMute
+                    || newShowReload != showReload;
+            position = pos;
+            appliedPosition = pos;
+            barSlots = slots;
+            appliedBarSlots = slots;
+            showMute = newShowMute;
+            showReload = newShowReload;
             int theme = AppConfig.themeMode(this);
             if (theme != appliedTheme) {
                 appliedTheme = theme;
                 applyThemeInPlace();
             }
+            if (layoutChanged) {
+                buildLayout();
+                applyBarVisibility();
+            }
             keepScreenOn = AppConfig.isKeepScreenOn(this);
             applyKeepScreen();
             muted = AppConfig.isMuted(this);
-            showMute = AppConfig.isShowMute(this);
-            showReload = AppConfig.isShowReload(this);
             pullRefresh = AppConfig.isPullRefresh(this);
             if (swipe != null) {
                 swipe.setEnabled(pullRefresh);
@@ -396,21 +413,52 @@ public class MainActivity extends Activity {
         content.setTranslationY(0f);
 
         sideBar.setVisibility(View.VISIBLE);
-        FrameLayout.LayoutParams lp = new FrameLayout.LayoutParams(dp(56), sideHeightPx());
+        int barHeight = barHeightPx();
+        FrameLayout.LayoutParams lp = new FrameLayout.LayoutParams(dp(56), barHeight);
         lp.gravity = (position == AppConfig.POSITION_LEFT ? Gravity.LEFT : Gravity.RIGHT)
                 | Gravity.CENTER_VERTICAL;
         sideBar.setLayoutParams(lp);
         configureSideBar();
         configureHandle();
+        layoutSideButtons(barHeight);
     }
 
-    private int sideHeightPx() {
-        int width = getResources().getDisplayMetrics().widthPixels;
+    private int barHeightPx() {
+        int slots = Math.max(barSlots, visibleShortcutCount());
+        int height = dp(slots * 56 + 48 + 16);
         int available = content.getHeight();
-        if (available <= 0) {
-            available = getResources().getDisplayMetrics().heightPixels;
+        if (available > 0) {
+            height = Math.min(height, available);
         }
-        return Math.min(width, available);
+        return height;
+    }
+
+    private int visibleShortcutCount() {
+        return (showMute ? 1 : 0) + (showReload ? 1 : 0) + 1;
+    }
+
+    private void layoutSideButtons(int barHeight) {
+        int slot = dp(56);
+        int arrowHalf = dp(24);
+        int center = barHeight / 2;
+        int index = 0;
+        if (showMute) {
+            placeSideButton(sideMute, center - arrowHalf - slot / 2 - index * slot);
+            index++;
+        }
+        if (showReload) {
+            placeSideButton(sideReload, center - arrowHalf - slot / 2 - index * slot);
+            index++;
+        }
+        placeSideButton(sideOverflow, center + arrowHalf + slot / 2);
+    }
+
+    private void placeSideButton(View button, int centerY) {
+        FrameLayout.LayoutParams lp = (FrameLayout.LayoutParams) button.getLayoutParams();
+        lp.gravity = Gravity.TOP | Gravity.CENTER_HORIZONTAL;
+        lp.bottomMargin = 0;
+        lp.topMargin = centerY - lp.height / 2;
+        button.setLayoutParams(lp);
     }
 
     private void configureSideBar() {
@@ -513,56 +561,29 @@ public class MainActivity extends Activity {
             return;
         }
         ThemeUtil.apply(this);
+        boolean dark = ThemeUtil.isDark(this);
         configureSideBar();
-        ColorStateList tint = themeColorStateList(android.R.attr.textColorPrimary);
+        ColorStateList tint = ColorStateList.valueOf(dark ? Color.WHITE : Color.BLACK);
         sideHide.setImageTintList(tint);
         sideMute.setImageTintList(tint);
         sideReload.setImageTintList(tint);
         sideOverflow.setImageTintList(tint);
-        errorPanel.setBackgroundColor(themeColor(android.R.attr.colorBackground));
+        errorPanel.setBackgroundColor(dark ? Color.BLACK : Color.WHITE);
         errorText.setTextColor(tint);
         setTextColor(R.id.btnRetry, tint);
         setTextColor(R.id.btnTailscale, tint);
         setTextColor(R.id.btnRecovery, tint);
         setTextColor(R.id.btnCredentials, tint);
-        getWindow().setStatusBarColor(themeColor(android.R.attr.colorPrimary));
-        getWindow().setNavigationBarColor(themeColor(android.R.attr.navigationBarColor));
+        getWindow().setStatusBarColor(dark ? Color.BLACK : Color.WHITE);
+        getWindow().setNavigationBarColor(Color.BLACK);
         int flags = getWindow().getDecorView().getSystemUiVisibility();
-        if (themeFlag(android.R.attr.windowLightStatusBar)) {
-            flags |= View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR;
-        } else {
+        if (dark) {
             flags &= ~View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR;
-        }
-        if (themeFlag(android.R.attr.windowLightNavigationBar)) {
-            flags |= View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR;
         } else {
-            flags &= ~View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR;
+            flags |= View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR;
         }
+        flags &= ~View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR;
         getWindow().getDecorView().setSystemUiVisibility(flags);
-    }
-
-    private int themeColor(int attr) {
-        TypedValue value = new TypedValue();
-        getTheme().resolveAttribute(attr, value, true);
-        if (value.resourceId != 0) {
-            return getResources().getColor(value.resourceId, getTheme());
-        }
-        return value.data;
-    }
-
-    private ColorStateList themeColorStateList(int attr) {
-        TypedValue value = new TypedValue();
-        getTheme().resolveAttribute(attr, value, true);
-        if (value.resourceId != 0) {
-            return getResources().getColorStateList(value.resourceId, getTheme());
-        }
-        return ColorStateList.valueOf(value.data);
-    }
-
-    private boolean themeFlag(int attr) {
-        TypedValue value = new TypedValue();
-        getTheme().resolveAttribute(attr, value, true);
-        return value.data != 0;
     }
 
     private void setTextColor(int id, ColorStateList color) {

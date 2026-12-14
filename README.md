@@ -14,21 +14,22 @@ mostraria, com atalhos e avisos que faltam no navegador.
   conexão**, e a tela **Configurar**, com os ajustes de exibição.
 - Avisa quando o Tailscale está desligado e oferece um botão para abrir o app do
   Tailscale.
-- A engrenagem da barra abre **Configurar**, que reúne tema, posição e
-  animação da barra, tela ligada, silêncio, visibilidade dos botões,
+- A engrenagem da barra abre **Configurar**, que reúne tema, posição, altura
+  e animação da barra, tela ligada, silêncio, visibilidade dos botões,
   credenciais, recuperação e a opção de puxar para atualizar. No fim aparece
   a versão do app. Não há botão de salvar: as opções são aplicadas ao voltar.
-- Puxar o topo da tela para baixo recarrega a página, como nos navegadores.
-  A opção **Puxar o topo da tela para baixo recarrega o DSH** liga ou desliga
-  o gesto em Configurar.
+- Puxar o topo da tela para baixo recarrega a página, como nos navegadores,
+  mas só na faixa superior (a área das abas). No resto da tela, o chat rola
+  normalmente. A opção **Puxar o topo da tela para baixo recarrega o DSH**
+  liga ou desliga o gesto em Configurar.
 - Segue o tema do sistema, com a barra branca no claro e preta no
   escuro, e permite forçar claro ou escuro no **Tema** em Configurar, sem
   recarregar a página.
 - A barra pode ficar na esquerda ou na direita, e o padrão é a direita. Ela
-  vira um painel flutuante sobre o DSH, com o comprimento da largura da tela,
-  centralizado e cantos internos arredondados. A lateral tem uma engrenagem
-  que abre Configurar, um botão de silenciar e um botão de recarregar acima
-  dela.
+  vira um painel flutuante sobre o DSH, com o comprimento escolhido em
+  Configurar (2, 4, 6 ou 8 atalhos), centralizado e com cantos internos
+  arredondados. Os botões ficam divididos acima e abaixo da seta, e a alça de
+  abrir, quando a barra está oculta, é transparente.
 - A página começa silenciada. O botão de silenciar alterna o som e pode ser
   escondido nas configurações; o controle de silenciar fica sempre na tela
   **Configurar**.
@@ -62,10 +63,11 @@ Na primeira abertura, a tela **Credenciais** pede:
 
 Toque em **Testar conexão** para conferir antes de salvar. O endereço pode ser
 trocado a qualquer momento pela tela **Credenciais**. A tela **Configurar**
-reúne tema, posição e animação da barra, tela ligada, silêncio, visibilidade
-do botão de silenciar, do botão de recarregar, credenciais, recuperação e a
-opção de puxar para atualizar. As opções são aplicadas ao voltar, a troca de
-tema não recarrega a página, e a versão do app aparece no fim da tela.
+reúne tema, posição, altura e animação da barra, tela ligada, silêncio,
+visibilidade do botão de silenciar, do botão de recarregar, credenciais,
+recuperação e a opção de puxar para atualizar. As opções são aplicadas ao
+voltar, a troca de tema não recarrega a página, e a versão do app aparece no
+fim da tela.
 
 ## Como compilar
 

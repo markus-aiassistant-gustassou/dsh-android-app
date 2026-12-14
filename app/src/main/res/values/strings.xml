@@ -24,6 +24,13 @@
         <item>Esquerda</item>
         <item>Direita</item>
     </string-array>
+    <string name="label_bar_slots">Altura da barra</string>
+    <string-array name="bar_slots">
+        <item>2 atalhos</item>
+        <item>4 atalhos</item>
+        <item>6 atalhos</item>
+        <item>8 atalhos</item>
+    </string-array>
     <string name="test_connecting">Testando…</string>
     <string name="test_ok">Conectado. DSH %1$s.</string>
     <string name="test_unauthorized">Usuário ou senha recusados.</string>

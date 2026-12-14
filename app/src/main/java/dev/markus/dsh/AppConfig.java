@@ -25,6 +25,7 @@ final class AppConfig {
     private static final String KEY_KEEP_SCREEN = "keepScreen";
     private static final String KEY_SHOW_RELOAD = "showReload";
     private static final String KEY_PULL_REFRESH = "pullRefresh";
+    private static final String KEY_BAR_SLOTS = "barSlots";
 
     static final int THEME_SYSTEM = 0;
     static final int THEME_LIGHT = 1;
@@ -129,6 +130,16 @@ final class AppConfig {
 
     static void setPullRefresh(Context context, boolean on) {
         prefs(context).edit().putBoolean(KEY_PULL_REFRESH, on).apply();
+    }
+
+    static int barSlots(Context context) {
+        int slots = prefs(context).getInt(KEY_BAR_SLOTS, 6);
+        return slots == 2 || slots == 4 || slots == 6 || slots == 8 ? slots : 6;
+    }
+
+    static void setBarSlots(Context context, int slots) {
+        int safe = slots == 2 || slots == 4 || slots == 6 || slots == 8 ? slots : 6;
+        prefs(context).edit().putInt(KEY_BAR_SLOTS, safe).apply();
     }
 
     static void save(Context context, String url, String user, String pass) {

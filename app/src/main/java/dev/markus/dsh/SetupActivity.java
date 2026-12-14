@@ -18,6 +18,7 @@ public class SetupActivity extends Activity {
     private static final int REQ_CREDENTIALS = 2001;
     private Spinner themeSpinner;
     private Spinner positionSpinner;
+    private Spinner barSlotsSpinner;
     private Spinner animationSpinner;
     private CheckBox checkKeepScreen;
     private CheckBox checkMuted;
@@ -34,6 +35,7 @@ public class SetupActivity extends Activity {
 
         themeSpinner = findViewById(R.id.spinTheme);
         positionSpinner = findViewById(R.id.spinPosition);
+        barSlotsSpinner = findViewById(R.id.spinBarSlots);
         animationSpinner = findViewById(R.id.spinAnimation);
         checkKeepScreen = findViewById(R.id.checkKeepScreen);
         checkMuted = findViewById(R.id.checkMuted);
@@ -43,6 +45,7 @@ public class SetupActivity extends Activity {
 
         setupThemeSpinner();
         setupPositionSpinner();
+        setupBarSlotsSpinner();
         setupAnimationSpinner();
         checkKeepScreen.setChecked(AppConfig.isKeepScreenOn(this));
         checkMuted.setChecked(AppConfig.isMuted(this));
@@ -133,6 +136,33 @@ public class SetupActivity extends Activity {
                     public void onNothingSelected(AdapterView<?> parent) {
                     }
                 }));
+    }
+
+    private void setupBarSlotsSpinner() {
+        ArrayAdapter<CharSequence> adapter = ArrayAdapter.createFromResource(
+                this, R.array.bar_slots, android.R.layout.simple_spinner_item);
+        adapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
+        barSlotsSpinner.setAdapter(adapter);
+        barSlotsSpinner.setSelection(slotsIndex(AppConfig.barSlots(this)));
+        barSlotsSpinner.post(() -> barSlotsSpinner.setOnItemSelectedListener(
+                new AdapterView.OnItemSelectedListener() {
+                    @Override
+                    public void onItemSelected(AdapterView<?> parent, View view, int selected, long id) {
+                        AppConfig.setBarSlots(SetupActivity.this, slotsFor(selected));
+                    }
+
+                    @Override
+                    public void onNothingSelected(AdapterView<?> parent) {
+                    }
+                }));
+    }
+
+    private static int slotsIndex(int slots) {
+        return slots == 2 ? 0 : slots == 4 ? 1 : slots == 8 ? 3 : 2;
+    }
+
+    private static int slotsFor(int index) {
+        return index == 0 ? 2 : index == 1 ? 4 : index == 3 ? 8 : 6;
     }
 
     private static int durationFor(int position) {
