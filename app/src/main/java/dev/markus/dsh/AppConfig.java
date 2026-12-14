@@ -1,0 +1,82 @@
+package dev.markus.dsh;
+
+import android.content.Context;
+import android.content.SharedPreferences;
+import android.net.Uri;
+
+/**
+ * Guarda e valida a configuração do app.
+ *
+ * As preferências ficam no armazenamento privado do aplicativo (sandbox do
+ * Android). O backup do app está desligado no manifesto para que a senha não
+ * saia do aparelho em rotinas de backup.
+ */
+final class AppConfig {
+
+    private static final String FILE = "dsh";
+    private static final String KEY_URL = "url";
+    private static final String KEY_USER = "user";
+    private static final String KEY_PASS = "pass";
+
+    private AppConfig() {
+    }
+
+    private static SharedPreferences prefs(Context context) {
+        return context.getSharedPreferences(FILE, Context.MODE_PRIVATE);
+    }
+
+    static String url(Context context) {
+        return prefs(context).getString(KEY_URL, "");
+    }
+
+    static String user(Context context) {
+        return prefs(context).getString(KEY_USER, "");
+    }
+
+    static String pass(Context context) {
+        return prefs(context).getString(KEY_PASS, "");
+    }
+
+    static boolean isConfigured(Context context) {
+        return !url(context).isEmpty();
+    }
+
+    static void save(Context context, String url, String user, String pass) {
+        prefs(context).edit()
+                .putString(KEY_URL, normalize(url))
+                .putString(KEY_USER, user)
+                .putString(KEY_PASS, pass)
+                .apply();
+    }
+
+    static String normalize(String raw) {
+        String url = raw == null ? "" : raw.trim();
+        if (!url.isEmpty() && !url.contains("://")) {
+            // Aceita "100.x.y.z:3080" e também "meu-host" sem esquema.
+            url = "http://" + url;
+        }
+        while (url.endsWith("/")) {
+            url = url.substring(0, url.length() - 1);
+        }
+        return url;
+    }
+
+    /**
+     * Devolve a mensagem de erro, ou null quando o endereço serve.
+     */
+    static String validate(String raw) {
+        String url = normalize(raw);
+        if (url.isEmpty()) {
+            return "Informe o endereço do DSH.";
+        }
+        Uri uri = Uri.parse(url);
+        String scheme = uri.getScheme();
+        if (scheme == null || (!"http".equals(scheme) && !"https".equals(scheme))) {
+            return "O endereço precisa começar com http:// ou https://.";
+        }
+        if (uri.getHost() == null || uri.getHost().isEmpty()) {
+            return "Endereço sem host válido.";
+        }
+        return null;
+    }
+}

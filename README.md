@@ -1,0 +1,88 @@
+# DSH para Android
+
+App Android pequeno que abre a interface web do [DeepSeek Harness](https://github.com/deepseek-ai/dsh)
+publicada pelo proxy do DSH, com o Basic Auth resolvido no aparelho. Não é um
+cliente nativo do DSH: ele encapsula a mesma interface web que o navegador
+mostraria, com atalhos e avisos que faltam no navegador.
+
+## O que o app faz
+
+- Abre o endereço configurado, inclusive por Tailscale, sem exibir o diálogo de
+  usuário e senha a cada abertura.
+- Guarda endereço, usuário e senha no armazenamento privado do aplicativo.
+- Mostra uma tela de configuração com botão **Testar conexão**.
+- Avisa quando o Tailscale está desligado e oferece um botão para abrir o app do
+  Tailscale.
+- Oferece menu para recarregar, reconfigurar, abrir a página de recuperação do
+  proxy e manter a tela ligada.
+- Abre links de outros domínios no navegador, aceita anexos pelo seletor do
+  sistema e mantém o botão voltar navegando dentro do DSH.
+
+## Requisitos
+
+- Android 8.0 (API 26) ou superior.
+- O proxy do DSH acessível pelo aparelho (por exemplo, pelo IP do Tailscale).
+- Tailscale instalado e conectado no aparelho, quando o endereço for o IP do
+  Tailscale.
+
+Na primeira vez, o app do Tailscale pede login na sua conta e a autorização de
+VPN do Android. Depois disso, basta conectar a VPN e abrir o app do DSH.
+
+## Configuração
+
+Na primeira abertura, informe:
+
+1. **Endereço**: o host do proxy. Pode ser `100.x.y.z:3080`, `http://100.x.y.z:3080`
+   ou qualquer outro host que aponte para o proxy. O `http://` é adicionado
+   automaticamente quando você não digita o esquema.
+2. **Usuário** e **Senha**: credenciais do Basic Auth do proxy. Se o proxy
+   estiver sem autenticação, deixe os dois em branco.
+
+Toque em **Testar conexão** para conferir antes de salvar. O endereço pode ser
+trocado a qualquer momento pelo menu **Configurar**.
+
+## Como compilar
+
+Pré-requisitos: JDK 17, Android SDK com `platforms;android-34` e
+`build-tools;34.0.0`, e Gradle 8.7 (o wrapper cuida disso).
+
+```bash
+echo "sdk.dir=/caminho/do/Android/Sdk" > local.properties
+./gradlew :app:assembleDebug
+```
+
+O APK sai em `app/build/outputs/apk/debug/app-debug.apk`. O build de debug é
+assinado pela chave de debug do ambiente.
+
+## Como instalar
+
+```bash
+adb install -r app/build/outputs/apk/debug/app-debug.apk
+```
+
+## Segurança e limitações
+
+- O app fala HTTP puro com o proxy. Quem protege o caminho é o Tailscale
+  (WireGuard). Se o endereço for usado fora de uma rede confiável, os dados
+  trafegam sem TLS.
+- A senha fica no sandbox do aplicativo, em texto, nas preferências privadas.
+  O backup do app está desligado (`allowBackup="false"`) para não copiar a senha
+  para fora do aparelho.
+- O APK é de debug e não é publicado em loja.
+- Este é um projeto pessoal, sem vínculo oficial com o DeepSeek Harness.
+
+## Estrutura
+
+```
+app/src/main/
+├── AndroidManifest.xml
+├── java/dev/markus/dsh/
+│   ├── AppConfig.java      configuração e validação do endereço
+│   ├── MainActivity.java   WebView, Basic Auth, menu e erros
+│   └── SetupActivity.java  tela de configuração e teste de conexão
+└── res/                    layouts, textos, cores, tema e ícone
+```
+
+## Licença
+
+MIT. Veja [LICENSE](LICENSE).

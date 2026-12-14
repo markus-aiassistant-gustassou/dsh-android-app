@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">DSH</string>
+    <string name="setup_title">Configurar DSH</string>
+    <string name="setup_intro">Informe o endereço do DSH e as credenciais do proxy. Pode ser o IP do Tailscale, o IP da rede local ou qualquer host que aponte para o proxy.</string>
+    <string name="label_url">Endereço</string>
+    <string name="hint_url">100.x.y.z:3080</string>
+    <string name="label_user">Usuário</string>
+    <string name="label_pass">Senha</string>
+    <string name="btn_test">Testar conexão</string>
+    <string name="btn_save">Salvar e abrir</string>
+    <string name="status_idle">Preencha os campos e teste a conexão antes de salvar.</string>
+    <string name="test_connecting">Testando…</string>
+    <string name="test_ok">Conectado. DSH %1$s.</string>
+    <string name="test_unauthorized">Usuário ou senha recusados.</string>
+    <string name="test_http">O servidor respondeu %1$d.</string>
+    <string name="test_unreachable">Sem resposta. Confira o Tailscale e o endereço.</string>
+    <string name="menu_reload">Recarregar</string>
+    <string name="menu_setup">Configurar</string>
+    <string name="menu_recovery">Página de recuperação</string>
+    <string name="menu_keep_screen">Manter tela ligada</string>
+    <string name="error_offline">Sem conexão com o DSH. Verifique se o Tailscale está ligado.</string>
+    <string name="error_auth">Usuário ou senha recusados. Confira a configuração.</string>
+    <string name="error_server">O DSH não está respondendo. Use a página de recuperação.</string>
+    <string name="error_interface">A interface parou de responder. Toque em Tentar de novo.</string>
+    <string name="btn_retry">Tentar de novo</string>
+    <string name="btn_open_tailscale">Abrir Tailscale</string>
+    <string name="btn_recovery">Recuperação</string>
+    <string name="btn_setup">Configurar</string>
+    <string name="toast_no_tailscale">Tailscale não encontrado neste aparelho.</string>
+    <string name="toast_download">Não foi possível abrir o download.</string>
+    <string name="toast_link">Não foi possível abrir o link.</string>
+</resources>
