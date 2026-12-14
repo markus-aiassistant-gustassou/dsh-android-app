@@ -105,6 +105,8 @@ public class SetupActivity extends Activity {
         });
         btnNotifyPermission.setOnClickListener(v -> requestNotifyPermission());
         findViewById(R.id.btnBatterySettings).setOnClickListener(v -> openBatterySettings());
+        findViewById(R.id.btnChangelog).setOnClickListener(v ->
+                startActivity(new Intent(SetupActivity.this, ChangelogActivity.class)));
         updateNotifyUi();
 
         TextView versionInfo = findViewById(R.id.versionInfo);

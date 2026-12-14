@@ -199,6 +199,13 @@
             android:textColor="?android:attr/textColorSecondary"
             android:textSize="14sp" />
 
+        <Button
+            android:id="@+id/btnChangelog"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="24dp"
+            android:text="@string/btn_changelog" />
+
         <TextView
             android:id="@+id/versionInfo"
             android:layout_width="match_parent"

@@ -15,9 +15,10 @@ mostraria, com atalhos e avisos que faltam no navegador.
 - Avisa quando o Tailscale está desligado e oferece um botão para abrir o app do
   Tailscale.
 - A engrenagem da barra abre **Configurar**, que reúne tema, posição, altura
-  e animação da barra, tela ligada, silêncio, visibilidade dos botões,
-  credenciais, recuperação e a opção de puxar para atualizar. No fim aparece
-  a versão do app. Não há botão de salvar: as opções são aplicadas ao voltar.
+   e animação da barra, tela ligada, silêncio, visibilidade dos botões,
+   credenciais, recuperação, a opção de puxar para atualizar e os avisos. No
+   fim aparecem o botão **Notas de atualização**, com o histórico de versões, e
+   a versão do app. Não há botão de salvar: as opções são aplicadas ao voltar.
 - Puxar o topo da tela para baixo recarrega a página, como nos navegadores,
   mas só na faixa superior (a área das abas). No resto da tela, o chat rola
   normalmente. A opção **Puxar o topo da tela para baixo recarrega o DSH**
@@ -134,6 +135,7 @@ app/src/main/
 ├── AndroidManifest.xml
 ├── java/dev/markus/dsh/
 │   ├── AppConfig.java          preferências e configuração
+│   ├── ChangelogActivity.java  histórico de versões
 │   ├── CredentialsActivity.java endereço, usuário e senha
 │   ├── MainActivity.java       WebView, autenticação, barra lateral e erros
 │   ├── SetupActivity.java      tema, barra, silêncio e atalhos
@@ -142,7 +144,7 @@ app/src/main/
 │   ├── NotifyService.java      processo vivo em segundo plano
 │   ├── ThemeUtil.java          tema claro ou escuro
 │   └── UrlRules.java           normalização e validação do endereço
-└── res/                        layouts, textos, tema, ícones, mute.js e notify.js
+└── res/                        layouts, textos, tema, ícones, mute.js, notify.js e changelog.html
 
 app/src/test/java/dev/markus/dsh/UrlRulesTest.java
 docs/CHECKLIST.md

@@ -4,6 +4,9 @@
     <string name="setup_title">Configurar</string>
     <string name="setup_intro">Ajustes de exibição e comportamento do app.</string>
     <string name="setup_status">As opções são aplicadas ao voltar.</string>
+    <string name="btn_changelog">Notas de atualização</string>
+    <string name="changelog_title">Notas de atualização</string>
+    <string name="changelog_intro">Histórico de versões do app. As mais novas aparecem primeiro.</string>
     <string name="credentials_title">Credenciais</string>
     <string name="credentials_intro">Endereço do DSH e credenciais do proxy. Pode ser o IP do Tailscale, o IP da rede local ou qualquer host que aponte para o proxy.</string>
     <string name="label_url">Endereço</string>

@@ -28,6 +28,7 @@ Roteiro para conferir uma versão nova no aparelho. Marque cada item.
 - [ ] **Mostrar botão de silenciar** e **Mostrar botão de recarregar**: desmarcar esconde o botão; marcar devolve.
 - [ ] **Credenciais** abre a tela de endereço e senha.
 - [ ] **Recuperação** abre a página do proxy.
+- [ ] **Notas de atualização** abre o histórico de versões, com a versão atual no topo.
 - [ ] **Puxar o topo da tela para baixo recarrega o DSH** está marcada e o gesto funciona.
 - [ ] A versão aparece no fim da tela.
 - [ ] Não existe botão **Salvar**; voltar aplica as opções.
