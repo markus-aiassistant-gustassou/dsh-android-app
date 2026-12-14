@@ -11,50 +11,60 @@ public class SideBarOrderTest {
 
     @Test
     public void usaPadraoQuandoVazio() {
-        assertEquals("reload,mute,gear", SideBarOrder.join(SideBarOrder.parse("")));
+        List<String> order = SideBarOrder.parse("");
+        assertEquals(Arrays.asList("reload", "mute", "gear", "empty"),
+                SideBarOrder.visibleSlots(order, 4));
     }
 
     @Test
-    public void ignoraChavesInvalidasERepetidas() {
-        assertEquals("gear,reload,mute",
-                SideBarOrder.join(SideBarOrder.parse("gear,foo,gear,reload")));
+    public void preservaVazioNaOrdem() {
+        List<String> order = SideBarOrder.parse("reload,mute,empty,gear");
+        assertEquals(Arrays.asList("reload", "mute", "empty", "gear"),
+                SideBarOrder.visibleSlots(order, 4));
     }
 
     @Test
     public void completaChavesFaltantes() {
-        assertEquals("mute,reload,gear", SideBarOrder.join(SideBarOrder.parse("mute")));
+        List<String> order = SideBarOrder.parse("mute");
+        assertEquals(Arrays.asList("mute", "reload", "gear", "empty"),
+                SideBarOrder.visibleSlots(order, 4));
     }
 
     @Test
     public void filtraBotoesEscondidos() {
-        List<String> order = SideBarOrder.parse("reload,mute,gear");
-        assertEquals(Arrays.asList("reload", "gear"),
-                SideBarOrder.visible(order, false, true));
+        List<String> slots = SideBarOrder.visibleSlots(
+                SideBarOrder.parse("reload,mute,empty,gear"), 4);
+        assertEquals(2, SideBarOrder.visibleButtonCount(slots, false, true));
     }
 
     @Test
-    public void divideMetades() {
-        List<String> visible = SideBarOrder.parse("reload,mute,gear");
-        assertEquals(2, SideBarOrder.aboveCount(visible.size()));
-        assertEquals(Arrays.asList("reload", "mute"), SideBarOrder.above(visible));
-        assertEquals(Arrays.asList("gear"), SideBarOrder.below(visible));
+    public void divideMetadesPeloNumeroDeBotoes() {
+        assertEquals(2, SideBarOrder.aboveCount(3));
+        assertEquals(1, SideBarOrder.aboveCount(2));
+        assertEquals(1, SideBarOrder.aboveCount(1));
     }
 
     @Test
-    public void moveParaCima() {
-        assertEquals("gear,reload,mute",
-                SideBarOrder.move("reload,mute,gear", "gear", 0, true, true));
+    public void trocaBotaoComVazio() {
+        String order = SideBarOrder.swap(
+                "reload,mute,gear,empty,empty,empty,empty,empty", 2, 3);
+        assertEquals(Arrays.asList("reload", "mute", "empty", "gear"),
+                SideBarOrder.visibleSlots(SideBarOrder.parse(order), 4));
     }
 
     @Test
-    public void moveParaBaixo() {
-        assertEquals("mute,gear,reload",
-                SideBarOrder.move("reload,mute,gear", "reload", 3, true, true));
+    public void trocaDoisBotoes() {
+        String order = SideBarOrder.swap(
+                "reload,mute,gear,empty,empty,empty,empty,empty", 0, 2);
+        assertEquals(Arrays.asList("gear", "mute", "reload", "empty"),
+                SideBarOrder.visibleSlots(SideBarOrder.parse(order), 4));
     }
 
     @Test
-    public void moveComBotaoEscondido() {
-        assertEquals("gear,mute,reload",
-                SideBarOrder.move("reload,mute,gear", "gear", 0, false, true));
+    public void mantemTamanhoMaximo() {
+        assertEquals(SideBarOrder.MAX_SLOTS,
+                SideBarOrder.parse("reload,mute,gear").size());
+        assertEquals(SideBarOrder.MAX_SLOTS,
+                SideBarOrder.parse("reload,mute,gear,empty,empty,empty,empty,empty,extra").size());
     }
 }

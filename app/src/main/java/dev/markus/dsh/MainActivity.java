@@ -444,7 +444,7 @@ public class MainActivity extends Activity {
     }
 
     private int barHeightPx() {
-        int slots = Math.max(barSlots, visibleShortcutCount());
+        int slots = effectiveSlotCount();
         int height = dp(slots * 56 + 48 + 16);
         int available = content.getHeight();
         if (available > 0) {
@@ -453,18 +453,55 @@ public class MainActivity extends Activity {
         return height;
     }
 
+    private int effectiveSlotCount() {
+        return Math.max(barSlots, visibleShortcutCount());
+    }
+
     private int visibleShortcutCount() {
         return (showMute ? 1 : 0) + (showReload ? 1 : 0) + 1;
     }
 
+    private List<String> visibleSlots() {
+        return SideBarOrder.visibleSlots(
+                SideBarOrder.parse(AppConfig.sideOrder(this)), effectiveSlotCount());
+    }
+
+    private int aboveCountFor(List<String> slots) {
+        return SideBarOrder.aboveCount(
+                SideBarOrder.visibleButtonCount(slots, showMute, showReload));
+    }
+
+    private int slotHeight(int barHeight, int slots) {
+        int available = barHeight - dp(48) - dp(16);
+        int height = available / Math.max(slots, 1);
+        return Math.max(dp(32), Math.min(dp(56), height));
+    }
+
+    private int slotCenter(int index, int barHeight, List<String> slots) {
+        int aboveCount = aboveCountFor(slots);
+        int arrowHalf = dp(24);
+        int slot = slotHeight(barHeight, slots.size());
+        int center = barHeight / 2;
+        if (index < aboveCount) {
+            int slotIndex = aboveCount - 1 - index;
+            return center - arrowHalf - slot / 2 - slotIndex * slot;
+        }
+        int slotIndex = index - aboveCount;
+        return center + arrowHalf + slot / 2 + slotIndex * slot;
+    }
+
+    private int slotTop(int index, int barHeight, List<String> slots) {
+        return slotCenter(index, barHeight, slots) - slotHeight(barHeight, slots.size()) / 2;
+    }
+
     private void layoutSideButtons(int barHeight) {
-        List<String> visible = visibleSideButtons();
-        int aboveCount = SideBarOrder.aboveCount(visible.size());
-        int slot = dp(56);
+        List<String> slots = visibleSlots();
+        int aboveCount = aboveCountFor(slots);
+        int slot = slotHeight(barHeight, slots.size());
         int arrowHalf = dp(24);
         int center = barHeight / 2;
-        for (int i = 0; i < visible.size(); i++) {
-            View button = buttonFor(visible.get(i));
+        for (int i = 0; i < slots.size(); i++) {
+            View button = buttonFor(slots.get(i));
             if (button == null) {
                 continue;
             }
@@ -481,18 +518,16 @@ public class MainActivity extends Activity {
     }
 
     private View buttonFor(String key) {
+        if (SideBarOrder.EMPTY.equals(key)) {
+            return null;
+        }
         if (SideBarOrder.RELOAD.equals(key)) {
-            return sideReload;
+            return showReload ? sideReload : null;
         }
         if (SideBarOrder.MUTE.equals(key)) {
-            return sideMute;
+            return showMute ? sideMute : null;
         }
         return sideOverflow;
-    }
-
-    private List<String> visibleSideButtons() {
-        return SideBarOrder.visible(
-                SideBarOrder.parse(AppConfig.sideOrder(this)), showMute, showReload);
     }
 
     private void createDropLine() {
@@ -642,41 +677,16 @@ public class MainActivity extends Activity {
         if (dropLine == null) {
             return;
         }
-        List<String> visible = visibleSideButtons();
-        if (visible.isEmpty()) {
+        List<String> slots = visibleSlots();
+        if (slots.isEmpty()) {
             return;
         }
-        int target = targetIndex(y);
-        int lineY;
-        if (target <= 0) {
-            lineY = visibleTop(visible.get(0));
-        } else if (target >= visible.size()) {
-            lineY = visibleBottom(visible.get(visible.size() - 1));
-        } else {
-            lineY = visibleTop(visible.get(target));
-        }
+        int target = Math.max(0, Math.min(targetIndex(y), slots.size() - 1));
+        int lineY = slotTop(target, sideBar.getHeight(), slots);
         FrameLayout.LayoutParams lp = (FrameLayout.LayoutParams) dropLine.getLayoutParams();
         lp.topMargin = lineY - dp(1);
         dropLine.setLayoutParams(lp);
         dropLine.setVisibility(View.VISIBLE);
-    }
-
-    private int visibleTop(String key) {
-        FrameLayout.LayoutParams lp = buttonLayout(key);
-        return lp == null ? 0 : lp.topMargin;
-    }
-
-    private int visibleBottom(String key) {
-        FrameLayout.LayoutParams lp = buttonLayout(key);
-        return lp == null ? 0 : lp.topMargin + lp.height;
-    }
-
-    private FrameLayout.LayoutParams buttonLayout(String key) {
-        View button = buttonFor(key);
-        if (button == null) {
-            return null;
-        }
-        return (FrameLayout.LayoutParams) button.getLayoutParams();
     }
 
     private void hideDropLine() {
@@ -686,9 +696,11 @@ public class MainActivity extends Activity {
     }
 
     private int targetIndex(float y) {
+        List<String> slots = visibleSlots();
+        int barHeight = sideBar.getHeight();
         int count = 0;
-        for (String key : visibleSideButtons()) {
-            int center = visibleCenter(key);
+        for (int i = 0; i < slots.size(); i++) {
+            int center = slotCenter(i, barHeight, slots);
             if (center >= 0 && y > center) {
                 count++;
             }
@@ -696,22 +708,17 @@ public class MainActivity extends Activity {
         return count;
     }
 
-    private int visibleCenter(String key) {
-        View button = buttonFor(key);
-        if (button == null || button.getVisibility() != View.VISIBLE) {
-            return -1;
-        }
-        FrameLayout.LayoutParams lp = (FrameLayout.LayoutParams) button.getLayoutParams();
-        return lp.topMargin + lp.height / 2;
-    }
-
     private void applyDrop(float y) {
         if (draggedKey == null) {
             return;
         }
-        int target = targetIndex(y);
-        String order = SideBarOrder.move(AppConfig.sideOrder(this), draggedKey, target,
-                showMute, showReload);
+        List<String> slots = visibleSlots();
+        int from = slots.indexOf(draggedKey);
+        if (from < 0) {
+            return;
+        }
+        int target = Math.max(0, Math.min(targetIndex(y), slots.size() - 1));
+        String order = SideBarOrder.swap(AppConfig.sideOrder(this), from, target);
         AppConfig.setSideOrder(this, order);
         layoutSideButtons(sideBar.getHeight());
     }

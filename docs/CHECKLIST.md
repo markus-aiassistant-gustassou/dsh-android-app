@@ -66,6 +66,8 @@ Roteiro para conferir uma versão nova no aparelho. Marque cada item.
 - [ ] A alça de abrir, com a barra oculta, tem fundo transparente.
 - [ ] Segurar o recarregar, o silenciar e a engrenagem por meio segundo e arrastar muda a ordem.
 - [ ] A ordem continua igual depois de fechar e abrir o app.
+- [ ] Com 4 atalhos, arrastar a engrenagem para o 4º slot deixa o 3º vazio, formando Recarregar, Mudo, vazio e Configurações.
+- [ ] A ordem com o espaço vazio continua igual depois de fechar e abrir o app.
 - [ ] Os toques e os deslizes continuam funcionando depois do arrasto.
 - [ ] O botão de recarregar recarrega.
 - [ ] O botão de silenciar alterna o som e o ícone.

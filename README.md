@@ -38,7 +38,8 @@ mostraria, com atalhos e avisos que faltam no navegador.
   Configurar (2, 4, 6 ou 8 atalhos), centralizado e com cantos internos
   arredondados. Os botões ficam divididos acima e abaixo da seta, e a alça de
   abrir, quando a barra está oculta, é transparente. Segure e arraste um ícone
-  para mudar a ordem; a ordem fica salva.
+  para mudar a ordem; a ordem fica salva. O arrasto troca o ícone de posição
+  com o slot de destino, então dá para deixar um espaço vazio entre os botões.
 - A página começa silenciada. O botão de silenciar alterna o som e pode ser
   escondido nas configurações; o controle de silenciar fica sempre na tela
   **Configurar**.
