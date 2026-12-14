@@ -44,47 +44,6 @@
     </FrameLayout>
 
     <FrameLayout
-        android:id="@+id/sideBar"
-        android:layout_width="56dp"
-        android:layout_height="match_parent"
-        android:background="?android:attr/colorPrimary"
-        android:elevation="4dp">
-
-        <ImageButton
-            android:id="@+id/sideHide"
-            android:layout_width="44dp"
-            android:layout_height="44dp"
-            android:layout_gravity="top|center_horizontal"
-            android:layout_marginTop="6dp"
-            android:background="?android:attr/selectableItemBackgroundBorderless"
-            android:contentDescription="@string/hide_bar"
-            android:src="@drawable/ic_chevron_left"
-            android:tint="?android:attr/textColorPrimary" />
-
-        <TextView
-            android:id="@+id/sideTitle"
-            android:layout_width="200dp"
-            android:layout_height="56dp"
-            android:layout_gravity="center"
-            android:gravity="center"
-            android:rotation="90"
-            android:text="@string/app_name"
-            android:textColor="?android:attr/textColorPrimary"
-            android:textSize="20sp" />
-
-        <ImageButton
-            android:id="@+id/sideOverflow"
-            android:layout_width="48dp"
-            android:layout_height="48dp"
-            android:layout_gravity="bottom|center_horizontal"
-            android:layout_marginBottom="6dp"
-            android:background="?android:attr/selectableItemBackgroundBorderless"
-            android:contentDescription="@string/overflow_menu"
-            android:src="@drawable/ic_more_vert"
-            android:tint="?android:attr/textColorPrimary" />
-    </FrameLayout>
-
-    <FrameLayout
         android:id="@+id/content"
         android:layout_width="match_parent"
         android:layout_height="0dp"
@@ -161,6 +120,52 @@
             android:src="@drawable/ic_chevron_down"
             android:tint="#FFFFFF"
             android:visibility="gone" />
+
+        <FrameLayout
+            android:id="@+id/sideBar"
+            android:layout_width="56dp"
+            android:layout_height="match_parent"
+            android:background="?android:attr/colorPrimary"
+            android:elevation="4dp">
+
+            <TextView
+                android:id="@+id/sideTitle"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_gravity="top|center_horizontal"
+                android:layout_marginTop="8dp"
+                android:autoSizeMaxTextSize="16sp"
+                android:autoSizeMinTextSize="8sp"
+                android:autoSizeStepGranularity="1sp"
+                android:autoSizeTextType="uniform"
+                android:gravity="center"
+                android:maxLines="1"
+                android:singleLine="true"
+                android:text="@string/app_name"
+                android:textColor="?android:attr/textColorPrimary"
+                android:textSize="14sp" />
+
+            <ImageButton
+                android:id="@+id/sideHide"
+                android:layout_width="44dp"
+                android:layout_height="44dp"
+                android:layout_gravity="center"
+                android:background="?android:attr/selectableItemBackgroundBorderless"
+                android:contentDescription="@string/hide_bar"
+                android:src="@drawable/ic_chevron_left"
+                android:tint="?android:attr/textColorPrimary" />
+
+            <ImageButton
+                android:id="@+id/sideOverflow"
+                android:layout_width="48dp"
+                android:layout_height="48dp"
+                android:layout_gravity="bottom|center_horizontal"
+                android:layout_marginBottom="8dp"
+                android:background="?android:attr/selectableItemBackgroundBorderless"
+                android:contentDescription="@string/overflow_menu"
+                android:src="@drawable/ic_more_vert"
+                android:tint="?android:attr/textColorPrimary" />
+        </FrameLayout>
     </FrameLayout>
 
 </LinearLayout>

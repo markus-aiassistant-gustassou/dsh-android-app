@@ -78,7 +78,7 @@ final class AppConfig {
     }
 
     static int barPosition(Context context) {
-        return prefs(context).getInt(KEY_BAR_POSITION, POSITION_TOP);
+        return prefs(context).getInt(KEY_BAR_POSITION, POSITION_RIGHT);
     }
 
     static void setBarPosition(Context context, int position) {

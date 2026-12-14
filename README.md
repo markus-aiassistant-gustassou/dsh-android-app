@@ -17,10 +17,14 @@ mostraria, com atalhos e avisos que faltam no navegador.
   proxy e manter a tela ligada.
 - Segue o tema do sistema, com a barra superior branca no claro e preta no
   escuro, e permite forçar claro ou escuro no menu **Tema**.
-- Arraste a barra superior para cima, ou toque na seta para cima, para
-  escondê-la com animação. Deslize a alça do topo para baixo, ou toque nela,
-  para mostrar de novo. O item **Tela cheia** do menu faz o mesmo, e o botão
-  voltar também restaura a barra.
+- A barra pode ficar no topo ou nas laterais, e o padrão é a direita. Nas
+  laterais, ela vira um painel flutuante sobre o DSH, com o comprimento da
+  largura da tela, centralizado, cantos internos arredondados e o "DSH" na
+  horizontal.
+- Arraste a barra para cima no topo ou para o lado nas laterais, ou toque na
+  seta, para escondê-la com animação. Deslize a alça para dentro, ou toque
+  nela, para mostrar de novo. O item **Tela cheia** do menu faz o mesmo, e o
+  botão voltar também restaura a barra.
 - Permite escolher a velocidade da animação da barra na tela **Configurar**:
   Rápida, Normal ou Lenta.
 - Abre links de outros domínios no navegador, aceita anexos pelo seletor do
