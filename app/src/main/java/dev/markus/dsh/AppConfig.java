@@ -20,11 +20,15 @@ final class AppConfig {
     private static final String KEY_THEME = "theme";
     private static final String KEY_BAR_HIDDEN = "barHidden";
     private static final String KEY_ANIMATION = "animDuration";
+    private static final String KEY_BAR_POSITION = "barPosition";
 
     static final int THEME_SYSTEM = 0;
     static final int THEME_LIGHT = 1;
     static final int THEME_DARK = 2;
     static final int ANIMATION_DEFAULT = 200;
+    static final int POSITION_TOP = 0;
+    static final int POSITION_LEFT = 1;
+    static final int POSITION_RIGHT = 2;
 
     private AppConfig() {
     }
@@ -71,6 +75,14 @@ final class AppConfig {
 
     static void setAnimationDuration(Context context, int durationMs) {
         prefs(context).edit().putInt(KEY_ANIMATION, durationMs).apply();
+    }
+
+    static int barPosition(Context context) {
+        return prefs(context).getInt(KEY_BAR_POSITION, POSITION_TOP);
+    }
+
+    static void setBarPosition(Context context, int position) {
+        prefs(context).edit().putInt(KEY_BAR_POSITION, position).apply();
     }
 
     static void save(Context context, String url, String user, String pass) {

@@ -38,6 +38,7 @@ public class SetupActivity extends Activity {
     private TextView status;
     private Button testButton;
     private Spinner animationSpinner;
+    private Spinner positionSpinner;
     private final Handler main = new Handler(Looper.getMainLooper());
     private static final int[] ANIMATION_DURATIONS = {120, 200, 350};
 
@@ -53,12 +54,14 @@ public class SetupActivity extends Activity {
         status = findViewById(R.id.status);
         testButton = findViewById(R.id.btnTest);
         animationSpinner = findViewById(R.id.spinAnimation);
+        positionSpinner = findViewById(R.id.spinPosition);
 
         urlField.setText(AppConfig.url(this));
         userField.setText(AppConfig.user(this));
         passField.setText(AppConfig.pass(this));
 
         setupAnimationSpinner();
+        setupPositionSpinner();
         testButton.setOnClickListener(v -> test());
         findViewById(R.id.btnSave).setOnClickListener(v -> save());
     }
@@ -91,6 +94,27 @@ public class SetupActivity extends Activity {
             return AppConfig.ANIMATION_DEFAULT;
         }
         return ANIMATION_DURATIONS[position];
+    }
+
+    private void setupPositionSpinner() {
+        ArrayAdapter<CharSequence> adapter = ArrayAdapter.createFromResource(
+                this, R.array.bar_positions, android.R.layout.simple_spinner_item);
+        adapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
+        positionSpinner.setAdapter(adapter);
+        positionSpinner.setSelection(AppConfig.barPosition(this));
+        // Mesmo cuidado do spinner de velocidade: o disparo inicial não pode
+        // sobrescrever a posição salva.
+        positionSpinner.post(() -> positionSpinner.setOnItemSelectedListener(
+                new AdapterView.OnItemSelectedListener() {
+                    @Override
+                    public void onItemSelected(AdapterView<?> parent, View view, int selected, long id) {
+                        AppConfig.setBarPosition(SetupActivity.this, selected);
+                    }
+
+                    @Override
+                    public void onNothingSelected(AdapterView<?> parent) {
+                    }
+                }));
     }
 
     private void test() {
@@ -150,6 +174,7 @@ public class SetupActivity extends Activity {
         String previous = AppConfig.url(this);
         AppConfig.save(this, url, userField.getText().toString().trim(), passField.getText().toString());
         AppConfig.setAnimationDuration(this, durationFor(animationSpinner.getSelectedItemPosition()));
+        AppConfig.setBarPosition(this, positionSpinner.getSelectedItemPosition());
         if (!url.equals(previous)) {
             // Troca de servidor: descarta cookies da sessão antiga.
             CookieManager.getInstance().removeAllCookies(null);

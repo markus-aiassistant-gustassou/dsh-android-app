@@ -7,6 +7,7 @@ import android.graphics.Bitmap;
 import android.net.Uri;
 import android.os.Bundle;
 import android.util.Log;
+import android.view.Gravity;
 import android.view.Menu;
 import android.view.MenuItem;
 import android.view.MotionEvent;
@@ -28,6 +29,9 @@ import android.webkit.WebResourceResponse;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
+import android.widget.FrameLayout;
+import android.widget.ImageButton;
+import android.widget.LinearLayout;
 import android.widget.ProgressBar;
 import android.widget.PopupMenu;
 import android.widget.TextView;
@@ -47,15 +51,22 @@ public class MainActivity extends Activity {
     private ProgressBar progress;
     private View errorPanel;
     private TextView errorText;
+    private LinearLayout root;
     private View topBar;
+    private View sideBar;
+    private ImageButton sideHide;
+    private ImageButton sideOverflow;
+    private TextView sideTitle;
     private View content;
-    private View restoreBar;
+    private ImageButton restoreBar;
     private ValueCallback<Uri[]> fileCallback;
     private int authFailures;
     private long lastAuthMs;
     private boolean rendererGone;
     private boolean keepScreenOn;
     private boolean barHidden;
+    private int position;
+    private int appliedPosition;
     private String baseUrl;
     private Uri baseUri;
 
@@ -79,12 +90,25 @@ public class MainActivity extends Activity {
         errorPanel = findViewById(R.id.errorPanel);
         errorText = findViewById(R.id.errorText);
         web = findViewById(R.id.web);
+        root = findViewById(R.id.root);
         topBar = findViewById(R.id.topBar);
+        sideBar = findViewById(R.id.sideBar);
+        sideHide = findViewById(R.id.sideHide);
+        sideOverflow = findViewById(R.id.sideOverflow);
+        sideTitle = findViewById(R.id.sideTitle);
         content = findViewById(R.id.content);
         restoreBar = findViewById(R.id.restoreBar);
-        findViewById(R.id.overflow).setOnClickListener(this::showMenu);
-        findViewById(R.id.hideBar).setOnClickListener(v -> setBarHidden(true));
-        installTopBarGesture();
+        position = AppConfig.barPosition(this);
+        appliedPosition = position;
+        barHidden = AppConfig.isBarHidden(this);
+        View overflowButton = findViewById(R.id.overflow);
+        View hideButton = findViewById(R.id.hideBar);
+        buildLayout();
+        installOverflowGesture(overflowButton);
+        installOverflowGesture(sideOverflow);
+        installHideGesture(hideButton);
+        installHideGesture(sideHide);
+        installBarGesture();
         installRestoreGesture();
 
         boolean debuggable = (getApplicationInfo().flags & ApplicationInfo.FLAG_DEBUGGABLE) != 0;
@@ -120,7 +144,6 @@ public class MainActivity extends Activity {
         findViewById(R.id.btnSetup).setOnClickListener(v -> startActivityForResult(
                 new Intent(MainActivity.this, SetupActivity.class), REQ_SETUP));
 
-        barHidden = AppConfig.isBarHidden(this);
         applyBarVisibility();
         loadPath("");
     }
@@ -200,6 +223,10 @@ public class MainActivity extends Activity {
     @Override
     protected void onResume() {
         super.onResume();
+        if (web != null && AppConfig.barPosition(this) != appliedPosition) {
+            recreate();
+            return;
+        }
         if (web != null) {
             web.onResume();
         }
@@ -348,13 +375,108 @@ public class MainActivity extends Activity {
         animateBar(hidden);
     }
 
+    private void buildLayout() {
+        root.removeAllViews();
+        topBar.setVisibility(View.VISIBLE);
+        sideBar.setVisibility(View.VISIBLE);
+        topBar.setTranslationX(0f);
+        topBar.setTranslationY(0f);
+        topBar.setAlpha(1f);
+        sideBar.setTranslationX(0f);
+        sideBar.setTranslationY(0f);
+        sideBar.setAlpha(1f);
+        content.setTranslationX(0f);
+        content.setTranslationY(0f);
+
+        if (position == AppConfig.POSITION_TOP) {
+            root.setOrientation(LinearLayout.VERTICAL);
+            topBar.setLayoutParams(new LinearLayout.LayoutParams(
+                    LinearLayout.LayoutParams.MATCH_PARENT, dp(56)));
+            content.setLayoutParams(new LinearLayout.LayoutParams(
+                    LinearLayout.LayoutParams.MATCH_PARENT, 0, 1f));
+            root.addView(topBar);
+            root.addView(content);
+        } else {
+            root.setOrientation(LinearLayout.HORIZONTAL);
+            sideBar.setLayoutParams(new LinearLayout.LayoutParams(
+                    dp(56), LinearLayout.LayoutParams.MATCH_PARENT));
+            content.setLayoutParams(new LinearLayout.LayoutParams(
+                    0, LinearLayout.LayoutParams.MATCH_PARENT, 1f));
+            boolean left = position == AppConfig.POSITION_LEFT;
+            sideHide.setImageResource(left
+                    ? R.drawable.ic_chevron_left : R.drawable.ic_chevron_right);
+            sideTitle.setRotation(left ? -90f : 90f);
+            if (left) {
+                root.addView(sideBar);
+                root.addView(content);
+            } else {
+                root.addView(content);
+                root.addView(sideBar);
+            }
+        }
+        configureHandle();
+    }
+
+    private void configureHandle() {
+        FrameLayout.LayoutParams lp = (FrameLayout.LayoutParams) restoreBar.getLayoutParams();
+        lp.leftMargin = 0;
+        lp.topMargin = 0;
+        lp.rightMargin = 0;
+        lp.bottomMargin = 0;
+        switch (position) {
+            case AppConfig.POSITION_LEFT:
+                lp.width = dp(28);
+                lp.height = dp(64);
+                lp.gravity = Gravity.LEFT | Gravity.CENTER_VERTICAL;
+                lp.leftMargin = dp(6);
+                restoreBar.setImageResource(R.drawable.ic_chevron_right);
+                restoreBar.setPadding(dp(2), dp(2), dp(2), dp(2));
+                break;
+            case AppConfig.POSITION_RIGHT:
+                lp.width = dp(28);
+                lp.height = dp(64);
+                lp.gravity = Gravity.RIGHT | Gravity.CENTER_VERTICAL;
+                lp.rightMargin = dp(6);
+                restoreBar.setImageResource(R.drawable.ic_chevron_left);
+                restoreBar.setPadding(dp(2), dp(2), dp(2), dp(2));
+                break;
+            default:
+                lp.width = dp(64);
+                lp.height = dp(28);
+                lp.gravity = Gravity.TOP | Gravity.CENTER_HORIZONTAL;
+                lp.topMargin = dp(6);
+                restoreBar.setImageResource(R.drawable.ic_chevron_down);
+                restoreBar.setPadding(dp(6), dp(6), dp(6), dp(6));
+                break;
+        }
+        restoreBar.setLayoutParams(lp);
+    }
+
+    private View activeBar() {
+        return position == AppConfig.POSITION_TOP ? topBar : sideBar;
+    }
+
+    private int dp(int value) {
+        return Math.round(value * getResources().getDisplayMetrics().density);
+    }
+
     private void applyBarVisibility() {
         if (topBar != null) {
-            topBar.setVisibility(barHidden ? View.GONE : View.VISIBLE);
+            topBar.setVisibility(barHidden && position == AppConfig.POSITION_TOP
+                    ? View.GONE : View.VISIBLE);
+            topBar.setTranslationX(0f);
             topBar.setTranslationY(0f);
             topBar.setAlpha(1f);
         }
+        if (sideBar != null) {
+            sideBar.setVisibility(barHidden && position != AppConfig.POSITION_TOP
+                    ? View.GONE : View.VISIBLE);
+            sideBar.setTranslationX(0f);
+            sideBar.setTranslationY(0f);
+            sideBar.setAlpha(1f);
+        }
         if (content != null) {
+            content.setTranslationX(0f);
             content.setTranslationY(0f);
         }
         if (restoreBar != null) {
@@ -364,45 +486,76 @@ public class MainActivity extends Activity {
     }
 
     private void animateBar(final boolean hidden) {
-        final float height = getResources().getDisplayMetrics().density * 56f;
+        final int extent = dp(56);
         final int duration = AppConfig.animationDuration(this);
         final int handleDuration = Math.max(80, duration / 2);
-        topBar.animate().cancel();
+        final View bar = activeBar();
+        final boolean horizontal = position != AppConfig.POSITION_TOP;
+        final float offset = position == AppConfig.POSITION_RIGHT ? extent : -extent;
+        bar.animate().cancel();
         content.animate().cancel();
 
+        Runnable endAction = new Runnable() {
+            @Override
+            public void run() {
+                if (!barHidden) {
+                    return;
+                }
+                content.animate().cancel();
+                bar.setVisibility(View.GONE);
+                bar.setTranslationX(0f);
+                bar.setTranslationY(0f);
+                bar.setAlpha(1f);
+                content.setTranslationX(0f);
+                content.setTranslationY(0f);
+                restoreBar.setVisibility(View.VISIBLE);
+                restoreBar.setAlpha(0f);
+                restoreBar.animate().alpha(1f).setDuration(handleDuration).start();
+            }
+        };
+
         if (hidden) {
-            topBar.animate()
-                    .translationY(-height)
-                    .alpha(0f)
-                    .setDuration(duration)
-                    .setInterpolator(new AccelerateInterpolator())
-                    .withEndAction(new Runnable() {
-                        @Override
-                        public void run() {
-                            if (!barHidden) {
-                                return;
-                            }
-                            content.animate().cancel();
-                            topBar.setVisibility(View.GONE);
-                            topBar.setTranslationY(0f);
-                            topBar.setAlpha(1f);
-                            content.setTranslationY(0f);
-                            restoreBar.setVisibility(View.VISIBLE);
-                            restoreBar.setAlpha(0f);
-                            restoreBar.animate().alpha(1f).setDuration(handleDuration).start();
-                        }
-                    })
-                    .start();
-            content.animate()
-                    .translationY(-height)
-                    .setDuration(duration)
-                    .setInterpolator(new AccelerateInterpolator())
-                    .start();
+            if (horizontal) {
+                bar.animate()
+                        .translationX(offset)
+                        .alpha(0f)
+                        .setDuration(duration)
+                        .setInterpolator(new AccelerateInterpolator())
+                        .withEndAction(endAction)
+                        .start();
+                content.animate()
+                        .translationX(offset)
+                        .setDuration(duration)
+                        .setInterpolator(new AccelerateInterpolator())
+                        .start();
+            } else {
+                bar.animate()
+                        .translationY(offset)
+                        .alpha(0f)
+                        .setDuration(duration)
+                        .setInterpolator(new AccelerateInterpolator())
+                        .withEndAction(endAction)
+                        .start();
+                content.animate()
+                        .translationY(offset)
+                        .setDuration(duration)
+                        .setInterpolator(new AccelerateInterpolator())
+                        .start();
+            }
         } else {
-            topBar.setVisibility(View.VISIBLE);
-            topBar.setTranslationY(-height);
-            topBar.setAlpha(0f);
-            content.setTranslationY(-height);
+            bar.setVisibility(View.VISIBLE);
+            if (horizontal) {
+                bar.setTranslationX(offset);
+                bar.setTranslationY(0f);
+                content.setTranslationX(offset);
+                content.setTranslationY(0f);
+            } else {
+                bar.setTranslationY(offset);
+                bar.setTranslationX(0f);
+                content.setTranslationY(offset);
+                content.setTranslationX(0f);
+            }
+            bar.setAlpha(0f);
             if (restoreBar.getVisibility() == View.VISIBLE) {
                 restoreBar.animate()
                         .alpha(0f)
@@ -419,23 +572,37 @@ public class MainActivity extends Activity {
                         })
                         .start();
             }
-            topBar.animate()
-                    .translationY(0f)
-                    .alpha(1f)
-                    .setDuration(duration)
-                    .setInterpolator(new DecelerateInterpolator())
-                    .start();
-            content.animate()
-                    .translationY(0f)
-                    .setDuration(duration)
-                    .setInterpolator(new DecelerateInterpolator())
-                    .start();
+            if (horizontal) {
+                bar.animate()
+                        .translationX(0f)
+                        .alpha(1f)
+                        .setDuration(duration)
+                        .setInterpolator(new DecelerateInterpolator())
+                        .start();
+                content.animate()
+                        .translationX(0f)
+                        .setDuration(duration)
+                        .setInterpolator(new DecelerateInterpolator())
+                        .start();
+            } else {
+                bar.animate()
+                        .translationY(0f)
+                        .alpha(1f)
+                        .setDuration(duration)
+                        .setInterpolator(new DecelerateInterpolator())
+                        .start();
+                content.animate()
+                        .translationY(0f)
+                        .setDuration(duration)
+                        .setInterpolator(new DecelerateInterpolator())
+                        .start();
+            }
         }
     }
 
-    private void installTopBarGesture() {
-        final int threshold = (int) (48 * getResources().getDisplayMetrics().density);
-        topBar.setOnTouchListener(new View.OnTouchListener() {
+    private void installBarGesture() {
+        final int threshold = gestureThreshold();
+        View.OnTouchListener listener = new View.OnTouchListener() {
             private float downX;
             private float downY;
 
@@ -450,7 +617,45 @@ public class MainActivity extends Activity {
                     case MotionEvent.ACTION_CANCEL: {
                         float dx = event.getX() - downX;
                         float dy = event.getY() - downY;
-                        if (Math.abs(dy) > Math.abs(dx) && dy < -threshold) {
+                        if (isHideSwipe(dx, dy, threshold)) {
+                            setBarHidden(true);
+                        }
+                        return true;
+                    }
+                    default:
+                        return true;
+                }
+            }
+        };
+        topBar.setOnTouchListener(listener);
+        sideBar.setOnTouchListener(listener);
+    }
+
+    private int gestureThreshold() {
+        // Na lateral a faixa tem só 56dp; um limite menor evita exigir um
+        // deslize maior do que o próprio espaço da barra.
+        return position == AppConfig.POSITION_TOP ? dp(48) : dp(24);
+    }
+
+    private void installHideGesture(View button) {
+        final int threshold = gestureThreshold();
+        button.setOnTouchListener(new View.OnTouchListener() {
+            private float downX;
+            private float downY;
+
+            @Override
+            public boolean onTouch(View view, MotionEvent event) {
+                switch (event.getActionMasked()) {
+                    case MotionEvent.ACTION_DOWN:
+                        downX = event.getX();
+                        downY = event.getY();
+                        return true;
+                    case MotionEvent.ACTION_UP:
+                    case MotionEvent.ACTION_CANCEL: {
+                        float dx = event.getX() - downX;
+                        float dy = event.getY() - downY;
+                        boolean tap = Math.abs(dx) < threshold && Math.abs(dy) < threshold;
+                        if (tap || isHideSwipe(dx, dy, threshold)) {
                             setBarHidden(true);
                         }
                         return true;
@@ -460,6 +665,47 @@ public class MainActivity extends Activity {
                 }
             }
         });
+    }
+
+    private void installOverflowGesture(View button) {
+        final int threshold = gestureThreshold();
+        button.setOnTouchListener(new View.OnTouchListener() {
+            private float downX;
+            private float downY;
+
+            @Override
+            public boolean onTouch(View view, MotionEvent event) {
+                switch (event.getActionMasked()) {
+                    case MotionEvent.ACTION_DOWN:
+                        downX = event.getX();
+                        downY = event.getY();
+                        return true;
+                    case MotionEvent.ACTION_UP:
+                    case MotionEvent.ACTION_CANCEL: {
+                        float dx = event.getX() - downX;
+                        float dy = event.getY() - downY;
+                        if (isHideSwipe(dx, dy, threshold)) {
+                            setBarHidden(true);
+                        } else if (Math.abs(dx) < threshold && Math.abs(dy) < threshold) {
+                            showMenu(view);
+                        }
+                        return true;
+                    }
+                    default:
+                        return true;
+                }
+            }
+        });
+    }
+
+    private boolean isHideSwipe(float dx, float dy, int threshold) {
+        if (position == AppConfig.POSITION_LEFT) {
+            return Math.abs(dx) > Math.abs(dy) && dx < -threshold;
+        }
+        if (position == AppConfig.POSITION_RIGHT) {
+            return Math.abs(dx) > Math.abs(dy) && dx > threshold;
+        }
+        return Math.abs(dy) > Math.abs(dx) && dy < -threshold;
     }
 
     private void installRestoreGesture() {

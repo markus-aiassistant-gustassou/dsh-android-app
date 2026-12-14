@@ -16,6 +16,12 @@
         <item>Normal</item>
         <item>Lenta</item>
     </string-array>
+    <string name="label_bar_position">Posição da barra</string>
+    <string-array name="bar_positions">
+        <item>Topo</item>
+        <item>Esquerda</item>
+        <item>Direita</item>
+    </string-array>
     <string name="test_connecting">Testando…</string>
     <string name="test_ok">Conectado. DSH %1$s.</string>
     <string name="test_unauthorized">Usuário ou senha recusados.</string>
