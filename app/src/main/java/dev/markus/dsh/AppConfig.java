@@ -24,6 +24,7 @@ final class AppConfig {
     private static final String KEY_MUTED = "muted";
     private static final String KEY_SHOW_MUTE = "showMute";
     private static final String KEY_KEEP_SCREEN = "keepScreen";
+    private static final String KEY_SHOW_RELOAD = "showReload";
 
     static final int THEME_SYSTEM = 0;
     static final int THEME_LIGHT = 1;
@@ -110,6 +111,14 @@ final class AppConfig {
 
     static void setKeepScreenOn(Context context, boolean on) {
         prefs(context).edit().putBoolean(KEY_KEEP_SCREEN, on).apply();
+    }
+
+    static boolean isShowReload(Context context) {
+        return prefs(context).getBoolean(KEY_SHOW_RELOAD, true);
+    }
+
+    static void setShowReload(Context context, boolean show) {
+        prefs(context).edit().putBoolean(KEY_SHOW_RELOAD, show).apply();
     }
 
     static void save(Context context, String url, String user, String pass) {

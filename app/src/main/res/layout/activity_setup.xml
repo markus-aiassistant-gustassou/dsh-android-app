@@ -90,6 +90,13 @@
             android:text="@string/label_show_mute"
             android:textColor="?android:attr/textColorPrimary" />
 
+        <CheckBox
+            android:id="@+id/checkShowReload"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="@string/label_show_reload"
+            android:textColor="?android:attr/textColorPrimary" />
+
         <Button
             android:id="@+id/btnCredentials"
             android:layout_width="match_parent"
@@ -109,12 +116,6 @@
             android:layout_height="wrap_content"
             android:text="@string/menu_reload" />
 
-        <Button
-            android:id="@+id/btnSaveSettings"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:text="@string/btn_save_settings" />
-
         <TextView
             android:id="@+id/statusSettings"
             android:layout_width="match_parent"
@@ -123,6 +124,15 @@
             android:text="@string/setup_status"
             android:textColor="?android:attr/textColorSecondary"
             android:textSize="14sp" />
+
+        <TextView
+            android:id="@+id/versionInfo"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="24dp"
+            android:gravity="center"
+            android:textColor="?android:attr/textColorSecondary"
+            android:textSize="12sp" />
     </LinearLayout>
 
 </ScrollView>

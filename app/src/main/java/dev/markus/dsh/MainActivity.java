@@ -58,6 +58,7 @@ public class MainActivity extends Activity {
     private ImageButton sideHide;
     private ImageButton sideOverflow;
     private ImageButton sideMute;
+    private ImageButton sideReload;
     private View content;
     private ImageButton restoreBar;
     private ValueCallback<Uri[]> fileCallback;
@@ -68,6 +69,7 @@ public class MainActivity extends Activity {
     private boolean barHidden;
     private boolean muted;
     private boolean showMute;
+    private boolean showReload;
     private int position;
     private int appliedPosition;
     private int appliedTheme;
@@ -99,6 +101,7 @@ public class MainActivity extends Activity {
         sideHide = findViewById(R.id.sideHide);
         sideOverflow = findViewById(R.id.sideOverflow);
         sideMute = findViewById(R.id.sideMute);
+        sideReload = findViewById(R.id.sideReload);
         content = findViewById(R.id.content);
         restoreBar = findViewById(R.id.restoreBar);
         position = AppConfig.barPosition(this);
@@ -106,6 +109,7 @@ public class MainActivity extends Activity {
         barHidden = AppConfig.isBarHidden(this);
         muted = AppConfig.isMuted(this);
         showMute = AppConfig.isShowMute(this);
+        showReload = AppConfig.isShowReload(this);
         appliedTheme = AppConfig.themeMode(this);
         keepScreenOn = AppConfig.isKeepScreenOn(this);
         View overflowButton = findViewById(R.id.overflow);
@@ -118,8 +122,10 @@ public class MainActivity extends Activity {
         installBarGesture();
         installRestoreGesture();
         sideMute.setOnClickListener(v -> toggleMute());
+        sideReload.setOnClickListener(v -> retry());
         updateMuteUi();
         updateMuteVisibility();
+        updateReloadVisibility();
         applyKeepScreen();
 
         boolean debuggable = (getApplicationInfo().flags & ApplicationInfo.FLAG_DEBUGGABLE) != 0;
@@ -244,8 +250,10 @@ public class MainActivity extends Activity {
             applyKeepScreen();
             muted = AppConfig.isMuted(this);
             showMute = AppConfig.isShowMute(this);
+            showReload = AppConfig.isShowReload(this);
             updateMuteUi();
             updateMuteVisibility();
+            updateReloadVisibility();
             applyMute();
             web.onResume();
         }
@@ -464,6 +472,12 @@ public class MainActivity extends Activity {
     private void updateMuteVisibility() {
         if (sideMute != null) {
             sideMute.setVisibility(showMute ? View.VISIBLE : View.GONE);
+        }
+    }
+
+    private void updateReloadVisibility() {
+        if (sideReload != null) {
+            sideReload.setVisibility(showReload ? View.VISIBLE : View.GONE);
         }
     }
 

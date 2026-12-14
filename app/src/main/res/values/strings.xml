@@ -12,7 +12,6 @@
     <string name="label_pass">Senha</string>
     <string name="btn_test">Testar conexão</string>
     <string name="btn_save">Salvar e abrir</string>
-    <string name="btn_save_settings">Salvar</string>
     <string name="status_idle">Preencha os campos e teste a conexão antes de salvar.</string>
     <string name="label_animation">Velocidade da animação da barra</string>
     <string-array name="animation_speeds">
@@ -50,6 +49,8 @@
     <string name="overflow_menu">Menu</string>
     <string name="label_muted">Silenciar a página</string>
     <string name="label_show_mute">Mostrar botão de silenciar na barra</string>
+    <string name="label_show_reload">Mostrar botão de recarregar na barra</string>
+    <string name="version_info">Versão %1$s</string>
     <string name="action_mute">Silenciar a página</string>
     <string name="action_unmute">Ativar o som da página</string>
     <string name="error_offline">Sem conexão com o DSH. Verifique se o Tailscale está ligado.</string>

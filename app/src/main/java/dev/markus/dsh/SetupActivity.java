@@ -8,6 +8,7 @@ import android.widget.AdapterView;
 import android.widget.ArrayAdapter;
 import android.widget.CheckBox;
 import android.widget.Spinner;
+import android.widget.TextView;
 
 /**
  * Tela de configuração: tema, barra, animação, tela ligada, silêncio e atalhos.
@@ -21,6 +22,7 @@ public class SetupActivity extends Activity {
     private CheckBox checkKeepScreen;
     private CheckBox checkMuted;
     private CheckBox checkShowMute;
+    private CheckBox checkShowReload;
     private static final int[] ANIMATION_DURATIONS = {120, 200, 350};
 
     @Override
@@ -35,6 +37,7 @@ public class SetupActivity extends Activity {
         checkKeepScreen = findViewById(R.id.checkKeepScreen);
         checkMuted = findViewById(R.id.checkMuted);
         checkShowMute = findViewById(R.id.checkShowMute);
+        checkShowReload = findViewById(R.id.checkShowReload);
 
         setupThemeSpinner();
         setupPositionSpinner();
@@ -42,18 +45,29 @@ public class SetupActivity extends Activity {
         checkKeepScreen.setChecked(AppConfig.isKeepScreenOn(this));
         checkMuted.setChecked(AppConfig.isMuted(this));
         checkShowMute.setChecked(AppConfig.isShowMute(this));
+        checkShowReload.setChecked(AppConfig.isShowReload(this));
         checkKeepScreen.setOnCheckedChangeListener((buttonView, isChecked) ->
                 AppConfig.setKeepScreenOn(SetupActivity.this, isChecked));
         checkMuted.setOnCheckedChangeListener((buttonView, isChecked) ->
                 AppConfig.setMuted(SetupActivity.this, isChecked));
         checkShowMute.setOnCheckedChangeListener((buttonView, isChecked) ->
                 AppConfig.setShowMute(SetupActivity.this, isChecked));
+        checkShowReload.setOnCheckedChangeListener((buttonView, isChecked) ->
+                AppConfig.setShowReload(SetupActivity.this, isChecked));
+
+        TextView versionInfo = findViewById(R.id.versionInfo);
+        String version = "";
+        try {
+            version = getPackageManager().getPackageInfo(getPackageName(), 0).versionName;
+        } catch (Exception ignored) {
+            // sem versão: o texto fica só "Versão"
+        }
+        versionInfo.setText(getString(R.string.version_info, version));
 
         findViewById(R.id.btnCredentials).setOnClickListener(v -> startActivityForResult(
                 new Intent(SetupActivity.this, CredentialsActivity.class), REQ_CREDENTIALS));
         findViewById(R.id.btnRecovery).setOnClickListener(v -> finishWithAction("recovery"));
         findViewById(R.id.btnReload).setOnClickListener(v -> finishWithAction("reload"));
-        findViewById(R.id.btnSaveSettings).setOnClickListener(v -> save());
     }
 
     private void setupThemeSpinner() {
@@ -120,17 +134,6 @@ public class SetupActivity extends Activity {
             return AppConfig.ANIMATION_DEFAULT;
         }
         return ANIMATION_DURATIONS[position];
-    }
-
-    private void save() {
-        AppConfig.setThemeMode(this, themeSpinner.getSelectedItemPosition());
-        AppConfig.setBarPosition(this, positionSpinner.getSelectedItemPosition());
-        AppConfig.setAnimationDuration(this, durationFor(animationSpinner.getSelectedItemPosition()));
-        AppConfig.setKeepScreenOn(this, checkKeepScreen.isChecked());
-        AppConfig.setMuted(this, checkMuted.isChecked());
-        AppConfig.setShowMute(this, checkShowMute.isChecked());
-        setResult(RESULT_OK, new Intent());
-        finish();
     }
 
     private void finishWithAction(String action) {
