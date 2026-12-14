@@ -45,6 +45,9 @@ Roteiro para conferir uma versão nova no aparelho. Marque cada item.
 - [ ] A barra fica centrada, com o comprimento da largura da tela.
 - [ ] A seta esconde; a alça mostra.
 - [ ] A alça de abrir, com a barra oculta, tem fundo transparente.
+- [ ] Segurar o recarregar, o silenciar e a engrenagem por meio segundo e arrastar muda a ordem.
+- [ ] A ordem continua igual depois de fechar e abrir o app.
+- [ ] Os toques e os deslizes continuam funcionando depois do arrasto.
 - [ ] O botão de recarregar recarrega.
 - [ ] O botão de silenciar alterna o som e o ícone.
 - [ ] A engrenagem abre **Configurar**.

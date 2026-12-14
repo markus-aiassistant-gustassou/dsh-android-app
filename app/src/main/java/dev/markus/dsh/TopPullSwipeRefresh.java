@@ -12,7 +12,7 @@ import androidx.swiperefreshlayout.widget.SwipeRefreshLayout;
  */
 public class TopPullSwipeRefresh extends SwipeRefreshLayout {
 
-    private static final int TOP_LIMIT_DP = 160;
+    private static final int TOP_LIMIT_DP = 96;
     private final int topLimitPx;
     private boolean allowGesture;
 

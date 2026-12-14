@@ -36,7 +36,6 @@
     <string name="test_unauthorized">Usuário ou senha recusados.</string>
     <string name="test_http">O servidor respondeu %1$d.</string>
     <string name="test_unreachable">Sem resposta. Confira o Tailscale e o endereço.</string>
-    <string name="menu_reload">Recarregar</string>
     <string name="menu_keep_screen">Manter tela ligada</string>
     <string name="menu_theme">Tema</string>
     <string name="theme_system">Seguir o sistema</string>
@@ -49,7 +48,6 @@
     </string-array>
     <string name="restore_bar">Mostrar a barra</string>
     <string name="hide_bar">Ocultar a barra</string>
-    <string name="overflow_menu">Menu</string>
     <string name="label_muted">Silenciar a página</string>
     <string name="label_show_mute">Mostrar botão de silenciar na barra</string>
     <string name="label_show_reload">Mostrar botão de recarregar na barra</string>
@@ -57,6 +55,9 @@
     <string name="version_info">Versão %1$s</string>
     <string name="action_mute">Silenciar a página</string>
     <string name="action_unmute">Ativar o som da página</string>
+    <string name="drag_hint">Segure e arraste para mudar de posição.</string>
+    <string name="side_reload_desc">Recarregar. Segure e arraste para mudar de posição.</string>
+    <string name="side_gear_desc">Menu. Segure e arraste para mudar de posição.</string>
     <string name="error_offline">Sem conexão com o DSH. Verifique se o Tailscale está ligado.</string>
     <string name="error_auth">Usuário ou senha recusados. Confira a configuração.</string>
     <string name="error_server">O DSH não está respondendo. Use a página de recuperação.</string>

@@ -2,6 +2,8 @@ package dev.markus.dsh;
 
 import android.annotation.SuppressLint;
 import android.app.Activity;
+import android.content.ClipData;
+import android.content.ClipDescription;
 import android.content.Intent;
 import android.content.res.ColorStateList;
 import android.content.res.Configuration;
@@ -14,6 +16,8 @@ import android.os.Bundle;
 import android.util.Log;
 import android.util.TypedValue;
 import android.view.Gravity;
+import android.view.DragEvent;
+import android.view.HapticFeedbackConstants;
 import android.view.MotionEvent;
 import android.view.View;
 import android.view.ViewTreeObserver;
@@ -44,6 +48,7 @@ import androidx.swiperefreshlayout.widget.SwipeRefreshLayout;
 import java.io.ByteArrayOutputStream;
 import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
+import java.util.List;
 
 /**
  * Tela principal: mostra a interface do DSH dentro de um WebView e resolve o
@@ -67,6 +72,8 @@ public class MainActivity extends Activity {
     private ImageButton sideMute;
     private ImageButton sideReload;
     private View content;
+    private View dropLine;
+    private String draggedKey;
     private ImageButton restoreBar;
     private ValueCallback<Uri[]> fileCallback;
     private int authFailures;
@@ -132,6 +139,10 @@ public class MainActivity extends Activity {
         installRestoreGesture();
         sideMute.setOnClickListener(v -> toggleMute());
         sideReload.setOnClickListener(v -> retry());
+        sideMute.setOnLongClickListener(v -> startSideDrag(v, SideBarOrder.MUTE));
+        sideReload.setOnLongClickListener(v -> startSideDrag(v, SideBarOrder.RELOAD));
+        createDropLine();
+        sideBar.setOnDragListener(this::onSideDrag);
         swipe.setEnabled(pullRefresh);
         swipe.setOnRefreshListener(() -> web.reload());
         updateMuteUi();
@@ -438,19 +449,146 @@ public class MainActivity extends Activity {
     }
 
     private void layoutSideButtons(int barHeight) {
+        List<String> visible = visibleSideButtons();
+        int aboveCount = SideBarOrder.aboveCount(visible.size());
         int slot = dp(56);
         int arrowHalf = dp(24);
         int center = barHeight / 2;
-        int index = 0;
-        if (showMute) {
-            placeSideButton(sideMute, center - arrowHalf - slot / 2 - index * slot);
-            index++;
+        for (int i = 0; i < visible.size(); i++) {
+            View button = buttonFor(visible.get(i));
+            if (button == null) {
+                continue;
+            }
+            int centerY;
+            if (i < aboveCount) {
+                int slotIndex = aboveCount - 1 - i;
+                centerY = center - arrowHalf - slot / 2 - slotIndex * slot;
+            } else {
+                int slotIndex = i - aboveCount;
+                centerY = center + arrowHalf + slot / 2 + slotIndex * slot;
+            }
+            placeSideButton(button, centerY);
         }
-        if (showReload) {
-            placeSideButton(sideReload, center - arrowHalf - slot / 2 - index * slot);
-            index++;
+    }
+
+    private View buttonFor(String key) {
+        if (SideBarOrder.RELOAD.equals(key)) {
+            return sideReload;
         }
-        placeSideButton(sideOverflow, center + arrowHalf + slot / 2);
+        if (SideBarOrder.MUTE.equals(key)) {
+            return sideMute;
+        }
+        return sideOverflow;
+    }
+
+    private List<String> visibleSideButtons() {
+        return SideBarOrder.visible(
+                SideBarOrder.parse(AppConfig.sideOrder(this)), showMute, showReload);
+    }
+
+    private void createDropLine() {
+        dropLine = new View(this);
+        TypedValue accent = new TypedValue();
+        getTheme().resolveAttribute(android.R.attr.colorAccent, accent, true);
+        dropLine.setBackgroundColor(accent.data);
+        FrameLayout.LayoutParams lp = new FrameLayout.LayoutParams(dp(28), dp(2));
+        lp.gravity = Gravity.TOP | Gravity.CENTER_HORIZONTAL;
+        dropLine.setLayoutParams(lp);
+        dropLine.setVisibility(View.GONE);
+        ((FrameLayout) sideBar).addView(dropLine);
+    }
+
+    private boolean onSideDrag(View view, DragEvent event) {
+        switch (event.getAction()) {
+            case DragEvent.ACTION_DRAG_STARTED:
+                return event.getClipDescription() != null
+                        && event.getClipDescription().hasMimeType(
+                        ClipDescription.MIMETYPE_TEXT_PLAIN);
+            case DragEvent.ACTION_DRAG_LOCATION:
+                showDropLine(event.getY());
+                return true;
+            case DragEvent.ACTION_DROP:
+                applyDrop(event.getY());
+                return true;
+            case DragEvent.ACTION_DRAG_ENDED:
+                hideDropLine();
+                draggedKey = null;
+                return true;
+            default:
+                return false;
+        }
+    }
+
+    private boolean startSideDrag(View button, String key) {
+        if (barHidden) {
+            return false;
+        }
+        draggedKey = key;
+        button.performHapticFeedback(HapticFeedbackConstants.LONG_PRESS);
+        ClipData data = ClipData.newPlainText("sideButton", key);
+        View.DragShadowBuilder shadow = new View.DragShadowBuilder(button);
+        return button.startDragAndDrop(data, shadow, null, 0);
+    }
+
+    private void showDropLine(float y) {
+        if (dropLine == null) {
+            return;
+        }
+        List<String> visible = visibleSideButtons();
+        if (visible.isEmpty()) {
+            return;
+        }
+        int target = targetIndex(y);
+        int lineY;
+        if (target <= 0) {
+            lineY = visibleCenter(visible.get(0)) - dp(28);
+        } else if (target >= visible.size()) {
+            lineY = visibleCenter(visible.get(visible.size() - 1)) + dp(28);
+        } else {
+            lineY = (visibleCenter(visible.get(target - 1))
+                    + visibleCenter(visible.get(target))) / 2;
+        }
+        FrameLayout.LayoutParams lp = (FrameLayout.LayoutParams) dropLine.getLayoutParams();
+        lp.topMargin = lineY - dp(1);
+        dropLine.setLayoutParams(lp);
+        dropLine.setVisibility(View.VISIBLE);
+    }
+
+    private void hideDropLine() {
+        if (dropLine != null) {
+            dropLine.setVisibility(View.GONE);
+        }
+    }
+
+    private int targetIndex(float y) {
+        int count = 0;
+        for (String key : visibleSideButtons()) {
+            int center = visibleCenter(key);
+            if (center >= 0 && y > center) {
+                count++;
+            }
+        }
+        return count;
+    }
+
+    private int visibleCenter(String key) {
+        View button = buttonFor(key);
+        if (button == null || button.getVisibility() != View.VISIBLE) {
+            return -1;
+        }
+        FrameLayout.LayoutParams lp = (FrameLayout.LayoutParams) button.getLayoutParams();
+        return lp.topMargin + lp.height / 2;
+    }
+
+    private void applyDrop(float y) {
+        if (draggedKey == null) {
+            return;
+        }
+        int target = targetIndex(y);
+        String order = SideBarOrder.move(AppConfig.sideOrder(this), draggedKey, target,
+                showMute, showReload);
+        AppConfig.setSideOrder(this, order);
+        layoutSideButtons(sideBar.getHeight());
     }
 
     private void placeSideButton(View button, int centerY) {
@@ -533,7 +671,8 @@ public class MainActivity extends Activity {
         }
         sideMute.setImageResource(muted ? R.drawable.ic_volume_off : R.drawable.ic_volume_up);
         sideMute.setContentDescription(getString(muted
-                ? R.string.action_unmute : R.string.action_mute));
+                ? R.string.action_unmute : R.string.action_mute)
+                + ". " + getString(R.string.drag_hint));
     }
 
     private void updateMuteVisibility() {
@@ -563,6 +702,11 @@ public class MainActivity extends Activity {
         ThemeUtil.apply(this);
         boolean dark = ThemeUtil.isDark(this);
         configureSideBar();
+        if (dropLine != null) {
+            TypedValue accent = new TypedValue();
+            getTheme().resolveAttribute(android.R.attr.colorAccent, accent, true);
+            dropLine.setBackgroundColor(accent.data);
+        }
         ColorStateList tint = ColorStateList.valueOf(dark ? Color.WHITE : Color.BLACK);
         sideHide.setImageTintList(tint);
         sideMute.setImageTintList(tint);
@@ -744,6 +888,11 @@ public class MainActivity extends Activity {
 
     private void installOverflowGesture(View button) {
         final int threshold = gestureThreshold();
+        final boolean[] longPressed = {false};
+        final Runnable longPress = () -> {
+            longPressed[0] = true;
+            startSideDrag(button, SideBarOrder.GEAR);
+        };
         button.setOnClickListener(v -> openSettings());
         button.setOnTouchListener(new View.OnTouchListener() {
             private float downX;
@@ -755,11 +904,25 @@ public class MainActivity extends Activity {
                     case MotionEvent.ACTION_DOWN:
                         downX = event.getX();
                         downY = event.getY();
+                        longPressed[0] = false;
+                        view.postDelayed(longPress, 400);
                         return true;
-                    case MotionEvent.ACTION_UP:
-                    case MotionEvent.ACTION_CANCEL: {
+                    case MotionEvent.ACTION_MOVE: {
                         float dx = event.getX() - downX;
                         float dy = event.getY() - downY;
+                        if (Math.abs(dx) > threshold || Math.abs(dy) > threshold) {
+                            view.removeCallbacks(longPress);
+                        }
+                        return true;
+                    }
+                    case MotionEvent.ACTION_UP:
+                    case MotionEvent.ACTION_CANCEL: {
+                        view.removeCallbacks(longPress);
+                        float dx = event.getX() - downX;
+                        float dy = event.getY() - downY;
+                        if (longPressed[0]) {
+                            return true;
+                        }
                         if (isHideSwipe(dx, dy, threshold)) {
                             setBarHidden(true);
                         } else if (Math.abs(dx) < threshold && Math.abs(dy) < threshold) {

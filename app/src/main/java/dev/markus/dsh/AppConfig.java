@@ -26,6 +26,7 @@ final class AppConfig {
     private static final String KEY_SHOW_RELOAD = "showReload";
     private static final String KEY_PULL_REFRESH = "pullRefresh";
     private static final String KEY_BAR_SLOTS = "barSlots";
+    private static final String KEY_SIDE_ORDER = "sideOrder";
 
     static final int THEME_SYSTEM = 0;
     static final int THEME_LIGHT = 1;
@@ -140,6 +141,14 @@ final class AppConfig {
     static void setBarSlots(Context context, int slots) {
         int safe = slots == 2 || slots == 4 || slots == 6 || slots == 8 ? slots : 6;
         prefs(context).edit().putInt(KEY_BAR_SLOTS, safe).apply();
+    }
+
+    static String sideOrder(Context context) {
+        return prefs(context).getString(KEY_SIDE_ORDER, SideBarOrder.DEFAULT_ORDER);
+    }
+
+    static void setSideOrder(Context context, String order) {
+        prefs(context).edit().putString(KEY_SIDE_ORDER, order).apply();
     }
 
     static void save(Context context, String url, String user, String pass) {
