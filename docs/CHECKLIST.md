@@ -19,7 +19,7 @@ Roteiro para conferir uma versão nova no aparelho. Marque cada item.
 ## Configurar
 
 - [ ] A engrenagem abre **Configurar** direto, sem menu.
-- [ ] Tema: **Escuro** deixa a barra preta; **Sistema** volta a seguir o aparelho.
+- [ ] Tema: **Escuro** deixa a barra preta; **Sistema** volta a seguir o aparelho, sem recarregar a página.
 - [ ] Posição: **Esquerda** e **Direita** movem a barra.
 - [ ] Velocidade: **Rápida**, **Normal** e **Lenta** mudam a animação.
 - [ ] **Manter tela ligada** fica salvo.
@@ -27,9 +27,16 @@ Roteiro para conferir uma versão nova no aparelho. Marque cada item.
 - [ ] **Mostrar botão de silenciar** e **Mostrar botão de recarregar**: desmarcar esconde o botão; marcar devolve.
 - [ ] **Credenciais** abre a tela de endereço e senha.
 - [ ] **Recuperação** abre a página do proxy.
-- [ ] **Recarregar** volta e recarrega o DSH.
+- [ ] **Puxar o topo da tela para baixo recarrega o DSH** está marcada e o gesto funciona.
 - [ ] A versão aparece no fim da tela.
 - [ ] Não existe botão **Salvar**; voltar aplica as opções.
+
+## Atualizar puxando
+
+- [ ] Com a página no topo, puxar de cima para baixo mostra o indicador e recarrega o DSH.
+- [ ] Com a página rolada para baixo, puxar não recarrega; só rola.
+- [ ] Desmarcar a opção em Configurar desliga o gesto.
+- [ ] Marcar de novo religa.
 
 ## Barra lateral
 

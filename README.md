@@ -16,10 +16,14 @@ mostraria, com atalhos e avisos que faltam no navegador.
   Tailscale.
 - A engrenagem da barra abre **Configurar**, que reúne tema, posição e
   animação da barra, tela ligada, silêncio, visibilidade dos botões,
-  credenciais, recuperação e recarregar. No fim aparece a versão do app.
-  Não há botão de salvar: as opções são aplicadas ao voltar.
+  credenciais, recuperação e a opção de puxar para atualizar. No fim aparece
+  a versão do app. Não há botão de salvar: as opções são aplicadas ao voltar.
+- Puxar o topo da tela para baixo recarrega a página, como nos navegadores.
+  A opção **Puxar o topo da tela para baixo recarrega o DSH** liga ou desliga
+  o gesto em Configurar.
 - Segue o tema do sistema, com a barra branca no claro e preta no
-  escuro, e permite forçar claro ou escuro no **Tema** em Configurar.
+  escuro, e permite forçar claro ou escuro no **Tema** em Configurar, sem
+  recarregar a página.
 - A barra pode ficar na esquerda ou na direita, e o padrão é a direita. Ela
   vira um painel flutuante sobre o DSH, com o comprimento da largura da tela,
   centralizado e cantos internos arredondados. A lateral tem uma engrenagem
@@ -59,9 +63,9 @@ Na primeira abertura, a tela **Credenciais** pede:
 Toque em **Testar conexão** para conferir antes de salvar. O endereço pode ser
 trocado a qualquer momento pela tela **Credenciais**. A tela **Configurar**
 reúne tema, posição e animação da barra, tela ligada, silêncio, visibilidade
-do botão de silenciar, do botão de recarregar, credenciais, recuperação e
-recarregar. As opções são aplicadas ao voltar, e a versão do app aparece no fim
-da tela.
+do botão de silenciar, do botão de recarregar, credenciais, recuperação e a
+opção de puxar para atualizar. As opções são aplicadas ao voltar, a troca de
+tema não recarrega a página, e a versão do app aparece no fim da tela.
 
 ## Como compilar
 

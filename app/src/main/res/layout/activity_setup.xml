@@ -96,6 +96,13 @@
             android:text="@string/label_show_reload"
             android:textColor="?android:attr/textColorPrimary" />
 
+        <CheckBox
+            android:id="@+id/checkPullRefresh"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="@string/label_pull_refresh"
+            android:textColor="?android:attr/textColorPrimary" />
+
         <Button
             android:id="@+id/btnCredentials"
             android:layout_width="match_parent"
@@ -108,12 +115,6 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:text="@string/btn_recovery" />
-
-        <Button
-            android:id="@+id/btnReload"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:text="@string/menu_reload" />
 
         <TextView
             android:id="@+id/statusSettings"

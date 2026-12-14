@@ -24,6 +24,7 @@ final class AppConfig {
     private static final String KEY_SHOW_MUTE = "showMute";
     private static final String KEY_KEEP_SCREEN = "keepScreen";
     private static final String KEY_SHOW_RELOAD = "showReload";
+    private static final String KEY_PULL_REFRESH = "pullRefresh";
 
     static final int THEME_SYSTEM = 0;
     static final int THEME_LIGHT = 1;
@@ -120,6 +121,14 @@ final class AppConfig {
 
     static void setShowReload(Context context, boolean show) {
         prefs(context).edit().putBoolean(KEY_SHOW_RELOAD, show).apply();
+    }
+
+    static boolean isPullRefresh(Context context) {
+        return prefs(context).getBoolean(KEY_PULL_REFRESH, true);
+    }
+
+    static void setPullRefresh(Context context, boolean on) {
+        prefs(context).edit().putBoolean(KEY_PULL_REFRESH, on).apply();
     }
 
     static void save(Context context, String url, String user, String pass) {

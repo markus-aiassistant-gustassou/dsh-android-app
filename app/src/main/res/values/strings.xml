@@ -46,6 +46,7 @@
     <string name="label_muted">Silenciar a página</string>
     <string name="label_show_mute">Mostrar botão de silenciar na barra</string>
     <string name="label_show_reload">Mostrar botão de recarregar na barra</string>
+    <string name="label_pull_refresh">Puxar o topo da tela para baixo recarrega o DSH</string>
     <string name="version_info">Versão %1$s</string>
     <string name="action_mute">Silenciar a página</string>
     <string name="action_unmute">Ativar o som da página</string>

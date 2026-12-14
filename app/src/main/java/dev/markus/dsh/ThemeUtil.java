@@ -15,11 +15,14 @@ final class ThemeUtil {
     }
 
     static void apply(Activity activity) {
+        activity.setTheme(isDark(activity) ? R.style.AppTheme_Dark : R.style.AppTheme);
+    }
+
+    static boolean isDark(Activity activity) {
         int mode = AppConfig.themeMode(activity);
         boolean systemDark = (activity.getResources().getConfiguration().uiMode
                 & Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES;
-        boolean dark = mode == AppConfig.THEME_DARK
+        return mode == AppConfig.THEME_DARK
                 || (mode == AppConfig.THEME_SYSTEM && systemDark);
-        activity.setTheme(dark ? R.style.AppTheme_Dark : R.style.AppTheme);
     }
 }

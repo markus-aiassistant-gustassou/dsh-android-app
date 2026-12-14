@@ -3,6 +3,7 @@ package dev.markus.dsh;
 import android.annotation.SuppressLint;
 import android.app.Activity;
 import android.content.Intent;
+import android.content.res.ColorStateList;
 import android.content.res.Configuration;
 import android.content.pm.ApplicationInfo;
 import android.graphics.Bitmap;
@@ -37,6 +38,8 @@ import android.widget.ProgressBar;
 import android.widget.TextView;
 import android.widget.Toast;
 
+import androidx.swiperefreshlayout.widget.SwipeRefreshLayout;
+
 import java.io.ByteArrayOutputStream;
 import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
@@ -53,6 +56,7 @@ public class MainActivity extends Activity {
     private static final int REQ_SETUP = 1002;
     private static final int REQ_CREDENTIALS = 1003;
     private WebView web;
+    private SwipeRefreshLayout swipe;
     private ProgressBar progress;
     private View errorPanel;
     private TextView errorText;
@@ -72,6 +76,7 @@ public class MainActivity extends Activity {
     private boolean muted;
     private boolean showMute;
     private boolean showReload;
+    private boolean pullRefresh;
     private int position;
     private int appliedPosition;
     private int appliedTheme;
@@ -98,6 +103,7 @@ public class MainActivity extends Activity {
         errorPanel = findViewById(R.id.errorPanel);
         errorText = findViewById(R.id.errorText);
         web = findViewById(R.id.web);
+        swipe = findViewById(R.id.swipe);
         sideBar = findViewById(R.id.sideBar);
         sideHide = findViewById(R.id.sideHide);
         sideOverflow = findViewById(R.id.sideOverflow);
@@ -111,6 +117,7 @@ public class MainActivity extends Activity {
         muted = AppConfig.isMuted(this);
         showMute = AppConfig.isShowMute(this);
         showReload = AppConfig.isShowReload(this);
+        pullRefresh = AppConfig.isPullRefresh(this);
         appliedTheme = AppConfig.themeMode(this);
         keepScreenOn = AppConfig.isKeepScreenOn(this);
         buildLayout();
@@ -120,6 +127,8 @@ public class MainActivity extends Activity {
         installRestoreGesture();
         sideMute.setOnClickListener(v -> toggleMute());
         sideReload.setOnClickListener(v -> retry());
+        swipe.setEnabled(pullRefresh);
+        swipe.setOnRefreshListener(() -> web.reload());
         updateMuteUi();
         updateMuteVisibility();
         updateReloadVisibility();
@@ -240,16 +249,24 @@ public class MainActivity extends Activity {
     protected void onResume() {
         super.onResume();
         if (web != null) {
-            if (AppConfig.barPosition(this) != appliedPosition
-                    || AppConfig.themeMode(this) != appliedTheme) {
+            if (AppConfig.barPosition(this) != appliedPosition) {
                 recreate();
                 return;
+            }
+            int theme = AppConfig.themeMode(this);
+            if (theme != appliedTheme) {
+                appliedTheme = theme;
+                applyThemeInPlace();
             }
             keepScreenOn = AppConfig.isKeepScreenOn(this);
             applyKeepScreen();
             muted = AppConfig.isMuted(this);
             showMute = AppConfig.isShowMute(this);
             showReload = AppConfig.isShowReload(this);
+            pullRefresh = AppConfig.isPullRefresh(this);
+            if (swipe != null) {
+                swipe.setEnabled(pullRefresh);
+            }
             updateMuteUi();
             updateMuteVisibility();
             updateReloadVisibility();
@@ -261,6 +278,9 @@ public class MainActivity extends Activity {
     @Override
     public void onConfigurationChanged(Configuration newConfig) {
         super.onConfigurationChanged(newConfig);
+        if (web != null && AppConfig.themeMode(this) == AppConfig.THEME_SYSTEM) {
+            applyThemeInPlace();
+        }
         rebuildBarAfterLayout();
     }
 
@@ -312,9 +332,7 @@ public class MainActivity extends Activity {
         if (requestCode == REQ_SETUP) {
             if (resultCode == RESULT_OK && data != null) {
                 String action = data.getStringExtra("action");
-                if ("reload".equals(action)) {
-                    retry();
-                } else if ("recovery".equals(action)) {
+                if ("recovery".equals(action)) {
                     loadPath("/__dsh-recovery");
                 } else if ("credentials".equals(action)) {
                     baseUrl = AppConfig.url(this);
@@ -487,6 +505,70 @@ public class MainActivity extends Activity {
             getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
         } else {
             getWindow().clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+        }
+    }
+
+    private void applyThemeInPlace() {
+        if (web == null) {
+            return;
+        }
+        ThemeUtil.apply(this);
+        configureSideBar();
+        ColorStateList tint = themeColorStateList(android.R.attr.textColorPrimary);
+        sideHide.setImageTintList(tint);
+        sideMute.setImageTintList(tint);
+        sideReload.setImageTintList(tint);
+        sideOverflow.setImageTintList(tint);
+        errorPanel.setBackgroundColor(themeColor(android.R.attr.colorBackground));
+        errorText.setTextColor(tint);
+        setTextColor(R.id.btnRetry, tint);
+        setTextColor(R.id.btnTailscale, tint);
+        setTextColor(R.id.btnRecovery, tint);
+        setTextColor(R.id.btnCredentials, tint);
+        getWindow().setStatusBarColor(themeColor(android.R.attr.colorPrimary));
+        getWindow().setNavigationBarColor(themeColor(android.R.attr.navigationBarColor));
+        int flags = getWindow().getDecorView().getSystemUiVisibility();
+        if (themeFlag(android.R.attr.windowLightStatusBar)) {
+            flags |= View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR;
+        } else {
+            flags &= ~View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR;
+        }
+        if (themeFlag(android.R.attr.windowLightNavigationBar)) {
+            flags |= View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR;
+        } else {
+            flags &= ~View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR;
+        }
+        getWindow().getDecorView().setSystemUiVisibility(flags);
+    }
+
+    private int themeColor(int attr) {
+        TypedValue value = new TypedValue();
+        getTheme().resolveAttribute(attr, value, true);
+        if (value.resourceId != 0) {
+            return getResources().getColor(value.resourceId, getTheme());
+        }
+        return value.data;
+    }
+
+    private ColorStateList themeColorStateList(int attr) {
+        TypedValue value = new TypedValue();
+        getTheme().resolveAttribute(attr, value, true);
+        if (value.resourceId != 0) {
+            return getResources().getColorStateList(value.resourceId, getTheme());
+        }
+        return ColorStateList.valueOf(value.data);
+    }
+
+    private boolean themeFlag(int attr) {
+        TypedValue value = new TypedValue();
+        getTheme().resolveAttribute(attr, value, true);
+        return value.data != 0;
+    }
+
+    private void setTextColor(int id, ColorStateList color) {
+        View view = findViewById(id);
+        if (view instanceof TextView) {
+            ((TextView) view).setTextColor(color);
         }
     }
 
@@ -704,6 +786,9 @@ public class MainActivity extends Activity {
         @Override
         public void onPageFinished(WebView view, String url) {
             progress.setVisibility(View.GONE);
+            if (swipe != null) {
+                swipe.setRefreshing(false);
+            }
             applyMute();
         }
 
@@ -744,6 +829,9 @@ public class MainActivity extends Activity {
 
         @Override
         public void onReceivedError(WebView view, WebResourceRequest request, WebResourceError error) {
+            if (swipe != null) {
+                swipe.setRefreshing(false);
+            }
             if (request.isForMainFrame()) {
                 showError(getString(R.string.error_offline), true);
             }
@@ -751,6 +839,9 @@ public class MainActivity extends Activity {
 
         @Override
         public void onReceivedHttpError(WebView view, WebResourceRequest request, WebResourceResponse response) {
+            if (swipe != null) {
+                swipe.setRefreshing(false);
+            }
             if (request.isForMainFrame() && response.getStatusCode() >= 500) {
                 showError(getString(R.string.error_server), false);
             }

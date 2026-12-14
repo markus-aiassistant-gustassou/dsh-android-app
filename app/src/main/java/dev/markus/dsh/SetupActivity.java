@@ -23,6 +23,7 @@ public class SetupActivity extends Activity {
     private CheckBox checkMuted;
     private CheckBox checkShowMute;
     private CheckBox checkShowReload;
+    private CheckBox checkPullRefresh;
     private static final int[] ANIMATION_DURATIONS = {120, 200, 350};
 
     @Override
@@ -38,6 +39,7 @@ public class SetupActivity extends Activity {
         checkMuted = findViewById(R.id.checkMuted);
         checkShowMute = findViewById(R.id.checkShowMute);
         checkShowReload = findViewById(R.id.checkShowReload);
+        checkPullRefresh = findViewById(R.id.checkPullRefresh);
 
         setupThemeSpinner();
         setupPositionSpinner();
@@ -46,6 +48,7 @@ public class SetupActivity extends Activity {
         checkMuted.setChecked(AppConfig.isMuted(this));
         checkShowMute.setChecked(AppConfig.isShowMute(this));
         checkShowReload.setChecked(AppConfig.isShowReload(this));
+        checkPullRefresh.setChecked(AppConfig.isPullRefresh(this));
         checkKeepScreen.setOnCheckedChangeListener((buttonView, isChecked) ->
                 AppConfig.setKeepScreenOn(SetupActivity.this, isChecked));
         checkMuted.setOnCheckedChangeListener((buttonView, isChecked) ->
@@ -54,6 +57,8 @@ public class SetupActivity extends Activity {
                 AppConfig.setShowMute(SetupActivity.this, isChecked));
         checkShowReload.setOnCheckedChangeListener((buttonView, isChecked) ->
                 AppConfig.setShowReload(SetupActivity.this, isChecked));
+        checkPullRefresh.setOnCheckedChangeListener((buttonView, isChecked) ->
+                AppConfig.setPullRefresh(SetupActivity.this, isChecked));
 
         TextView versionInfo = findViewById(R.id.versionInfo);
         String version = "";
@@ -67,7 +72,6 @@ public class SetupActivity extends Activity {
         findViewById(R.id.btnCredentials).setOnClickListener(v -> startActivityForResult(
                 new Intent(SetupActivity.this, CredentialsActivity.class), REQ_CREDENTIALS));
         findViewById(R.id.btnRecovery).setOnClickListener(v -> finishWithAction("recovery"));
-        findViewById(R.id.btnReload).setOnClickListener(v -> finishWithAction("reload"));
     }
 
     private void setupThemeSpinner() {
