@@ -13,6 +13,8 @@ import android.view.MotionEvent;
 import android.view.SubMenu;
 import android.view.View;
 import android.view.WindowManager;
+import android.view.animation.AccelerateInterpolator;
+import android.view.animation.DecelerateInterpolator;
 import android.webkit.ConsoleMessage;
 import android.webkit.CookieManager;
 import android.webkit.DownloadListener;
@@ -46,6 +48,7 @@ public class MainActivity extends Activity {
     private View errorPanel;
     private TextView errorText;
     private View topBar;
+    private View content;
     private View restoreBar;
     private ValueCallback<Uri[]> fileCallback;
     private int authFailures;
@@ -77,8 +80,10 @@ public class MainActivity extends Activity {
         errorText = findViewById(R.id.errorText);
         web = findViewById(R.id.web);
         topBar = findViewById(R.id.topBar);
+        content = findViewById(R.id.content);
         restoreBar = findViewById(R.id.restoreBar);
         findViewById(R.id.overflow).setOnClickListener(this::showMenu);
+        findViewById(R.id.hideBar).setOnClickListener(v -> setBarHidden(true));
         installTopBarGesture();
         installRestoreGesture();
 
@@ -335,17 +340,96 @@ public class MainActivity extends Activity {
     }
 
     private void setBarHidden(boolean hidden) {
+        if (barHidden == hidden) {
+            return;
+        }
         barHidden = hidden;
         AppConfig.setBarHidden(this, hidden);
-        applyBarVisibility();
+        animateBar(hidden);
     }
 
     private void applyBarVisibility() {
         if (topBar != null) {
             topBar.setVisibility(barHidden ? View.GONE : View.VISIBLE);
+            topBar.setTranslationY(0f);
+            topBar.setAlpha(1f);
+        }
+        if (content != null) {
+            content.setTranslationY(0f);
         }
         if (restoreBar != null) {
             restoreBar.setVisibility(barHidden ? View.VISIBLE : View.GONE);
+            restoreBar.setAlpha(1f);
+        }
+    }
+
+    private void animateBar(final boolean hidden) {
+        final float height = getResources().getDisplayMetrics().density * 56f;
+        final int duration = AppConfig.animationDuration(this);
+        final int handleDuration = Math.max(80, duration / 2);
+        topBar.animate().cancel();
+        content.animate().cancel();
+
+        if (hidden) {
+            topBar.animate()
+                    .translationY(-height)
+                    .alpha(0f)
+                    .setDuration(duration)
+                    .setInterpolator(new AccelerateInterpolator())
+                    .withEndAction(new Runnable() {
+                        @Override
+                        public void run() {
+                            if (!barHidden) {
+                                return;
+                            }
+                            content.animate().cancel();
+                            topBar.setVisibility(View.GONE);
+                            topBar.setTranslationY(0f);
+                            topBar.setAlpha(1f);
+                            content.setTranslationY(0f);
+                            restoreBar.setVisibility(View.VISIBLE);
+                            restoreBar.setAlpha(0f);
+                            restoreBar.animate().alpha(1f).setDuration(handleDuration).start();
+                        }
+                    })
+                    .start();
+            content.animate()
+                    .translationY(-height)
+                    .setDuration(duration)
+                    .setInterpolator(new AccelerateInterpolator())
+                    .start();
+        } else {
+            topBar.setVisibility(View.VISIBLE);
+            topBar.setTranslationY(-height);
+            topBar.setAlpha(0f);
+            content.setTranslationY(-height);
+            if (restoreBar.getVisibility() == View.VISIBLE) {
+                restoreBar.animate()
+                        .alpha(0f)
+                        .setDuration(handleDuration)
+                        .withEndAction(new Runnable() {
+                            @Override
+                            public void run() {
+                                if (barHidden) {
+                                    return;
+                                }
+                                restoreBar.setVisibility(View.GONE);
+                                restoreBar.setAlpha(1f);
+                            }
+                        })
+                        .start();
+            }
+            topBar.animate()
+                    .translationY(0f)
+                    .alpha(1f)
+                    .setDuration(duration)
+                    .setInterpolator(new DecelerateInterpolator())
+                    .start();
+            content.animate()
+                    .translationY(0f)
+                    .setDuration(duration)
+                    .setInterpolator(new DecelerateInterpolator())
+                    .start();
         }
     }
 

@@ -75,6 +75,20 @@
             android:inputType="textPassword"
             android:singleLine="true" />
 
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="20dp"
+            android:text="@string/label_animation"
+            android:textColor="?android:attr/textColorPrimary"
+            android:textSize="14sp" />
+
+        <Spinner
+            android:id="@+id/spinAnimation"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:minHeight="48dp" />
+
         <Button
             android:id="@+id/btnTest"
             android:layout_width="match_parent"

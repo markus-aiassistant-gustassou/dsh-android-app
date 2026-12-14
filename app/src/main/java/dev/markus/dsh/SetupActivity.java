@@ -6,9 +6,13 @@ import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
 import android.util.Base64;
+import android.view.View;
 import android.webkit.CookieManager;
+import android.widget.AdapterView;
+import android.widget.ArrayAdapter;
 import android.widget.Button;
 import android.widget.EditText;
+import android.widget.Spinner;
 import android.widget.TextView;
 
 import org.json.JSONObject;
@@ -33,7 +37,9 @@ public class SetupActivity extends Activity {
     private EditText passField;
     private TextView status;
     private Button testButton;
+    private Spinner animationSpinner;
     private final Handler main = new Handler(Looper.getMainLooper());
+    private static final int[] ANIMATION_DURATIONS = {120, 200, 350};
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -46,13 +52,45 @@ public class SetupActivity extends Activity {
         passField = findViewById(R.id.fieldPass);
         status = findViewById(R.id.status);
         testButton = findViewById(R.id.btnTest);
+        animationSpinner = findViewById(R.id.spinAnimation);
 
         urlField.setText(AppConfig.url(this));
         userField.setText(AppConfig.user(this));
         passField.setText(AppConfig.pass(this));
 
+        setupAnimationSpinner();
         testButton.setOnClickListener(v -> test());
         findViewById(R.id.btnSave).setOnClickListener(v -> save());
+    }
+
+    private void setupAnimationSpinner() {
+        ArrayAdapter<CharSequence> adapter = ArrayAdapter.createFromResource(
+                this, R.array.animation_speeds, android.R.layout.simple_spinner_item);
+        adapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
+        animationSpinner.setAdapter(adapter);
+        int current = AppConfig.animationDuration(this);
+        int position = current <= 150 ? 0 : current >= 300 ? 2 : 1;
+        animationSpinner.setSelection(position);
+        // O listener entra depois da primeira montagem para o disparo inicial
+        // do Spinner não sobrescrever a velocidade salva.
+        animationSpinner.post(() -> animationSpinner.setOnItemSelectedListener(
+                new AdapterView.OnItemSelectedListener() {
+                    @Override
+                    public void onItemSelected(AdapterView<?> parent, View view, int selected, long id) {
+                        AppConfig.setAnimationDuration(SetupActivity.this, durationFor(selected));
+                    }
+
+                    @Override
+                    public void onNothingSelected(AdapterView<?> parent) {
+                    }
+                }));
+    }
+
+    private static int durationFor(int position) {
+        if (position < 0 || position >= ANIMATION_DURATIONS.length) {
+            return AppConfig.ANIMATION_DEFAULT;
+        }
+        return ANIMATION_DURATIONS[position];
     }
 
     private void test() {
@@ -111,6 +149,7 @@ public class SetupActivity extends Activity {
         }
         String previous = AppConfig.url(this);
         AppConfig.save(this, url, userField.getText().toString().trim(), passField.getText().toString());
+        AppConfig.setAnimationDuration(this, durationFor(animationSpinner.getSelectedItemPosition()));
         if (!url.equals(previous)) {
             // Troca de servidor: descarta cookies da sessão antiga.
             CookieManager.getInstance().removeAllCookies(null);

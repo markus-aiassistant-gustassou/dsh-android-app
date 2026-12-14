@@ -19,10 +19,12 @@ final class AppConfig {
     private static final String KEY_PASS = "pass";
     private static final String KEY_THEME = "theme";
     private static final String KEY_BAR_HIDDEN = "barHidden";
+    private static final String KEY_ANIMATION = "animDuration";
 
     static final int THEME_SYSTEM = 0;
     static final int THEME_LIGHT = 1;
     static final int THEME_DARK = 2;
+    static final int ANIMATION_DEFAULT = 200;
 
     private AppConfig() {
     }
@@ -61,6 +63,14 @@ final class AppConfig {
 
     static void setBarHidden(Context context, boolean hidden) {
         prefs(context).edit().putBoolean(KEY_BAR_HIDDEN, hidden).apply();
+    }
+
+    static int animationDuration(Context context) {
+        return prefs(context).getInt(KEY_ANIMATION, ANIMATION_DEFAULT);
+    }
+
+    static void setAnimationDuration(Context context, int durationMs) {
+        prefs(context).edit().putInt(KEY_ANIMATION, durationMs).apply();
     }
 
     static void save(Context context, String url, String user, String pass) {

@@ -4,36 +4,46 @@
     android:layout_height="match_parent"
     android:orientation="vertical">
 
-    <LinearLayout
+    <FrameLayout
         android:id="@+id/topBar"
         android:layout_width="match_parent"
         android:layout_height="56dp"
         android:background="?android:attr/colorPrimary"
-        android:elevation="4dp"
-        android:gravity="center_vertical"
-        android:orientation="horizontal"
-        android:paddingStart="16dp"
-        android:paddingEnd="4dp">
+        android:elevation="4dp">
 
         <TextView
-            android:layout_width="0dp"
+            android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_weight="1"
+            android:layout_gravity="start|center_vertical"
+            android:layout_marginStart="16dp"
             android:text="@string/app_name"
             android:textColor="?android:attr/textColorPrimary"
             android:textSize="20sp" />
 
         <ImageButton
+            android:id="@+id/hideBar"
+            android:layout_width="44dp"
+            android:layout_height="44dp"
+            android:layout_gravity="center"
+            android:background="?android:attr/selectableItemBackgroundBorderless"
+            android:contentDescription="@string/hide_bar"
+            android:src="@drawable/ic_chevron_up"
+            android:tint="?android:attr/textColorPrimary" />
+
+        <ImageButton
             android:id="@+id/overflow"
             android:layout_width="48dp"
             android:layout_height="48dp"
+            android:layout_gravity="end|center_vertical"
+            android:layout_marginEnd="4dp"
             android:background="?android:attr/selectableItemBackgroundBorderless"
             android:contentDescription="@string/overflow_menu"
             android:src="@drawable/ic_more_vert"
             android:tint="?android:attr/textColorPrimary" />
-    </LinearLayout>
+    </FrameLayout>
 
     <FrameLayout
+        android:id="@+id/content"
         android:layout_width="match_parent"
         android:layout_height="0dp"
         android:layout_weight="1">
