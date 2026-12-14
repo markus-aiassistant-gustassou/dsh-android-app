@@ -18,18 +18,18 @@ mostraria, com atalhos e avisos que faltam no navegador.
   animação da barra, tela ligada, silêncio, visibilidade dos botões,
   credenciais, recuperação e recarregar. No fim aparece a versão do app.
   Não há botão de salvar: as opções valem na hora.
-- Segue o tema do sistema, com a barra superior branca no claro e preta no
+- Segue o tema do sistema, com a barra branca no claro e preta no
   escuro, e permite forçar claro ou escuro no **Tema** em Configurar.
-- A barra pode ficar no topo ou nas laterais, e o padrão é a direita. Nas
-  laterais, ela vira um painel flutuante sobre o DSH, com o comprimento da
-  largura da tela, centralizado e cantos internos arredondados. A lateral tem
-  uma engrenagem que abre Configurar, um botão de silenciar e um botão de
-  recarregar acima dela.
+- A barra pode ficar na esquerda ou na direita, e o padrão é a direita. Ela
+  vira um painel flutuante sobre o DSH, com o comprimento da largura da tela,
+  centralizado e cantos internos arredondados. A lateral tem uma engrenagem
+  que abre Configurar, um botão de silenciar e um botão de recarregar acima
+  dela.
 - A página começa silenciada. O botão de silenciar alterna o som e pode ser
   escondido nas configurações; o controle de silenciar fica sempre na tela
   **Configurar**.
-- Arraste a barra para cima no topo ou para o lado nas laterais, ou toque na
-  seta, para escondê-la com animação. Deslize a alça para dentro, ou toque
+- Arraste a barra para o lado, ou toque na seta, para escondê-la com animação.
+  Deslize a alça para dentro, ou toque
   nela, para mostrar de novo. O botão voltar também restaura a barra.
 - Permite escolher a velocidade da animação da barra na tela **Configurar**:
   Rápida, Normal ou Lenta.

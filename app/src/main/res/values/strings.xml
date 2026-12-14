@@ -21,7 +21,6 @@
     </string-array>
     <string name="label_bar_position">Posição da barra</string>
     <string-array name="bar_positions">
-        <item>Topo</item>
         <item>Esquerda</item>
         <item>Direita</item>
     </string-array>

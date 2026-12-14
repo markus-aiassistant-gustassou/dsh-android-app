@@ -94,12 +94,14 @@ public class SetupActivity extends Activity {
                 this, R.array.bar_positions, android.R.layout.simple_spinner_item);
         adapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
         positionSpinner.setAdapter(adapter);
-        positionSpinner.setSelection(AppConfig.barPosition(this));
+        positionSpinner.setSelection(
+                AppConfig.barPosition(this) == AppConfig.POSITION_LEFT ? 0 : 1);
         positionSpinner.post(() -> positionSpinner.setOnItemSelectedListener(
                 new AdapterView.OnItemSelectedListener() {
                     @Override
                     public void onItemSelected(AdapterView<?> parent, View view, int selected, long id) {
-                        AppConfig.setBarPosition(SetupActivity.this, selected);
+                        AppConfig.setBarPosition(SetupActivity.this, selected == 0
+                                ? AppConfig.POSITION_LEFT : AppConfig.POSITION_RIGHT);
                     }
 
                     @Override

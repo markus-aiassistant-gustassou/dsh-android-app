@@ -82,7 +82,9 @@ final class AppConfig {
     }
 
     static int barPosition(Context context) {
-        return prefs(context).getInt(KEY_BAR_POSITION, POSITION_RIGHT);
+        int saved = prefs(context).getInt(KEY_BAR_POSITION, POSITION_RIGHT);
+        // A barra no topo foi removida; valores antigos caem na direita.
+        return saved == POSITION_LEFT ? POSITION_LEFT : POSITION_RIGHT;
     }
 
     static void setBarPosition(Context context, int position) {
