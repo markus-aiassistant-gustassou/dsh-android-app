@@ -150,6 +150,17 @@
                 android:tint="?android:attr/textColorPrimary" />
 
             <ImageButton
+                android:id="@+id/sideFullscreen"
+                android:layout_width="44dp"
+                android:layout_height="44dp"
+                android:layout_gravity="bottom|center_horizontal"
+                android:layout_marginBottom="120dp"
+                android:background="?android:attr/selectableItemBackgroundBorderless"
+                android:contentDescription="@string/menu_fullscreen"
+                android:src="@drawable/ic_fullscreen"
+                android:tint="?android:attr/textColorPrimary" />
+
+            <ImageButton
                 android:id="@+id/sideOverflow"
                 android:layout_width="48dp"
                 android:layout_height="48dp"

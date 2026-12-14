@@ -42,6 +42,7 @@ public class SetupActivity extends Activity {
     private Spinner positionSpinner;
     private CheckBox checkMuted;
     private CheckBox checkShowMute;
+    private CheckBox checkShowFullscreen;
     private final Handler main = new Handler(Looper.getMainLooper());
     private static final int[] ANIMATION_DURATIONS = {120, 200, 350};
 
@@ -60,6 +61,7 @@ public class SetupActivity extends Activity {
         positionSpinner = findViewById(R.id.spinPosition);
         checkMuted = findViewById(R.id.checkMuted);
         checkShowMute = findViewById(R.id.checkShowMute);
+        checkShowFullscreen = findViewById(R.id.checkShowFullscreen);
 
         urlField.setText(AppConfig.url(this));
         userField.setText(AppConfig.user(this));
@@ -69,10 +71,13 @@ public class SetupActivity extends Activity {
         setupPositionSpinner();
         checkMuted.setChecked(AppConfig.isMuted(this));
         checkShowMute.setChecked(AppConfig.isShowMute(this));
+        checkShowFullscreen.setChecked(AppConfig.isShowFullscreen(this));
         checkMuted.setOnCheckedChangeListener((buttonView, isChecked) ->
                 AppConfig.setMuted(SetupActivity.this, isChecked));
         checkShowMute.setOnCheckedChangeListener((buttonView, isChecked) ->
                 AppConfig.setShowMute(SetupActivity.this, isChecked));
+        checkShowFullscreen.setOnCheckedChangeListener((buttonView, isChecked) ->
+                AppConfig.setShowFullscreen(SetupActivity.this, isChecked));
         testButton.setOnClickListener(v -> test());
         findViewById(R.id.btnSave).setOnClickListener(v -> save());
     }
@@ -188,6 +193,7 @@ public class SetupActivity extends Activity {
         AppConfig.setBarPosition(this, positionSpinner.getSelectedItemPosition());
         AppConfig.setMuted(this, checkMuted.isChecked());
         AppConfig.setShowMute(this, checkShowMute.isChecked());
+        AppConfig.setShowFullscreen(this, checkShowFullscreen.isChecked());
         if (!url.equals(previous)) {
             // Troca de servidor: descarta cookies da sessão antiga.
             CookieManager.getInstance().removeAllCookies(null);

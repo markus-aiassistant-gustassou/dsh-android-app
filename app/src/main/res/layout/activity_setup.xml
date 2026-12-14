@@ -118,6 +118,13 @@
             android:text="@string/label_show_mute"
             android:textColor="?android:attr/textColorPrimary" />
 
+        <CheckBox
+            android:id="@+id/checkShowFullscreen"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="@string/label_show_fullscreen"
+            android:textColor="?android:attr/textColorPrimary" />
+
         <Button
             android:id="@+id/btnTest"
             android:layout_width="match_parent"

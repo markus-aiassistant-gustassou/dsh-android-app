@@ -41,6 +41,7 @@
     <string name="overflow_menu">Menu</string>
     <string name="label_muted">Silenciar a página</string>
     <string name="label_show_mute">Mostrar botão de silenciar na barra</string>
+    <string name="label_show_fullscreen">Mostrar botão de tela cheia na barra</string>
     <string name="action_mute">Silenciar a página</string>
     <string name="action_unmute">Ativar o som da página</string>
     <string name="error_offline">Sem conexão com o DSH. Verifique se o Tailscale está ligado.</string>

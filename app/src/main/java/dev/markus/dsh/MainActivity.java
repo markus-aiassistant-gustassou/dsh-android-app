@@ -61,6 +61,7 @@ public class MainActivity extends Activity {
     private ImageButton sideHide;
     private ImageButton sideOverflow;
     private ImageButton sideMute;
+    private ImageButton sideFullscreen;
     private View content;
     private ImageButton restoreBar;
     private ValueCallback<Uri[]> fileCallback;
@@ -71,6 +72,7 @@ public class MainActivity extends Activity {
     private boolean barHidden;
     private boolean muted;
     private boolean showMute;
+    private boolean showFullscreen;
     private int position;
     private int appliedPosition;
     private String baseUrl;
@@ -101,6 +103,7 @@ public class MainActivity extends Activity {
         sideHide = findViewById(R.id.sideHide);
         sideOverflow = findViewById(R.id.sideOverflow);
         sideMute = findViewById(R.id.sideMute);
+        sideFullscreen = findViewById(R.id.sideFullscreen);
         content = findViewById(R.id.content);
         restoreBar = findViewById(R.id.restoreBar);
         position = AppConfig.barPosition(this);
@@ -108,6 +111,7 @@ public class MainActivity extends Activity {
         barHidden = AppConfig.isBarHidden(this);
         muted = AppConfig.isMuted(this);
         showMute = AppConfig.isShowMute(this);
+        showFullscreen = AppConfig.isShowFullscreen(this);
         View overflowButton = findViewById(R.id.overflow);
         View hideButton = findViewById(R.id.hideBar);
         buildLayout();
@@ -118,8 +122,10 @@ public class MainActivity extends Activity {
         installBarGesture();
         installRestoreGesture();
         sideMute.setOnClickListener(v -> toggleMute());
+        sideFullscreen.setOnClickListener(v -> setBarHidden(true));
         updateMuteUi();
         updateMuteVisibility();
+        updateFullscreenVisibility();
 
         boolean debuggable = (getApplicationInfo().flags & ApplicationInfo.FLAG_DEBUGGABLE) != 0;
         if (debuggable) {
@@ -239,8 +245,10 @@ public class MainActivity extends Activity {
         }
         muted = AppConfig.isMuted(this);
         showMute = AppConfig.isShowMute(this);
+        showFullscreen = AppConfig.isShowFullscreen(this);
         updateMuteUi();
         updateMuteVisibility();
+        updateFullscreenVisibility();
         applyMute();
         if (web != null) {
             web.onResume();
@@ -517,6 +525,12 @@ public class MainActivity extends Activity {
     private void updateMuteVisibility() {
         if (sideMute != null) {
             sideMute.setVisibility(showMute ? View.VISIBLE : View.GONE);
+        }
+    }
+
+    private void updateFullscreenVisibility() {
+        if (sideFullscreen != null) {
+            sideFullscreen.setVisibility(showFullscreen ? View.VISIBLE : View.GONE);
         }
     }
 
