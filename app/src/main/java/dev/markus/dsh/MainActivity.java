@@ -10,10 +10,7 @@ import android.os.Bundle;
 import android.util.Log;
 import android.util.TypedValue;
 import android.view.Gravity;
-import android.view.Menu;
-import android.view.MenuItem;
 import android.view.MotionEvent;
-import android.view.SubMenu;
 import android.view.View;
 import android.view.WindowManager;
 import android.view.animation.AccelerateInterpolator;
@@ -34,7 +31,6 @@ import android.webkit.WebViewClient;
 import android.widget.FrameLayout;
 import android.widget.ImageButton;
 import android.widget.ProgressBar;
-import android.widget.PopupMenu;
 import android.widget.TextView;
 import android.widget.Toast;
 
@@ -62,7 +58,6 @@ public class MainActivity extends Activity {
     private ImageButton sideHide;
     private ImageButton sideOverflow;
     private ImageButton sideMute;
-    private ImageButton sideFullscreen;
     private View content;
     private ImageButton restoreBar;
     private ValueCallback<Uri[]> fileCallback;
@@ -73,9 +68,9 @@ public class MainActivity extends Activity {
     private boolean barHidden;
     private boolean muted;
     private boolean showMute;
-    private boolean showFullscreen;
     private int position;
     private int appliedPosition;
+    private int appliedTheme;
     private String baseUrl;
     private Uri baseUri;
 
@@ -104,7 +99,6 @@ public class MainActivity extends Activity {
         sideHide = findViewById(R.id.sideHide);
         sideOverflow = findViewById(R.id.sideOverflow);
         sideMute = findViewById(R.id.sideMute);
-        sideFullscreen = findViewById(R.id.sideFullscreen);
         content = findViewById(R.id.content);
         restoreBar = findViewById(R.id.restoreBar);
         position = AppConfig.barPosition(this);
@@ -112,7 +106,8 @@ public class MainActivity extends Activity {
         barHidden = AppConfig.isBarHidden(this);
         muted = AppConfig.isMuted(this);
         showMute = AppConfig.isShowMute(this);
-        showFullscreen = AppConfig.isShowFullscreen(this);
+        appliedTheme = AppConfig.themeMode(this);
+        keepScreenOn = AppConfig.isKeepScreenOn(this);
         View overflowButton = findViewById(R.id.overflow);
         View hideButton = findViewById(R.id.hideBar);
         buildLayout();
@@ -123,10 +118,9 @@ public class MainActivity extends Activity {
         installBarGesture();
         installRestoreGesture();
         sideMute.setOnClickListener(v -> toggleMute());
-        sideFullscreen.setOnClickListener(v -> setBarHidden(true));
         updateMuteUi();
         updateMuteVisibility();
-        updateFullscreenVisibility();
+        applyKeepScreen();
 
         boolean debuggable = (getApplicationInfo().flags & ApplicationInfo.FLAG_DEBUGGABLE) != 0;
         if (debuggable) {
@@ -240,18 +234,19 @@ public class MainActivity extends Activity {
     @Override
     protected void onResume() {
         super.onResume();
-        if (web != null && AppConfig.barPosition(this) != appliedPosition) {
-            recreate();
-            return;
-        }
-        muted = AppConfig.isMuted(this);
-        showMute = AppConfig.isShowMute(this);
-        showFullscreen = AppConfig.isShowFullscreen(this);
-        updateMuteUi();
-        updateMuteVisibility();
-        updateFullscreenVisibility();
-        applyMute();
         if (web != null) {
+            if (AppConfig.barPosition(this) != appliedPosition
+                    || AppConfig.themeMode(this) != appliedTheme) {
+                recreate();
+                return;
+            }
+            keepScreenOn = AppConfig.isKeepScreenOn(this);
+            applyKeepScreen();
+            muted = AppConfig.isMuted(this);
+            showMute = AppConfig.isShowMute(this);
+            updateMuteUi();
+            updateMuteVisibility();
+            applyMute();
             web.onResume();
         }
     }
@@ -284,7 +279,18 @@ public class MainActivity extends Activity {
             return;
         }
         if (requestCode == REQ_SETUP) {
-            // Ajustes de exibição: o onResume aplica a posição e os botões.
+            if (resultCode == RESULT_OK && data != null) {
+                String action = data.getStringExtra("action");
+                if ("reload".equals(action)) {
+                    retry();
+                } else if ("recovery".equals(action)) {
+                    loadPath("/__dsh-recovery");
+                } else if ("credentials".equals(action)) {
+                    baseUrl = AppConfig.url(this);
+                    baseUri = Uri.parse(baseUrl);
+                    loadPath("");
+                }
+            }
             return;
         }
         if (requestCode == REQ_CREDENTIALS) {
@@ -318,84 +324,8 @@ public class MainActivity extends Activity {
         super.onBackPressed();
     }
 
-    private void showMenu(View anchor) {
-        PopupMenu popup = new PopupMenu(this, anchor);
-        popup.getMenuInflater().inflate(R.menu.main_menu, popup.getMenu());
-        Menu menu = popup.getMenu();
-        MenuItem keep = menu.findItem(R.id.menu_keep_screen);
-        if (keep != null) {
-            keep.setChecked(keepScreenOn);
-        }
-        MenuItem full = menu.findItem(R.id.menu_fullscreen);
-        if (full != null) {
-            full.setChecked(barHidden);
-        }
-        int mode = AppConfig.themeMode(this);
-        MenuItem themeItem = menu.findItem(R.id.menu_theme);
-        SubMenu theme = themeItem == null ? null : themeItem.getSubMenu();
-        if (theme != null) {
-            int checkedId = mode == AppConfig.THEME_LIGHT
-                    ? R.id.menu_theme_light
-                    : mode == AppConfig.THEME_DARK ? R.id.menu_theme_dark : R.id.menu_theme_system;
-            MenuItem checked = theme.findItem(checkedId);
-            if (checked != null) {
-                checked.setChecked(true);
-            }
-        }
-        popup.setOnMenuItemClickListener(this::onMenuAction);
-        popup.show();
-    }
-
-    private boolean onMenuAction(MenuItem item) {
-        int id = item.getItemId();
-        if (id == R.id.menu_reload) {
-            retry();
-            return true;
-        }
-        if (id == R.id.menu_credentials) {
-            startActivityForResult(new Intent(this, CredentialsActivity.class), REQ_CREDENTIALS);
-            return true;
-        }
-        if (id == R.id.menu_setup) {
-            startActivityForResult(new Intent(this, SetupActivity.class), REQ_SETUP);
-            return true;
-        }
-        if (id == R.id.menu_recovery) {
-            loadPath("/__dsh-recovery");
-            return true;
-        }
-        if (id == R.id.menu_keep_screen) {
-            keepScreenOn = !keepScreenOn;
-            item.setChecked(keepScreenOn);
-            if (keepScreenOn) {
-                getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
-            } else {
-                getWindow().clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
-            }
-            return true;
-        }
-        if (id == R.id.menu_fullscreen) {
-            setBarHidden(!barHidden);
-            return true;
-        }
-        if (id == R.id.menu_theme_system) {
-            changeTheme(AppConfig.THEME_SYSTEM);
-            return true;
-        }
-        if (id == R.id.menu_theme_light) {
-            changeTheme(AppConfig.THEME_LIGHT);
-            return true;
-        }
-        if (id == R.id.menu_theme_dark) {
-            changeTheme(AppConfig.THEME_DARK);
-            return true;
-        }
-        return false;
-    }
-
-    private void changeTheme(int mode) {
-        AppConfig.setThemeMode(this, mode);
-        recreate();
+    private void openSettings() {
+        startActivityForResult(new Intent(this, SetupActivity.class), REQ_SETUP);
     }
 
     private void setBarHidden(boolean hidden) {
@@ -537,9 +467,11 @@ public class MainActivity extends Activity {
         }
     }
 
-    private void updateFullscreenVisibility() {
-        if (sideFullscreen != null) {
-            sideFullscreen.setVisibility(showFullscreen ? View.VISIBLE : View.GONE);
+    private void applyKeepScreen() {
+        if (keepScreenOn) {
+            getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+        } else {
+            getWindow().clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
         }
     }
 
@@ -789,7 +721,7 @@ public class MainActivity extends Activity {
                         if (isHideSwipe(dx, dy, threshold)) {
                             setBarHidden(true);
                         } else if (Math.abs(dx) < threshold && Math.abs(dy) < threshold) {
-                            showMenu(view);
+                            openSettings();
                         }
                         return true;
                     }

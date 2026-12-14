@@ -30,12 +30,12 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="20dp"
-            android:text="@string/label_animation"
+            android:text="@string/menu_theme"
             android:textColor="?android:attr/textColorPrimary"
             android:textSize="14sp" />
 
         <Spinner
-            android:id="@+id/spinAnimation"
+            android:id="@+id/spinTheme"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:minHeight="48dp" />
@@ -54,11 +54,32 @@
             android:layout_height="wrap_content"
             android:minHeight="48dp" />
 
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="20dp"
+            android:text="@string/label_animation"
+            android:textColor="?android:attr/textColorPrimary"
+            android:textSize="14sp" />
+
+        <Spinner
+            android:id="@+id/spinAnimation"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:minHeight="48dp" />
+
+        <CheckBox
+            android:id="@+id/checkKeepScreen"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="20dp"
+            android:text="@string/menu_keep_screen"
+            android:textColor="?android:attr/textColorPrimary" />
+
         <CheckBox
             android:id="@+id/checkMuted"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="20dp"
             android:text="@string/label_muted"
             android:textColor="?android:attr/textColorPrimary" />
 
@@ -69,18 +90,29 @@
             android:text="@string/label_show_mute"
             android:textColor="?android:attr/textColorPrimary" />
 
-        <CheckBox
-            android:id="@+id/checkShowFullscreen"
+        <Button
+            android:id="@+id/btnCredentials"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="@string/label_show_fullscreen"
-            android:textColor="?android:attr/textColorPrimary" />
+            android:layout_marginTop="24dp"
+            android:text="@string/btn_credentials" />
+
+        <Button
+            android:id="@+id/btnRecovery"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="@string/btn_recovery" />
+
+        <Button
+            android:id="@+id/btnReload"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="@string/menu_reload" />
 
         <Button
             android:id="@+id/btnSaveSettings"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="24dp"
             android:text="@string/btn_save_settings" />
 
         <TextView

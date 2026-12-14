@@ -14,24 +14,21 @@ mostraria, com atalhos e avisos que faltam no navegador.
   conexão**, e a tela **Configurar**, com os ajustes de exibição.
 - Avisa quando o Tailscale está desligado e oferece um botão para abrir o app do
   Tailscale.
-- Oferece menu para recarregar, abrir **Credenciais**, abrir **Configurar**,
-  abrir a página de recuperação do proxy e manter a tela ligada.
+- A engrenagem da barra abre **Configurar**, que reúne tema, posição e
+  animação da barra, tela ligada, silêncio, credenciais, recuperação e
+  recarregar.
 - Segue o tema do sistema, com a barra superior branca no claro e preta no
-  escuro, e permite forçar claro ou escuro no menu **Tema**.
+  escuro, e permite forçar claro ou escuro no **Tema** em Configurar.
 - A barra pode ficar no topo ou nas laterais, e o padrão é a direita. Nas
   laterais, ela vira um painel flutuante sobre o DSH, com o comprimento da
   largura da tela, centralizado e cantos internos arredondados. A lateral tem
-  uma engrenagem para o menu, um botão de silenciar e um botão de tela cheia
-  acima dela.
+  uma engrenagem que abre Configurar e um botão de silenciar acima dela.
 - A página começa silenciada. O botão de silenciar alterna o som e pode ser
   escondido nas configurações; o controle de silenciar fica sempre na tela
   **Configurar**.
-- O botão de tela cheia esconde a barra e também pode ser escondido nas
-  configurações.
 - Arraste a barra para cima no topo ou para o lado nas laterais, ou toque na
   seta, para escondê-la com animação. Deslize a alça para dentro, ou toque
-  nela, para mostrar de novo. O item **Tela cheia** do menu faz o mesmo, e o
-  botão voltar também restaura a barra.
+  nela, para mostrar de novo. O botão voltar também restaura a barra.
 - Permite escolher a velocidade da animação da barra na tela **Configurar**:
   Rápida, Normal ou Lenta.
 - Abre links de outros domínios no navegador, aceita anexos pelo seletor do
@@ -58,8 +55,9 @@ Na primeira abertura, a tela **Credenciais** pede:
    estiver sem autenticação, deixe os dois em branco.
 
 Toque em **Testar conexão** para conferir antes de salvar. O endereço pode ser
-trocado a qualquer momento pelo menu **Credenciais**. A tela **Configurar**
-reúne a posição e a animação da barra, o silêncio e a visibilidade dos botões.
+trocado a qualquer momento pela tela **Credenciais**. A tela **Configurar**
+reúne tema, posição e animação da barra, tela ligada, silêncio, visibilidade
+do botão de silenciar, credenciais, recuperação e recarregar.
 
 ## Como compilar
 

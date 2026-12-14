@@ -23,7 +23,7 @@ final class AppConfig {
     private static final String KEY_BAR_POSITION = "barPosition";
     private static final String KEY_MUTED = "muted";
     private static final String KEY_SHOW_MUTE = "showMute";
-    private static final String KEY_SHOW_FULLSCREEN = "showFullscreen";
+    private static final String KEY_KEEP_SCREEN = "keepScreen";
 
     static final int THEME_SYSTEM = 0;
     static final int THEME_LIGHT = 1;
@@ -104,12 +104,12 @@ final class AppConfig {
         prefs(context).edit().putBoolean(KEY_SHOW_MUTE, show).apply();
     }
 
-    static boolean isShowFullscreen(Context context) {
-        return prefs(context).getBoolean(KEY_SHOW_FULLSCREEN, true);
+    static boolean isKeepScreenOn(Context context) {
+        return prefs(context).getBoolean(KEY_KEEP_SCREEN, false);
     }
 
-    static void setShowFullscreen(Context context, boolean show) {
-        prefs(context).edit().putBoolean(KEY_SHOW_FULLSCREEN, show).apply();
+    static void setKeepScreenOn(Context context, boolean on) {
+        prefs(context).edit().putBoolean(KEY_KEEP_SCREEN, on).apply();
     }
 
     static void save(Context context, String url, String user, String pass) {

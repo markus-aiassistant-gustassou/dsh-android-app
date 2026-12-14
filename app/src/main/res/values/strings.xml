@@ -36,17 +36,20 @@
     <string name="menu_credentials">Credenciais</string>
     <string name="menu_recovery">Página de recuperação</string>
     <string name="menu_keep_screen">Manter tela ligada</string>
-    <string name="menu_fullscreen">Tela cheia</string>
     <string name="menu_theme">Tema</string>
     <string name="theme_system">Seguir o sistema</string>
     <string name="theme_light">Claro</string>
     <string name="theme_dark">Escuro</string>
+    <string-array name="theme_modes">
+        <item>@string/theme_system</item>
+        <item>@string/theme_light</item>
+        <item>@string/theme_dark</item>
+    </string-array>
     <string name="restore_bar">Mostrar a barra</string>
     <string name="hide_bar">Ocultar a barra</string>
     <string name="overflow_menu">Menu</string>
     <string name="label_muted">Silenciar a página</string>
     <string name="label_show_mute">Mostrar botão de silenciar na barra</string>
-    <string name="label_show_fullscreen">Mostrar botão de tela cheia na barra</string>
     <string name="action_mute">Silenciar a página</string>
     <string name="action_unmute">Ativar o som da página</string>
     <string name="error_offline">Sem conexão com o DSH. Verifique se o Tailscale está ligado.</string>
