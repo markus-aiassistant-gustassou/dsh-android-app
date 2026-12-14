@@ -490,10 +490,6 @@ public class MainActivity extends Activity {
         return center + arrowHalf + slot / 2 + slotIndex * slot;
     }
 
-    private int slotTop(int index, int barHeight, List<String> slots) {
-        return slotCenter(index, barHeight, slots) - slotHeight(barHeight, slots.size()) / 2;
-    }
-
     private void layoutSideButtons(int barHeight) {
         List<String> slots = visibleSlots();
         int aboveCount = aboveCountFor(slots);
@@ -534,8 +530,13 @@ public class MainActivity extends Activity {
         dropLine = new View(this);
         TypedValue accent = new TypedValue();
         getTheme().resolveAttribute(android.R.attr.colorAccent, accent, true);
-        dropLine.setBackgroundColor(accent.data);
-        FrameLayout.LayoutParams lp = new FrameLayout.LayoutParams(dp(28), dp(2));
+        int color = accent.data;
+        GradientDrawable highlight = new GradientDrawable();
+        highlight.setColor(Color.argb(48,
+                Color.red(color), Color.green(color), Color.blue(color)));
+        highlight.setCornerRadius(dp(16));
+        dropLine.setBackground(highlight);
+        FrameLayout.LayoutParams lp = new FrameLayout.LayoutParams(dp(44), dp(44));
         lp.gravity = Gravity.TOP | Gravity.CENTER_HORIZONTAL;
         dropLine.setLayoutParams(lp);
         dropLine.setVisibility(View.GONE);
@@ -642,22 +643,29 @@ public class MainActivity extends Activity {
 
         int[] barLoc = new int[2];
         sideBar.getLocationInWindow(barLoc);
-        showDropLine(rawY - barLoc[1]);
+        float iconCenterY = lp.topMargin + contentLoc[1] - barLoc[1]
+                + dragIcon.getHeight() / 2f;
+        showDropLine(iconCenterY);
     }
 
     private void endSideDrag(float rawX, float rawY, boolean apply) {
         if (!dragActive) {
             return;
         }
-        if (apply) {
+        if (apply && dragIcon != null) {
             int[] barLoc = new int[2];
             sideBar.getLocationInWindow(barLoc);
+            int[] contentLoc = new int[2];
+            content.getLocationInWindow(contentLoc);
+            FrameLayout.LayoutParams lp = (FrameLayout.LayoutParams) dragIcon.getLayoutParams();
+            float iconCenterY = lp.topMargin + contentLoc[1] - barLoc[1]
+                    + dragIcon.getHeight() / 2f;
             boolean inside = rawX >= barLoc[0]
                     && rawX <= barLoc[0] + sideBar.getWidth()
                     && rawY >= barLoc[1]
                     && rawY <= barLoc[1] + sideBar.getHeight();
             if (inside) {
-                applyDrop(rawY - barLoc[1]);
+                applyDrop(iconCenterY);
             }
         }
         hideDropLine();
@@ -682,9 +690,9 @@ public class MainActivity extends Activity {
             return;
         }
         int target = Math.max(0, Math.min(targetIndex(y), slots.size() - 1));
-        int lineY = slotTop(target, sideBar.getHeight(), slots);
+        int centerY = slotCenter(target, sideBar.getHeight(), slots);
         FrameLayout.LayoutParams lp = (FrameLayout.LayoutParams) dropLine.getLayoutParams();
-        lp.topMargin = lineY - dp(1);
+        lp.topMargin = centerY - dp(22);
         dropLine.setLayoutParams(lp);
         dropLine.setVisibility(View.VISIBLE);
     }
@@ -697,15 +705,20 @@ public class MainActivity extends Activity {
 
     private int targetIndex(float y) {
         List<String> slots = visibleSlots();
+        if (slots.isEmpty()) {
+            return 0;
+        }
         int barHeight = sideBar.getHeight();
-        int count = 0;
+        int best = 0;
+        int bestDistance = Integer.MAX_VALUE;
         for (int i = 0; i < slots.size(); i++) {
-            int center = slotCenter(i, barHeight, slots);
-            if (center >= 0 && y > center) {
-                count++;
+            int distance = Math.abs(slotCenter(i, barHeight, slots) - Math.round(y));
+            if (distance < bestDistance) {
+                bestDistance = distance;
+                best = i;
             }
         }
-        return count;
+        return best;
     }
 
     private void applyDrop(float y) {
