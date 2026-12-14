@@ -17,6 +17,12 @@ final class AppConfig {
     private static final String KEY_URL = "url";
     private static final String KEY_USER = "user";
     private static final String KEY_PASS = "pass";
+    private static final String KEY_THEME = "theme";
+    private static final String KEY_BAR_HIDDEN = "barHidden";
+
+    static final int THEME_SYSTEM = 0;
+    static final int THEME_LIGHT = 1;
+    static final int THEME_DARK = 2;
 
     private AppConfig() {
     }
@@ -39,6 +45,22 @@ final class AppConfig {
 
     static boolean isConfigured(Context context) {
         return !url(context).isEmpty();
+    }
+
+    static int themeMode(Context context) {
+        return prefs(context).getInt(KEY_THEME, THEME_SYSTEM);
+    }
+
+    static void setThemeMode(Context context, int mode) {
+        prefs(context).edit().putInt(KEY_THEME, mode).apply();
+    }
+
+    static boolean isBarHidden(Context context) {
+        return prefs(context).getBoolean(KEY_BAR_HIDDEN, false);
+    }
+
+    static void setBarHidden(Context context, boolean hidden) {
+        prefs(context).edit().putBoolean(KEY_BAR_HIDDEN, hidden).apply();
     }
 
     static void save(Context context, String url, String user, String pass) {

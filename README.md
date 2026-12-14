@@ -15,6 +15,10 @@ mostraria, com atalhos e avisos que faltam no navegador.
   Tailscale.
 - Oferece menu para recarregar, reconfigurar, abrir a página de recuperação do
   proxy e manter a tela ligada.
+- Segue o tema do sistema, com a barra superior branca no claro e preta no
+  escuro, e permite forçar claro ou escuro no menu **Tema**.
+- Esconde a barra superior no modo **Tela cheia**. Uma alça no topo e o botão
+  voltar trazem a barra de volta.
 - Abre links de outros domínios no navegador, aceita anexos pelo seletor do
   sistema e mantém o botão voltar navegando dentro do DSH.
 
@@ -70,6 +74,11 @@ adb install -r app/build/outputs/apk/debug/app-debug.apk
   para fora do aparelho.
 - O APK é de debug e não é publicado em loja.
 - Este é um projeto pessoal, sem vínculo oficial com o DeepSeek Harness.
+
+## Ícone
+
+O ícone é a marca do DeepSeek, obtida da própria interface do DSH, e é usada
+aqui apenas para identificar o serviço. Este projeto não é oficial.
 
 ## Estrutura
 

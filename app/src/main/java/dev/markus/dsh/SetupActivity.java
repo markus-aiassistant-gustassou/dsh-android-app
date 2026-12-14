@@ -37,6 +37,7 @@ public class SetupActivity extends Activity {
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
+        ThemeUtil.apply(this);
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_setup);
 
@@ -135,4 +136,3 @@ public class SetupActivity extends Activity {
         return sb.toString();
     }
 }
-
