@@ -10,11 +10,12 @@ mostraria, com atalhos e avisos que faltam no navegador.
 - Abre o endereço configurado, inclusive por Tailscale, sem exibir o diálogo de
   usuário e senha a cada abertura.
 - Guarda endereço, usuário e senha no armazenamento privado do aplicativo.
-- Mostra uma tela de configuração com botão **Testar conexão**.
+- Mostra a tela **Credenciais**, com endereço, usuário, senha e **Testar
+  conexão**, e a tela **Configurar**, com os ajustes de exibição.
 - Avisa quando o Tailscale está desligado e oferece um botão para abrir o app do
   Tailscale.
-- Oferece menu para recarregar, reconfigurar, abrir a página de recuperação do
-  proxy e manter a tela ligada.
+- Oferece menu para recarregar, abrir **Credenciais**, abrir **Configurar**,
+  abrir a página de recuperação do proxy e manter a tela ligada.
 - Segue o tema do sistema, com a barra superior branca no claro e preta no
   escuro, e permite forçar claro ou escuro no menu **Tema**.
 - A barra pode ficar no topo ou nas laterais, e o padrão é a direita. Nas
@@ -48,7 +49,7 @@ VPN do Android. Depois disso, basta conectar a VPN e abrir o app do DSH.
 
 ## Configuração
 
-Na primeira abertura, informe:
+Na primeira abertura, a tela **Credenciais** pede:
 
 1. **Endereço**: o host do proxy. Pode ser `100.x.y.z:3080`, `http://100.x.y.z:3080`
    ou qualquer outro host que aponte para o proxy. O `http://` é adicionado
@@ -57,7 +58,8 @@ Na primeira abertura, informe:
    estiver sem autenticação, deixe os dois em branco.
 
 Toque em **Testar conexão** para conferir antes de salvar. O endereço pode ser
-trocado a qualquer momento pelo menu **Configurar**.
+trocado a qualquer momento pelo menu **Credenciais**. A tela **Configurar**
+reúne a posição e a animação da barra, o silêncio e a visibilidade dos botões.
 
 ## Como compilar
 

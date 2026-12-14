@@ -30,55 +30,6 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="20dp"
-            android:text="@string/label_url"
-            android:textColor="?android:attr/textColorPrimary"
-            android:textSize="14sp" />
-
-        <EditText
-            android:id="@+id/fieldUrl"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:hint="@string/hint_url"
-            android:importantForAutofill="no"
-            android:inputType="textUri"
-            android:singleLine="true" />
-
-        <TextView
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="16dp"
-            android:text="@string/label_user"
-            android:textColor="?android:attr/textColorPrimary"
-            android:textSize="14sp" />
-
-        <EditText
-            android:id="@+id/fieldUser"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:importantForAutofill="no"
-            android:inputType="text"
-            android:singleLine="true" />
-
-        <TextView
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="16dp"
-            android:text="@string/label_pass"
-            android:textColor="?android:attr/textColorPrimary"
-            android:textSize="14sp" />
-
-        <EditText
-            android:id="@+id/fieldPass"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:importantForAutofill="no"
-            android:inputType="textPassword"
-            android:singleLine="true" />
-
-        <TextView
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="20dp"
             android:text="@string/label_animation"
             android:textColor="?android:attr/textColorPrimary"
             android:textSize="14sp" />
@@ -126,24 +77,18 @@
             android:textColor="?android:attr/textColorPrimary" />
 
         <Button
-            android:id="@+id/btnTest"
+            android:id="@+id/btnSaveSettings"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="24dp"
-            android:text="@string/btn_test" />
-
-        <Button
-            android:id="@+id/btnSave"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:text="@string/btn_save" />
+            android:text="@string/btn_save_settings" />
 
         <TextView
-            android:id="@+id/status"
+            android:id="@+id/statusSettings"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="20dp"
-            android:text="@string/status_idle"
+            android:text="@string/setup_status"
             android:textColor="?android:attr/textColorSecondary"
             android:textSize="14sp" />
     </LinearLayout>

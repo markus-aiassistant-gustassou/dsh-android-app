@@ -4,6 +4,9 @@
         android:id="@+id/menu_reload"
         android:title="@string/menu_reload" />
     <item
+        android:id="@+id/menu_credentials"
+        android:title="@string/menu_credentials" />
+    <item
         android:id="@+id/menu_setup"
         android:title="@string/menu_setup" />
     <item
@@ -35,4 +38,3 @@
         </menu>
     </item>
 </menu>
-

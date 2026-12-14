@@ -52,6 +52,7 @@ public class MainActivity extends Activity {
     private static final String TAILSCALE_PACKAGE = "com.tailscale.ipn";
     private static final int REQ_FILE = 1001;
     private static final int REQ_SETUP = 1002;
+    private static final int REQ_CREDENTIALS = 1003;
     private WebView web;
     private ProgressBar progress;
     private View errorPanel;
@@ -83,7 +84,7 @@ public class MainActivity extends Activity {
         ThemeUtil.apply(this);
         super.onCreate(savedInstanceState);
         if (!AppConfig.isConfigured(this)) {
-            startActivityForResult(new Intent(this, SetupActivity.class), REQ_SETUP);
+            startActivityForResult(new Intent(this, CredentialsActivity.class), REQ_CREDENTIALS);
             return;
         }
         showApp();
@@ -158,7 +159,7 @@ public class MainActivity extends Activity {
         findViewById(R.id.btnTailscale).setOnClickListener(v -> openTailscale());
         findViewById(R.id.btnRecovery).setOnClickListener(v -> loadPath("/__dsh-recovery"));
         findViewById(R.id.btnSetup).setOnClickListener(v -> startActivityForResult(
-                new Intent(MainActivity.this, SetupActivity.class), REQ_SETUP));
+                new Intent(MainActivity.this, CredentialsActivity.class), REQ_CREDENTIALS));
 
         applyBarVisibility();
         loadPath("");
@@ -283,13 +284,17 @@ public class MainActivity extends Activity {
             return;
         }
         if (requestCode == REQ_SETUP) {
+            // Ajustes de exibição: o onResume aplica a posição e os botões.
+            return;
+        }
+        if (requestCode == REQ_CREDENTIALS) {
             if (resultCode == RESULT_OK) {
                 authFailures = 0;
+                baseUrl = AppConfig.url(this);
+                baseUri = Uri.parse(baseUrl);
                 if (web == null) {
                     recreate();
                 } else {
-                    baseUrl = AppConfig.url(this);
-                    baseUri = Uri.parse(baseUrl);
                     loadPath("");
                 }
             } else if (web == null) {
@@ -345,6 +350,10 @@ public class MainActivity extends Activity {
         int id = item.getItemId();
         if (id == R.id.menu_reload) {
             retry();
+            return true;
+        }
+        if (id == R.id.menu_credentials) {
+            startActivityForResult(new Intent(this, CredentialsActivity.class), REQ_CREDENTIALS);
             return true;
         }
         if (id == R.id.menu_setup) {
@@ -845,7 +854,7 @@ public class MainActivity extends Activity {
             String pass = AppConfig.pass(MainActivity.this);
             if (user.isEmpty() && pass.isEmpty()) {
                 handler.cancel();
-                startActivityForResult(new Intent(MainActivity.this, SetupActivity.class), REQ_SETUP);
+                startActivityForResult(new Intent(MainActivity.this, CredentialsActivity.class), REQ_CREDENTIALS);
                 return;
             }
             if (authFailures >= 2) {

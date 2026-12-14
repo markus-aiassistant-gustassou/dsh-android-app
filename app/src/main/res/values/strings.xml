@@ -1,14 +1,18 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">DSH</string>
-    <string name="setup_title">Configurar DSH</string>
-    <string name="setup_intro">Informe o endereço do DSH e as credenciais do proxy. Pode ser o IP do Tailscale, o IP da rede local ou qualquer host que aponte para o proxy.</string>
+    <string name="setup_title">Configurar</string>
+    <string name="setup_intro">Ajustes de exibição e comportamento do app.</string>
+    <string name="setup_status">As opções valem na hora.</string>
+    <string name="credentials_title">Credenciais</string>
+    <string name="credentials_intro">Endereço do DSH e credenciais do proxy. Pode ser o IP do Tailscale, o IP da rede local ou qualquer host que aponte para o proxy.</string>
     <string name="label_url">Endereço</string>
     <string name="hint_url">100.x.y.z:3080</string>
     <string name="label_user">Usuário</string>
     <string name="label_pass">Senha</string>
     <string name="btn_test">Testar conexão</string>
     <string name="btn_save">Salvar e abrir</string>
+    <string name="btn_save_settings">Salvar</string>
     <string name="status_idle">Preencha os campos e teste a conexão antes de salvar.</string>
     <string name="label_animation">Velocidade da animação da barra</string>
     <string-array name="animation_speeds">
@@ -29,6 +33,7 @@
     <string name="test_unreachable">Sem resposta. Confira o Tailscale e o endereço.</string>
     <string name="menu_reload">Recarregar</string>
     <string name="menu_setup">Configurar</string>
+    <string name="menu_credentials">Credenciais</string>
     <string name="menu_recovery">Página de recuperação</string>
     <string name="menu_keep_screen">Manter tela ligada</string>
     <string name="menu_fullscreen">Tela cheia</string>
@@ -52,6 +57,7 @@
     <string name="btn_open_tailscale">Abrir Tailscale</string>
     <string name="btn_recovery">Recuperação</string>
     <string name="btn_setup">Configurar</string>
+    <string name="btn_credentials">Credenciais</string>
     <string name="toast_no_tailscale">Tailscale não encontrado neste aparelho.</string>
     <string name="toast_download">Não foi possível abrir o download.</string>
     <string name="toast_link">Não foi possível abrir o link.</string>
