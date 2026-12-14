@@ -25,6 +25,7 @@ import android.webkit.ConsoleMessage;
 import android.webkit.CookieManager;
 import android.webkit.DownloadListener;
 import android.webkit.HttpAuthHandler;
+import android.webkit.JavascriptInterface;
 import android.webkit.RenderProcessGoneDetail;
 import android.webkit.ValueCallback;
 import android.webkit.WebChromeClient;
@@ -88,6 +89,7 @@ public class MainActivity extends Activity {
     private boolean showMute;
     private boolean showReload;
     private boolean pullRefresh;
+    private boolean notifyServiceStarted;
     private int position;
     private int appliedPosition;
     private int barSlots;
@@ -149,6 +151,7 @@ public class MainActivity extends Activity {
         updateMuteVisibility();
         updateReloadVisibility();
         applyKeepScreen();
+        NotificationCenter.ensureChannels(this);
 
         boolean debuggable = (getApplicationInfo().flags & ApplicationInfo.FLAG_DEBUGGABLE) != 0;
         if (debuggable) {
@@ -166,6 +169,7 @@ public class MainActivity extends Activity {
 
         web.setWebViewClient(new Client());
         web.setWebChromeClient(new Chrome());
+        web.addJavascriptInterface(new NotifyBridge(), "DSHNotify");
         web.setDownloadListener(new DownloadListener() {
             @Override
             public void onDownloadStart(String url, String userAgent, String contentDisposition,
@@ -264,6 +268,8 @@ public class MainActivity extends Activity {
     @Override
     protected void onResume() {
         super.onResume();
+        NotificationCenter.setAppVisible(true);
+        syncNotifyService();
         if (web != null) {
             int pos = AppConfig.barPosition(this);
             int slots = AppConfig.barSlots(this);
@@ -332,7 +338,8 @@ public class MainActivity extends Activity {
 
     @Override
     protected void onPause() {
-        if (web != null) {
+        NotificationCenter.setAppVisible(false);
+        if (web != null && !notifyServiceStarted) {
             web.onPause();
         }
         CookieManager.getInstance().flush();
@@ -341,6 +348,8 @@ public class MainActivity extends Activity {
 
     @Override
     protected void onDestroy() {
+        NotificationCenter.setAppVisible(false);
+        NotifyService.stop(this);
         if (web != null) {
             web.destroy();
             web = null;
@@ -860,17 +869,36 @@ public class MainActivity extends Activity {
     }
 
     private String muteScript(boolean muted) {
-        try (InputStream in = getResources().openRawResource(R.raw.mute)) {
+        return readRaw(R.raw.mute).replace("__MUTED__", muted ? "true" : "false");
+    }
+
+    private void applyNotifyScript() {
+        if (web != null) {
+            web.evaluateJavascript(readRaw(R.raw.notify), null);
+        }
+    }
+
+    private String readRaw(int resId) {
+        try (InputStream in = getResources().openRawResource(resId)) {
             ByteArrayOutputStream out = new ByteArrayOutputStream();
             byte[] chunk = new byte[4096];
             int read;
             while ((read = in.read(chunk)) > 0) {
                 out.write(chunk, 0, read);
             }
-            String script = new String(out.toByteArray(), StandardCharsets.UTF_8);
-            return script.replace("__MUTED__", muted ? "true" : "false");
+            return new String(out.toByteArray(), StandardCharsets.UTF_8);
         } catch (Exception e) {
             return "";
+        }
+    }
+
+    private void syncNotifyService() {
+        boolean active = AppConfig.isNotifyBackground(this) && NotificationCenter.canPost(this);
+        notifyServiceStarted = active;
+        if (active) {
+            NotifyService.start(this);
+        } else {
+            NotifyService.stop(this);
         }
     }
 
@@ -1025,6 +1053,32 @@ public class MainActivity extends Activity {
         });
     }
 
+    /**
+     * Ponte chamada pelo notify.js. Só aceita a página do próprio DSH, no
+     * mesmo host, porta e esquema configurados.
+     */
+    private class NotifyBridge {
+
+        @JavascriptInterface
+        public void post(String kind, String id, String title, String body) {
+            runOnUiThread(() -> {
+                if (web == null) {
+                    return;
+                }
+                String current = web.getUrl();
+                if (current == null || !isSameServer(Uri.parse(current))) {
+                    return;
+                }
+                NotificationCenter.notify(MainActivity.this, kind, id, title, body);
+            });
+        }
+
+        @JavascriptInterface
+        public void dismiss(String kind) {
+            runOnUiThread(() -> NotificationCenter.dismiss(MainActivity.this, kind));
+        }
+    }
+
     private class Client extends WebViewClient {
 
         @Override
@@ -1039,6 +1093,7 @@ public class MainActivity extends Activity {
                 swipe.setRefreshing(false);
             }
             applyMute();
+            applyNotifyScript();
         }
 
         @Override

@@ -1,0 +1,67 @@
+package dev.markus.dsh;
+
+import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertTrue;
+
+import org.junit.Test;
+
+public class NotificationRulesTest {
+
+    @Test
+    public void attentionKindsUseAttentionChannel() {
+        assertEquals(NotificationRules.CHANNEL_ATTENTION,
+                NotificationRules.channelFor(NotificationRules.KIND_APPROVAL));
+        assertEquals(NotificationRules.CHANNEL_ATTENTION,
+                NotificationRules.channelFor(NotificationRules.KIND_QUESTION));
+        assertEquals(NotificationRules.CHANNEL_ATTENTION,
+                NotificationRules.channelFor(NotificationRules.KIND_PLAN));
+    }
+
+    @Test
+    public void turnUsesMessagesChannel() {
+        assertEquals(NotificationRules.CHANNEL_MESSAGES,
+                NotificationRules.channelFor(NotificationRules.KIND_TURN));
+    }
+
+    @Test
+    public void shouldNotifyRespectsEachPreference() {
+        assertTrue(NotificationRules.shouldNotify(
+                NotificationRules.KIND_APPROVAL, true, false));
+        assertFalse(NotificationRules.shouldNotify(
+                NotificationRules.KIND_APPROVAL, false, true));
+        assertTrue(NotificationRules.shouldNotify(
+                NotificationRules.KIND_TURN, false, true));
+        assertFalse(NotificationRules.shouldNotify(
+                NotificationRules.KIND_TURN, true, false));
+        assertFalse(NotificationRules.shouldNotify("desconhecido", true, true));
+    }
+
+    @Test
+    public void compactJoinsWhitespaceAndTruncates() {
+        assertEquals("uma frase curta",
+                NotificationRules.compact("  uma\n\tfrase   curta  ", 80));
+        assertEquals("12345…", NotificationRules.compact("1234567890", 6));
+        assertEquals("", NotificationRules.compact(null, 10));
+    }
+
+    @Test
+    public void dedupeKeySeparatesKindsAndIds() {
+        assertEquals("approval:abc",
+                NotificationRules.dedupeKey(NotificationRules.KIND_APPROVAL, "abc"));
+        assertFalse(NotificationRules.dedupeKey(NotificationRules.KIND_APPROVAL, "abc")
+                .equals(NotificationRules.dedupeKey(NotificationRules.KIND_QUESTION, "abc")));
+    }
+
+    @Test
+    public void notificationIdsAreStable() {
+        assertEquals(NotificationRules.ID_APPROVAL,
+                NotificationRules.notificationId(NotificationRules.KIND_APPROVAL));
+        assertEquals(NotificationRules.ID_QUESTION,
+                NotificationRules.notificationId(NotificationRules.KIND_QUESTION));
+        assertEquals(NotificationRules.ID_PLAN,
+                NotificationRules.notificationId(NotificationRules.KIND_PLAN));
+        assertEquals(NotificationRules.ID_TURN,
+                NotificationRules.notificationId(NotificationRules.KIND_TURN));
+    }
+}

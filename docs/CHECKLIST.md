@@ -40,6 +40,24 @@ Roteiro para conferir uma versão nova no aparelho. Marque cada item.
 - [ ] Desmarcar a opção em Configurar desliga o gesto.
 - [ ] Marcar de novo religa.
 
+## Avisos
+
+- [ ] Em **Configurar**, a seção **Avisos** aparece com os quatro controles e o botão de permissão.
+- [ ] No Android 13 ou superior, **Permitir notificações** abre o pedido do sistema.
+- [ ] Com a permissão concedida, o estado muda para **Notificações permitidas**.
+- [ ] Com o app aberto e a tela ligada, pedir uma autorização não gera notificação.
+- [ ] Minimizar o app e pedir uma autorização: a notificação **O DSH pede autorização** aparece.
+- [ ] Aprovar pelo app: a notificação de autorização some.
+- [ ] Fazer uma pergunta ao agente e minimizar: a notificação **O DSH tem uma pergunta** aparece.
+- [ ] Pedir revisão de plano e minimizar: a notificação **O DSH quer revisar um plano** aparece.
+- [ ] Pedir uma tarefa longa e minimizar: a notificação **O DSH terminou** aparece ao final.
+- [ ] Tocar na notificação abre o app na conversa.
+- [ ] Desmarcar **Avisar quando o agente terminar a resposta**: só autorizações, perguntas e planos notificam.
+- [ ] Desmarcar **Continuar avisando com o app em segundo plano**: a notificação fixa some e o app deixa de avisar minimizado.
+- [ ] Negar a permissão: a tela avisa que as notificações estão bloqueadas e nada é notificado.
+- [ ] `adb shell dumpsys notification --noredact | grep dev.markus.dsh` mostra os canais `dsh_atencao`, `dsh_mensagens` e `dsh_servico`.
+- [ ] `adb forward tcp:9222 localabstract:webview_devtools_remote_<pid>` e o console da página mostra `[DSHNotify] pronto`.
+
 ## Barra lateral
 
 - [ ] A barra fica centrada, com o comprimento da largura da tela.

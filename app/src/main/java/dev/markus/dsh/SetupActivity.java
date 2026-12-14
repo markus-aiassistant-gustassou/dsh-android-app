@@ -1,14 +1,21 @@
 package dev.markus.dsh;
 
+import android.Manifest;
 import android.app.Activity;
 import android.content.Intent;
+import android.content.pm.PackageManager;
+import android.net.Uri;
 import android.os.Bundle;
+import android.os.Build;
+import android.provider.Settings;
 import android.view.View;
 import android.widget.AdapterView;
 import android.widget.ArrayAdapter;
+import android.widget.Button;
 import android.widget.CheckBox;
 import android.widget.Spinner;
 import android.widget.TextView;
+import android.widget.Toast;
 
 /**
  * Tela de configuração: tema, barra, animação, tela ligada, silêncio e atalhos.
@@ -16,6 +23,7 @@ import android.widget.TextView;
 public class SetupActivity extends Activity {
 
     private static final int REQ_CREDENTIALS = 2001;
+    private static final int REQ_NOTIF = 2002;
     private Spinner themeSpinner;
     private Spinner positionSpinner;
     private Spinner barSlotsSpinner;
@@ -25,6 +33,12 @@ public class SetupActivity extends Activity {
     private CheckBox checkShowMute;
     private CheckBox checkShowReload;
     private CheckBox checkPullRefresh;
+    private CheckBox checkNotifyAttention;
+    private CheckBox checkNotifyTurn;
+    private CheckBox checkNotifyBackground;
+    private CheckBox checkNotifyScreenOff;
+    private TextView notifyPermissionStatus;
+    private Button btnNotifyPermission;
     private static final int[] ANIMATION_DURATIONS = {120, 200, 350};
 
     @Override
@@ -42,6 +56,12 @@ public class SetupActivity extends Activity {
         checkShowMute = findViewById(R.id.checkShowMute);
         checkShowReload = findViewById(R.id.checkShowReload);
         checkPullRefresh = findViewById(R.id.checkPullRefresh);
+        checkNotifyAttention = findViewById(R.id.checkNotifyAttention);
+        checkNotifyTurn = findViewById(R.id.checkNotifyTurn);
+        checkNotifyBackground = findViewById(R.id.checkNotifyBackground);
+        checkNotifyScreenOff = findViewById(R.id.checkNotifyScreenOff);
+        notifyPermissionStatus = findViewById(R.id.notifyPermissionStatus);
+        btnNotifyPermission = findViewById(R.id.btnNotifyPermission);
 
         setupThemeSpinner();
         setupPositionSpinner();
@@ -52,6 +72,10 @@ public class SetupActivity extends Activity {
         checkShowMute.setChecked(AppConfig.isShowMute(this));
         checkShowReload.setChecked(AppConfig.isShowReload(this));
         checkPullRefresh.setChecked(AppConfig.isPullRefresh(this));
+        checkNotifyAttention.setChecked(AppConfig.isNotifyAttention(this));
+        checkNotifyTurn.setChecked(AppConfig.isNotifyTurn(this));
+        checkNotifyBackground.setChecked(AppConfig.isNotifyBackground(this));
+        checkNotifyScreenOff.setChecked(AppConfig.isNotifyScreenOff(this));
         checkKeepScreen.setOnCheckedChangeListener((buttonView, isChecked) ->
                 AppConfig.setKeepScreenOn(SetupActivity.this, isChecked));
         checkMuted.setOnCheckedChangeListener((buttonView, isChecked) ->
@@ -62,6 +86,26 @@ public class SetupActivity extends Activity {
                 AppConfig.setShowReload(SetupActivity.this, isChecked));
         checkPullRefresh.setOnCheckedChangeListener((buttonView, isChecked) ->
                 AppConfig.setPullRefresh(SetupActivity.this, isChecked));
+        checkNotifyAttention.setOnCheckedChangeListener((buttonView, isChecked) ->
+                AppConfig.setNotifyAttention(SetupActivity.this, isChecked));
+        checkNotifyTurn.setOnCheckedChangeListener((buttonView, isChecked) ->
+                AppConfig.setNotifyTurn(SetupActivity.this, isChecked));
+        checkNotifyBackground.setOnCheckedChangeListener((buttonView, isChecked) -> {
+            AppConfig.setNotifyBackground(SetupActivity.this, isChecked);
+            if (!isChecked) {
+                AppConfig.setNotifyScreenOff(SetupActivity.this, false);
+                checkNotifyScreenOff.setChecked(false);
+            }
+            NotifyService.refresh(SetupActivity.this);
+            updateNotifyUi();
+        });
+        checkNotifyScreenOff.setOnCheckedChangeListener((buttonView, isChecked) -> {
+            AppConfig.setNotifyScreenOff(SetupActivity.this, isChecked);
+            NotifyService.refresh(SetupActivity.this);
+        });
+        btnNotifyPermission.setOnClickListener(v -> requestNotifyPermission());
+        findViewById(R.id.btnBatterySettings).setOnClickListener(v -> openBatterySettings());
+        updateNotifyUi();
 
         TextView versionInfo = findViewById(R.id.versionInfo);
         String version = "";
@@ -75,6 +119,61 @@ public class SetupActivity extends Activity {
         findViewById(R.id.btnCredentials).setOnClickListener(v -> startActivityForResult(
                 new Intent(SetupActivity.this, CredentialsActivity.class), REQ_CREDENTIALS));
         findViewById(R.id.btnRecovery).setOnClickListener(v -> finishWithAction("recovery"));
+    }
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+        updateNotifyUi();
+    }
+
+    private void updateNotifyUi() {
+        if (checkNotifyScreenOff != null) {
+            checkNotifyScreenOff.setEnabled(AppConfig.isNotifyBackground(this));
+        }
+        if (notifyPermissionStatus == null || btnNotifyPermission == null) {
+            return;
+        }
+        boolean granted = NotificationCenter.canPost(this);
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            notifyPermissionStatus.setText(granted
+                    ? R.string.notify_permission_ok : R.string.notify_permission_missing);
+            btnNotifyPermission.setVisibility(granted ? View.GONE : View.VISIBLE);
+            btnNotifyPermission.setText(AppConfig.isNotifyAsked(this)
+                    ? R.string.btn_notify_settings : R.string.btn_notify_permission);
+        } else {
+            notifyPermissionStatus.setText(R.string.notify_permission_ok);
+            btnNotifyPermission.setVisibility(View.GONE);
+        }
+    }
+
+    private void requestNotifyPermission() {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU
+                && !AppConfig.isNotifyAsked(this)) {
+            AppConfig.setNotifyAsked(this, true);
+            requestPermissions(new String[]{Manifest.permission.POST_NOTIFICATIONS}, REQ_NOTIF);
+            return;
+        }
+        openNotificationSettings();
+    }
+
+    private void openNotificationSettings() {
+        Intent intent = new Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS)
+                .putExtra(Settings.EXTRA_APP_PACKAGE, getPackageName());
+        try {
+            startActivity(intent);
+        } catch (Exception error) {
+            Toast.makeText(this, R.string.notify_permission_missing, Toast.LENGTH_SHORT).show();
+        }
+    }
+
+    private void openBatterySettings() {
+        try {
+            startActivity(new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
+                    Uri.parse("package:" + getPackageName())));
+        } catch (Exception ignored) {
+            // Alguns fabricantes não expõem a tela de detalhes.
+        }
     }
 
     private void setupThemeSpinner() {
@@ -177,6 +276,20 @@ public class SetupActivity extends Activity {
         result.putExtra("action", action);
         setResult(RESULT_OK, result);
         finish();
+    }
+
+    @Override
+    public void onRequestPermissionsResult(int requestCode, String[] permissions, int[] grantResults) {
+        if (requestCode == REQ_NOTIF) {
+            boolean granted = grantResults.length > 0
+                    && grantResults[0] == PackageManager.PERMISSION_GRANTED;
+            if (granted) {
+                NotifyService.refresh(this);
+            }
+            updateNotifyUi();
+            return;
+        }
+        super.onRequestPermissionsResult(requestCode, permissions, grantResults);
     }
 
     @Override

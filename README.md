@@ -22,6 +22,13 @@ mostraria, com atalhos e avisos que faltam no navegador.
   mas só na faixa superior (a área das abas). No resto da tela, o chat rola
   normalmente. A opção **Puxar o topo da tela para baixo recarrega o DSH**
   liga ou desliga o gesto em Configurar.
+- Avisa no celular quando o DSH pede autorização, faz uma pergunta, pede
+  revisão de plano ou termina uma resposta. Os avisos são locais e funcionam
+  com o app aberto ou em segundo plano. Com o app fechado de vez, eles não
+  chegam; para isso seria preciso um envio de notificação pelo servidor.
+  A tela **Configurar** reúne os controles de aviso, inclusive a opção de
+  continuar avisando em segundo plano e a de manter a conexão com a tela
+  desligada, que gasta mais bateria.
 - Segue o tema do sistema, com a barra branca no claro e preta no
   escuro, e permite forçar claro ou escuro no **Tema** em Configurar, sem
   recarregar a página.
@@ -109,6 +116,9 @@ adb install -r app/build/outputs/apk/debug/app-debug.apk
   copiar a senha para fora do aparelho.
 - O WebView não acessa arquivos locais. As credenciais só são entregues para o
   mesmo host, porta e esquema do endereço configurado.
+- Os avisos dependem dos atributos internos da interface do DSH. Uma
+  atualização do DSH pode mudar esses atributos; o checklist manual tem um
+  teste para detectar isso.
 - O APK é de debug e não é publicado em loja.
 - Este é um projeto pessoal, sem vínculo oficial com o DeepSeek Harness.
 
@@ -127,9 +137,12 @@ app/src/main/
 │   ├── CredentialsActivity.java endereço, usuário e senha
 │   ├── MainActivity.java       WebView, autenticação, barra lateral e erros
 │   ├── SetupActivity.java      tema, barra, silêncio e atalhos
+│   ├── NotificationCenter.java canais, permissão e avisos locais
+│   ├── NotificationRules.java  regras puras dos avisos
+│   ├── NotifyService.java      processo vivo em segundo plano
 │   ├── ThemeUtil.java          tema claro ou escuro
 │   └── UrlRules.java           normalização e validação do endereço
-└── res/                        layouts, textos, tema, ícones e mute.js
+└── res/                        layouts, textos, tema, ícones, mute.js e notify.js
 
 app/src/test/java/dev/markus/dsh/UrlRulesTest.java
 docs/CHECKLIST.md

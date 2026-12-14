@@ -27,6 +27,11 @@ final class AppConfig {
     private static final String KEY_PULL_REFRESH = "pullRefresh";
     private static final String KEY_BAR_SLOTS = "barSlots";
     private static final String KEY_SIDE_ORDER = "sideOrder";
+    private static final String KEY_NOTIFY_ATTENTION = "notifyAttention";
+    private static final String KEY_NOTIFY_TURN = "notifyTurn";
+    private static final String KEY_NOTIFY_BACKGROUND = "notifyBackground";
+    private static final String KEY_NOTIFY_SCREEN_OFF = "notifyScreenOff";
+    private static final String KEY_NOTIFY_ASKED = "notifyAsked";
 
     static final int THEME_SYSTEM = 0;
     static final int THEME_LIGHT = 1;
@@ -149,6 +154,46 @@ final class AppConfig {
 
     static void setSideOrder(Context context, String order) {
         prefs(context).edit().putString(KEY_SIDE_ORDER, order).apply();
+    }
+
+    static boolean isNotifyAttention(Context context) {
+        return prefs(context).getBoolean(KEY_NOTIFY_ATTENTION, true);
+    }
+
+    static void setNotifyAttention(Context context, boolean on) {
+        prefs(context).edit().putBoolean(KEY_NOTIFY_ATTENTION, on).apply();
+    }
+
+    static boolean isNotifyTurn(Context context) {
+        return prefs(context).getBoolean(KEY_NOTIFY_TURN, true);
+    }
+
+    static void setNotifyTurn(Context context, boolean on) {
+        prefs(context).edit().putBoolean(KEY_NOTIFY_TURN, on).apply();
+    }
+
+    static boolean isNotifyBackground(Context context) {
+        return prefs(context).getBoolean(KEY_NOTIFY_BACKGROUND, true);
+    }
+
+    static void setNotifyBackground(Context context, boolean on) {
+        prefs(context).edit().putBoolean(KEY_NOTIFY_BACKGROUND, on).apply();
+    }
+
+    static boolean isNotifyScreenOff(Context context) {
+        return prefs(context).getBoolean(KEY_NOTIFY_SCREEN_OFF, false);
+    }
+
+    static void setNotifyScreenOff(Context context, boolean on) {
+        prefs(context).edit().putBoolean(KEY_NOTIFY_SCREEN_OFF, on).apply();
+    }
+
+    static boolean isNotifyAsked(Context context) {
+        return prefs(context).getBoolean(KEY_NOTIFY_ASKED, false);
+    }
+
+    static void setNotifyAsked(Context context, boolean asked) {
+        prefs(context).edit().putBoolean(KEY_NOTIFY_ASKED, asked).apply();
     }
 
     static void save(Context context, String url, String user, String pass) {

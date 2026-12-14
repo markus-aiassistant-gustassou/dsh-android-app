@@ -1,0 +1,126 @@
+package dev.markus.dsh;
+
+import android.annotation.SuppressLint;
+import android.app.Service;
+import android.content.Context;
+import android.content.Intent;
+import android.net.wifi.WifiManager;
+import android.os.IBinder;
+import android.os.PowerManager;
+import android.util.Log;
+
+/**
+ * Mantém o processo vivo enquanto o app está em segundo plano para que o
+ * WebView continue recebendo os eventos do DSH.
+ *
+ * O serviço não faz rede própria: quem recebe as mensagens é a página do DSH.
+ * Ele só impede que o Android suspenda o processo cedo demais.
+ */
+public class NotifyService extends Service {
+
+    private static final String TAG = "DSH";
+    private static final String LOCK_TAG = "DSH:avisos";
+
+    private PowerManager.WakeLock wakeLock;
+    private WifiManager.WifiLock wifiLock;
+
+    static void start(Context context) {
+        try {
+            context.startForegroundService(new Intent(context, NotifyService.class));
+        } catch (Exception error) {
+            Log.w(TAG, "aviso: serviço não iniciou: " + error.getMessage());
+        }
+    }
+
+    static void stop(Context context) {
+        try {
+            context.stopService(new Intent(context, NotifyService.class));
+        } catch (Exception ignored) {
+            // O serviço já pode estar parado.
+        }
+    }
+
+    static void refresh(Context context) {
+        stop(context);
+        if (AppConfig.isNotifyBackground(context) && NotificationCenter.canPost(context)) {
+            start(context);
+        }
+    }
+
+    @Override
+    public void onCreate() {
+        super.onCreate();
+        NotificationCenter.ensureChannels(this);
+    }
+
+    @Override
+    public int onStartCommand(Intent intent, int flags, int startId) {
+        if (!NotificationCenter.canPost(this)) {
+            stopSelf();
+            return START_NOT_STICKY;
+        }
+        startForeground(NotificationRules.ID_SERVICE,
+                NotificationCenter.buildServiceNotification(this));
+        updateLocks();
+        return START_NOT_STICKY;
+    }
+
+    @Override
+    public void onTaskRemoved(Intent rootIntent) {
+        stopSelf();
+        super.onTaskRemoved(rootIntent);
+    }
+
+    @Override
+    public void onDestroy() {
+        releaseLocks();
+        stopForeground(STOP_FOREGROUND_REMOVE);
+        super.onDestroy();
+    }
+
+    @Override
+    public IBinder onBind(Intent intent) {
+        return null;
+    }
+
+    @SuppressLint("WakelockTimeout")
+    private void updateLocks() {
+        boolean wanted = AppConfig.isNotifyBackground(this) && AppConfig.isNotifyScreenOff(this);
+        if (!wanted) {
+            releaseLocks();
+            return;
+        }
+        if (wakeLock == null) {
+            PowerManager power = (PowerManager) getSystemService(Context.POWER_SERVICE);
+            if (power != null) {
+                wakeLock = power.newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, LOCK_TAG);
+                wakeLock.setReferenceCounted(false);
+                wakeLock.acquire();
+            }
+        }
+        if (wifiLock == null) {
+            WifiManager wifi = (WifiManager) getApplicationContext()
+                    .getSystemService(Context.WIFI_SERVICE);
+            if (wifi != null) {
+                wifiLock = wifi.createWifiLock(WifiManager.WIFI_MODE_FULL_HIGH_PERF, LOCK_TAG);
+                wifiLock.setReferenceCounted(false);
+                wifiLock.acquire();
+            }
+        }
+    }
+
+    private void releaseLocks() {
+        if (wakeLock != null) {
+            if (wakeLock.isHeld()) {
+                wakeLock.release();
+            }
+            wakeLock = null;
+        }
+        if (wifiLock != null) {
+            if (wifiLock.isHeld()) {
+                wifiLock.release();
+            }
+            wifiLock = null;
+        }
+    }
+}
