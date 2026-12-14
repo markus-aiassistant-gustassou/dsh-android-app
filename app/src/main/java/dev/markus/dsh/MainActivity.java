@@ -1,7 +1,6 @@
 package dev.markus.dsh;
 
 import android.app.Activity;
-import android.app.ActionBar;
 import android.content.Intent;
 import android.content.pm.ApplicationInfo;
 import android.graphics.Bitmap;
@@ -10,6 +9,7 @@ import android.os.Bundle;
 import android.util.Log;
 import android.view.Menu;
 import android.view.MenuItem;
+import android.view.MotionEvent;
 import android.view.SubMenu;
 import android.view.View;
 import android.view.WindowManager;
@@ -27,6 +27,7 @@ import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
 import android.widget.ProgressBar;
+import android.widget.PopupMenu;
 import android.widget.TextView;
 import android.widget.Toast;
 
@@ -40,20 +41,12 @@ public class MainActivity extends Activity {
     private static final String TAILSCALE_PACKAGE = "com.tailscale.ipn";
     private static final int REQ_FILE = 1001;
     private static final int REQ_SETUP = 1002;
-    private static final int MENU_RELOAD = 1;
-    private static final int MENU_SETUP = 2;
-    private static final int MENU_RECOVERY = 3;
-    private static final int MENU_KEEP_SCREEN = 4;
-    private static final int MENU_FULLSCREEN = 5;
-    private static final int MENU_THEME = 6;
-    private static final int MENU_THEME_SYSTEM = 7;
-    private static final int MENU_THEME_LIGHT = 8;
-    private static final int MENU_THEME_DARK = 9;
-
     private WebView web;
     private ProgressBar progress;
     private View errorPanel;
     private TextView errorText;
+    private View topBar;
+    private View restoreBar;
     private ValueCallback<Uri[]> fileCallback;
     private int authFailures;
     private long lastAuthMs;
@@ -83,6 +76,11 @@ public class MainActivity extends Activity {
         errorPanel = findViewById(R.id.errorPanel);
         errorText = findViewById(R.id.errorText);
         web = findViewById(R.id.web);
+        topBar = findViewById(R.id.topBar);
+        restoreBar = findViewById(R.id.restoreBar);
+        findViewById(R.id.overflow).setOnClickListener(this::showMenu);
+        installTopBarGesture();
+        installRestoreGesture();
 
         boolean debuggable = (getApplicationInfo().flags & ApplicationInfo.FLAG_DEBUGGABLE) != 0;
         if (debuggable) {
@@ -116,7 +114,6 @@ public class MainActivity extends Activity {
         findViewById(R.id.btnRecovery).setOnClickListener(v -> loadPath("/__dsh-recovery"));
         findViewById(R.id.btnSetup).setOnClickListener(v -> startActivityForResult(
                 new Intent(MainActivity.this, SetupActivity.class), REQ_SETUP));
-        findViewById(R.id.restoreBar).setOnClickListener(v -> setBarHidden(false));
 
         barHidden = AppConfig.isBarHidden(this);
         applyBarVisibility();
@@ -261,85 +258,75 @@ public class MainActivity extends Activity {
         super.onBackPressed();
     }
 
-    @Override
-    public boolean onCreateOptionsMenu(Menu menu) {
-        menu.add(0, MENU_RELOAD, 0, R.string.menu_reload);
-        menu.add(0, MENU_SETUP, 1, R.string.menu_setup);
-        menu.add(0, MENU_RECOVERY, 2, R.string.menu_recovery);
-        MenuItem keep = menu.add(0, MENU_KEEP_SCREEN, 3, R.string.menu_keep_screen);
-        keep.setCheckable(true);
-        MenuItem full = menu.add(0, MENU_FULLSCREEN, 4, R.string.menu_fullscreen);
-        full.setCheckable(true);
-        SubMenu theme = menu.addSubMenu(0, MENU_THEME, 5, R.string.menu_theme);
-        theme.setGroupCheckable(0, true, true);
-        theme.add(0, MENU_THEME_SYSTEM, 0, R.string.theme_system).setCheckable(true);
-        theme.add(0, MENU_THEME_LIGHT, 1, R.string.theme_light).setCheckable(true);
-        theme.add(0, MENU_THEME_DARK, 2, R.string.theme_dark).setCheckable(true);
-        return true;
-    }
-
-    @Override
-    public boolean onPrepareOptionsMenu(Menu menu) {
-        MenuItem keep = menu.findItem(MENU_KEEP_SCREEN);
+    private void showMenu(View anchor) {
+        PopupMenu popup = new PopupMenu(this, anchor);
+        popup.getMenuInflater().inflate(R.menu.main_menu, popup.getMenu());
+        Menu menu = popup.getMenu();
+        MenuItem keep = menu.findItem(R.id.menu_keep_screen);
         if (keep != null) {
             keep.setChecked(keepScreenOn);
         }
-        MenuItem full = menu.findItem(MENU_FULLSCREEN);
+        MenuItem full = menu.findItem(R.id.menu_fullscreen);
         if (full != null) {
             full.setChecked(barHidden);
         }
         int mode = AppConfig.themeMode(this);
-        MenuItem system = menu.findItem(MENU_THEME_SYSTEM);
-        if (system != null) {
-            system.setChecked(mode == AppConfig.THEME_SYSTEM);
+        MenuItem themeItem = menu.findItem(R.id.menu_theme);
+        SubMenu theme = themeItem == null ? null : themeItem.getSubMenu();
+        if (theme != null) {
+            int checkedId = mode == AppConfig.THEME_LIGHT
+                    ? R.id.menu_theme_light
+                    : mode == AppConfig.THEME_DARK ? R.id.menu_theme_dark : R.id.menu_theme_system;
+            MenuItem checked = theme.findItem(checkedId);
+            if (checked != null) {
+                checked.setChecked(true);
+            }
         }
-        MenuItem light = menu.findItem(MENU_THEME_LIGHT);
-        if (light != null) {
-            light.setChecked(mode == AppConfig.THEME_LIGHT);
-        }
-        MenuItem dark = menu.findItem(MENU_THEME_DARK);
-        if (dark != null) {
-            dark.setChecked(mode == AppConfig.THEME_DARK);
-        }
-        return super.onPrepareOptionsMenu(menu);
+        popup.setOnMenuItemClickListener(this::onMenuAction);
+        popup.show();
     }
 
-    @Override
-    public boolean onOptionsItemSelected(MenuItem item) {
-        switch (item.getItemId()) {
-            case MENU_RELOAD:
-                retry();
-                return true;
-            case MENU_SETUP:
-                startActivityForResult(new Intent(this, SetupActivity.class), REQ_SETUP);
-                return true;
-            case MENU_RECOVERY:
-                loadPath("/__dsh-recovery");
-                return true;
-            case MENU_KEEP_SCREEN:
-                keepScreenOn = !keepScreenOn;
-                item.setChecked(keepScreenOn);
-                if (keepScreenOn) {
-                    getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
-                } else {
-                    getWindow().clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
-                }
-                return true;
-            case MENU_FULLSCREEN:
-                setBarHidden(!barHidden);
-                return true;
-            case MENU_THEME_SYSTEM:
-                changeTheme(AppConfig.THEME_SYSTEM);
-                return true;
-            case MENU_THEME_LIGHT:
-                changeTheme(AppConfig.THEME_LIGHT);
-                return true;
-            case MENU_THEME_DARK:
-                changeTheme(AppConfig.THEME_DARK);
-                return true;
-            default:
-                return super.onOptionsItemSelected(item);
+    private boolean onMenuAction(MenuItem item) {
+        int id = item.getItemId();
+        if (id == R.id.menu_reload) {
+            retry();
+            return true;
         }
+        if (id == R.id.menu_setup) {
+            startActivityForResult(new Intent(this, SetupActivity.class), REQ_SETUP);
+            return true;
+        }
+        if (id == R.id.menu_recovery) {
+            loadPath("/__dsh-recovery");
+            return true;
+        }
+        if (id == R.id.menu_keep_screen) {
+            keepScreenOn = !keepScreenOn;
+            item.setChecked(keepScreenOn);
+            if (keepScreenOn) {
+                getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+            } else {
+                getWindow().clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+            }
+            return true;
+        }
+        if (id == R.id.menu_fullscreen) {
+            setBarHidden(!barHidden);
+            return true;
+        }
+        if (id == R.id.menu_theme_system) {
+            changeTheme(AppConfig.THEME_SYSTEM);
+            return true;
+        }
+        if (id == R.id.menu_theme_light) {
+            changeTheme(AppConfig.THEME_LIGHT);
+            return true;
+        }
+        if (id == R.id.menu_theme_dark) {
+            changeTheme(AppConfig.THEME_DARK);
+            return true;
+        }
+        return false;
     }
 
     private void changeTheme(int mode) {
@@ -351,22 +338,56 @@ public class MainActivity extends Activity {
         barHidden = hidden;
         AppConfig.setBarHidden(this, hidden);
         applyBarVisibility();
-        invalidateOptionsMenu();
     }
 
     private void applyBarVisibility() {
-        ActionBar bar = getActionBar();
-        if (bar != null) {
-            if (barHidden) {
-                bar.hide();
-            } else {
-                bar.show();
+        if (topBar != null) {
+            topBar.setVisibility(barHidden ? View.GONE : View.VISIBLE);
+        }
+        if (restoreBar != null) {
+            restoreBar.setVisibility(barHidden ? View.VISIBLE : View.GONE);
+        }
+    }
+
+    private void installTopBarGesture() {
+        final int threshold = (int) (48 * getResources().getDisplayMetrics().density);
+        topBar.setOnTouchListener(new View.OnTouchListener() {
+            private float downX;
+            private float downY;
+
+            @Override
+            public boolean onTouch(View view, MotionEvent event) {
+                switch (event.getActionMasked()) {
+                    case MotionEvent.ACTION_DOWN:
+                        downX = event.getX();
+                        downY = event.getY();
+                        return true;
+                    case MotionEvent.ACTION_UP:
+                    case MotionEvent.ACTION_CANCEL: {
+                        float dx = event.getX() - downX;
+                        float dy = event.getY() - downY;
+                        if (Math.abs(dy) > Math.abs(dx) && dy < -threshold) {
+                            setBarHidden(true);
+                        }
+                        return true;
+                    }
+                    default:
+                        return true;
+                }
             }
-        }
-        View handle = findViewById(R.id.restoreBar);
-        if (handle != null) {
-            handle.setVisibility(barHidden ? View.VISIBLE : View.GONE);
-        }
+        });
+    }
+
+    private void installRestoreGesture() {
+        restoreBar.setOnTouchListener(new View.OnTouchListener() {
+            @Override
+            public boolean onTouch(View view, MotionEvent event) {
+                if (event.getActionMasked() == MotionEvent.ACTION_UP) {
+                    setBarHidden(false);
+                }
+                return true;
+            }
+        });
     }
 
     private class Client extends WebViewClient {

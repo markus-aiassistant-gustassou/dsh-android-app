@@ -17,8 +17,9 @@ mostraria, com atalhos e avisos que faltam no navegador.
   proxy e manter a tela ligada.
 - Segue o tema do sistema, com a barra superior branca no claro e preta no
   escuro, e permite forçar claro ou escuro no menu **Tema**.
-- Esconde a barra superior no modo **Tela cheia**. Uma alça no topo e o botão
-  voltar trazem a barra de volta.
+- Arraste a barra superior para cima para escondê-la. Deslize a alça do topo
+  para baixo, ou toque nela, para mostrar de novo. O item **Tela cheia** do
+  menu faz o mesmo, e o botão voltar também restaura a barra.
 - Abre links de outros domínios no navegador, aceita anexos pelo seletor do
   sistema e mantém o botão voltar navegando dentro do DSH.
 

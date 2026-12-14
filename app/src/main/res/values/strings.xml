@@ -25,6 +25,7 @@
     <string name="theme_light">Claro</string>
     <string name="theme_dark">Escuro</string>
     <string name="restore_bar">Mostrar a barra</string>
+    <string name="overflow_menu">Menu</string>
     <string name="error_offline">Sem conexão com o DSH. Verifique se o Tailscale está ligado.</string>
     <string name="error_auth">Usuário ou senha recusados. Confira a configuração.</string>
     <string name="error_server">O DSH não está respondendo. Use a página de recuperação.</string>

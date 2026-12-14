@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<menu xmlns:android="http://schemas.android.com/apk/res/android">
+    <item
+        android:id="@+id/menu_reload"
+        android:title="@string/menu_reload" />
+    <item
+        android:id="@+id/menu_setup"
+        android:title="@string/menu_setup" />
+    <item
+        android:id="@+id/menu_recovery"
+        android:title="@string/menu_recovery" />
+    <item
+        android:id="@+id/menu_keep_screen"
+        android:checkable="true"
+        android:title="@string/menu_keep_screen" />
+    <item
+        android:id="@+id/menu_fullscreen"
+        android:checkable="true"
+        android:title="@string/menu_fullscreen" />
+    <item
+        android:id="@+id/menu_theme"
+        android:title="@string/menu_theme">
+        <menu>
+            <group android:checkableBehavior="single">
+                <item
+                    android:id="@+id/menu_theme_system"
+                    android:title="@string/theme_system" />
+                <item
+                    android:id="@+id/menu_theme_light"
+                    android:title="@string/theme_light" />
+                <item
+                    android:id="@+id/menu_theme_dark"
+                    android:title="@string/theme_dark" />
+            </group>
+        </menu>
+    </item>
+</menu>
+
