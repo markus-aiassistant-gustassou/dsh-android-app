@@ -1210,6 +1210,7 @@ public class MainActivity extends Activity {
         pageScripts.applyMute(muted);
         pageScripts.applyNotify();
         pageScripts.applyPanelState();
+        pageScripts.applyPanelScrollCss();
         pageScripts.applyTouchCss(touch);
         pageScripts.applyTextSize(touch, AppConfig.textSize(this));
         boolean compat = AppModules.isEnabled(this, ModuleId.WEB_COMPAT);

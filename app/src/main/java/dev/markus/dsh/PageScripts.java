@@ -46,6 +46,17 @@ final class PageScripts {
         web.evaluateJavascript(readRaw(R.raw.panel_state), null);
     }
 
+    void applyPanelScrollCss() {
+        String css = readRaw(R.raw.panel_scroll);
+        String js = "(function(){"
+                + "var id='dsh-panel-scroll-style';"
+                + "var old=document.getElementById(id);if(old)old.remove();"
+                + (css.isEmpty() ? "" : "var s=document.createElement('style');s.id=id;"
+                        + "s.textContent=" + JSONObject.quote(css) + ";document.head.appendChild(s);")
+                + "})();";
+        web.evaluateJavascript(js, null);
+    }
+
     boolean compatDocumentStartSupported() {
         return WebViewFeature.isFeatureSupported(WebViewFeature.DOCUMENT_START_SCRIPT);
     }

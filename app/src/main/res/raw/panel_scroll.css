@@ -1,0 +1,8 @@
+[data-shortcut-modal="sidebar"][aria-modal="true"] [data-slot="sidebar.workspaces"] > div {
+  max-height: none !important;
+  height: auto !important;
+}
+
+[data-shortcut-modal="sidebar"][aria-modal="true"] [data-slot="sidebar.workspaces"] > div > div:has([role="treeitem"]) {
+  overflow: visible !important;
+}

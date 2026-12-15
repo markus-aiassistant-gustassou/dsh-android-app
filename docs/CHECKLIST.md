@@ -220,6 +220,7 @@ Roteiro para conferir uma versão nova no aparelho. Marque cada item.
 - [ ] Desligar o interruptor em **Tela e gestos** impede abrir e fechar painéis pelas bordas; a seta e a alça continuam funcionando.
 - [ ] Religar o interruptor, sair de Configurar e abrir o app de novo: o gesto volta a funcionar e o valor fica salvo.
 - [ ] Pedir para conferir no Xiaomi 14T se a faixa é confortável e se a navegação por gestos do sistema não atrapalha.
+- [ ] Com muitos workspaces no painel esquerdo, rolar até o fim: a lista inteira desce até a última conversa e o último workspace, sem parar no meio nem precisar de uma rolagem separada dentro da lista.
 
 ## Rotação
 

@@ -60,6 +60,9 @@ mostraria, com atalhos e avisos que faltam no navegador.
   em qualquer conteúdo que passe da largura da tela, o arrasto rola esse
   conteúdo em vez de fechar o painel. O gesto pode ser desligado no cartão
   **Tela e gestos**.
+- O painel lateral esquerdo usa uma rolagem única para a lista inteira de
+  workspaces e conversas; com muitos itens, o app remove o limite de altura
+  que escondia os últimos workspaces.
 - Para não abrir uma lista enorme de checkboxes, a tela começa com o perfil
   **Padrão** e os perfis salvos pelo usuário. Um perfil salvo guarda tema,
   barra, texto, avisos e comportamento, sem mexer em segurança, privacidade
@@ -343,7 +346,7 @@ app/src/main/
 │   ├── ThemeUtil.java          tema claro ou escuro
 │   ├── UrlRules.java           normalização e validação do endereço
 │   └── VoiceRules.java         escolha pura do texto devolvido pelo reconhecimento
-└── res/                        layouts dos cartões e linhas, textos, tema, ícones, mute.js, notify.js, panel_state.js, compat.js, mobile_shell.css, mobile_shell_script.js, voice.js, download.js e changelog.html
+└── res/                        layouts dos cartões e linhas, textos, tema, ícones, mute.js, notify.js, panel_state.js, panel_scroll.css, compat.js, mobile_shell.css, mobile_shell_script.js, voice.js, download.js e changelog.html
 
 app/src/test/java/dev/markus/dsh/UrlRulesTest.java
 app/src/test/java/dev/markus/dsh/TouchStyleTest.java
@@ -370,6 +373,7 @@ app/src/test/java/dev/markus/dsh/DiagnosticsRulesTest.java
 app/src/test/java/dev/markus/dsh/VoiceRulesTest.java
 app/src/test/java/dev/markus/dsh/MobileShellCssTest.java
 app/src/test/java/dev/markus/dsh/CompatScriptTest.java
+app/src/test/java/dev/markus/dsh/PanelScrollGuardTest.java
 docs/CHECKLIST.md
 ```
 

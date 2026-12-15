@@ -29,4 +29,14 @@ public class PanelScrollGuardTest {
         assertTrue(js.contains("touchstart"));
         assertTrue(js.contains("capture: true"));
     }
+
+    @Test
+    public void panelCssLetsTheWholeWorkspaceListUseTheOuterScroll() throws IOException {
+        String css = raw("panel_scroll.css");
+        assertTrue(css.contains("[data-slot=\"sidebar.workspaces\"]"));
+        assertTrue(css.contains("max-height: none !important"));
+        assertTrue(css.contains("height: auto !important"));
+        assertTrue(css.contains(":has([role=\"treeitem\"])"));
+        assertTrue(css.contains("overflow: visible !important"));
+    }
 }
