@@ -16,14 +16,16 @@ import android.widget.FrameLayout;
 public final class EdgeSwipeLayout extends FrameLayout {
 
     private static final int EDGE_WIDTH_DP = 24;
-    private static final int DISTANCE_DP = 40;
+    private static final int OPEN_DISTANCE_DP = 28;
+    private static final int CLOSE_DISTANCE_DP = 36;
 
     interface OnEdgeSwipeListener {
         void onEdgeSwipe(EdgeSwipeRules.Side side, boolean opening);
     }
 
     private final float edgeWidthPx;
-    private final float distancePx;
+    private final float openDistancePx;
+    private final float closeDistancePx;
     private final float touchSlopPx;
     private OnEdgeSwipeListener listener;
     private boolean swipeEnabled = true;
@@ -35,14 +37,13 @@ public final class EdgeSwipeLayout extends FrameLayout {
     private float startX;
     private float startY;
     private int activePointerId = -1;
-    private EdgeSwipeRules.Side pendingSide;
-    private boolean pendingOpening;
 
     public EdgeSwipeLayout(Context context, AttributeSet attrs) {
         super(context, attrs);
         float density = context.getResources().getDisplayMetrics().density;
         edgeWidthPx = EDGE_WIDTH_DP * density;
-        distancePx = DISTANCE_DP * density;
+        openDistancePx = OPEN_DISTANCE_DP * density;
+        closeDistancePx = CLOSE_DISTANCE_DP * density;
         touchSlopPx = ViewConfiguration.get(context).getScaledTouchSlop();
     }
 
@@ -84,7 +85,7 @@ public final class EdgeSwipeLayout extends FrameLayout {
                 clearGesture();
                 return false;
             case MotionEvent.ACTION_MOVE: {
-                if (!tracking || pendingSide != null) {
+                if (!tracking) {
                     return intercepted;
                 }
                 int index = event.findPointerIndex(activePointerId);
@@ -103,7 +104,7 @@ public final class EdgeSwipeLayout extends FrameLayout {
                 EdgeSwipeRules.Side side;
                 if (closingMode) {
                     side = EdgeSwipeRules.closingSide(
-                            leftOpen, rightOpen, dx, dy, distancePx);
+                            leftOpen, rightOpen, dx, dy, closeDistancePx);
                 } else {
                     boolean leftEdge = startX <= edgeWidthPx;
                     if (leftEdge ? dx < -touchSlopPx : dx > touchSlopPx) {
@@ -111,14 +112,13 @@ public final class EdgeSwipeLayout extends FrameLayout {
                         return false;
                     }
                     side = EdgeSwipeRules.decide(
-                            getWidth(), edgeWidthPx, distancePx,
+                            getWidth(), edgeWidthPx, openDistancePx,
                             startX, startY, x, y);
                 }
                 if (side != null) {
-                    pendingSide = side;
-                    pendingOpening = !closingMode;
                     intercepted = true;
                     tracking = false;
+                    dispatch(side, !closingMode);
                     return true;
                 }
                 return false;
@@ -132,24 +132,13 @@ public final class EdgeSwipeLayout extends FrameLayout {
         }
     }
 
-    // Só consome o arrasto já interceptado; toques simples ficam com o WebView.
+    // O gesto dispara ao cruzar o limite, ainda com o dedo na tela. Depois
+    // disso o restante do toque é consumido até soltar.
     @SuppressLint("ClickableViewAccessibility")
     @Override
     public boolean onTouchEvent(MotionEvent event) {
         switch (event.getActionMasked()) {
-            case MotionEvent.ACTION_UP: {
-                EdgeSwipeRules.Side side = pendingSide;
-                boolean opening = pendingOpening;
-                clearGesture();
-                if (side != null && swipeEnabled && listener != null) {
-                    listener.onEdgeSwipe(side, opening);
-                }
-                return true;
-            }
-            case MotionEvent.ACTION_POINTER_DOWN:
-            case MotionEvent.ACTION_POINTER_UP:
-                pendingSide = null;
-                return true;
+            case MotionEvent.ACTION_UP:
             case MotionEvent.ACTION_CANCEL:
                 clearGesture();
                 return true;
@@ -158,12 +147,16 @@ public final class EdgeSwipeLayout extends FrameLayout {
         }
     }
 
+    private void dispatch(EdgeSwipeRules.Side side, boolean opening) {
+        if (swipeEnabled && listener != null) {
+            listener.onEdgeSwipe(side, opening);
+        }
+    }
+
     private void clearGesture() {
         tracking = false;
         intercepted = false;
         closingMode = false;
         activePointerId = -1;
-        pendingSide = null;
-        pendingOpening = false;
     }
 }
