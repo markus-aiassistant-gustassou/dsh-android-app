@@ -110,6 +110,8 @@
     <string name="summary_pull">Puxar a faixa superior da tela recarrega o DSH.</string>
     <string name="label_panel_swipe">Arrasto das bordas para abrir painéis do DSH</string>
     <string name="summary_panel_swipe">Deslize da borda esquerda ou direita para abrir o painel do lado. Na seta da barra, o toque continua abrindo a barra nativa.</string>
+    <string name="label_back_closes_panels">Voltar fecha painéis do DSH</string>
+    <string name="summary_back_closes_panels">Com um painel lateral aberto, o botão voltar fecha o painel antes de navegar.</string>
     <string name="summary_mute">A página começa sem som; o botão da barra alterna.</string>
     <string name="summary_keep_screen">Mantém a tela ligada enquanto o app está aberto.</string>
     <string name="label_notify_approval">Avisar sobre autorizações</string>

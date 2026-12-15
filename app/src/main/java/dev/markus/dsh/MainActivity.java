@@ -66,6 +66,8 @@ public class MainActivity extends Activity {
     private String baseUrl;
     private Uri baseUri;
     private boolean pageLoaded;
+    private boolean leftPanelOpen;
+    private boolean rightPanelOpen;
     private boolean lockRequested;
     private String pendingShareText;
     private String pendingShortcut;
@@ -99,6 +101,8 @@ public class MainActivity extends Activity {
     private void showApp() {
         baseUrl = AppConfig.url(this);
         baseUri = Uri.parse(baseUrl);
+        leftPanelOpen = false;
+        rightPanelOpen = false;
         setContentView(R.layout.activity_main);
 
         progress = findViewById(R.id.progress);
@@ -663,6 +667,16 @@ public class MainActivity extends Activity {
         if (sideBarController != null && sideBarController.handleBackPressed()) {
             return;
         }
+        if (AppModules.isEnabled(this, ModuleId.BACK_CLOSES_PANELS)) {
+            if (leftPanelOpen) {
+                closeDshPanelForBack(EdgeSwipeRules.Side.LEFT);
+                return;
+            }
+            if (rightPanelOpen) {
+                closeDshPanelForBack(EdgeSwipeRules.Side.RIGHT);
+                return;
+            }
+        }
         if (web != null && web.canGoBack()) {
             web.goBack();
             return;
@@ -731,6 +745,13 @@ public class MainActivity extends Activity {
         pageScripts.closePanel(side);
     }
 
+    private void closeDshPanelForBack(EdgeSwipeRules.Side side) {
+        if (web == null || side == null) {
+            return;
+        }
+        pageScripts.closePanel(side);
+    }
+
     private void notifyPost(String kind, String id, String title, String body) {
         if (web == null) {
             return;
@@ -750,6 +771,8 @@ public class MainActivity extends Activity {
         if (current == null || !isSameServer(Uri.parse(current))) {
             return;
         }
+        leftPanelOpen = leftOpen;
+        rightPanelOpen = rightOpen;
         if (edgeSwipe != null) {
             edgeSwipe.setOpenPanels(leftOpen, rightOpen);
         }

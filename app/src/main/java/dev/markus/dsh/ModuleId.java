@@ -24,7 +24,8 @@ enum ModuleId {
     NOTIFY_SCREEN_OFF("notifyScreenOff", false, NOTIFY_BACKGROUND),
     APP_LOCK("appLock", false, null),
     SHARE_TARGET("moduleShare", true, null),
-    SHORTCUT_RELOAD("moduleShortcutReload", true, null);
+    SHORTCUT_RELOAD("moduleShortcutReload", true, null),
+    BACK_CLOSES_PANELS("backClosesPanels", false, null);
 
     private final String key;
     private final boolean defaultEnabled;

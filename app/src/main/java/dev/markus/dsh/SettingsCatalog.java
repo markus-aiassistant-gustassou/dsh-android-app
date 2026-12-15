@@ -113,6 +113,9 @@ final class SettingsCatalog {
                 R.string.summary_pull));
         gestures.add(toggle(ModuleId.PANEL_SWIPE, R.string.label_panel_swipe,
                 R.string.summary_panel_swipe));
+        gestures.add(toggle(ModuleId.BACK_CLOSES_PANELS,
+                R.string.label_back_closes_panels,
+                R.string.summary_back_closes_panels));
         gestures.add(toggle(ModuleId.MUTE_START, R.string.label_muted,
                 R.string.summary_mute));
         gestures.add(toggle(ModuleId.KEEP_SCREEN, R.string.menu_keep_screen,

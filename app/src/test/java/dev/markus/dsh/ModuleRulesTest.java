@@ -60,4 +60,9 @@ public class ModuleRulesTest {
         assertTrue(ModuleRules.effective(ModuleId.SIDEBAR, raw));
         assertFalse(ModuleRules.effective(ModuleId.APP_LOCK, raw));
     }
+
+    @Test
+    public void backClosesPanelsStartsOff() {
+        assertFalse(ModuleId.BACK_CLOSES_PANELS.defaultEnabled());
+    }
 }
