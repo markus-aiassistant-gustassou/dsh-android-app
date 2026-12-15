@@ -14,7 +14,7 @@ Roteiro para conferir uma versão nova no aparelho. Marque cada item.
 - [ ] Endereço vazio: **Salvar e abrir** avisa que falta o endereço.
 - [ ] Endereço inválido (`ftp://host`): o teste avisa.
 - [ ] Endereço, usuário e senha válidos: **Testar conexão** mostra "Conectado".
-- [ ] Em um servidor sem `/__dsh-status`, o teste não fica preso no 404: ele confere a página principal e mostra conectado.
+- [ ] Em um servidor sem `/__dsh-status`, o teste não fica preso no 404: ele confere a mesma página que o WebView abre, com os mesmos cookies e identificação de navegador, e mostra conectado.
 - [ ] **Salvar e abrir**: a interface do DSH aparece.
 
 ## Configurar

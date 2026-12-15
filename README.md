@@ -147,7 +147,8 @@ O cartão **Tela e gestos** tem o interruptor **Arrasto das bordas para abrir
 painéis do DSH**, ligado por padrão.
 
 O teste consulta `/__dsh-status` quando o servidor oferece esse diagnóstico. Se
-receber 404, ele testa a página principal e mostra conectado quando ela abre
+receber 404, ele testa a mesma página que o WebView abre, com os cookies e a
+identificação de navegador do WebView, e mostra conectado quando ela abre
 normalmente, sem exigir que o servidor seja o proxy deste app.
 
 ## Como compilar
@@ -227,6 +228,7 @@ app/src/main/
 │   ├── ApkUpdateVerifier.java  confere pacote, versão e assinatura do APK baixado
 │   ├── ChangelogActivity.java  histórico de versões
 │   ├── CredentialsActivity.java endereço, usuário e senha
+│   ├── CredentialsProbe.java  teste HTTP e fallback para a página principal
 │   ├── CustomProfile.java      identidade, nome e configurações de um perfil
 │   ├── CustomProfileCodec.java texto versionado de um perfil
 │   ├── CustomProfileRules.java validação de nome e quantidade de perfis
@@ -273,6 +275,7 @@ app/src/test/java/dev/markus/dsh/CustomProfileCodecTest.java
 app/src/test/java/dev/markus/dsh/UpdateVersionTest.java
 app/src/test/java/dev/markus/dsh/UpdateAssetSelectorTest.java
 app/src/test/java/dev/markus/dsh/EdgeSwipeRulesTest.java
+app/src/test/java/dev/markus/dsh/CredentialsProbeTest.java
 docs/CHECKLIST.md
 ```
 

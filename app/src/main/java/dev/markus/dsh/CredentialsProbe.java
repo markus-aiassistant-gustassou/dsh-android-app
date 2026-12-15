@@ -1,0 +1,121 @@
+package dev.markus.dsh;
+
+import java.io.BufferedReader;
+import java.io.InputStream;
+import java.io.InputStreamReader;
+import java.net.HttpURLConnection;
+import java.net.URL;
+import java.nio.charset.StandardCharsets;
+
+/**
+ * Teste HTTP das credenciais. Tenta o diagnóstico do proxy e, quando ele não
+ * existe, confere a mesma página que o WebView abre, com os mesmos cookies e
+ * identificação de navegador.
+ */
+final class CredentialsProbe {
+
+    enum Outcome {
+        STATUS_OK,
+        ROOT_OK,
+        UNAUTHORIZED,
+        HTTP_ERROR,
+        UNREACHABLE
+    }
+
+    static final class Result {
+        final Outcome outcome;
+        final int code;
+        final String body;
+
+        private Result(Outcome outcome, int code, String body) {
+            this.outcome = outcome;
+            this.code = code;
+            this.body = body;
+        }
+    }
+
+    private static final int TIMEOUT_MS = 6000;
+    private static final String ACCEPT =
+            "text/html,application/xhtml+xml,application/xml;q=0.9,"
+                    + "image/avif,image/webp,*/*;q=0.8";
+
+    private CredentialsProbe() {
+    }
+
+    static Result test(String baseUrl, String authorization,
+                       String cookie, String userAgent) {
+        try {
+            Probe status = probe(baseUrl + "/__dsh-status",
+                    authorization, cookie, userAgent);
+            if (status.code == 200) {
+                return new Result(Outcome.STATUS_OK, 200, status.body);
+            }
+            if (status.code == 401) {
+                return new Result(Outcome.UNAUTHORIZED, 401, "");
+            }
+            if (status.code == 404) {
+                Probe root = probe(baseUrl, authorization, cookie, userAgent);
+                if (root.code >= 200 && root.code < 400) {
+                    return new Result(Outcome.ROOT_OK, root.code, "");
+                }
+                if (root.code == 401) {
+                    return new Result(Outcome.UNAUTHORIZED, 401, "");
+                }
+                return new Result(Outcome.HTTP_ERROR, root.code, "");
+            }
+            return new Result(Outcome.HTTP_ERROR, status.code, "");
+        } catch (Exception unreachable) {
+            return new Result(Outcome.UNREACHABLE, 0, "");
+        }
+    }
+
+    private static final class Probe {
+        final int code;
+        final String body;
+
+        Probe(int code, String body) {
+            this.code = code;
+            this.body = body;
+        }
+    }
+
+    private static Probe probe(String target, String authorization,
+                               String cookie, String userAgent) throws Exception {
+        HttpURLConnection conn = null;
+        try {
+            conn = (HttpURLConnection) new URL(target).openConnection();
+            conn.setConnectTimeout(TIMEOUT_MS);
+            conn.setReadTimeout(TIMEOUT_MS);
+            conn.setRequestProperty("Accept", ACCEPT);
+            conn.setRequestProperty("Accept-Language", "pt-BR,pt;q=0.9,en;q=0.8");
+            if (userAgent != null && !userAgent.isEmpty()) {
+                conn.setRequestProperty("User-Agent", userAgent);
+            }
+            if (authorization != null && !authorization.isEmpty()) {
+                conn.setRequestProperty("Authorization", authorization);
+            }
+            if (cookie != null && !cookie.isEmpty()) {
+                conn.setRequestProperty("Cookie", cookie);
+            }
+            int code = conn.getResponseCode();
+            String body = code == 200 ? read(conn.getInputStream()) : "";
+            return new Probe(code, body);
+        } finally {
+            if (conn != null) {
+                conn.disconnect();
+            }
+        }
+    }
+
+    private static String read(InputStream in) throws Exception {
+        StringBuilder sb = new StringBuilder();
+        try (BufferedReader reader = new BufferedReader(
+                new InputStreamReader(in, StandardCharsets.UTF_8))) {
+            String line;
+            while ((line = reader.readLine()) != null) {
+                sb.append(line);
+            }
+        }
+        return sb.toString();
+    }
+}
