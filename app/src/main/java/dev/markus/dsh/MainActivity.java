@@ -30,7 +30,6 @@ import android.webkit.ConsoleMessage;
 import android.webkit.CookieManager;
 import android.webkit.DownloadListener;
 import android.webkit.HttpAuthHandler;
-import android.webkit.JavascriptInterface;
 import android.webkit.RenderProcessGoneDetail;
 import android.webkit.ValueCallback;
 import android.webkit.WebChromeClient;
@@ -49,12 +48,7 @@ import android.widget.Toast;
 
 import androidx.swiperefreshlayout.widget.SwipeRefreshLayout;
 
-import org.json.JSONObject;
-
-import java.io.ByteArrayOutputStream;
-import java.io.InputStream;
 import java.lang.ref.WeakReference;
-import java.nio.charset.StandardCharsets;
 import java.util.List;
 
 /**
@@ -72,6 +66,7 @@ public class MainActivity extends Activity {
     private static final int REQ_LOCK = 1004;
     private static WeakReference<MainActivity> current = new WeakReference<>(null);
     private WebView web;
+    private PageScripts pageScripts;
     private EdgeSwipeLayout edgeSwipe;
     private SwipeRefreshLayout swipe;
     private ProgressBar progress;
@@ -157,6 +152,7 @@ public class MainActivity extends Activity {
         errorPanel = findViewById(R.id.errorPanel);
         errorText = findViewById(R.id.errorText);
         web = findViewById(R.id.web);
+        pageScripts = new PageScripts(this, web);
         edgeSwipe = findViewById(R.id.edgeSwipe);
         swipe = findViewById(R.id.swipe);
         sideBar = findViewById(R.id.sideBar);
@@ -224,7 +220,22 @@ public class MainActivity extends Activity {
 
         web.setWebViewClient(new Client());
         web.setWebChromeClient(new Chrome());
-        web.addJavascriptInterface(new NotifyBridge(), "DSHNotify");
+        web.addJavascriptInterface(new DshNotifyBridge(this, new DshNotifyBridge.Listener() {
+            @Override
+            public void onPost(String kind, String id, String title, String body) {
+                notifyPost(kind, id, title, body);
+            }
+
+            @Override
+            public void onDismiss(String kind) {
+                NotificationCenter.dismiss(MainActivity.this, kind);
+            }
+
+            @Override
+            public void onPanelState(boolean leftOpen, boolean rightOpen) {
+                notifyPanelState(leftOpen, rightOpen);
+            }
+        }), "DSHNotify");
         web.setDownloadListener(new DownloadListener() {
             @Override
             public void onDownloadStart(String url, String userAgent, String contentDisposition,
@@ -320,13 +331,7 @@ public class MainActivity extends Activity {
             return;
         }
         final String shared = pendingShareText;
-        String script = "(function(){var el=document.querySelector('[data-composer-input]');"
-                + "if(!el)return 'missing';try{el.focus();var sel=window.getSelection();"
-                + "var range=document.createRange();range.selectNodeContents(el);"
-                + "range.collapse(false);sel.removeAllRanges();sel.addRange(range);"
-                + "var ok=document.execCommand('insertText',false," + JSONObject.quote(shared) + ");"
-                + "if(!ok && !el.textContent)return 'missing';return 'ok';}catch(e){return 'error';}})()";
-        web.evaluateJavascript(script, value -> {
+        pageScripts.insertShareText(shared, value -> {
             if ("\"ok\"".equals(value)) {
                 shareTries = 0;
                 if (shared.equals(pendingShareText)) {
@@ -395,14 +400,7 @@ public class MainActivity extends Activity {
         }
         pendingApprovalId = id;
         pendingApprovalDecision = decision;
-        String script = "(function(){var id=" + JSONObject.quote(id)
-                + ";var cards=document.querySelectorAll('[data-approval-key]');"
-                + "var card=null;for(var i=0;i<cards.length;i++){"
-                + "if(cards[i].getAttribute('data-approval-key')===id){card=cards[i];break;}}"
-                + "if(!card)return 'missing';var buttons=card.querySelectorAll('button');"
-                + "if(buttons.length<2)return 'missing';var button=buttons[" + index + "];"
-                + "if(button.disabled)return 'disabled';button.click();return 'ok';})()";
-        web.evaluateJavascript(script, value -> {
+        pageScripts.clickApprovalButton(id, index, value -> {
             if ("\"ok\"".equals(value)) {
                 approvalTries = 0;
                 pendingApprovalId = null;
@@ -571,12 +569,12 @@ public class MainActivity extends Activity {
         int newTextSize = AppConfig.textSize(this);
         if (newTouchMode != appliedTouchMode) {
             appliedTouchMode = newTouchMode;
-            applyTouchCss();
-            applyTextSize();
+            pageScripts.applyTouchCss(newTouchMode);
+            pageScripts.applyTextSize(newTouchMode, newTextSize);
         }
         if (newTextSize != appliedTextSize) {
             appliedTextSize = newTextSize;
-            applyTextSize();
+            pageScripts.applyTextSize(newTouchMode, newTextSize);
         }
         if (edgeSwipe != null) {
             edgeSwipe.setSwipeEnabled(
@@ -592,7 +590,7 @@ public class MainActivity extends Activity {
         updateMuteUi();
         updateMuteVisibility();
         updateReloadVisibility();
-        applyMute();
+        pageScripts.applyMute(muted);
     }
 
     static void applySettingsLive() {
@@ -1158,7 +1156,9 @@ public class MainActivity extends Activity {
         muted = !muted;
         AppConfig.setMuted(this, muted);
         updateMuteUi();
-        applyMute();
+        if (pageScripts != null) {
+            pageScripts.applyMute(muted);
+        }
     }
 
     private void updateMuteUi() {
@@ -1224,49 +1224,12 @@ public class MainActivity extends Activity {
         }
     }
 
-    private void applyMute() {
-        if (web != null) {
-            web.evaluateJavascript(muteScript(muted), null);
-        }
-    }
-
-    private String muteScript(boolean muted) {
-        return readRaw(R.raw.mute).replace("__MUTED__", muted ? "true" : "false");
-    }
-
-    private void applyNotifyScript() {
-        if (web != null) {
-            web.evaluateJavascript(readRaw(R.raw.notify), null);
-        }
-    }
-
-    private void applyPanelStateScript() {
-        if (web != null) {
-            web.evaluateJavascript(readRaw(R.raw.panel_state), null);
-        }
-    }
-
-    private void applyTouchCss() {
-        if (web == null) {
-            return;
-        }
-        String css = AppModules.isEnabled(this, ModuleId.TOUCH) ? readRaw(R.raw.touch) : "";
-        String js = "(function(){"
-                + "var id='dsh-touch-style';"
-                + "var old=document.getElementById(id);if(old)old.remove();"
-                + (css.isEmpty() ? "" : "var s=document.createElement('style');s.id=id;"
-                        + "s.textContent=" + JSONObject.quote(css) + ";document.head.appendChild(s);")
-                + "})();";
-        web.evaluateJavascript(js, null);
-    }
-
     private void openDshPanel(EdgeSwipeRules.Side side) {
         if (web == null || side == null
                 || !AppModules.isEnabled(this, ModuleId.PANEL_SWIPE)) {
             return;
         }
-        clickFirstUsable(side == EdgeSwipeRules.Side.LEFT
-                ? "[data-sidebar-opener]" : "[data-sidebar-right-expand]");
+        pageScripts.openPanel(side);
     }
 
     private void closeDshPanel(EdgeSwipeRules.Side side) {
@@ -1274,59 +1237,7 @@ public class MainActivity extends Activity {
                 || !AppModules.isEnabled(this, ModuleId.PANEL_SWIPE)) {
             return;
         }
-        clickFirstUsable(side == EdgeSwipeRules.Side.LEFT
-                ? "[data-shortcut-modal='sidebar'][aria-modal='true'] [data-sidebar-toggle]"
-                : "[data-sidebar-right-session][data-sidebar-right-open]"
-                        + " [data-sidebar-right-toggle]");
-    }
-
-    private void clickFirstUsable(String selector) {
-        if (web == null) {
-            return;
-        }
-        String js = "(function(){"
-                + "var nodes=document.querySelectorAll(" + JSONObject.quote(selector) + ");"
-                + "for(var i=0;i<nodes.length;i++){"
-                + "var b=nodes[i],r=b.getBoundingClientRect();"
-                + "if(b.disabled||r.width<=0||r.height<=0)continue;"
-                + "var s=window.getComputedStyle(b);"
-                + "if(s.visibility==='hidden'||s.display==='none')continue;"
-                + "var e=document.elementFromPoint("
-                + "r.left+r.width/2,r.top+r.height/2);"
-                + "if(!e||!(e===b||b.contains(e)))continue;"
-                + "b.click();return;"
-                + "}"
-                + "})();";
-        web.evaluateJavascript(js, null);
-    }
-
-    private void applyTextSize() {
-        if (web == null) {
-            return;
-        }
-        String css = AppModules.isEnabled(this, ModuleId.TOUCH)
-                ? TouchStyle.fontCss(AppConfig.textSize(this)) : "";
-        String js = "(function(){"
-                + "var id='dsh-font-style';"
-                + "var old=document.getElementById(id);if(old)old.remove();"
-                + "var s=document.createElement('style');s.id=id;"
-                + "s.textContent=" + JSONObject.quote(css) + ";document.head.appendChild(s);"
-                + "})();";
-        web.evaluateJavascript(js, null);
-    }
-
-    private String readRaw(int resId) {
-        try (InputStream in = getResources().openRawResource(resId)) {
-            ByteArrayOutputStream out = new ByteArrayOutputStream();
-            byte[] chunk = new byte[4096];
-            int read;
-            while ((read = in.read(chunk)) > 0) {
-                out.write(chunk, 0, read);
-            }
-            return new String(out.toByteArray(), StandardCharsets.UTF_8);
-        } catch (Exception e) {
-            return "";
-        }
+        pageScripts.closePanel(side);
     }
 
     private void syncNotifyService() {
@@ -1499,45 +1410,27 @@ public class MainActivity extends Activity {
         });
     }
 
-    /**
-     * Ponte chamada pelo notify.js. Só aceita a página do próprio DSH, no
-     * mesmo host, porta e esquema configurados.
-     */
-    private class NotifyBridge {
-
-        @JavascriptInterface
-        public void post(String kind, String id, String title, String body) {
-            runOnUiThread(() -> {
-                if (web == null) {
-                    return;
-                }
-                String current = web.getUrl();
-                if (current == null || !isSameServer(Uri.parse(current))) {
-                    return;
-                }
-                NotificationCenter.notify(MainActivity.this, kind, id, title, body);
-            });
+    private void notifyPost(String kind, String id, String title, String body) {
+        if (web == null) {
+            return;
         }
-
-        @JavascriptInterface
-        public void dismiss(String kind) {
-            runOnUiThread(() -> NotificationCenter.dismiss(MainActivity.this, kind));
+        String current = web.getUrl();
+        if (current == null || !isSameServer(Uri.parse(current))) {
+            return;
         }
+        NotificationCenter.notify(this, kind, id, title, body);
+    }
 
-        @JavascriptInterface
-        public void panelState(boolean leftOpen, boolean rightOpen) {
-            runOnUiThread(() -> {
-                if (web == null) {
-                    return;
-                }
-                String current = web.getUrl();
-                if (current == null || !isSameServer(Uri.parse(current))) {
-                    return;
-                }
-                if (edgeSwipe != null) {
-                    edgeSwipe.setOpenPanels(leftOpen, rightOpen);
-                }
-            });
+    private void notifyPanelState(boolean leftOpen, boolean rightOpen) {
+        if (web == null) {
+            return;
+        }
+        String current = web.getUrl();
+        if (current == null || !isSameServer(Uri.parse(current))) {
+            return;
+        }
+        if (edgeSwipe != null) {
+            edgeSwipe.setOpenPanels(leftOpen, rightOpen);
         }
     }
 
@@ -1556,11 +1449,12 @@ public class MainActivity extends Activity {
             if (swipe != null) {
                 swipe.setRefreshing(false);
             }
-            applyMute();
-            applyNotifyScript();
-            applyPanelStateScript();
-            applyTouchCss();
-            applyTextSize();
+            boolean touch = AppModules.isEnabled(MainActivity.this, ModuleId.TOUCH);
+            pageScripts.applyMute(muted);
+            pageScripts.applyNotify();
+            pageScripts.applyPanelState();
+            pageScripts.applyTouchCss(touch);
+            pageScripts.applyTextSize(touch, AppConfig.textSize(MainActivity.this));
             applyPendingShare();
             applyPendingApproval();
         }
