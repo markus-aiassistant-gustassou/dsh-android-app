@@ -48,4 +48,21 @@ public class SettingsCatalogTest {
             }
         }
     }
+
+    @Test
+    public void panelSwipeIsInTheScreenAndGesturesCard() {
+        boolean found = false;
+        for (SettingsCatalog.Card card : SettingsCatalog.cards()) {
+            if (!SettingsCatalog.CARD_SCREEN_GESTURES.equals(card.id)) {
+                continue;
+            }
+            for (SettingsCatalog.Row row : card.rows) {
+                if (row.module == ModuleId.PANEL_SWIPE) {
+                    found = true;
+                    assertEquals(SettingsCatalog.Type.MODULE_TOGGLE, row.type);
+                }
+            }
+        }
+        assertEquals(true, found);
+    }
 }

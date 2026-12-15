@@ -21,6 +21,11 @@ mostraria, com atalhos e avisos que faltam no navegador.
 - No modo toque, os botões do cabeçalho ficam maiores e continuam alinhados
   com o título do chat. No navegador embutido, o X de fechar a aba mantém o
   tamanho original para não sair do lugar.
+- Arrastar da borda esquerda para a direita abre o painel esquerdo do DSH;
+  arrastar da direita para a esquerda abre o direito. Com um painel aberto,
+  arrastar o painel de volta para a borda do lado fecha. A seta e a alça da
+  barra nativa continuam tendo prioridade. O gesto pode ser desligado no
+  cartão **Tela e gestos**.
 - Para não abrir uma lista enorme de checkboxes, a tela começa com o perfil
   **Padrão** e os perfis salvos pelo usuário. Um perfil salvo guarda tema,
   barra, texto, avisos e comportamento, sem mexer em segurança, privacidade
@@ -136,6 +141,8 @@ corresponderem a nenhum deles, a tela mostra **Perfil atual: Personalizado**.
 Os perfis ficam num arquivo de preferências separado e continuam guardados
 depois de **Restaurar padrões**. As opções são aplicadas ao voltar, a troca de
 tema não recarrega a página, e a versão do app aparece no fim da tela.
+O cartão **Tela e gestos** tem o interruptor **Arrasto das bordas para abrir
+painéis do DSH**, ligado por padrão.
 
 O teste consulta `/__dsh-status` quando o servidor oferece esse diagnóstico. Se
 receber 404, ele testa a página principal e mostra conectado quando ela abre
@@ -223,6 +230,8 @@ app/src/main/
 │   ├── CustomProfileRules.java validação de nome e quantidade de perfis
 │   ├── CustomProfileStore.java arquivo separado dos perfis salvos
 │   ├── DshApp.java             ciclo de vida do app e bloqueio
+│   ├── EdgeSwipeLayout.java    captura o arrasto das bordas sobre o WebView
+│   ├── EdgeSwipeRules.java     regra pura dos gestos de abrir e fechar
 │   ├── LockActivity.java       tela de desbloqueio
 │   ├── LockRules.java          regra de tempo do bloqueio
 │   ├── MainActivity.java       WebView, autenticação, barra lateral e erros
@@ -246,7 +255,7 @@ app/src/main/
 │   ├── NotifyService.java      processo vivo em segundo plano
 │   ├── ThemeUtil.java          tema claro ou escuro
 │   └── UrlRules.java           normalização e validação do endereço
-└── res/                        layouts dos cartões e linhas, textos, tema, ícones, mute.js, notify.js e changelog.html
+└── res/                        layouts dos cartões e linhas, textos, tema, ícones, mute.js, notify.js, panel_state.js e changelog.html
 
 app/src/test/java/dev/markus/dsh/UrlRulesTest.java
 app/src/test/java/dev/markus/dsh/TouchStyleTest.java
@@ -261,6 +270,7 @@ app/src/test/java/dev/markus/dsh/CustomProfileRulesTest.java
 app/src/test/java/dev/markus/dsh/CustomProfileCodecTest.java
 app/src/test/java/dev/markus/dsh/UpdateVersionTest.java
 app/src/test/java/dev/markus/dsh/UpdateAssetSelectorTest.java
+app/src/test/java/dev/markus/dsh/EdgeSwipeRulesTest.java
 docs/CHECKLIST.md
 ```
 

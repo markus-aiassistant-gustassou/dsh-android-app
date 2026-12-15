@@ -14,6 +14,7 @@ public class ModuleRulesTest {
     public void defaultsMatchCurrentBehavior() {
         assertTrue(ModuleId.SIDEBAR.defaultEnabled());
         assertTrue(ModuleId.TOUCH.defaultEnabled());
+        assertTrue(ModuleId.PANEL_SWIPE.defaultEnabled());
         assertTrue(ModuleId.NOTIFICATIONS.defaultEnabled());
         assertTrue(ModuleId.NOTIFY_BACKGROUND.defaultEnabled());
         assertFalse(ModuleId.NOTIFY_PRIVATE.defaultEnabled());

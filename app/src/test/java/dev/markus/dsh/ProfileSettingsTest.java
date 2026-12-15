@@ -34,7 +34,7 @@ public class ProfileSettingsTest {
         assertNotNull(ProfileSettings.field(ProfileSettings.KEY_ANIMATION));
         assertNotNull(ProfileSettings.field(ProfileSettings.KEY_TEXT_SIZE));
         assertNotNull(ProfileSettings.field(ProfileSettings.KEY_SIDE_ORDER));
-        assertEquals(23, keys.size());
+        assertEquals(modules + 6, keys.size());
     }
 
     @Test
@@ -51,6 +51,7 @@ public class ProfileSettingsTest {
         ProfileSettings defaults = ProfileSettings.defaults();
         assertEquals(ProfileSettings.fields().size(), defaults.values().size());
         assertEquals("true", defaults.get(ModuleId.SIDEBAR.key()));
+        assertEquals("true", defaults.get(ModuleId.PANEL_SWIPE.key()));
         assertEquals("true", defaults.get(ModuleId.NOTIFICATIONS.key()));
         assertEquals("true", defaults.get(ModuleId.NOTIFY_BACKGROUND.key()));
         assertEquals("false", defaults.get(ModuleId.KEEP_SCREEN.key()));

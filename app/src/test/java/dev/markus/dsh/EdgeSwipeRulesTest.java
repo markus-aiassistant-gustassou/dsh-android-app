@@ -1,0 +1,95 @@
+package dev.markus.dsh;
+
+import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertNull;
+import static org.junit.Assert.assertTrue;
+
+import org.junit.Test;
+
+public class EdgeSwipeRulesTest {
+
+    private static final float WIDTH = 432f;
+    private static final float EDGE = 24f;
+    private static final float DISTANCE = 40f;
+
+    private static EdgeSwipeRules.Side decide(float startX, float startY,
+                                              float x, float y) {
+        return EdgeSwipeRules.decide(WIDTH, EDGE, DISTANCE, startX, startY, x, y);
+    }
+
+    @Test
+    public void leftEdgeSwipeRightOpensLeftPanel() {
+        assertEquals(EdgeSwipeRules.Side.LEFT, decide(10f, 400f, 80f, 402f));
+        assertEquals(EdgeSwipeRules.Side.LEFT, decide(24f, 100f, 64f, 100f));
+    }
+
+    @Test
+    public void rightEdgeSwipeLeftOpensRightPanel() {
+        assertEquals(EdgeSwipeRules.Side.RIGHT, decide(422f, 400f, 352f, 402f));
+        assertEquals(EdgeSwipeRules.Side.RIGHT, decide(WIDTH - EDGE, 100f, 368f, 100f));
+    }
+
+    @Test
+    public void startOutsideEdgeBandDoesNothing() {
+        assertNull(decide(25f, 100f, 100f, 100f));
+        assertNull(decide(WIDTH - 25f, 100f, 300f, 100f));
+        assertNull(decide(200f, 100f, 300f, 100f));
+    }
+
+    @Test
+    public void movementInWrongDirectionDoesNothing() {
+        assertNull(decide(10f, 100f, 0f, 100f));
+        assertNull(decide(422f, 100f, 432f, 100f));
+    }
+
+    @Test
+    public void movementBelowDistanceDoesNothing() {
+        assertNull(decide(10f, 100f, 49f, 100f));
+        assertNull(decide(422f, 100f, 383f, 100f));
+    }
+
+    @Test
+    public void verticalScrollDoesNothing() {
+        assertNull(decide(10f, 100f, 10f, 200f));
+        assertNull(decide(422f, 100f, 422f, 220f));
+    }
+
+    @Test
+    public void diagonalWithTooMuchVerticalMovementDoesNothing() {
+        assertNull(decide(10f, 100f, 60f, 150f));
+        assertNull(decide(422f, 100f, 362f, 150f));
+    }
+
+    @Test
+    public void diagonalWithinRatioOpensPanel() {
+        assertEquals(EdgeSwipeRules.Side.LEFT, decide(10f, 100f, 60f, 130f));
+        assertEquals(EdgeSwipeRules.Side.RIGHT, decide(422f, 100f, 362f, 130f));
+    }
+
+    @Test
+    public void inwardDirectionFollowsThePanelSide() {
+        assertTrue(EdgeSwipeRules.isInward(EdgeSwipeRules.Side.LEFT, 50f, 5f, 40f));
+        assertFalse(EdgeSwipeRules.isInward(EdgeSwipeRules.Side.LEFT, -50f, 5f, 40f));
+        assertTrue(EdgeSwipeRules.isInward(EdgeSwipeRules.Side.RIGHT, -50f, 5f, 40f));
+        assertFalse(EdgeSwipeRules.isInward(EdgeSwipeRules.Side.RIGHT, 50f, 5f, 40f));
+    }
+
+    @Test
+    public void openPanelsCloseWhenDraggedTowardTheirEdge() {
+        assertEquals(EdgeSwipeRules.Side.LEFT,
+                EdgeSwipeRules.closingSide(true, false, -60f, 10f, 40f));
+        assertEquals(EdgeSwipeRules.Side.RIGHT,
+                EdgeSwipeRules.closingSide(false, true, 60f, 10f, 40f));
+        assertNull(EdgeSwipeRules.closingSide(true, false, 60f, 10f, 40f));
+        assertNull(EdgeSwipeRules.closingSide(false, true, -60f, 10f, 40f));
+        assertNull(EdgeSwipeRules.closingSide(false, false, -60f, 10f, 40f));
+    }
+
+    @Test
+    public void closingSwipeIgnoresVerticalMovementAndShortDistance() {
+        assertNull(EdgeSwipeRules.closingSide(true, false, -39f, 0f, 40f));
+        assertNull(EdgeSwipeRules.closingSide(true, false, -60f, 50f, 40f));
+        assertNull(EdgeSwipeRules.closingSide(false, true, 60f, 50f, 40f));
+    }
+}

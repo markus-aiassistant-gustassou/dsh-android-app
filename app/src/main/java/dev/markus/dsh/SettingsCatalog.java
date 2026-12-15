@@ -111,6 +111,8 @@ final class SettingsCatalog {
         List<Row> gestures = new ArrayList<>();
         gestures.add(toggle(ModuleId.PULL_REFRESH, R.string.label_pull_refresh,
                 R.string.summary_pull));
+        gestures.add(toggle(ModuleId.PANEL_SWIPE, R.string.label_panel_swipe,
+                R.string.summary_panel_swipe));
         gestures.add(toggle(ModuleId.MUTE_START, R.string.label_muted,
                 R.string.summary_mute));
         gestures.add(toggle(ModuleId.KEEP_SCREEN, R.string.menu_keep_screen,

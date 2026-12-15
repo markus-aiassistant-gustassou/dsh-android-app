@@ -649,6 +649,7 @@ public class SetupActivity extends Activity {
         if (SettingsCatalog.CARD_SCREEN_GESTURES.equals(cardId)) {
             return getString(R.string.summary_card_gestures,
                     state(AppModules.isEnabled(this, ModuleId.PULL_REFRESH)),
+                    state(AppModules.isEnabled(this, ModuleId.PANEL_SWIPE)),
                     state(AppModules.isEnabled(this, ModuleId.MUTE_START)),
                     state(AppModules.isEnabled(this, ModuleId.KEEP_SCREEN)));
         }

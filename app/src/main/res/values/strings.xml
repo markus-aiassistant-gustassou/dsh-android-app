@@ -52,7 +52,7 @@
     <string name="summary_card_sidebar_off">Desligada</string>
     <string name="summary_card_notifications_on">Ligados · segundo plano: %2$s · tipos: %1$d</string>
     <string name="summary_card_notifications_off">Desligados</string>
-    <string name="summary_card_gestures">Puxar: %1$s · Silêncio: %2$s · Tela: %3$s</string>
+    <string name="summary_card_gestures">Puxar: %1$s · Borda: %2$s · Silêncio: %3$s · Tela: %4$s</string>
     <string name="summary_card_security_on">Ligado · %1$s</string>
     <string name="summary_card_security_off">Desligado</string>
     <string name="summary_card_integrations">Compartilhar: %1$s · Atalho: %2$s</string>
@@ -108,6 +108,8 @@
     <string name="label_muted">Silenciar a página</string>
     <string name="summary_touch">Botões maiores e texto do DSH ajustável.</string>
     <string name="summary_pull">Puxar a faixa superior da tela recarrega o DSH.</string>
+    <string name="label_panel_swipe">Arrasto das bordas para abrir painéis do DSH</string>
+    <string name="summary_panel_swipe">Deslize da borda esquerda ou direita para abrir o painel do lado. Na seta da barra, o toque continua abrindo a barra nativa.</string>
     <string name="summary_mute">A página começa sem som; o botão da barra alterna.</string>
     <string name="summary_keep_screen">Mantém a tela ligada enquanto o app está aberto.</string>
     <string name="label_notify_approval">Avisar sobre autorizações</string>

@@ -149,6 +149,23 @@ Roteiro para conferir uma versão nova no aparelho. Marque cada item.
 - [ ] O botão de silenciar alterna o som e o ícone.
 - [ ] A engrenagem abre **Configurar**.
 
+## Painéis do DSH pelo arrasto
+
+- [ ] Em **Configurar > Tela e gestos**, o interruptor **Arrasto das bordas para abrir painéis do DSH** vem ligado e o resumo do cartão mostra **Borda: sim**.
+- [ ] Com os dois painéis fechados, deslizar da borda esquerda para a direita abre o painel esquerdo do DSH.
+- [ ] Deslizar da borda direita para a esquerda abre o painel direito do DSH.
+- [ ] Os dois gestos funcionam no alto, no meio e embaixo, não só nos botões do cabeçalho.
+- [ ] Com o painel esquerdo aberto, arrastar o painel em direção à borda esquerda fecha. Com o painel direito aberto, arrastar em direção à borda direita fecha.
+- [ ] O painel aberto pelo botão do próprio DSH também fecha pelo arrasto.
+- [ ] Com um painel já aberto, o gesto de abrir não alterna nem fecha o painel; fechar é arrastando para a borda.
+- [ ] Começar perto das bordas e rolar para cima ou para baixo continua rolando o chat, sem abrir nem fechar painel.
+- [ ] Tocar em links e botões perto das bordas continua funcionando.
+- [ ] A seta da barra nativa e a alça que abre a barra continuam com o comportamento antigo. O arrasto em cima delas não abre nem fecha painel do DSH.
+- [ ] Com a barra nativa visível, arrastar em uma área vazia dela para dentro abre o painel do DSH daquele lado.
+- [ ] Desligar o interruptor em **Tela e gestos** impede abrir e fechar painéis pelas bordas; a seta e a alça continuam funcionando.
+- [ ] Religar o interruptor, sair de Configurar e abrir o app de novo: o gesto volta a funcionar e o valor fica salvo.
+- [ ] Pedir para conferir no Xiaomi 14T se a faixa é confortável e se a navegação por gestos do sistema não atrapalha.
+
 ## Rotação
 
 - [ ] Girar para paisagem: a barra cabe na altura e os três botões aparecem.

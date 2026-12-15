@@ -72,6 +72,7 @@ public class MainActivity extends Activity {
     private static final int REQ_LOCK = 1004;
     private static WeakReference<MainActivity> current = new WeakReference<>(null);
     private WebView web;
+    private EdgeSwipeLayout edgeSwipe;
     private SwipeRefreshLayout swipe;
     private ProgressBar progress;
     private View errorPanel;
@@ -156,6 +157,7 @@ public class MainActivity extends Activity {
         errorPanel = findViewById(R.id.errorPanel);
         errorText = findViewById(R.id.errorText);
         web = findViewById(R.id.web);
+        edgeSwipe = findViewById(R.id.edgeSwipe);
         swipe = findViewById(R.id.swipe);
         sideBar = findViewById(R.id.sideBar);
         sideHide = findViewById(R.id.sideHide);
@@ -192,6 +194,14 @@ public class MainActivity extends Activity {
         createDropLine();
         swipe.setEnabled(pullRefresh);
         swipe.setOnRefreshListener(() -> web.reload());
+        edgeSwipe.setOnEdgeSwipeListener((side, opening) -> {
+            if (opening) {
+                openDshPanel(side);
+            } else {
+                closeDshPanel(side);
+            }
+        });
+        edgeSwipe.setSwipeEnabled(AppModules.isEnabled(this, ModuleId.PANEL_SWIPE));
         updateMuteUi();
         updateMuteVisibility();
         updateReloadVisibility();
@@ -556,6 +566,10 @@ public class MainActivity extends Activity {
             if (newTextSize != appliedTextSize) {
                 appliedTextSize = newTextSize;
                 applyTextSize();
+            }
+            if (edgeSwipe != null) {
+                edgeSwipe.setSwipeEnabled(
+                        AppModules.isEnabled(this, ModuleId.PANEL_SWIPE));
             }
             keepScreenOn = AppModules.isEnabled(this, ModuleId.KEEP_SCREEN);
             applyKeepScreen();
@@ -1207,6 +1221,12 @@ public class MainActivity extends Activity {
         }
     }
 
+    private void applyPanelStateScript() {
+        if (web != null) {
+            web.evaluateJavascript(readRaw(R.raw.panel_state), null);
+        }
+    }
+
     private void applyTouchCss() {
         if (web == null) {
             return;
@@ -1217,6 +1237,46 @@ public class MainActivity extends Activity {
                 + "var old=document.getElementById(id);if(old)old.remove();"
                 + (css.isEmpty() ? "" : "var s=document.createElement('style');s.id=id;"
                         + "s.textContent=" + JSONObject.quote(css) + ";document.head.appendChild(s);")
+                + "})();";
+        web.evaluateJavascript(js, null);
+    }
+
+    private void openDshPanel(EdgeSwipeRules.Side side) {
+        if (web == null || side == null
+                || !AppModules.isEnabled(this, ModuleId.PANEL_SWIPE)) {
+            return;
+        }
+        clickFirstUsable(side == EdgeSwipeRules.Side.LEFT
+                ? "[data-sidebar-opener]" : "[data-sidebar-right-expand]");
+    }
+
+    private void closeDshPanel(EdgeSwipeRules.Side side) {
+        if (web == null || side == null
+                || !AppModules.isEnabled(this, ModuleId.PANEL_SWIPE)) {
+            return;
+        }
+        clickFirstUsable(side == EdgeSwipeRules.Side.LEFT
+                ? "[data-shortcut-modal='sidebar'][aria-modal='true'] [data-sidebar-toggle]"
+                : "[data-sidebar-right-session][data-sidebar-right-open]"
+                        + " [data-sidebar-right-toggle]");
+    }
+
+    private void clickFirstUsable(String selector) {
+        if (web == null) {
+            return;
+        }
+        String js = "(function(){"
+                + "var nodes=document.querySelectorAll(" + JSONObject.quote(selector) + ");"
+                + "for(var i=0;i<nodes.length;i++){"
+                + "var b=nodes[i],r=b.getBoundingClientRect();"
+                + "if(b.disabled||r.width<=0||r.height<=0)continue;"
+                + "var s=window.getComputedStyle(b);"
+                + "if(s.visibility==='hidden'||s.display==='none')continue;"
+                + "var e=document.elementFromPoint("
+                + "r.left+r.width/2,r.top+r.height/2);"
+                + "if(!e||!(e===b||b.contains(e)))continue;"
+                + "b.click();return;"
+                + "}"
                 + "})();";
         web.evaluateJavascript(js, null);
     }
@@ -1341,6 +1401,12 @@ public class MainActivity extends Activity {
                         float dy = event.getY() - downY;
                         if (isHideSwipe(dx, dy, threshold)) {
                             setBarHidden(true);
+                        } else if (event.getActionMasked() == MotionEvent.ACTION_UP) {
+                            EdgeSwipeRules.Side side = position == AppConfig.POSITION_RIGHT
+                                    ? EdgeSwipeRules.Side.RIGHT : EdgeSwipeRules.Side.LEFT;
+                            if (EdgeSwipeRules.isInward(side, dx, dy, dp(40))) {
+                                openDshPanel(side);
+                            }
                         }
                         return true;
                     }
@@ -1438,6 +1504,22 @@ public class MainActivity extends Activity {
         public void dismiss(String kind) {
             runOnUiThread(() -> NotificationCenter.dismiss(MainActivity.this, kind));
         }
+
+        @JavascriptInterface
+        public void panelState(boolean leftOpen, boolean rightOpen) {
+            runOnUiThread(() -> {
+                if (web == null) {
+                    return;
+                }
+                String current = web.getUrl();
+                if (current == null || !isSameServer(Uri.parse(current))) {
+                    return;
+                }
+                if (edgeSwipe != null) {
+                    edgeSwipe.setOpenPanels(leftOpen, rightOpen);
+                }
+            });
+        }
     }
 
     private class Client extends WebViewClient {
@@ -1457,6 +1539,7 @@ public class MainActivity extends Activity {
             }
             applyMute();
             applyNotifyScript();
+            applyPanelStateScript();
             applyTouchCss();
             applyTextSize();
             applyPendingShare();
