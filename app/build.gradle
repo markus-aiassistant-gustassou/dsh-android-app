@@ -10,8 +10,8 @@ android {
         applicationId 'dev.markus.dsh'
         minSdk 26
         targetSdk 34
-        versionCode 32
-        versionName '0.20.0'
+        versionCode 33
+        versionName '0.21.0'
     }
 
     buildTypes {
@@ -27,6 +27,8 @@ android {
 }
 
 dependencies {
+    //noinspection GradleDependency
+    implementation 'androidx.core:core:1.13.1'
     implementation 'androidx.swiperefreshlayout:swiperefreshlayout:1.1.0'
     testImplementation 'junit:junit:4.13.2'
 }

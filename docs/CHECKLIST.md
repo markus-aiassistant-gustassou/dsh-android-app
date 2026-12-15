@@ -100,6 +100,20 @@ Roteiro para conferir uma versão nova no aparelho. Marque cada item.
 - [ ] Desmarcar a opção e confirmar que o app volta a abrir sem pedir desbloqueio.
 - [ ] Ao terminar o teste em aparelho de desenvolvimento, remover o PIN temporário do aparelho.
 
+## Atualização
+
+- [ ] Abrir o cartão **Conta e recuperação** e tocar em **Verificar atualização**.
+- [ ] Com a versão instalada igual à release mais nova, aparece o aviso de que o app já está atualizado.
+- [ ] Com uma release mais nova publicada, aparece o diálogo com a versão e o botão **Baixar e instalar**.
+- [ ] Tocar em **Baixar e instalar** mostra a barra de progresso.
+- [ ] Ao terminar, o instalador do Android abre com o APK.
+- [ ] Na primeira vez, o Android pede para permitir instalar apps desconhecidos para o DSH; negar cancela a instalação e avisar que a permissão é necessária.
+- [ ] Permitir e confirmar a instalação; reabrir o app e conferir a versão nova no rodapé de Configurar.
+- [ ] Tocar de novo em **Verificar atualização** e confirmar que agora está atualizado.
+- [ ] Sem internet ou com erro do GitHub, aparece a mensagem de falha e a opção **Abrir no navegador**.
+- [ ] Cancelar o download remove o arquivo parcial.
+- [ ] Credenciais e configurações continuam iguais depois da atualização.
+
 ## Toque
 
 - [ ] A barra lateral flutua sobre o DSH e não diminui a largura do navegador.

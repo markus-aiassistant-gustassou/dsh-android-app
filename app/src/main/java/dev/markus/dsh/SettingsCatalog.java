@@ -36,6 +36,7 @@ final class SettingsCatalog {
     static final String ACTION_CREDENTIALS = "credentials";
     static final String ACTION_RECOVERY = "recovery";
     static final String ACTION_CHANGELOG = "changelog";
+    static final String ACTION_UPDATE = "update";
     static final String ACTION_RESET = "reset";
     static final String PERMISSION = "permission";
 
@@ -134,6 +135,7 @@ final class SettingsCatalog {
         List<Row> account = new ArrayList<>();
         account.add(action(ACTION_CREDENTIALS, R.string.btn_credentials));
         account.add(action(ACTION_RECOVERY, R.string.btn_recovery));
+        account.add(action(ACTION_UPDATE, R.string.btn_check_update));
         account.add(action(ACTION_CHANGELOG, R.string.btn_changelog));
         account.add(reset());
         cards.add(card(CARD_ACCOUNT, R.string.section_account, null, account));

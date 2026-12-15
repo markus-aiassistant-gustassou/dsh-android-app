@@ -24,6 +24,10 @@ mostraria, com atalhos e avisos que faltam no navegador.
 - Se a barra lateral for desligada, um botão discreto de engrenagem no canto
   superior direito continua abrindo **Configurar**, para religar a barra sem
   perder o acesso às configurações.
+- No cartão **Conta e recuperação**, o botão **Verificar atualização** consulta
+  a release mais nova no GitHub, baixa o APK com progresso, valida o arquivo e
+  abre o instalador do Android. O Android sempre pede a confirmação final e a
+  permissão de instalar apps desconhecidos.
 - Avisa quando o Tailscale está desligado e oferece um botão para abrir o app do
   Tailscale.
 - A engrenagem da barra abre **Configurar**, que reúne tema, posição, altura
@@ -164,6 +168,10 @@ adb install -r app/build/outputs/apk/debug/app-debug.apk
   uma versão futura.
 - A opção de esconder o texto na tela bloqueada depende da configuração de
   notificações do Android.
+- A atualização consulta apenas o repositório oficial, valida o SHA-256 quando
+  a API fornece, confere pacote, versão e assinatura do APK e abre o instalador
+  do Android. O sistema exige confirmação e a permissão de instalar apps
+  desconhecidos. Se a assinatura do APK mudar, a atualização é recusada.
 - Os avisos dependem dos atributos internos da interface do DSH. Uma
   atualização do DSH pode mudar esses atributos; o checklist manual tem um
   teste para detectar isso.
@@ -185,6 +193,7 @@ app/src/main/
 │   ├── AppModules.java         leitura e gravação dos módulos
 │   ├── AppShareTarget.java     liga e desliga o componente de compartilhamento
 │   ├── AppShortcuts.java       publica os atalhos dinâmicos do ícone
+│   ├── ApkUpdateVerifier.java  confere pacote, versão e assinatura do APK baixado
 │   ├── ChangelogActivity.java  histórico de versões
 │   ├── CredentialsActivity.java endereço, usuário e senha
 │   ├── DshApp.java             ciclo de vida do app e bloqueio
@@ -198,6 +207,12 @@ app/src/main/
 │   ├── SettingsCatalog.java    cartões e linhas da tela Configurar
 │   ├── SettingsProfileId.java  perfis Completo, Enxuto, Silencioso e Personalizado
 │   ├── SettingsProfiles.java   valores puros de cada perfil
+│   ├── UpdateAsset.java        dados do APK da release
+│   ├── UpdateAssetSelector.java escolhe o APK oficial e valida a URL
+│   ├── UpdateChecker.java      consulta a release mais nova no GitHub
+│   ├── UpdateDownloader.java   baixa, valida e informa o progresso
+│   ├── UpdateRelease.java      dados da release
+│   ├── UpdateVersion.java      comparação pura de versões
 │   ├── ShareReceiveActivity.java recebe compartilhamento de texto
 │   ├── ShortcutCatalog.java    atalhos ativos do ícone
 │   ├── NotificationCenter.java canais, permissão e avisos locais
@@ -217,6 +232,8 @@ app/src/test/java/dev/markus/dsh/ModuleRulesTest.java
 app/src/test/java/dev/markus/dsh/ShortcutCatalogTest.java
 app/src/test/java/dev/markus/dsh/SettingsCatalogTest.java
 app/src/test/java/dev/markus/dsh/SettingsProfilesTest.java
+app/src/test/java/dev/markus/dsh/UpdateVersionTest.java
+app/src/test/java/dev/markus/dsh/UpdateAssetSelectorTest.java
 docs/CHECKLIST.md
 ```
 
