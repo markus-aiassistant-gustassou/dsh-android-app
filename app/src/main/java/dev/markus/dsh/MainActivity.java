@@ -10,8 +10,12 @@ import android.content.res.ColorStateList;
 import android.content.res.Configuration;
 import android.content.pm.ApplicationInfo;
 import android.graphics.Color;
+import android.net.ConnectivityManager;
+import android.net.Network;
 import android.net.Uri;
 import android.os.Bundle;
+import android.os.Handler;
+import android.os.Looper;
 import android.os.SystemClock;
 import android.view.View;
 import android.view.ViewTreeObserver;
@@ -68,6 +72,44 @@ public class MainActivity extends Activity {
     private boolean pageLoaded;
     private boolean leftPanelOpen;
     private boolean rightPanelOpen;
+    private boolean autoReconnect;
+    private boolean activityResumed;
+    private boolean reconnectScheduled;
+    private int reconnectAttempt;
+    private boolean networkCallbackRegistered;
+    private final Handler mainHandler = new Handler(Looper.getMainLooper());
+    private final Runnable reconnectRunnable = new Runnable() {
+        @Override
+        public void run() {
+            reconnectScheduled = false;
+            if (!autoReconnect || !activityResumed || web == null
+                    || isFinishing() || isDestroyed()) {
+                return;
+            }
+            reconnectAttempt++;
+            retryNow();
+        }
+    };
+    private final ConnectivityManager.NetworkCallback networkCallback =
+            new ConnectivityManager.NetworkCallback() {
+                @Override
+                public void onAvailable(Network network) {
+                    runOnUiThread(() -> {
+                        if (!autoReconnect || !activityResumed || errorPanel == null
+                                || errorPanel.getVisibility() != View.VISIBLE) {
+                            return;
+                        }
+                        cancelReconnect();
+                        reconnectAttempt = 0;
+                        mainHandler.post(() -> {
+                            if (autoReconnect && activityResumed && web != null
+                                    && !isFinishing() && !isDestroyed()) {
+                                retryNow();
+                            }
+                        });
+                    });
+                }
+            };
     private boolean lockRequested;
     private String pendingShareText;
     private String pendingShortcut;
@@ -103,6 +145,7 @@ public class MainActivity extends Activity {
         baseUri = Uri.parse(baseUrl);
         leftPanelOpen = false;
         rightPanelOpen = false;
+        autoReconnect = AppModules.isEnabled(this, ModuleId.AUTO_RECONNECT);
         setContentView(R.layout.activity_main);
 
         progress = findViewById(R.id.progress);
@@ -394,6 +437,12 @@ public class MainActivity extends Activity {
     }
 
     private void retry() {
+        cancelReconnect();
+        reconnectAttempt = 0;
+        retryNow();
+    }
+
+    private void retryNow() {
         if (webClient != null) {
             webClient.resetAuthFailures();
         }
@@ -404,6 +453,78 @@ public class MainActivity extends Activity {
             return;
         }
         loadPath("");
+    }
+
+    private void scheduleReconnect() {
+        if (!autoReconnect || !activityResumed || reconnectScheduled || web == null
+                || isFinishing() || isDestroyed()
+                || !AppModules.isEnabled(this, ModuleId.AUTO_RECONNECT)) {
+            return;
+        }
+        reconnectScheduled = true;
+        mainHandler.postDelayed(reconnectRunnable,
+                ReconnectRules.delayMs(reconnectAttempt + 1));
+    }
+
+    private void cancelReconnect() {
+        reconnectScheduled = false;
+        mainHandler.removeCallbacks(reconnectRunnable);
+    }
+
+    private void registerNetworkCallback() {
+        if (networkCallbackRegistered || !autoReconnect) {
+            return;
+        }
+        ConnectivityManager manager =
+                (ConnectivityManager) getSystemService(CONNECTIVITY_SERVICE);
+        if (manager == null) {
+            return;
+        }
+        try {
+            manager.registerDefaultNetworkCallback(networkCallback);
+            networkCallbackRegistered = true;
+        } catch (Exception ignored) {
+            // Sem callback, o temporizador continua tentando.
+        }
+    }
+
+    private void unregisterNetworkCallback() {
+        if (!networkCallbackRegistered) {
+            return;
+        }
+        ConnectivityManager manager =
+                (ConnectivityManager) getSystemService(CONNECTIVITY_SERVICE);
+        try {
+            if (manager != null) {
+                manager.unregisterNetworkCallback(networkCallback);
+            }
+        } catch (Exception ignored) {
+            // O callback pode já ter sido removido pelo sistema.
+        }
+        networkCallbackRegistered = false;
+    }
+
+    private void updateAutoReconnectSetting() {
+        boolean enabled = AppModules.isEnabled(this, ModuleId.AUTO_RECONNECT);
+        if (enabled == autoReconnect) {
+            if (enabled && activityResumed && errorPanel != null
+                    && errorPanel.getVisibility() == View.VISIBLE) {
+                scheduleReconnect();
+            }
+            return;
+        }
+        autoReconnect = enabled;
+        if (enabled) {
+            if (activityResumed) {
+                registerNetworkCallback();
+            }
+            if (errorPanel != null && errorPanel.getVisibility() == View.VISIBLE) {
+                scheduleReconnect();
+            }
+        } else {
+            cancelReconnect();
+            unregisterNetworkCallback();
+        }
     }
 
     private void openTailscale() {
@@ -453,6 +574,7 @@ public class MainActivity extends Activity {
         if (lockRequested) {
             return;
         }
+        activityResumed = true;
         NotificationCenter.setAppVisible(true);
         notifyServiceStarted = NotifyService.sync(this);
         if (web != null && needsLock()) {
@@ -461,12 +583,22 @@ public class MainActivity extends Activity {
         }
         if (web != null) {
             DshApp.clearBackgroundSince();
+            autoReconnect = AppModules.isEnabled(this, ModuleId.AUTO_RECONNECT);
+            if (autoReconnect) {
+                registerNetworkCallback();
+            } else {
+                unregisterNetworkCallback();
+            }
         }
         if (web != null) {
             refreshAppliedSettings();
             applyPendingShare();
             applyPendingShortcut();
             web.onResume();
+            if (autoReconnect && errorPanel != null
+                    && errorPanel.getVisibility() == View.VISIBLE) {
+                scheduleReconnect();
+            }
         }
     }
 
@@ -504,6 +636,7 @@ public class MainActivity extends Activity {
         }
         sideBarController.setMuted(muted);
         pageScripts.applyMute(muted);
+        updateAutoReconnectSetting();
     }
 
     static void applySettingsLive() {
@@ -553,6 +686,9 @@ public class MainActivity extends Activity {
     @Override
     protected void onPause() {
         NotificationCenter.setAppVisible(false);
+        activityResumed = false;
+        cancelReconnect();
+        unregisterNetworkCallback();
         if (web != null && !notifyServiceStarted) {
             web.onPause();
         }
@@ -563,6 +699,10 @@ public class MainActivity extends Activity {
     @Override
     protected void onDestroy() {
         NotificationCenter.setAppVisible(false);
+        activityResumed = false;
+        cancelReconnect();
+        unregisterNetworkCallback();
+        mainHandler.removeCallbacks(reconnectRunnable);
         MainActivity cur = current.get();
         if (cur == this) {
             current = new WeakReference<>(null);
@@ -786,6 +926,10 @@ public class MainActivity extends Activity {
     void onPageFinished() {
         pageLoaded = true;
         progress.setVisibility(View.GONE);
+        if (errorPanel == null || errorPanel.getVisibility() != View.VISIBLE) {
+            cancelReconnect();
+            reconnectAttempt = 0;
+        }
         if (swipe != null) {
             swipe.setRefreshing(false);
         }
@@ -825,6 +969,7 @@ public class MainActivity extends Activity {
         }
         if (mainFrame) {
             showError(getString(R.string.error_offline), true);
+            scheduleReconnect();
             if (pendingShareText != null) {
                 copyShareAndClear();
             }
@@ -842,6 +987,7 @@ public class MainActivity extends Activity {
         }
         if (mainFrame && statusCode >= 500) {
             showError(getString(R.string.error_server), false);
+            scheduleReconnect();
         }
     }
 

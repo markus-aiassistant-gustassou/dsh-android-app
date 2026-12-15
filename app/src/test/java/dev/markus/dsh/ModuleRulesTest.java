@@ -65,4 +65,9 @@ public class ModuleRulesTest {
     public void backClosesPanelsStartsOff() {
         assertFalse(ModuleId.BACK_CLOSES_PANELS.defaultEnabled());
     }
+
+    @Test
+    public void autoReconnectStartsOff() {
+        assertFalse(ModuleId.AUTO_RECONNECT.defaultEnabled());
+    }
 }

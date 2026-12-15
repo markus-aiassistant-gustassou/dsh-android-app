@@ -25,7 +25,8 @@ enum ModuleId {
     APP_LOCK("appLock", false, null),
     SHARE_TARGET("moduleShare", true, null),
     SHORTCUT_RELOAD("moduleShortcutReload", true, null),
-    BACK_CLOSES_PANELS("backClosesPanels", false, null);
+    BACK_CLOSES_PANELS("backClosesPanels", false, null),
+    AUTO_RECONNECT("autoReconnect", false, null);
 
     private final String key;
     private final boolean defaultEnabled;

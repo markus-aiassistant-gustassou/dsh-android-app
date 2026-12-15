@@ -82,4 +82,21 @@ public class SettingsCatalogTest {
         }
         assertEquals(true, found);
     }
+
+    @Test
+    public void autoReconnectIsInTheAccountCard() {
+        boolean found = false;
+        for (SettingsCatalog.Card card : SettingsCatalog.cards()) {
+            if (!SettingsCatalog.CARD_ACCOUNT.equals(card.id)) {
+                continue;
+            }
+            for (SettingsCatalog.Row row : card.rows) {
+                if (row.module == ModuleId.AUTO_RECONNECT) {
+                    found = true;
+                    assertEquals(SettingsCatalog.Type.MODULE_TOGGLE, row.type);
+                }
+            }
+        }
+        assertEquals(true, found);
+    }
 }

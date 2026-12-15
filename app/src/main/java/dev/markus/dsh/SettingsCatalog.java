@@ -138,6 +138,8 @@ final class SettingsCatalog {
                 null, integrations));
 
         List<Row> account = new ArrayList<>();
+        account.add(toggle(ModuleId.AUTO_RECONNECT,
+                R.string.label_auto_reconnect, R.string.summary_auto_reconnect));
         account.add(action(ACTION_CREDENTIALS, R.string.btn_credentials));
         account.add(action(ACTION_RECOVERY, R.string.btn_recovery));
         account.add(action(ACTION_UPDATE, R.string.btn_check_update));
