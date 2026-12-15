@@ -49,15 +49,28 @@ public final class DshWebViewClient extends WebViewClient {
         }
         lastAuthMs = now;
 
-        // Só entrega credenciais ao próprio servidor configurado, na mesma
-        // porta e no mesmo esquema da URL atual.
-        String currentUrl = view.getUrl();
-        Uri current = currentUrl == null ? null : Uri.parse(currentUrl);
-        if (current == null || !activity.isSameServer(current)
-                || current.getHost() == null
-                || !current.getHost().equalsIgnoreCase(hostName)) {
+        // Antes do primeiro commit view.getUrl() pode ser nulo ou vazio; nesse
+        // caso o host configurado é a única verificação possível. Depois do
+        // commit, mantém a exigência de mesmo servidor e mesmo host.
+        if (!activity.isAllowedAuthHost(hostName)) {
             handler.cancel();
             return;
+        }
+        String currentUrl = view.getUrl();
+        if (currentUrl != null && !currentUrl.isEmpty()) {
+            Uri current;
+            try {
+                current = Uri.parse(currentUrl);
+            } catch (RuntimeException error) {
+                handler.cancel();
+                return;
+            }
+            if (!activity.isSameServer(current)
+                    || current.getHost() == null
+                    || !current.getHost().equalsIgnoreCase(hostName)) {
+                handler.cancel();
+                return;
+            }
         }
 
         String user = activity.username();

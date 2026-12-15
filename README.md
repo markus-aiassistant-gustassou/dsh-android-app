@@ -133,8 +133,9 @@ mostraria, com atalhos e avisos que faltam no navegador.
   **Configurar**. O atalho Recarregar é opcional; Configurar fica sempre
   disponível para servir de porta de entrada às configurações.
 - Segue o tema do sistema, com a barra branca no claro e preta no
-  escuro, e permite forçar claro ou escuro no **Tema** em Configurar, sem
-  recarregar a página.
+  escuro, e permite forçar claro ou escuro no **Tema** em Configurar. Ao
+  trocar o tema, a tela principal é recriada e reabre o mesmo endereço do
+  servidor ativo, inclusive o alternativo escolhido pelo failover.
 - As barras de status e de navegação seguem o tema do app: brancas no claro e
   pretas no escuro, com ícones escuros ou claros conforme o fundo. A cor é
   reaplicada ao abrir e ao voltar do segundo plano para evitar que o Xiaomi
@@ -202,8 +203,9 @@ corresponderem a nenhum deles, a tela mostra **Perfil atual: Personalizado**.
 Os perfis ficam num arquivo de preferências separado e continuam guardados
 depois de **Restaurar padrões**. As opções são aplicadas na hora: o tema
 escolhido muda a própria tela Configurar imediatamente e o DSH recebe as
-alterações por trás, sem recarregar a página, e a versão do app aparece no fim
-da tela.
+demais alterações por trás, sem recarregar a página. Ao mudar o tema, a tela
+principal é recriada e volta no endereço ativo, e a versão do app aparece no
+fim da tela.
 O cartão **Tela e gestos** tem o interruptor **Arrasto das bordas para abrir
 painéis do DSH**, ligado por padrão.
 
@@ -344,6 +346,8 @@ app/src/main/
 │   │   └── UserAgent.java          User-Agent do WebView
 │   ├── main/                       tela principal e colaboradores
 │   │   ├── MainActivity.java       ciclo de vida, eventos e ligação entre partes
+│   │   ├── ServerSessionRouter.java endereço ativo, failover e reconexão
+│   │   ├── ExternalIntentsCoordinator.java compartilhamento, atalhos, aprovação, voz e arquivo
 │   │   ├── MainViews.java          progresso, erro e cores do tema
 │   │   ├── MainNotifyListener.java traduz a ponte DSHNotify para a tela principal
 │   │   ├── MainActivityRef.java    acesso da tela principal por outras telas
@@ -368,7 +372,7 @@ app/src/main/
 │   └── ui/                         ChangelogActivity.java, ThemeUtil.java, FullscreenController.java
 └── res/                            layouts, textos, tema, ícones, scripts e estilos injetados e changelog.html
 
-app/src/test/java/dev/markus/dsh/  155 testes JVM das regras puras e dos recursos injetados
+app/src/test/java/dev/markus/dsh/  157 testes JVM das regras puras e dos recursos injetados
 docs/CHECKLIST.md
 ```
 

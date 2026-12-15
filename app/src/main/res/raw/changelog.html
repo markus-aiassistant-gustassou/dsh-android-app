@@ -1,3 +1,7 @@
+<h2>Versão 0.29.0</h2>
+<p>Correções de robustez e limpeza interna. O arrasto horizontal de tabelas e blocos largos deixou de competir com o gesto de fechar painéis, evitando fechamentos acidentais. A autenticação do proxy não é mais cancelada no primeiro carregamento quando o WebView ainda não tem endereço registrado. Downloads de arquivos <code>blob:</code> e <code>data:</code> agora são copiados para Downloads em segundo plano, sem prender a página, e falhas mostram o aviso próprio.</p>
+<p>Trocar o tema passou a recriar a tela principal mantendo o endereço ativo, inclusive o servidor alternativo escolhido pelo failover. O botão da barra lateral voltou a mostrar o efeito de toque nativo, o teste de diagnóstico cancela a thread ao fechar a tela e as ações de notificação retomam o WebView pausado apenas durante a resposta.</p>
+
 <h2>Versão 0.28.0</h2>
 <p>Revisão do modo tela cheia para deixar as transições mais fluidas. A janela agora usa edge-to-edge com insets modernos, o conteúdo ocupa o recorte da câmera e as barras do sistema são controladas pelo controlador de insets do Android. Mostrar as barras por um instante com o gesto da borda não redimensiona mais a página nem provoca salto visual.</p>
 <p>O teclado continua subindo o compositor acima dele tanto em tela cheia quanto no modo normal, e o ícone de tela cheia na barra lateral faz uma transição suave ao alternar.</p>

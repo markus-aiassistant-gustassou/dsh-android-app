@@ -16,11 +16,12 @@ Roteiro para conferir uma versão nova no aparelho. Marque cada item.
 - [ ] Endereço, usuário e senha válidos: **Testar conexão** mostra "Conectado".
 - [ ] Em um servidor sem `/__dsh-status`, o teste não fica preso no 404: ele confere a mesma página que o WebView abre, com os mesmos cookies e identificação de navegador, e mostra conectado.
 - [ ] **Salvar e abrir**: a interface do DSH aparece.
+- [ ] Em servidor com Basic Auth, a primeira abertura autentica e carrega a página sem cancelar o pedido de autenticação antes do primeiro carregamento.
 
 ## Configurar
 
 - [ ] A engrenagem abre **Configurar** direto, sem menu.
-- [ ] Tema: **Escuro** deixa a barra preta e os ícones claros; **Claro** deixa a barra branca e os ícones escuros, sem recarregar a página.
+- [ ] Tema: **Escuro** deixa a barra preta e os ícones claros; **Claro** deixa a barra branca e os ícones escuros. Ao trocar o tema, a tela principal é recriada e volta no mesmo endereço do servidor ativo, inclusive quando um alternativo do failover está em uso.
 - [ ] Tema escuro: a barra de navegação fica preta com ícones claros, inclusive no Xiaomi 14T. Tema claro: fica branca com ícones escuros.
 - [ ] Sair do app e voltar: a barra de navegação continua com a cor do tema.
 - [ ] Posição: **Esquerda** e **Direita** movem a barra.
@@ -43,7 +44,7 @@ Roteiro para conferir uma versão nova no aparelho. Marque cada item.
 - [ ] Salvar dois perfis, aplicar um, mudar uma configuração e usar **Opções > Atualizar com configurações atuais**: reaplicar o perfil restaura a mudança nova.
 - [ ] **Opções > Renomear** troca o nome mantendo o perfil selecionado.
 - [ ] **Opções > Excluir** pede confirmação, remove o perfil e não altera as configurações atuais.
-- [ ] Aplicar um perfil salvo que muda o tema ou a ordem da barra não recarrega o DSH e a barra nativa fica na ordem salva ao voltar.
+- [ ] Aplicar um perfil salvo que muda só a ordem da barra não recarrega o DSH. Se o perfil muda o tema, a página é recriada e volta no endereço ativo, e a barra nativa fica na ordem salva ao voltar.
 - [ ] Fechar e abrir o app: os perfis salvos continuam guardados.
 - [ ] Desligar o cartão **Barra lateral** pelo interruptor esconde a barra e a alça; posição, altura, velocidade e botões ficam desabilitados, e Configurar continua acessível pelo atalho fixo do ícone. Religar devolve a barra sem recarregar o DSH.
 - [ ] Com a barra lateral desligada, o botão discreto de engrenagem no canto superior direito abre Configurar; religar a barra faz o botão sumir.
@@ -52,9 +53,10 @@ Roteiro para conferir uma versão nova no aparelho. Marque cada item.
 - [ ] Tocar em **Restaurar padrões** e confirmar: as configurações voltam ao padrão, endereço, usuário, senha, sessão e perfis salvos continuam iguais.
 - [ ] Salvar endereços alternativos, tocar em **Restaurar padrões** e confirmar que o primário, os alternativos, credenciais, sessão e perfis continuam guardados.
 - [ ] Não existe botão **Salvar** para os cartões; as opções são aplicadas na hora. O diálogo de perfil tem seu próprio botão **Salvar**.
-- [ ] Trocar o tema em Configurar muda a própria tela Configurar imediatamente, mantendo o cartão aberto e a posição da rolagem.
+- [ ] Trocar o tema em Configurar muda a própria tela Configurar imediatamente, mantendo o cartão aberto e a posição da rolagem; ao voltar, o DSH foi recriado e reabriu o endereço ativo.
 - [ ] Com Configurar aberto, mudar texto, modo toque ou um interruptor e conferir pelo WebView que o DSH de trás já recebeu a alteração, sem esperar voltar.
 - [ ] Tocar em **Restaurar padrões** com Configurar aberto: a tela Configurar volta ao tema claro e o DSH de trás já volta ao texto normal.
+- [ ] Salvar endereços alternativos, ativar **Trocar de endereço sozinho**, deixar o primário fora do ar para usar um alternativo e trocar o tema: a página recriada continua no servidor alternativo ativo.
 
 ## Shell mobile, Enter e voz
 
@@ -87,6 +89,7 @@ Roteiro para conferir uma versão nova no aparelho. Marque cada item.
 - [ ] Minimizar o app e pedir uma autorização: a notificação **O DSH pede autorização** aparece.
 - [ ] Aprovar pelo app: a notificação de autorização some.
 - [ ] Com a notificação de autorização visível, tocar em **Permitir** ou **Rejeitar** responde o cartão do DSH sem abrir o app.
+- [ ] Com **Continuar avisando com o app em segundo plano** desligado e o app minimizado, tocar em **Permitir** ou **Rejeitar** na notificação responde o cartão do DSH e o WebView volta a ficar pausado enquanto o app continua em segundo plano.
 - [ ] Tocar na ação depois que o cartão já fechou mostra **Não foi possível responder** e, ao tocar nela, abre o app.
 - [ ] Fazer uma pergunta ao agente e minimizar: a notificação **O DSH tem uma pergunta** aparece.
 - [ ] Pedir revisão de plano e minimizar: a notificação **O DSH quer revisar um plano** aparece.
@@ -124,6 +127,8 @@ Roteiro para conferir uma versão nova no aparelho. Marque cada item.
 - [ ] Baixar um arquivo `data:` com nome sugerido: o arquivo aparece em `Downloads/DSH` com nome seguro e extensão pelo tipo.
 - [ ] Tentar baixar pela página um arquivo acima de 100 MB: o app avisa e não cria arquivo parcial.
 - [ ] Fechar o app durante um download HTTP: o gerenciador do Android continua o download.
+- [ ] Iniciar um download `blob:` ou `data:` grande e usar o app durante a cópia: a página continua respondendo e o aviso de arquivo salvo aparece ao terminar. Se a gravação falhar, aparece o aviso de falha do download.
+- [ ] Fechar o app logo depois de finalizar um download `blob:` ou `data:`: a cópia em segundo plano termina e o fechamento não trava.
 
 ## Endereços alternativos, failover e diagnóstico
 
@@ -139,6 +144,7 @@ Roteiro para conferir uma versão nova no aparelho. Marque cada item.
 - [ ] Abrir **Diagnóstico da conexão**: mostra versão do app, Android, WebView, endereço primário, alternativos, endereço ativo, módulos, rede e avisos, sem senha nem cookie.
 - [ ] Tocar em **Testar conexão** no diagnóstico: mostra conectado com a versão do DSH ou o erro correspondente.
 - [ ] Tocar em **Copiar**: o relatório vai para a área de transferência com o mesmo texto.
+- [ ] Tocar em **Testar conexão** e fechar a tela em seguida: a tarefa é cancelada sem travar nem deixar a thread pendente.
 - [ ] Em **Conta e recuperação**, conferir **Compatibilidade com WebView antiga** ligada por padrão; desligar e religar o módulo não quebra a página.
 
 ## Segurança
@@ -195,6 +201,7 @@ Roteiro para conferir uma versão nova no aparelho. Marque cada item.
 - [ ] Arrastar a engrenagem de volta para o 3º slot funciona com a mesma facilidade, e o 4º fica vazio.
 - [ ] A ordem com o espaço vazio continua igual depois de fechar e abrir o app.
 - [ ] Os toques e os deslizes continuam funcionando depois do arrasto.
+- [ ] Tocar nos botões da barra lateral mostra o efeito visual nativo de toque (ripple).
 - [ ] O botão de recarregar recarrega.
 - [ ] O botão de silenciar alterna o som e o ícone.
 - [ ] A engrenagem abre **Configurar**.
@@ -208,6 +215,7 @@ Roteiro para conferir uma versão nova no aparelho. Marque cada item.
 - [ ] Os dois gestos funcionam no alto, no meio e embaixo, não só nos botões do cabeçalho.
 - [ ] Com o painel esquerdo aberto, arrastar o painel em direção à borda esquerda fecha. Com o painel direito aberto, arrastar em direção à borda direita fecha.
 - [ ] Com um painel aberto e uma tabela ou bloco mais largo que a tela, arrastar horizontalmente sobre esse conteúdo, inclusive do centro até a borda, rola o conteúdo e não fecha o painel.
+- [ ] Logo depois de abrir um painel sobre uma tabela larga, arrastar horizontalmente de imediato continua rolando a tabela, sem fechar o painel por engano.
 - [ ] O fechamento também começa durante o arrasto para a borda, antes de soltar o dedo.
 - [ ] O painel aberto pelo botão do próprio DSH também fecha pelo arrasto.
 - [ ] Com um painel já aberto, o gesto de abrir não alterna nem fecha o painel; fechar é arrastando para a borda.

@@ -30,6 +30,10 @@ public class PanelScrollGuardTest {
         assertTrue(js.contains("rect.width > window.innerWidth"));
         assertTrue(js.contains("touchstart"));
         assertTrue(js.contains("capture: true"));
+        assertTrue(js.contains("touchend"));
+        assertTrue(js.contains("touchcancel"));
+        assertTrue(js.contains("pagehide"));
+        assertTrue(js.contains("horizontalScroll(false)"));
     }
 
     @Test

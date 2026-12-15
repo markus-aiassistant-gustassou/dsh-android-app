@@ -169,6 +169,26 @@ public final class ServerAddresses {
         return false;
     }
 
+    public static boolean isConfiguredHost(String host, List<String> urls) {
+        if (host == null || host.isEmpty() || urls == null) {
+            return false;
+        }
+        for (String raw : urls) {
+            if (!UrlRules.hasValidScheme(raw)) {
+                continue;
+            }
+            try {
+                URI uri = new URI(UrlRules.normalize(raw));
+                if (uri.getHost() != null && uri.getHost().equalsIgnoreCase(host)) {
+                    return true;
+                }
+            } catch (Exception ignored) {
+                // Endereço inválido guardado: ignora.
+            }
+        }
+        return false;
+    }
+
     private static boolean contains(List<String> urls, String url) {
         return containsEquivalent(urls, url);
     }

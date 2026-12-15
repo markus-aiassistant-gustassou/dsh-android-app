@@ -4,24 +4,14 @@ import dev.markus.dsh.R;
 
 import android.app.Activity;
 import android.app.KeyguardManager;
-import android.content.ClipData;
-import android.content.ClipboardManager;
-import android.content.Context;
 import android.content.Intent;
 import android.content.pm.ApplicationInfo;
-import android.content.res.ColorStateList;
 import android.content.res.Configuration;
-import android.graphics.Color;
-import android.net.ConnectivityManager;
-import android.net.Network;
 import android.net.Uri;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
 import android.os.SystemClock;
-import android.speech.RecognizerIntent;
-import android.view.View;
-import android.view.ViewTreeObserver;
 import android.view.WindowManager;
 import android.webkit.CookieManager;
 import android.webkit.DownloadListener;
@@ -29,32 +19,18 @@ import android.webkit.ValueCallback;
 import android.webkit.WebChromeClient;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
-import android.widget.ProgressBar;
-import android.widget.TextView;
 import android.widget.Toast;
 import androidx.swiperefreshlayout.widget.SwipeRefreshLayout;
-import java.lang.ref.WeakReference;
-import java.util.ArrayList;
-import java.util.List;
 import dev.markus.dsh.DshApp;
 import dev.markus.dsh.config.AppConfig;
 import dev.markus.dsh.config.AppModules;
 import dev.markus.dsh.config.ModuleId;
-import dev.markus.dsh.connection.FailoverController;
-import dev.markus.dsh.connection.ReconnectController;
-import dev.markus.dsh.connection.UserAgent;
-import dev.markus.dsh.connection.ReconnectRules;
-import dev.markus.dsh.connection.ServerAddresses;
-import dev.markus.dsh.connection.ServerRules;
 import dev.markus.dsh.credentials.CredentialsActivity;
 import dev.markus.dsh.downloads.DownloadRules;
 import dev.markus.dsh.downloads.NativeDownload;
-import dev.markus.dsh.integrations.AppShortcuts;
-import dev.markus.dsh.integrations.VoiceRules;
 import dev.markus.dsh.lock.LockActivity;
 import dev.markus.dsh.lock.LockRules;
 import dev.markus.dsh.notifications.NotificationCenter;
-import dev.markus.dsh.notifications.NotificationRules;
 import dev.markus.dsh.notifications.NotifyService;
 import dev.markus.dsh.settings.SetupActivity;
 import dev.markus.dsh.sidebar.SideBarController;
@@ -69,22 +45,19 @@ import dev.markus.dsh.web.PageFeatures;
 import dev.markus.dsh.web.PageScripts;
 import dev.markus.dsh.web.PageState;
 
-
-
-
-
 /**
  * Tela principal: mostra a interface do DSH dentro de um WebView e resolve o
  * Basic Auth do proxy sem incomodar o usuário a cada abertura.
  */
 public class MainActivity extends Activity {
 
+    private static final String STATE_BASE_URL = "state.baseUrl";
+    private static final String STATE_PAGE_URL = "state.pageUrl";
     private static final String TAILSCALE_PACKAGE = "com.tailscale.ipn";
-    private static final int REQ_FILE = 1001;
     private static final int REQ_SETUP = 1002;
     private static final int REQ_CREDENTIALS = 1003;
     private static final int REQ_LOCK = 1004;
-    private static final int REQ_VOICE = 1005;
+
     private WebView web;
     private PageScripts pageScripts;
     private PageFeatures pageFeatures;
@@ -92,30 +65,29 @@ public class MainActivity extends Activity {
     private SwipeRefreshLayout swipe;
     private MainViews views;
     private SideBarController sideBarController;
-    private ValueCallback<Uri[]> fileCallback;
+    private ServerSessionRouter sessionRouter;
+    private ExternalIntentsCoordinator externalIntents;
     private DshWebViewClient webClient;
     private boolean rendererGone;
     private boolean keepScreenOn;
     private boolean muted;
     private boolean pullRefresh;
     private boolean notifyServiceStarted;
+    private boolean activityResumed;
     private int appliedTheme;
+    private boolean appliedDark;
     private boolean appliedFullscreen;
-    private String baseUrl;
-    private volatile String primaryUrl;
-    private volatile List<String> alternativeUrls = new ArrayList<>();
-    private volatile String pageUrl;
-    private Uri baseUri;
+    private String pageUrl;
+    private String restoredBaseUrl;
+    private String restoredPageUrl;
     private boolean pageLoaded;
     private boolean leftPanelOpen;
     private boolean rightPanelOpen;
     private KeyboardWatcher keyboardWatcher;
     private NativeDownload nativeDownload;
-    private final FailoverController failoverController = new FailoverController();
     private final Object downloadNameLock = new Object();
     private String pendingDownloadName;
     private final Handler mainHandler = new Handler(Looper.getMainLooper());
-    private ReconnectController reconnectController;
     private final Runnable recoveryRunnable = new Runnable() {
         @Override
         public void run() {
@@ -129,12 +101,6 @@ public class MainActivity extends Activity {
         }
     };
     private boolean lockRequested;
-    private String pendingShareText;
-    private String pendingShortcut;
-    private String pendingApprovalId;
-    private String pendingApprovalDecision;
-    private final WebActionRetrier shareRetrier = new WebActionRetrier();
-    private final WebActionRetrier approvalRetrier = new WebActionRetrier();
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -142,7 +108,12 @@ public class MainActivity extends Activity {
         super.onCreate(savedInstanceState);
         ThemeUtil.applySystemBars(this);
         MainActivityRef.attach(this);
-        captureIntent(getIntent());
+        externalIntents = createExternalIntents();
+        if (savedInstanceState != null) {
+            restoredBaseUrl = savedInstanceState.getString(STATE_BASE_URL);
+            restoredPageUrl = savedInstanceState.getString(STATE_PAGE_URL);
+        }
+        externalIntents.captureIntent(getIntent());
         setIntent(new Intent(Intent.ACTION_MAIN));
         if (!AppConfig.isConfigured(this)) {
             startActivityForResult(new Intent(this, CredentialsActivity.class), REQ_CREDENTIALS);
@@ -153,20 +124,73 @@ public class MainActivity extends Activity {
             return;
         }
         showApp();
-        applyPendingShortcut();
+        externalIntents.applyPendingShortcut();
+    }
+
+    private ExternalIntentsCoordinator createExternalIntents() {
+        return new ExternalIntentsCoordinator(this, new ExternalIntentsCoordinator.Host() {
+            @Override
+            public WebView webView() {
+                return web;
+            }
+
+            @Override
+            public PageScripts pageScripts() {
+                return pageScripts;
+            }
+
+            @Override
+            public boolean isPageLoaded() {
+                return pageLoaded;
+            }
+
+            @Override
+            public boolean isRendererGone() {
+                return rendererGone;
+            }
+
+            @Override
+            public boolean isSameServer(Uri uri) {
+                return MainActivity.this.isSameServer(uri);
+            }
+
+            @Override
+            public boolean isActivityResumed() {
+                return activityResumed;
+            }
+
+            @Override
+            public boolean isNotifyServiceStarted() {
+                return notifyServiceStarted;
+            }
+
+            @Override
+            public void openSettings() {
+                MainActivity.this.openSettings();
+            }
+
+            @Override
+            public void reloadPage() {
+                retry();
+            }
+
+            @Override
+            public void toast(String message) {
+                MainActivity.this.toast(message);
+            }
+        });
     }
 
     private void showApp() {
-        primaryUrl = AppConfig.url(this);
-        alternativeUrls = AppConfig.alternativeUrls(this);
-        baseUrl = primaryUrl;
-        baseUri = Uri.parse(baseUrl);
-        failoverController.cancel();
+        String savedBaseUrl = restoredBaseUrl;
+        String savedPageUrl = restoredPageUrl;
+        restoredBaseUrl = null;
+        restoredPageUrl = null;
         pageUrl = null;
         leftPanelOpen = false;
         rightPanelOpen = false;
         setContentView(R.layout.activity_main);
-        createMainParts();
+        createMainParts(savedBaseUrl);
         applyInitialSettings();
         configureWebView();
         installNotifyBridge();
@@ -175,28 +199,46 @@ public class MainActivity extends Activity {
         pageScripts.setCompatEnabled(
                 AppModules.isEnabled(this, ModuleId.WEB_COMPAT));
         applySystemBarsAndFullscreen();
-        loadPath("");
+        loadInitialPage(savedPageUrl);
     }
 
-    private void createMainParts() {
+    private void createMainParts(String savedBaseUrl) {
         views = new MainViews(this);
-        reconnectController = new ReconnectController(this,
-                new ReconnectController.Host() {
-                    @Override
-                    public boolean canRetry() {
-                        return web != null && !isFinishing() && !isDestroyed();
-                    }
+        sessionRouter = new ServerSessionRouter(this, new ServerSessionRouter.Host() {
+            @Override
+            public boolean canRetry() {
+                return web != null && !isFinishing() && !isDestroyed();
+            }
 
-                    @Override
-                    public boolean isErrorVisible() {
-                        return views != null && views.isErrorVisible();
-                    }
+            @Override
+            public boolean isErrorVisible() {
+                return views != null && views.isErrorVisible();
+            }
 
-                    @Override
-                    public void onReconnectDue() {
-                        retryNow();
-                    }
-                });
+            @Override
+            public void onReconnectDue() {
+                retryNow();
+            }
+
+            @Override
+            public boolean canStartFailover() {
+                return web != null && !isFinishing() && !isDestroyed();
+            }
+
+            @Override
+            public void onFailoverServerChosen() {
+                if (webClient != null) {
+                    webClient.resetAuthFailures();
+                }
+                retryNow();
+            }
+
+            @Override
+            public void onFailoverUnauthorized() {
+                showAuthError();
+            }
+        });
+        sessionRouter.load(savedBaseUrl);
         web = findViewById(R.id.web);
         pageScripts = new PageScripts(this, web);
         pageFeatures = new PageFeatures(this, pageScripts);
@@ -232,10 +274,34 @@ public class MainActivity extends Activity {
         sideBarController.install();
     }
 
+    private void loadInitialPage(String savedPageUrl) {
+        String target = null;
+        if (savedPageUrl != null && !savedPageUrl.isEmpty()) {
+            try {
+                Uri uri = Uri.parse(savedPageUrl);
+                if (sessionRouter.isSameServer(uri)) {
+                    target = savedPageUrl;
+                }
+            } catch (RuntimeException ignored) {
+                // URL salva inválida: segue para a raiz do servidor ativo.
+            }
+        }
+        if (target == null) {
+            loadPath("");
+            return;
+        }
+        sessionRouter.cancelFailover();
+        hideError();
+        views.showLoading();
+        resetHorizontalContent();
+        web.loadUrl(target);
+    }
+
     private void applyInitialSettings() {
         muted = AppModules.isEnabled(this, ModuleId.MUTE_START);
         sideBarController.setMuted(muted);
         appliedTheme = AppConfig.themeMode(this);
+        appliedDark = ThemeUtil.isDark(this);
         appliedFullscreen = AppModules.isEnabled(this, ModuleId.FULLSCREEN);
         sideBarController.setFullscreen(appliedFullscreen);
         pullRefresh = AppModules.isEnabled(this, ModuleId.PULL_REFRESH);
@@ -252,7 +318,6 @@ public class MainActivity extends Activity {
         edgeSwipe.setSwipeEnabled(AppModules.isEnabled(this, ModuleId.PANEL_SWIPE));
         applyKeepScreen();
         NotificationCenter.ensureChannels(this);
-
     }
 
     private void configureWebView() {
@@ -298,7 +363,9 @@ public class MainActivity extends Activity {
         if (!isCurrentPageConfigured()) {
             return;
         }
-        startVoiceInput();
+        if (externalIntents != null) {
+            externalIntents.startVoiceInput();
+        }
     }
 
     boolean bridgeDownloadStart(String token, String name, String mime, long size) {
@@ -382,7 +449,6 @@ public class MainActivity extends Activity {
                 }
             }
         });
-
     }
 
     private void installMainButtonsAndKeyboard() {
@@ -415,42 +481,6 @@ public class MainActivity extends Activity {
         }
     }
 
-
-    private void captureIntent(Intent intent) {
-        if (intent == null) {
-            return;
-        }
-        String action = intent.getAction();
-        if (Intent.ACTION_SEND.equals(action)) {
-            CharSequence text = intent.getCharSequenceExtra(Intent.EXTRA_TEXT);
-            if (text != null) {
-                String value = text.toString();
-                if (!value.trim().isEmpty()) {
-                    pendingShareText = value;
-                }
-            }
-            return;
-        }
-        if (AppShortcuts.ACTION_RELOAD.equals(action)
-                || AppShortcuts.ACTION_SETTINGS.equals(action)) {
-            pendingShortcut = action;
-        }
-    }
-
-    private void applyPendingShortcut() {
-        if (pendingShortcut == null || web == null) {
-            return;
-        }
-        String action = pendingShortcut;
-        if (AppShortcuts.ACTION_SETTINGS.equals(action)) {
-            pendingShortcut = null;
-            openSettings();
-        } else if (AppShortcuts.ACTION_RELOAD.equals(action) && pageLoaded) {
-            pendingShortcut = null;
-            retry();
-        }
-    }
-
     private boolean isDeviceSecure() {
         KeyguardManager manager = (KeyguardManager) getSystemService(KEYGUARD_SERVICE);
         return manager != null && manager.isDeviceSecure();
@@ -477,113 +507,28 @@ public class MainActivity extends Activity {
         startActivityForResult(new Intent(this, LockActivity.class), REQ_LOCK);
     }
 
-    private void applyPendingShare() {
-        if (pendingShareText == null || web == null || shareRetrier.isScheduled()) {
-            return;
-        }
-        String currentUrl = web.getUrl();
-        if (!pageLoaded || currentUrl == null || !isSameServer(Uri.parse(currentUrl))) {
-            return;
-        }
-        final String shared = pendingShareText;
-        shareRetrier.run(callback -> pageScripts.insertShareText(shared, callback),
-                new WebActionRetrier.Callback() {
-                    @Override
-                    public void onOk() {
-                        if (shared.equals(pendingShareText)) {
-                            pendingShareText = null;
-                        }
-                    }
-
-                    @Override
-                    public void onFailed() {
-                        if (shared.equals(pendingShareText)) {
-                            copyShareAndClear();
-                        }
-                    }
-                });
-    }
-
-    private void copyShareAndClear() {
-        String text = pendingShareText;
-        pendingShareText = null;
-        if (text == null) {
-            return;
-        }
-        ClipboardManager clipboard = (ClipboardManager) getSystemService(Context.CLIPBOARD_SERVICE);
-        if (clipboard != null) {
-            clipboard.setPrimaryClip(ClipData.newPlainText("DSH", text));
-        }
-        toast(getString(R.string.toast_share_copied));
-    }
-
     void applyApprovalFromNotification(String id, String decision) {
-        applyApprovalAction(id, decision);
-    }
-
-    private void applyApprovalAction(String id, String decision) {
-        if (web == null || rendererGone) {
-            NotificationCenter.actionFailed(this);
-            return;
+        if (externalIntents != null) {
+            externalIntents.applyApprovalAction(id, decision);
         }
-        String currentUrl = web.getUrl();
-        if (!pageLoaded || currentUrl == null) {
-            pendingApprovalId = id;
-            pendingApprovalDecision = decision;
-            return;
-        }
-        if (!isSameServer(Uri.parse(currentUrl))) {
-            pendingApprovalId = null;
-            pendingApprovalDecision = null;
-            NotificationCenter.actionFailed(this);
-            return;
-        }
-        int index = NotificationRules.approvalButtonIndex(decision);
-        if (index < 0) {
-            return;
-        }
-        pendingApprovalId = id;
-        pendingApprovalDecision = decision;
-        approvalRetrier.run(callback -> pageScripts.clickApprovalButton(id, index, callback),
-                new WebActionRetrier.Callback() {
-                    @Override
-                    public void onOk() {
-                        pendingApprovalId = null;
-                        pendingApprovalDecision = null;
-                    }
-
-                    @Override
-                    public void onFailed() {
-                        pendingApprovalId = null;
-                        pendingApprovalDecision = null;
-                        NotificationCenter.actionFailed(MainActivity.this);
-                    }
-                });
-    }
-
-    private void applyPendingApproval() {
-        if (pendingApprovalId == null || pendingApprovalDecision == null
-                || approvalRetrier.isScheduled()) {
-            return;
-        }
-        if (web == null || rendererGone) {
-            pendingApprovalId = null;
-            pendingApprovalDecision = null;
-            NotificationCenter.actionFailed(this);
-            return;
-        }
-        applyApprovalAction(pendingApprovalId, pendingApprovalDecision);
     }
 
     private void loadPath(String path) {
-        failoverController.cancel();
+        sessionRouter.cancelFailover();
         hideError();
         views.showLoading();
-        web.loadUrl(path.isEmpty() ? baseUrl : baseUrl + path);
+        resetHorizontalContent();
+        web.loadUrl(path.isEmpty() ? sessionRouter.baseUrl() : sessionRouter.baseUrl() + path);
+    }
+
+    private void resetHorizontalContent() {
+        if (edgeSwipe != null) {
+            edgeSwipe.setHorizontalContent(false);
+        }
     }
 
     private void retry() {
-        reconnectController.resetAttempt();
+        sessionRouter.resetReconnectAttempt();
         DshApp.clearRendererCrashes();
         retryNow();
     }
@@ -602,39 +547,7 @@ public class MainActivity extends Activity {
     }
 
     private void startFailover() {
-        if (!AppModules.isEnabled(this, ModuleId.SERVER_FAILOVER)
-                || web == null || isFinishing() || isDestroyed()) {
-            return;
-        }
-        List<String> order = ServerAddresses.failoverOrder(
-                primaryUrl, alternativeUrls, baseUrl);
-        if (order.size() <= 1) {
-            return;
-        }
-        java.util.Map<String, String> cookies = new java.util.HashMap<>();
-        for (String candidate : order) {
-            cookies.put(candidate, CookieManager.getInstance().getCookie(candidate));
-        }
-        String authorization = ServerRules.authorization(username(), password());
-        String userAgent = UserAgent.defaultUserAgent(this);
-        boolean started = failoverController.start(order, cookies, authorization, userAgent,
-                new FailoverController.Listener() {
-                    @Override
-                    public void onServerChosen(String url) {
-                        baseUrl = url;
-                        baseUri = Uri.parse(url);
-                        if (webClient != null) {
-                            webClient.resetAuthFailures();
-                        }
-                        retryNow();
-                    }
-
-                    @Override
-                    public void onUnauthorized() {
-                        showAuthError();
-                    }
-                });
-        if (started) {
+        if (sessionRouter != null && sessionRouter.startFailover()) {
             toast(getString(R.string.failover_testing));
         }
     }
@@ -676,22 +589,11 @@ public class MainActivity extends Activity {
     }
 
     public boolean isSameServer(Uri uri) {
-        if (uri == null) {
-            return false;
-        }
-        return ServerAddresses.isConfiguredServer(
-                uri.getScheme(), uri.getHost(), uri.getPort(), configuredServers());
+        return sessionRouter != null && sessionRouter.isSameServer(uri);
     }
 
-    private List<String> configuredServers() {
-        List<String> servers = new ArrayList<>();
-        if (primaryUrl != null && !primaryUrl.isEmpty()) {
-            servers.add(primaryUrl);
-        }
-        if (AppModules.isEnabled(this, ModuleId.SERVER_FAILOVER)) {
-            servers.addAll(alternativeUrls);
-        }
-        return ServerAddresses.candidates("", servers);
+    public boolean isAllowedAuthHost(String hostName) {
+        return sessionRouter != null && sessionRouter.isAllowedAuthHost(hostName);
     }
 
     private void toast(String text) {
@@ -715,6 +617,7 @@ public class MainActivity extends Activity {
     @Override
     protected void onResume() {
         super.onResume();
+        activityResumed = true;
         applySystemBarsAndFullscreen();
         if (lockRequested) {
             return;
@@ -727,47 +630,40 @@ public class MainActivity extends Activity {
         }
         if (web != null) {
             DshApp.clearBackgroundSince();
-            reconnectController.setResumed(true);
-            reconnectController.setEnabled(
+            sessionRouter.setResumed(true);
+            sessionRouter.setReconnectEnabled(
                     AppModules.isEnabled(this, ModuleId.AUTO_RECONNECT));
         }
         if (web != null) {
-            refreshAppliedSettings();
-            applyPendingShare();
-            applyPendingShortcut();
+            if (refreshAppliedSettings()) {
+                return;
+            }
+            externalIntents.applyPendingShare();
+            externalIntents.applyPendingShortcut();
             web.onResume();
         }
     }
 
-    private void refreshAppliedSettings() {
+    private boolean refreshAppliedSettings() {
         if (web == null) {
-            return;
-        }
-        primaryUrl = AppConfig.url(this);
-        alternativeUrls = AppConfig.alternativeUrls(this);
-        boolean failoverEnabled = AppModules.isEnabled(this, ModuleId.SERVER_FAILOVER);
-        boolean resetActiveUrl = false;
-        if (!failoverEnabled) {
-            resetActiveUrl = primaryUrl != null && !primaryUrl.isEmpty()
-                    && !primaryUrl.equals(baseUrl);
-        } else if (baseUrl != null && !baseUrl.isEmpty()) {
-            Uri active = Uri.parse(baseUrl);
-            resetActiveUrl = !ServerAddresses.isConfiguredServer(
-                    active.getScheme(), active.getHost(), active.getPort(),
-                    configuredServers());
-        }
-        if (resetActiveUrl && primaryUrl != null && !primaryUrl.isEmpty()) {
-            baseUrl = primaryUrl;
-            baseUri = Uri.parse(baseUrl);
-            failoverController.cancel();
-            if (pageLoaded) {
-                loadPath("");
-            }
+            return false;
         }
         int theme = AppConfig.themeMode(this);
         if (theme != appliedTheme) {
             appliedTheme = theme;
-            applyThemeInPlace();
+            appliedDark = ThemeUtil.isDark(this);
+            recreate();
+            return true;
+        }
+        boolean dark = ThemeUtil.isDark(this);
+        if (theme == AppConfig.THEME_SYSTEM && dark != appliedDark) {
+            appliedDark = dark;
+            recreate();
+            return true;
+        }
+        sessionRouter.reloadPreferences();
+        if (sessionRouter.resetActiveUrlIfNeeded() && pageLoaded) {
+            loadPath("");
         }
         sideBarController.refresh();
         if (edgeSwipe != null) {
@@ -776,7 +672,8 @@ public class MainActivity extends Activity {
         }
         keepScreenOn = AppModules.isEnabled(this, ModuleId.KEEP_SCREEN);
         applyKeepScreen();
-        PageState pageState = pageFeatures.applyLive(pageLoaded, keyboardWatcher != null && keyboardWatcher.isOpen());
+        PageState pageState = pageFeatures.applyLive(pageLoaded,
+                keyboardWatcher != null && keyboardWatcher.isOpen());
         muted = pageState.muted;
         pullRefresh = AppModules.isEnabled(this, ModuleId.PULL_REFRESH);
         if (swipe != null) {
@@ -794,8 +691,9 @@ public class MainActivity extends Activity {
             applySystemBarsAndFullscreen();
             sideBarController.setFullscreen(fullscreen);
         }
-        reconnectController.setEnabled(
+        sessionRouter.setReconnectEnabled(
                 AppModules.isEnabled(this, ModuleId.AUTO_RECONNECT));
+        return false;
     }
 
     void applySettingsNow() {
@@ -813,11 +711,14 @@ public class MainActivity extends Activity {
     @Override
     public void onConfigurationChanged(Configuration newConfig) {
         super.onConfigurationChanged(newConfig);
+        if (web != null && AppConfig.themeMode(this) == AppConfig.THEME_SYSTEM
+                && ThemeUtil.isDark(this) != appliedDark) {
+            appliedDark = ThemeUtil.isDark(this);
+            recreate();
+            return;
+        }
         if (keyboardWatcher != null) {
             keyboardWatcher.reset();
-        }
-        if (web != null && AppConfig.themeMode(this) == AppConfig.THEME_SYSTEM) {
-            applyThemeInPlace();
         }
         if (sideBarController != null) {
             sideBarController.relayout();
@@ -835,11 +736,12 @@ public class MainActivity extends Activity {
 
     @Override
     protected void onPause() {
+        activityResumed = false;
         NotificationCenter.setAppVisible(false);
-        if (reconnectController != null) {
-            reconnectController.setResumed(false);
+        if (sessionRouter != null) {
+            sessionRouter.setResumed(false);
+            sessionRouter.cancelFailover();
         }
-        failoverController.cancel();
         if (web != null && !notifyServiceStarted) {
             web.onPause();
         }
@@ -848,18 +750,37 @@ public class MainActivity extends Activity {
     }
 
     @Override
+    protected void onSaveInstanceState(Bundle outState) {
+        super.onSaveInstanceState(outState);
+        String activeBaseUrl = sessionRouter != null ? sessionRouter.baseUrl() : restoredBaseUrl;
+        if (activeBaseUrl != null && !activeBaseUrl.isEmpty()) {
+            outState.putString(STATE_BASE_URL, activeBaseUrl);
+        }
+        String activePageUrl = pageUrl != null && !pageUrl.isEmpty()
+                ? pageUrl : restoredPageUrl;
+        if (activePageUrl != null && !activePageUrl.isEmpty()) {
+            outState.putString(STATE_PAGE_URL, activePageUrl);
+        }
+    }
+
+    @Override
     protected void onDestroy() {
         NotificationCenter.setAppVisible(false);
-        NotificationCenter.setSessionActive(false);
-        if (reconnectController != null) {
-            reconnectController.shutdown();
+        boolean changingConfigurations = isChangingConfigurations();
+        if (!changingConfigurations) {
+            NotificationCenter.setSessionActive(false);
         }
-        failoverController.shutdown();
+        if (sessionRouter != null) {
+            sessionRouter.shutdown();
+        }
         mainHandler.removeCallbacks(recoveryRunnable);
-        shareRetrier.cancel();
-        approvalRetrier.cancel();
+        if (externalIntents != null) {
+            externalIntents.shutdown();
+        }
         MainActivityRef.detach(this);
-        NotifyService.stop(this);
+        if (!changingConfigurations) {
+            NotifyService.stop(this);
+        }
         if (keyboardWatcher != null) {
             keyboardWatcher.destroy();
             keyboardWatcher = null;
@@ -877,6 +798,10 @@ public class MainActivity extends Activity {
 
     @Override
     protected void onActivityResult(int requestCode, int resultCode, Intent data) {
+        if (externalIntents != null
+                && externalIntents.onActivityResult(requestCode, resultCode, data)) {
+            return;
+        }
         if (requestCode == REQ_LOCK) {
             lockRequested = false;
             if (resultCode == RESULT_OK) {
@@ -884,23 +809,16 @@ public class MainActivity extends Activity {
                 DshApp.clearBackgroundSince();
                 if (web == null) {
                     showApp();
-                    applyPendingShortcut();
-                    applyPendingShare();
+                    externalIntents.applyPendingShortcut();
+                    externalIntents.applyPendingShare();
                 } else {
-                    applyPendingShare();
-                    applyPendingShortcut();
-                    applyPendingApproval();
+                    externalIntents.applyPendingShare();
+                    externalIntents.applyPendingShortcut();
+                    externalIntents.applyPendingApproval();
                 }
             } else {
                 lockRequested = true;
                 finishAndRemoveTask();
-            }
-            return;
-        }
-        if (requestCode == REQ_FILE) {
-            if (fileCallback != null) {
-                fileCallback.onReceiveValue(WebChromeClient.FileChooserParams.parseResult(resultCode, data));
-                fileCallback = null;
             }
             return;
         }
@@ -910,11 +828,8 @@ public class MainActivity extends Activity {
                 if ("recovery".equals(action)) {
                     loadPath("/__dsh-recovery");
                 } else if ("credentials".equals(action)) {
-                    primaryUrl = AppConfig.url(this);
-                    alternativeUrls = AppConfig.alternativeUrls(this);
-                    baseUrl = primaryUrl;
-                    baseUri = Uri.parse(baseUrl);
-                    failoverController.cancel();
+                    sessionRouter.reloadPreferences();
+                    sessionRouter.resetToPrimary();
                     loadPath("");
                 }
             }
@@ -925,25 +840,18 @@ public class MainActivity extends Activity {
                 if (webClient != null) {
                     webClient.resetAuthFailures();
                 }
-                primaryUrl = AppConfig.url(this);
-                alternativeUrls = AppConfig.alternativeUrls(this);
-                baseUrl = primaryUrl;
-                baseUri = Uri.parse(baseUrl);
-                failoverController.cancel();
-                if (web == null) {
+                if (web == null || sessionRouter == null) {
                     showApp();
-                    applyPendingShortcut();
-                    applyPendingShare();
+                    externalIntents.applyPendingShortcut();
+                    externalIntents.applyPendingShare();
                 } else {
+                    sessionRouter.reloadPreferences();
+                    sessionRouter.resetToPrimary();
                     loadPath("");
                 }
             } else if (web == null) {
                 finish();
             }
-            return;
-        }
-        if (requestCode == REQ_VOICE) {
-            handleVoiceResult(resultCode, data);
             return;
         }
         super.onActivityResult(requestCode, resultCode, data);
@@ -952,7 +860,7 @@ public class MainActivity extends Activity {
     @Override
     protected void onNewIntent(Intent intent) {
         super.onNewIntent(intent);
-        captureIntent(intent);
+        externalIntents.captureIntent(intent);
         setIntent(new Intent(Intent.ACTION_MAIN));
         if (!AppConfig.isConfigured(this)) {
             startActivityForResult(new Intent(this, CredentialsActivity.class), REQ_CREDENTIALS);
@@ -962,8 +870,8 @@ public class MainActivity extends Activity {
             requestLock();
             return;
         }
-        applyPendingShare();
-        applyPendingShortcut();
+        externalIntents.applyPendingShare();
+        externalIntents.applyPendingShortcut();
     }
 
     @Override
@@ -1019,17 +927,6 @@ public class MainActivity extends Activity {
         }
     }
 
-    private void applyThemeInPlace() {
-        if (web == null) {
-            return;
-        }
-        ThemeUtil.apply(this);
-        boolean dark = ThemeUtil.isDark(this);
-        sideBarController.applyTheme();
-        views.applyThemeColors();
-        applySystemBarsAndFullscreen();
-    }
-
     private void openDshPanel(EdgeSwipeRules.Side side) {
         if (web == null || side == null
                 || !AppModules.isEnabled(this, ModuleId.PANEL_SWIPE)) {
@@ -1043,6 +940,7 @@ public class MainActivity extends Activity {
                 || !AppModules.isEnabled(this, ModuleId.PANEL_SWIPE)) {
             return;
         }
+        resetHorizontalContent();
         pageScripts.closePanel(side);
     }
 
@@ -1050,6 +948,7 @@ public class MainActivity extends Activity {
         if (web == null || side == null) {
             return;
         }
+        resetHorizontalContent();
         pageScripts.closePanel(side);
     }
 
@@ -1068,10 +967,14 @@ public class MainActivity extends Activity {
         rightPanelOpen = rightOpen;
         if (edgeSwipe != null) {
             edgeSwipe.setOpenPanels(leftOpen, rightOpen);
+            if (!leftOpen && !rightOpen) {
+                resetHorizontalContent();
+            }
         }
     }
 
     public void onPageStarted(String url) {
+        resetHorizontalContent();
         pageUrl = url;
         pageLoaded = false;
         views.showLoading();
@@ -1087,23 +990,24 @@ public class MainActivity extends Activity {
         pageLoaded = true;
         views.hideProgress();
         if (!views.isErrorVisible()) {
-            reconnectController.resetAttempt();
+            sessionRouter.resetReconnectAttempt();
         }
         if (swipe != null) {
             swipe.setRefreshing(false);
         }
-        PageState pageState = pageFeatures.applyAfterLoad(keyboardWatcher != null && keyboardWatcher.isOpen());
+        PageState pageState = pageFeatures.applyAfterLoad(
+                keyboardWatcher != null && keyboardWatcher.isOpen());
         muted = pageState.muted;
-        applyPendingShare();
-        applyPendingApproval();
+        externalIntents.applyPendingShare();
+        externalIntents.applyPendingApproval();
     }
 
     Uri baseUri() {
-        return baseUri;
+        return sessionRouter == null ? null : sessionRouter.baseUri();
     }
 
     public String activeBaseUrl() {
-        return baseUrl;
+        return sessionRouter == null ? null : sessionRouter.baseUrl();
     }
 
     private String takePendingDownloadName() {
@@ -1137,15 +1041,10 @@ public class MainActivity extends Activity {
         if (mainFrame) {
             pageUrl = null;
             showError(getString(R.string.error_offline), true);
-            reconnectController.schedule();
+            sessionRouter.scheduleReconnect();
             startFailover();
-            if (pendingShareText != null) {
-                copyShareAndClear();
-            }
-            if (pendingApprovalId != null) {
-                pendingApprovalId = null;
-                pendingApprovalDecision = null;
-                NotificationCenter.actionFailed(this);
+            if (externalIntents != null) {
+                externalIntents.onMainFrameError();
             }
         }
     }
@@ -1157,7 +1056,7 @@ public class MainActivity extends Activity {
         if (mainFrame && statusCode >= 500) {
             pageUrl = null;
             showError(getString(R.string.error_server), false);
-            reconnectController.schedule();
+            sessionRouter.scheduleReconnect();
             startFailover();
         }
     }
@@ -1175,7 +1074,7 @@ public class MainActivity extends Activity {
         showError(getString(R.string.error_interface), true);
         if (AppModules.isEnabled(this, ModuleId.WEBVIEW_RECOVERY)
                 && DshApp.allowRendererRecovery()) {
-            reconnectController.cancel();
+            sessionRouter.cancelReconnect();
             mainHandler.removeCallbacks(recoveryRunnable);
             mainHandler.postDelayed(recoveryRunnable, 350L);
         }
@@ -1187,60 +1086,7 @@ public class MainActivity extends Activity {
 
     public boolean onFileChooser(ValueCallback<Uri[]> callback,
                           WebChromeClient.FileChooserParams params) {
-        if (fileCallback != null) {
-            fileCallback.onReceiveValue(null);
-        }
-        fileCallback = callback;
-        try {
-            startActivityForResult(params.createIntent(), REQ_FILE);
-        } catch (Exception e) {
-            fileCallback = null;
-            return false;
-        }
-        return true;
-    }
-
-    void startVoiceInput() {
-        if (web == null
-                || !AppModules.isEnabled(this, ModuleId.VOICE_INPUT)) {
-            return;
-        }
-        Intent intent = new Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH);
-        intent.putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL,
-                RecognizerIntent.LANGUAGE_MODEL_FREE_FORM);
-        intent.putExtra(RecognizerIntent.EXTRA_LANGUAGE, "pt-BR");
-        intent.putExtra(RecognizerIntent.EXTRA_LANGUAGE_PREFERENCE, "pt-BR");
-        intent.putExtra(RecognizerIntent.EXTRA_PROMPT, getString(R.string.voice_prompt));
-        if (intent.resolveActivity(getPackageManager()) == null) {
-            toast(getString(R.string.voice_unavailable));
-            return;
-        }
-        try {
-            startActivityForResult(intent, REQ_VOICE);
-        } catch (Exception error) {
-            toast(getString(R.string.voice_unavailable));
-        }
-    }
-
-    private void handleVoiceResult(int resultCode, Intent data) {
-        if (resultCode != RESULT_OK || data == null) {
-            return;
-        }
-        ArrayList<String> results =
-                data.getStringArrayListExtra(RecognizerIntent.EXTRA_RESULTS);
-        String text = VoiceRules.firstResult(results);
-        if (text.isEmpty()) {
-            return;
-        }
-        if (web == null || pageScripts == null || !pageLoaded
-                || !AppModules.isEnabled(this, ModuleId.VOICE_INPUT)) {
-            toast(getString(R.string.voice_failed));
-            return;
-        }
-        pageScripts.insertShareText(text, value -> {
-            if (!"\"ok\"".equals(value)) {
-                toast(getString(R.string.voice_failed));
-            }
-        });
+        return externalIntents != null
+                && externalIntents.openFileChooser(callback, params);
     }
 }

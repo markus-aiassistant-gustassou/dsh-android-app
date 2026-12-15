@@ -14,12 +14,13 @@ import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
 import android.webkit.CookieManager;
-import android.webkit.WebSettings;
 import android.widget.Button;
 import android.widget.TextView;
 import android.widget.Toast;
 import java.util.List;
-import org.json.JSONObject;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.Future;
 import dev.markus.dsh.config.AppConfig;
 import dev.markus.dsh.config.AppModules;
 import dev.markus.dsh.config.ModuleId;
@@ -44,6 +45,12 @@ public class DiagnosticsActivity extends Activity {
     private TextView text;
     private Button testButton;
     private final Handler main = new Handler(Looper.getMainLooper());
+    private final ExecutorService worker = Executors.newSingleThreadExecutor(r -> {
+        Thread thread = new Thread(r, "dsh-diagnostics");
+        thread.setDaemon(true);
+        return thread;
+    });
+    private Future<?> testTask;
     private String report;
     private String testLine = "";
 
@@ -145,7 +152,10 @@ public class DiagnosticsActivity extends Activity {
         testButton.setEnabled(false);
         testLine = getString(R.string.diagnostics_testing);
         render();
-        new Thread(() -> {
+        if (testTask != null) {
+            testTask.cancel(true);
+        }
+        testTask = worker.submit(() -> {
             CredentialsProbe.Result result = CredentialsProbe.test(
                     url, authorization, cookie, userAgent);
             String message = ConnectionMessages.diagnosticsMessage(this, result);
@@ -157,7 +167,18 @@ public class DiagnosticsActivity extends Activity {
                 testButton.setEnabled(true);
                 render();
             });
-        }, "dsh-diagnostics").start();
+        });
+    }
+
+    @Override
+    protected void onDestroy() {
+        if (testTask != null) {
+            testTask.cancel(true);
+            testTask = null;
+        }
+        worker.shutdownNow();
+        main.removeCallbacksAndMessages(null);
+        super.onDestroy();
     }
 
     private void copyReport() {

@@ -107,4 +107,18 @@ public class ServerAddressesTest {
         assertFalse(ServerAddresses.isConfiguredServer(
                 "http", "192.0.2.99", 3080, urls));
     }
+
+    @Test
+    public void configuredHostMatchesOnlyHostsInTheList() {
+        List<String> urls = Arrays.asList("http://192.0.2.10:3080",
+                "https://example.test/dsh", "ftp://inválido");
+        assertTrue(ServerAddresses.isConfiguredHost("192.0.2.10", urls));
+        assertTrue(ServerAddresses.isConfiguredHost("EXAMPLE.TEST", urls));
+        assertFalse(ServerAddresses.isConfiguredHost("192.0.2.99", urls));
+        assertFalse(ServerAddresses.isConfiguredHost("", urls));
+        assertFalse(ServerAddresses.isConfiguredHost(null, urls));
+        assertFalse(ServerAddresses.isConfiguredHost("example.test", null));
+        assertFalse(ServerAddresses.isConfiguredHost(
+                "example.test", Collections.emptyList()));
+    }
 }

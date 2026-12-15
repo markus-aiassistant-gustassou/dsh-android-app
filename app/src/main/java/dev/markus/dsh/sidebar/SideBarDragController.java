@@ -98,6 +98,7 @@ final class SideBarDragController {
         final float[] downY = {0f};
         final Runnable longPress = () -> {
             dragging[0] = true;
+            button.setPressed(false);
             beginSideDrag(button, key, downX[0], downY[0]);
         };
         button.setOnClickListener(v -> tapAction.run());
@@ -107,6 +108,7 @@ final class SideBarDragController {
                     downX[0] = event.getX();
                     downY[0] = event.getY();
                     dragging[0] = false;
+                    view.setPressed(true);
                     view.postDelayed(longPress, 400);
                     return true;
                 case MotionEvent.ACTION_MOVE: {
@@ -116,11 +118,13 @@ final class SideBarDragController {
                         moveSideDrag(event.getRawX(), event.getRawY());
                     } else if (Math.abs(dx) > threshold || Math.abs(dy) > threshold) {
                         view.removeCallbacks(longPress);
+                        view.setPressed(false);
                     }
                     return true;
                 }
                 case MotionEvent.ACTION_UP:
                 case MotionEvent.ACTION_CANCEL: {
+                    view.setPressed(false);
                     view.removeCallbacks(longPress);
                     if (dragging[0]) {
                         endSideDrag(event.getRawX(), event.getRawY(),

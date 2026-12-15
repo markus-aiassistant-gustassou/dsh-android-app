@@ -75,7 +75,9 @@ public final class EdgeSwipeLayout extends FrameLayout {
         switch (event.getActionMasked()) {
             case MotionEvent.ACTION_DOWN: {
                 clearGesture();
-                horizontalContent = false;
+                // horizontalContent é atualizado pelo touchstart/touchend da
+                // página e limpo ao fechar painel ou recarregar. Não zere aqui
+                // para não sobrescrever o touchstart concorrente do WebView.
                 if (!swipeEnabled || event.getPointerCount() != 1) {
                     return false;
                 }

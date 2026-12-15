@@ -26,6 +26,9 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.RejectedExecutionException;
 import dev.markus.dsh.connection.ServerRules;
 
 
@@ -60,6 +63,11 @@ public final class NativeDownload {
     private final Handler main = new Handler(Looper.getMainLooper());
     private final Map<String, Session> sessions = new HashMap<>();
     private final File workDir;
+    private final ExecutorService ioExecutor = Executors.newSingleThreadExecutor(r -> {
+        Thread thread = new Thread(r, "dsh-blob-save");
+        thread.setDaemon(true);
+        return thread;
+    });
 
     public NativeDownload(Context context) {
         this.context = context.getApplicationContext();
@@ -178,17 +186,29 @@ public final class NativeDownload {
                 // A cópia abaixo ainda pode aproveitar o que foi gravado.
             }
         }
-        // A sessão já saiu do mapa: nenhum appendBlob a alcança mais e o
-        // shutdown do onDestroy não espera a cópia grande.
-        boolean saved = false;
+        // A sessão já saiu do mapa: nenhum appendBlob a alcança mais. A cópia
+        // para o MediaStore roda em segundo plano para não prender a thread
+        // da ponte JavaScript, que pode levar até 100 MB.
         try {
-            saved = saveFinished(session.temp, session.name, session.mime);
-        } catch (Exception error) {
-            saved = false;
+            ioExecutor.execute(() -> {
+                boolean saved = false;
+                try {
+                    saved = saveFinished(session.temp, session.name, session.mime);
+                } catch (Exception error) {
+                    saved = false;
+                }
+                //noinspection ResultOfMethodCallIgnored
+                session.temp.delete();
+                if (!saved) {
+                    toast(R.string.download_blob_failed);
+                }
+            });
+            return true;
+        } catch (RejectedExecutionException error) {
+            //noinspection ResultOfMethodCallIgnored
+            session.temp.delete();
+            return false;
         }
-        //noinspection ResultOfMethodCallIgnored
-        session.temp.delete();
-        return saved;
     }
 
     public synchronized void cancelBlob(String token) {
@@ -212,6 +232,7 @@ public final class NativeDownload {
         for (Session session : pending) {
             dispose(session);
         }
+        ioExecutor.shutdown();
     }
 
     private boolean saveFinished(File temp, String name, String mime) throws IOException {
