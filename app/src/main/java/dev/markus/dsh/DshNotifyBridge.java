@@ -12,6 +12,7 @@ final class DshNotifyBridge {
         void onPost(String kind, String id, String title, String body);
         void onDismiss(String kind);
         void onPanelState(boolean leftOpen, boolean rightOpen);
+        void onSessionState(boolean active);
     }
 
     private final Activity activity;
@@ -35,5 +36,10 @@ final class DshNotifyBridge {
     @JavascriptInterface
     public void panelState(boolean leftOpen, boolean rightOpen) {
         activity.runOnUiThread(() -> listener.onPanelState(leftOpen, rightOpen));
+    }
+
+    @JavascriptInterface
+    public void sessionState(boolean active) {
+        activity.runOnUiThread(() -> listener.onSessionState(active));
     }
 }

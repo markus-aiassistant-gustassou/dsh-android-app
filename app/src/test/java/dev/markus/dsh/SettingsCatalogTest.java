@@ -116,4 +116,22 @@ public class SettingsCatalogTest {
         }
         assertEquals(true, found);
     }
+
+    @Test
+    public void smartBackgroundIsInTheNotificationsCard() {
+        boolean found = false;
+        for (SettingsCatalog.Card card : SettingsCatalog.cards()) {
+            if (!SettingsCatalog.CARD_NOTIFICATIONS.equals(card.id)) {
+                continue;
+            }
+            for (SettingsCatalog.Row row : card.rows) {
+                if (row.module == ModuleId.NOTIFY_BACKGROUND_SMART) {
+                    found = true;
+                    assertEquals(SettingsCatalog.Type.MODULE_TOGGLE, row.type);
+                    assertEquals(ModuleId.NOTIFY_BACKGROUND, row.parent);
+                }
+            }
+        }
+        assertEquals(true, found);
+    }
 }

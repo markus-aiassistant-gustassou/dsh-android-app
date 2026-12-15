@@ -130,7 +130,9 @@ public class SetupActivity extends Activity {
                 NotificationCenter.cancelAll(this);
             }
             NotifyService.refresh(this);
-        } else if (id == ModuleId.NOTIFY_BACKGROUND || id == ModuleId.NOTIFY_SCREEN_OFF) {
+        } else if (id == ModuleId.NOTIFY_BACKGROUND
+                || id == ModuleId.NOTIFY_BACKGROUND_SMART
+                || id == ModuleId.NOTIFY_SCREEN_OFF) {
             NotifyService.refresh(this);
         } else if (id == ModuleId.SHARE_TARGET) {
             AppShareTarget.sync(this);

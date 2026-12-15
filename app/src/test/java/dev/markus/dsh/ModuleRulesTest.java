@@ -75,4 +75,14 @@ public class ModuleRulesTest {
     public void webViewRecoveryStartsOff() {
         assertFalse(ModuleId.WEBVIEW_RECOVERY.defaultEnabled());
     }
+
+    @Test
+    public void smartBackgroundStartsOffAndRequiresBackground() {
+        assertFalse(ModuleId.NOTIFY_BACKGROUND_SMART.defaultEnabled());
+        Map<ModuleId, Boolean> raw = new EnumMap<>(ModuleId.class);
+        raw.put(ModuleId.NOTIFICATIONS, true);
+        raw.put(ModuleId.NOTIFY_BACKGROUND, false);
+        raw.put(ModuleId.NOTIFY_BACKGROUND_SMART, true);
+        assertFalse(ModuleRules.effective(ModuleId.NOTIFY_BACKGROUND_SMART, raw));
+    }
 }

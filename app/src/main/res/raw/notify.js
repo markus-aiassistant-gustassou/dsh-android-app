@@ -16,6 +16,7 @@
   var lastQuestion = null;
   var lastPlan = null;
   var running = false;
+  var lastActivity = null;
 
   function textOf(element, max) {
     if (!element) {
@@ -132,11 +133,28 @@
         lastAnswerText() || 'Abra o DSH para ver a resposta.');
   }
 
+  function reportActivity() {
+    var active = running || lastApproval !== null
+        || lastQuestion !== null || lastPlan !== null;
+    if (active === lastActivity) {
+      return;
+    }
+    lastActivity = active;
+    try {
+      if (typeof bridge.sessionState === 'function') {
+        bridge.sessionState(active);
+      }
+    } catch (error) {
+      // A ponte pode não ter o método em versões antigas.
+    }
+  }
+
   function scan() {
     scanApproval();
     scanQuestion();
     scanPlan();
     scanRunning();
+    reportActivity();
   }
 
   try {

@@ -102,6 +102,9 @@ final class SettingsCatalog {
         notifications.add(toggle(ModuleId.NOTIFY_ACTIONS, R.string.label_notify_actions, 0));
         notifications.add(toggle(ModuleId.NOTIFY_PRIVATE, R.string.label_notify_private, 0));
         notifications.add(toggle(ModuleId.NOTIFY_BACKGROUND, R.string.label_notify_background, 0));
+        notifications.add(toggle(ModuleId.NOTIFY_BACKGROUND_SMART,
+                R.string.label_notify_background_smart,
+                R.string.summary_notify_background_smart));
         notifications.add(toggle(ModuleId.NOTIFY_SCREEN_OFF, R.string.label_notify_screen_off, 0));
         notifications.add(permission());
         notifications.add(action(ACTION_BATTERY, R.string.btn_battery_settings));

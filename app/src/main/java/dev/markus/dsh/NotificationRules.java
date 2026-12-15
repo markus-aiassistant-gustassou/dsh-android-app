@@ -78,6 +78,15 @@ final class NotificationRules {
         return false;
     }
 
+    static boolean shouldKeepService(boolean notificationsEnabled,
+                                     boolean backgroundEnabled,
+                                     boolean canPost,
+                                     boolean smartEnabled,
+                                     boolean sessionActive) {
+        return notificationsEnabled && backgroundEnabled && canPost
+                && (!smartEnabled || sessionActive);
+    }
+
     static String channelFor(String kind) {
         return isAttention(kind) ? CHANNEL_ATTENTION : CHANNEL_MESSAGES;
     }

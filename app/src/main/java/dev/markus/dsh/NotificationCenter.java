@@ -28,6 +28,7 @@ final class NotificationCenter {
 
     private static final long DEDUPE_MS = 15_000L;
     private static final AtomicBoolean APP_VISIBLE = new AtomicBoolean(false);
+    private static final AtomicBoolean SESSION_ACTIVE = new AtomicBoolean(false);
     private static final Map<String, Long> LAST_SEEN = new HashMap<>();
 
     private NotificationCenter() {
@@ -35,6 +36,10 @@ final class NotificationCenter {
 
     static void setAppVisible(boolean visible) {
         APP_VISIBLE.set(visible);
+    }
+
+    static void setSessionActive(boolean active) {
+        SESSION_ACTIVE.set(active);
     }
 
     static void ensureChannels(Context context) {
@@ -78,9 +83,12 @@ final class NotificationCenter {
     }
 
     static boolean shouldKeepService(Context context) {
-        return AppModules.isEnabled(context, ModuleId.NOTIFICATIONS)
-                && AppModules.isEnabled(context, ModuleId.NOTIFY_BACKGROUND)
-                && canPost(context);
+        return NotificationRules.shouldKeepService(
+                AppModules.isEnabled(context, ModuleId.NOTIFICATIONS),
+                AppModules.isEnabled(context, ModuleId.NOTIFY_BACKGROUND),
+                canPost(context),
+                AppModules.isEnabled(context, ModuleId.NOTIFY_BACKGROUND_SMART),
+                SESSION_ACTIVE.get());
     }
 
     static void notify(Context context, String kind, String id, String title, String body) {

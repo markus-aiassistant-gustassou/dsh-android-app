@@ -242,6 +242,12 @@ public class MainActivity extends Activity {
             public void onPanelState(boolean leftOpen, boolean rightOpen) {
                 notifyPanelState(leftOpen, rightOpen);
             }
+
+            @Override
+            public void onSessionState(boolean active) {
+                NotificationCenter.setSessionActive(active);
+                notifyServiceStarted = NotifyService.sync(MainActivity.this);
+            }
         }), "DSHNotify");
         web.setDownloadListener(new DownloadListener() {
             @Override
@@ -712,6 +718,7 @@ public class MainActivity extends Activity {
     @Override
     protected void onDestroy() {
         NotificationCenter.setAppVisible(false);
+        NotificationCenter.setSessionActive(false);
         activityResumed = false;
         cancelReconnect();
         unregisterNetworkCallback();

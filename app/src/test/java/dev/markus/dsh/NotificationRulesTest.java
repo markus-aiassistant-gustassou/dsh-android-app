@@ -85,4 +85,24 @@ public class NotificationRulesTest {
         assertEquals(-1, NotificationRules.approvalButtonIndex("outra"));
         assertEquals(-1, NotificationRules.approvalButtonIndex(null));
     }
+
+    @Test
+    public void smartBackgroundKeepsServiceOnlyWhileTheSessionIsActive() {
+        assertTrue(NotificationRules.shouldKeepService(
+                true, true, true, false, false));
+        assertTrue(NotificationRules.shouldKeepService(
+                true, true, true, false, true));
+        assertTrue(NotificationRules.shouldKeepService(
+                true, true, true, true, true));
+        assertFalse(NotificationRules.shouldKeepService(
+                true, true, true, true, false));
+        assertFalse(NotificationRules.shouldKeepService(
+                false, true, true, false, true));
+        assertFalse(NotificationRules.shouldKeepService(
+                true, false, true, false, true));
+        assertFalse(NotificationRules.shouldKeepService(
+                true, true, false, false, true));
+        assertFalse(NotificationRules.shouldKeepService(
+                true, false, true, true, true));
+    }
 }

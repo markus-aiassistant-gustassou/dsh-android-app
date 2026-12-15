@@ -147,6 +147,8 @@
     <string name="notify_section">Avisos</string>
     <string name="label_notify_turn">Avisar quando o agente terminar a resposta</string>
     <string name="label_notify_background">Continuar avisando com o app em segundo plano</string>
+    <string name="label_notify_background_smart">Segundo plano só durante a tarefa</string>
+    <string name="summary_notify_background_smart">Mantém o serviço de avisos ligado só enquanto o DSH trabalha ou espera uma resposta sua.</string>
     <string name="label_notify_screen_off">Manter os avisos com a tela desligada (gasta mais bateria)</string>
     <string name="label_notify_private">Esconder o texto dos avisos na tela bloqueada</string>
     <string name="label_app_lock_unavailable">Pedir desbloqueio ao abrir o app (configure uma senha no aparelho primeiro)</string>

@@ -21,6 +21,7 @@ enum ModuleId {
     NOTIFY_ACTIONS("notifyActions", true, NOTIFICATIONS),
     NOTIFY_PRIVATE("notifyPrivate", false, NOTIFICATIONS),
     NOTIFY_BACKGROUND("notifyBackground", true, NOTIFICATIONS),
+    NOTIFY_BACKGROUND_SMART("notifyBackgroundSmart", false, NOTIFY_BACKGROUND),
     NOTIFY_SCREEN_OFF("notifyScreenOff", false, NOTIFY_BACKGROUND),
     APP_LOCK("appLock", false, null),
     SHARE_TARGET("moduleShare", true, null),
