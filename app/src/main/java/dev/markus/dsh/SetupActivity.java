@@ -52,13 +52,6 @@ public class SetupActivity extends Activity {
     private static final int PROFILE_MENU_DELETE = 3;
     private static final String STATE_EXPANDED_CARD = "expandedCardId";
     private static final String STATE_SCROLL_Y = "scrollY";
-    private static final int[] ANIMATION_DURATIONS = {120, 200, 350};
-    private static final int[] LOCK_TIMEOUT_VALUES = {
-            LockRules.LOCK_ONE_MINUTE,
-            LockRules.LOCK_IMMEDIATE,
-            LockRules.LOCK_FIVE_MINUTES,
-            LockRules.LOCK_ON_OPEN_ONLY
-    };
 
     private interface ChoiceHandler {
         void onSelected(int index);
@@ -678,7 +671,8 @@ public class SetupActivity extends Activity {
             }
             String[] timeouts = getResources().getStringArray(R.array.lock_timeout_options);
             return getString(R.string.summary_card_security_on,
-                    valueAt(timeouts, lockTimeoutIndex(AppConfig.lockTimeout(this))));
+                    valueAt(timeouts, SettingOptions.lockTimeoutIndex(
+                            AppConfig.lockTimeout(this))));
         }
         if (SettingsCatalog.CARD_INTEGRATIONS.equals(cardId)) {
             return getString(R.string.summary_card_integrations,
@@ -716,27 +710,25 @@ public class SetupActivity extends Activity {
                         }
                     });
         } else if (SettingsCatalog.CHOICE_BAR_POSITION.equals(id)) {
-            int selected = AppConfig.barPosition(this) == AppConfig.POSITION_LEFT ? 0 : 1;
+            int selected = SettingOptions.barPositionIndex(AppConfig.barPosition(this));
             bindSpinner(spinner, R.array.bar_positions, selected,
                     index -> {
-                        AppConfig.setBarPosition(this,
-                                index == 0 ? AppConfig.POSITION_LEFT
-                                        : AppConfig.POSITION_RIGHT);
+                        AppConfig.setBarPosition(this, SettingOptions.barPositionFor(index));
                         onOptionChanged();
                     });
         } else if (SettingsCatalog.CHOICE_BAR_SLOTS.equals(id)) {
             bindSpinner(spinner, R.array.bar_slots,
-                    slotsIndex(AppConfig.barSlots(this)),
+                    SettingOptions.slotsIndex(AppConfig.barSlots(this)),
                     index -> {
-                        AppConfig.setBarSlots(this, slotsFor(index));
+                        AppConfig.setBarSlots(this, SettingOptions.slotsFor(index));
                         onOptionChanged();
                     });
         } else if (SettingsCatalog.CHOICE_ANIMATION.equals(id)) {
-            int current = AppConfig.animationDuration(this);
-            int selected = current <= 150 ? 0 : current >= 300 ? 2 : 1;
+            int selected = SettingOptions.animationIndex(
+                    AppConfig.animationDuration(this));
             bindSpinner(spinner, R.array.animation_speeds, selected,
                     index -> {
-                        AppConfig.setAnimationDuration(this, durationFor(index));
+                        AppConfig.setAnimationDuration(this, SettingOptions.durationFor(index));
                         onOptionChanged();
                     });
         } else if (SettingsCatalog.CHOICE_TEXT_SIZE.equals(id)) {
@@ -747,12 +739,9 @@ public class SetupActivity extends Activity {
                     });
         } else if (SettingsCatalog.CHOICE_LOCK_TIMEOUT.equals(id)) {
             bindSpinner(spinner, R.array.lock_timeout_options,
-                    lockTimeoutIndex(AppConfig.lockTimeout(this)),
+                    SettingOptions.lockTimeoutIndex(AppConfig.lockTimeout(this)),
                     index -> {
-                        AppConfig.setLockTimeout(this,
-                                index >= 0 && index < LOCK_TIMEOUT_VALUES.length
-                                        ? LOCK_TIMEOUT_VALUES[index]
-                                        : LockRules.LOCK_ONE_MINUTE);
+                        AppConfig.setLockTimeout(this, SettingOptions.lockTimeoutFor(index));
                         onOptionChanged();
                     });
         }
@@ -1145,31 +1134,6 @@ public class SetupActivity extends Activity {
         MainActivity.applySettingsLive();
         Toast.makeText(this, R.string.toast_defaults_restored, Toast.LENGTH_SHORT).show();
         recreate();
-    }
-
-    private static int slotsIndex(int slots) {
-        return slots == 2 ? 0 : slots == 4 ? 1 : slots == 8 ? 3 : 2;
-    }
-
-    private static int slotsFor(int index) {
-        return index == 0 ? 2 : index == 1 ? 4 : index == 3 ? 8 : 6;
-    }
-
-    private static int durationFor(int position) {
-        if (position < 0 || position >= ANIMATION_DURATIONS.length) {
-            return AppConfig.ANIMATION_DEFAULT;
-        }
-        return ANIMATION_DURATIONS[position];
-    }
-
-    private static int lockTimeoutIndex(int timeout) {
-        int safe = LockRules.normalizeTimeout(timeout);
-        for (int index = 0; index < LOCK_TIMEOUT_VALUES.length; index++) {
-            if (LOCK_TIMEOUT_VALUES[index] == safe) {
-                return index;
-            }
-        }
-        return 0;
     }
 
     private void finishWithAction(String action) {

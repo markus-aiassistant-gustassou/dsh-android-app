@@ -44,6 +44,9 @@ final class AppConfig {
     static final int ANIMATION_DEFAULT = 200;
     static final int POSITION_LEFT = 1;
     static final int POSITION_RIGHT = 2;
+    static final int DEFAULT_THEME = THEME_SYSTEM;
+    static final int DEFAULT_BAR_POSITION = POSITION_RIGHT;
+    static final int DEFAULT_BAR_SLOTS = 6;
 
     private AppConfig() {
     }
@@ -69,7 +72,7 @@ final class AppConfig {
     }
 
     static int themeMode(Context context) {
-        return prefs(context).getInt(KEY_THEME, THEME_SYSTEM);
+        return prefs(context).getInt(KEY_THEME, DEFAULT_THEME);
     }
 
     static void setThemeMode(Context context, int mode) {
@@ -93,7 +96,7 @@ final class AppConfig {
     }
 
     static int barPosition(Context context) {
-        int saved = prefs(context).getInt(KEY_BAR_POSITION, POSITION_RIGHT);
+        int saved = prefs(context).getInt(KEY_BAR_POSITION, DEFAULT_BAR_POSITION);
         // A barra no topo foi removida; valores antigos caem na direita.
         return saved == POSITION_LEFT ? POSITION_LEFT : POSITION_RIGHT;
     }
@@ -144,12 +147,14 @@ final class AppConfig {
     }
 
     static int barSlots(Context context) {
-        int slots = prefs(context).getInt(KEY_BAR_SLOTS, 6);
-        return slots == 2 || slots == 4 || slots == 6 || slots == 8 ? slots : 6;
+        int slots = prefs(context).getInt(KEY_BAR_SLOTS, DEFAULT_BAR_SLOTS);
+        return slots == 2 || slots == 4 || slots == 6 || slots == 8
+                ? slots : DEFAULT_BAR_SLOTS;
     }
 
     static void setBarSlots(Context context, int slots) {
-        int safe = slots == 2 || slots == 4 || slots == 6 || slots == 8 ? slots : 6;
+        int safe = slots == 2 || slots == 4 || slots == 6 || slots == 8
+                ? slots : DEFAULT_BAR_SLOTS;
         prefs(context).edit().putInt(KEY_BAR_SLOTS, safe).apply();
     }
 

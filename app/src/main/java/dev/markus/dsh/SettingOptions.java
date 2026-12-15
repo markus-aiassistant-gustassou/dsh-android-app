@@ -1,0 +1,62 @@
+package dev.markus.dsh;
+
+/**
+ * Conversões puras entre valores salvos e posições dos seletores da tela
+ * Configurar.
+ */
+final class SettingOptions {
+
+    static final int[] ANIMATION_DURATIONS = {120, 200, 350};
+    static final int[] LOCK_TIMEOUTS = {
+            LockRules.LOCK_ONE_MINUTE,
+            LockRules.LOCK_IMMEDIATE,
+            LockRules.LOCK_FIVE_MINUTES,
+            LockRules.LOCK_ON_OPEN_ONLY
+    };
+
+    private SettingOptions() {
+    }
+
+    static int slotsIndex(int slots) {
+        return slots == 2 ? 0 : slots == 4 ? 1 : slots == 8 ? 3 : 2;
+    }
+
+    static int slotsFor(int index) {
+        return index == 0 ? 2 : index == 1 ? 4 : index == 3 ? 8 : 6;
+    }
+
+    static int durationFor(int index) {
+        if (index < 0 || index >= ANIMATION_DURATIONS.length) {
+            return AppConfig.ANIMATION_DEFAULT;
+        }
+        return ANIMATION_DURATIONS[index];
+    }
+
+    static int animationIndex(int duration) {
+        return duration <= 150 ? 0 : duration >= 300 ? 2 : 1;
+    }
+
+    static int lockTimeoutIndex(int timeoutMs) {
+        int safe = LockRules.normalizeTimeout(timeoutMs);
+        for (int index = 0; index < LOCK_TIMEOUTS.length; index++) {
+            if (LOCK_TIMEOUTS[index] == safe) {
+                return index;
+            }
+        }
+        return 0;
+    }
+
+    static int lockTimeoutFor(int index) {
+        return index >= 0 && index < LOCK_TIMEOUTS.length
+                ? LOCK_TIMEOUTS[index]
+                : LockRules.LOCK_ONE_MINUTE;
+    }
+
+    static int barPositionIndex(int position) {
+        return position == AppConfig.POSITION_LEFT ? 0 : 1;
+    }
+
+    static int barPositionFor(int index) {
+        return index == 0 ? AppConfig.POSITION_LEFT : AppConfig.POSITION_RIGHT;
+    }
+}

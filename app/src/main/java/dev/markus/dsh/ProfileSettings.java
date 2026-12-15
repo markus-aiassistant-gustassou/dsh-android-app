@@ -132,11 +132,11 @@ final class ProfileSettings {
             if (field.module != null) {
                 values.put(field.key, String.valueOf(field.module.defaultEnabled()));
             } else if (KEY_THEME.equals(field.key)) {
-                values.put(field.key, String.valueOf(AppConfig.THEME_SYSTEM));
+                values.put(field.key, String.valueOf(AppConfig.DEFAULT_THEME));
             } else if (KEY_BAR_POSITION.equals(field.key)) {
-                values.put(field.key, String.valueOf(AppConfig.POSITION_RIGHT));
+                values.put(field.key, String.valueOf(AppConfig.DEFAULT_BAR_POSITION));
             } else if (KEY_BAR_SLOTS.equals(field.key)) {
-                values.put(field.key, "6");
+                values.put(field.key, String.valueOf(AppConfig.DEFAULT_BAR_SLOTS));
             } else if (KEY_ANIMATION.equals(field.key)) {
                 values.put(field.key, String.valueOf(AppConfig.ANIMATION_DEFAULT));
             } else if (KEY_TEXT_SIZE.equals(field.key)) {
