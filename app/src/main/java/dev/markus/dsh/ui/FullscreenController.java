@@ -1,6 +1,7 @@
 package dev.markus.dsh.ui;
 
 import android.app.Activity;
+import android.graphics.Color;
 import android.os.Build;
 import android.view.View;
 import android.view.Window;
@@ -13,13 +14,13 @@ import androidx.core.view.WindowInsetsCompat;
 import androidx.core.view.WindowInsetsControllerCompat;
 
 /**
- * Oculta ou restaura as barras de status e navegação na tela principal.
+ * Controla as barras do sistema na tela principal e os insets do conteúdo.
  *
- * Com a tela cheia ligada, o conteúdo passa a ocupar também a área do recorte
- * da câmera e das barras escondidas, evitando a borda preta no topo. Como o
- * modo edge-to-edge deixa de redimensionar a janela sozinho para o teclado, a
- * altura do teclado é aplicada como preenchimento inferior da área de conteúdo
- * para o WebView continuar subindo acima do teclado.
+ * A janela usa edge-to-edge sempre. Na tela cheia as barras ficam ocultas e
+ * os insets delas são ignorados no layout, então mostrá-las temporariamente
+ * com o gesto da borda não encolhe nem desloca o WebView. O teclado continua
+ * sendo respeitado por meio do inset de IME. Fora da tela cheia, os insets das
+ * barras e do recorte da câmera viram padding do conteúdo.
  */
 public final class FullscreenController {
 
@@ -27,32 +28,49 @@ public final class FullscreenController {
     }
 
     public static void apply(Activity activity, boolean enabled) {
+        ThemeUtil.applySystemBars(activity);
         Window window = activity.getWindow();
         WindowInsetsControllerCompat controller =
                 WindowCompat.getInsetsController(window, window.getDecorView());
-        WindowCompat.setDecorFitsSystemWindows(window, !enabled);
+        WindowCompat.setDecorFitsSystemWindows(window, false);
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
             WindowManager.LayoutParams attrs = window.getAttributes();
-            attrs.layoutInDisplayCutoutMode = enabled
-                    ? WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES
-                    : WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_DEFAULT;
+            attrs.layoutInDisplayCutoutMode =
+                    WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES;
             window.setAttributes(attrs);
         }
-        View content = activity.findViewById(android.R.id.content);
         if (enabled) {
-            ViewCompat.setOnApplyWindowInsetsListener(content, (view, insets) -> {
-                Insets ime = insets.getInsets(WindowInsetsCompat.Type.ime());
-                view.setPadding(0, 0, 0, ime.bottom);
-                return insets;
-            });
-            ViewCompat.requestApplyInsets(content);
-            controller.setSystemBarsBehavior(
-                    WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE);
+            window.setStatusBarColor(Color.TRANSPARENT);
+            window.setNavigationBarColor(Color.TRANSPARENT);
+        }
+        View content = activity.findViewById(android.R.id.content);
+        ViewCompat.setOnApplyWindowInsetsListener(content, (view, insets) -> {
+            Insets systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars());
+            Insets cutout = insets.getInsets(WindowInsetsCompat.Type.displayCutout());
+            Insets ime = insets.getInsets(WindowInsetsCompat.Type.ime());
+            int left = 0;
+            int top = 0;
+            int right = 0;
+            int bottom;
+            if (enabled) {
+                // As barras do sistema podem aparecer por um instante no
+                // gesto da borda; ignorá-las mantém o viewport estável.
+                bottom = ime.bottom;
+            } else {
+                left = Math.max(systemBars.left, cutout.left);
+                top = Math.max(systemBars.top, cutout.top);
+                right = Math.max(systemBars.right, cutout.right);
+                bottom = Math.max(systemBars.bottom, ime.bottom);
+            }
+            view.setPadding(left, top, right, bottom);
+            return insets;
+        });
+        ViewCompat.requestApplyInsets(content);
+        controller.setSystemBarsBehavior(
+                WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE);
+        if (enabled) {
             controller.hide(WindowInsetsCompat.Type.systemBars());
         } else {
-            ViewCompat.setOnApplyWindowInsetsListener(content, null);
-            content.setPadding(0, 0, 0, 0);
-            ViewCompat.requestApplyInsets(content);
             controller.show(WindowInsetsCompat.Type.systemBars());
         }
     }

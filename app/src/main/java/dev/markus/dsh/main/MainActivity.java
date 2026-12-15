@@ -703,7 +703,6 @@ public class MainActivity extends Activity {
     }
 
     private void applySystemBarsAndFullscreen() {
-        ThemeUtil.applySystemBars(this);
         FullscreenController.apply(this, AppModules.isEnabled(this, ModuleId.FULLSCREEN));
     }
 

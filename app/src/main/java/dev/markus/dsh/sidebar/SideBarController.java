@@ -215,6 +215,13 @@ public final class SideBarController {
         sideFullscreen.setContentDescription(activity.getString(fullscreen
                 ? R.string.action_exit_fullscreen : R.string.action_fullscreen)
                 + ". " + activity.getString(R.string.drag_hint));
+        sideFullscreen.setAlpha(0.35f);
+        sideFullscreen.setTranslationY(dp(4));
+        sideFullscreen.animate()
+                .alpha(1f)
+                .translationY(0f)
+                .setDuration(160L)
+                .start();
     }
 
     public void setMuted(boolean muted) {

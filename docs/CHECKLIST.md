@@ -257,6 +257,8 @@ Roteiro para conferir uma versão nova no aparelho. Marque cada item.
 - [ ] Conferir que não sobra uma borda preta no topo, no lugar da barra de notificações, nem no aparelho com recorte de câmera.
 - [ ] Na primeira vez, o Android mostra o aviso **Visualização em tela cheia** com **Entendi**; depois disso as barras ficam ocultas.
 - [ ] Deslizar da borda de cima para baixo mostra as barras por alguns instantes e elas somem de novo.
+- [ ] Com as barras aparecendo por um instante, a página não muda de tamanho nem dá salto visual. Conferir no Moto com `dumpsys activity top` que o `EdgeSwipeLayout` continua com a altura da tela inteira.
+- [ ] No modo normal (tela cheia desligada), o teclado também sobe o compositor e o conteúdo respeita as barras de status e navegação.
 - [ ] Abrir o teclado em tela cheia: o composer fica acima do teclado e o Android mostra a barra de navegação enquanto o teclado está aberto; ao fechar o teclado, a tela cheia volta.
 - [ ] Em **Configurar > Barra lateral**, ligar **Mostrar botão de tela cheia na barra**: o ícone aparece na barra lateral e pode ser arrastado para outro slot.
 - [ ] Tocar no ícone alterna entre tela cheia e normal, troca o desenho do ícone e mostra a descrição certa.
