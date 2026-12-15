@@ -6,6 +6,8 @@ import android.app.AlertDialog;
 import android.app.KeyguardManager;
 import android.content.Intent;
 import android.content.pm.PackageManager;
+import android.graphics.drawable.Drawable;
+import android.graphics.drawable.GradientDrawable;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
@@ -16,17 +18,23 @@ import android.widget.AdapterView;
 import android.widget.ArrayAdapter;
 import android.widget.Button;
 import android.widget.CheckBox;
+import android.widget.ImageView;
 import android.widget.LinearLayout;
+import android.widget.RadioButton;
+import android.widget.RadioGroup;
 import android.widget.Spinner;
+import android.widget.Switch;
 import android.widget.TextView;
 import android.widget.Toast;
 
 import java.util.ArrayList;
+import java.util.EnumMap;
 import java.util.List;
+import java.util.Map;
 
 /**
- * Tela de configuração montada a partir do SettingsCatalog. Cada módulo tem
- * um interruptor mestre e suas opções dependem dele.
+ * Tela de configuração com perfis e cartões expansíveis, gerada a partir do
+ * SettingsCatalog. O registro de módulos continua sendo a fonte dos valores.
  */
 public class SetupActivity extends Activity {
 
@@ -50,22 +58,52 @@ public class SetupActivity extends Activity {
         final CheckBox toggle;
         final TextView summary;
         final Spinner spinner;
+        final TextView label;
 
         RowHolder(SettingsCatalog.Row row, View view, CheckBox toggle,
-                  TextView summary, Spinner spinner) {
+                  TextView summary, Spinner spinner, TextView label) {
             this.row = row;
             this.view = view;
             this.toggle = toggle;
             this.summary = summary;
             this.spinner = spinner;
+            this.label = label;
+        }
+    }
+
+    private static final class CardHolder {
+        final SettingsCatalog.Card card;
+        final View root;
+        final TextView summary;
+        final Switch toggle;
+        final LinearLayout detail;
+        final ImageView chevron;
+        TextView disabledNote;
+
+        CardHolder(SettingsCatalog.Card card, View root, TextView summary,
+                   Switch toggle, LinearLayout detail, ImageView chevron) {
+            this.card = card;
+            this.root = root;
+            this.summary = summary;
+            this.toggle = toggle;
+            this.detail = detail;
+            this.chevron = chevron;
         }
     }
 
     private LinearLayout container;
+    private RadioGroup profileGroup;
+    private RadioButton profileFull;
+    private RadioButton profileCompact;
+    private RadioButton profileSilent;
+    private TextView profileStatus;
     private TextView notifyPermissionStatus;
     private Button btnNotifyPermission;
     private final List<RowHolder> rows = new ArrayList<>();
+    private final List<CardHolder> cards = new ArrayList<>();
     private boolean binding;
+    private boolean updatingProfile;
+    private String expandedCardId;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -73,6 +111,14 @@ public class SetupActivity extends Activity {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_setup);
         container = findViewById(R.id.settingsContainer);
+        profileGroup = findViewById(R.id.profileGroup);
+        profileFull = findViewById(R.id.profileFull);
+        profileCompact = findViewById(R.id.profileCompact);
+        profileSilent = findViewById(R.id.profileSilent);
+        profileStatus = findViewById(R.id.profileStatus);
+        profileFull.setOnClickListener(v -> chooseProfile(SettingsProfileId.FULL));
+        profileCompact.setOnClickListener(v -> chooseProfile(SettingsProfileId.COMPACT));
+        profileSilent.setOnClickListener(v -> chooseProfile(SettingsProfileId.SILENT));
         TextView versionInfo = findViewById(R.id.versionInfo);
         String version = "";
         try {
@@ -87,52 +133,101 @@ public class SetupActivity extends Activity {
     private void buildSettings() {
         binding = true;
         rows.clear();
+        cards.clear();
         container.removeAllViews();
         notifyPermissionStatus = null;
         btnNotifyPermission = null;
         LayoutInflater inflater = LayoutInflater.from(this);
-        for (SettingsCatalog.Row row : SettingsCatalog.rows()) {
-            switch (row.type) {
-                case SECTION:
-                    addSection(inflater, row);
-                    break;
-                case MODULE_TOGGLE:
-                    addToggle(inflater, row);
-                    break;
-                case CHOICE:
-                    addChoice(inflater, row);
-                    break;
-                case ACTION:
-                    addAction(inflater, row);
-                    break;
-                case PERMISSION:
-                    addPermission(inflater);
-                    break;
-                case RESET:
-                    addReset(inflater);
-                    break;
-                default:
-                    break;
-            }
+        for (SettingsCatalog.Card card : SettingsCatalog.cards()) {
+            addCard(inflater, card);
         }
         binding = false;
         refreshRows();
+        updateCardState();
+        updateProfileUi();
         updateNotifyUi();
     }
 
-    private void addSection(LayoutInflater inflater, SettingsCatalog.Row row) {
-        View view = inflater.inflate(R.layout.item_setting_section, container, false);
-        ((TextView) view.findViewById(R.id.sectionTitle)).setText(row.titleRes);
+    private void addCard(LayoutInflater inflater, SettingsCatalog.Card card) {
+        View view = inflater.inflate(R.layout.item_setting_card, container, false);
+        view.setBackground(cardBackground());
+        LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT,
+                LinearLayout.LayoutParams.WRAP_CONTENT);
+        params.bottomMargin = dp(12);
+        view.setLayoutParams(params);
+        TextView title = view.findViewById(R.id.cardTitle);
+        TextView summary = view.findViewById(R.id.cardSummary);
+        Switch toggle = view.findViewById(R.id.cardSwitch);
+        ImageView chevron = view.findViewById(R.id.cardChevron);
+        LinearLayout detail = view.findViewById(R.id.cardDetail);
+        View header = view.findViewById(R.id.cardHeader);
+        title.setText(card.titleRes);
+        CardHolder holder = new CardHolder(card, view, summary, toggle, detail, chevron);
+        if (card.master != null) {
+            toggle.setVisibility(View.VISIBLE);
+            toggle.setSaveEnabled(false);
+            toggle.setContentDescription(getString(R.string.card_switch_desc,
+                    getString(card.titleRes)));
+            toggle.setChecked(AppModules.rawEnabled(this, card.master));
+            toggle.setOnCheckedChangeListener((buttonView, isChecked) -> {
+                if (binding) {
+                    return;
+                }
+                AppModules.setEnabled(SetupActivity.this, card.master, isChecked);
+                onModuleChanged(card.master);
+                refreshRows();
+                updateCardState();
+                updateProfileUi();
+                updateNotifyUi();
+            });
+            TextView note = (TextView) inflater.inflate(
+                    R.layout.item_setting_note, detail, false);
+            detail.addView(note);
+            holder.disabledNote = note;
+        }
+        header.setOnClickListener(v -> toggleCard(card.id));
+        for (SettingsCatalog.Row row : card.rows) {
+            addRow(inflater, detail, row);
+        }
+        boolean open = card.id.equals(expandedCardId);
+        detail.setVisibility(open ? View.VISIBLE : View.GONE);
+        chevron.setRotation(open ? 180f : 0f);
         container.addView(view);
+        cards.add(holder);
     }
 
-    private void addToggle(LayoutInflater inflater, SettingsCatalog.Row row) {
-        View view = inflater.inflate(R.layout.item_setting_toggle, container, false);
+    private void addRow(LayoutInflater inflater, LinearLayout parent,
+                        SettingsCatalog.Row row) {
+        switch (row.type) {
+            case MODULE_TOGGLE:
+                addToggle(inflater, parent, row);
+                break;
+            case CHOICE:
+                addChoice(inflater, parent, row);
+                break;
+            case ACTION:
+                addAction(inflater, parent, row);
+                break;
+            case PERMISSION:
+                addPermission(inflater, parent);
+                break;
+            case RESET:
+                addReset(inflater, parent);
+                break;
+            default:
+                break;
+        }
+    }
+
+    private void addToggle(LayoutInflater inflater, LinearLayout parent,
+                           SettingsCatalog.Row row) {
+        View view = inflater.inflate(R.layout.item_setting_toggle, parent, false);
         CheckBox toggle = view.findViewById(R.id.settingToggle);
         TextView summary = view.findViewById(R.id.settingSummary);
         view.setSaveFromParentEnabled(false);
         toggle.setSaveEnabled(false);
-        RowHolder holder = new RowHolder(row, view, toggle, summary, null);
+        toggle.setText(row.titleRes);
         toggle.setChecked(AppModules.rawEnabled(this, row.module));
         toggle.setOnCheckedChangeListener((buttonView, isChecked) -> {
             if (binding) {
@@ -141,45 +236,224 @@ public class SetupActivity extends Activity {
             AppModules.setEnabled(SetupActivity.this, row.module, isChecked);
             onModuleChanged(row.module);
             refreshRows();
+            updateCardState();
+            updateProfileUi();
             updateNotifyUi();
         });
-        container.addView(view);
-        rows.add(holder);
+        parent.addView(view);
+        rows.add(new RowHolder(row, view, toggle, summary, null, null));
     }
 
-    private void addChoice(LayoutInflater inflater, SettingsCatalog.Row row) {
-        View view = inflater.inflate(R.layout.item_setting_choice, container, false);
+    private void addChoice(LayoutInflater inflater, LinearLayout parent,
+                           SettingsCatalog.Row row) {
+        View view = inflater.inflate(R.layout.item_setting_choice, parent, false);
         TextView label = view.findViewById(R.id.settingLabel);
         Spinner spinner = view.findViewById(R.id.settingSpinner);
         view.setSaveFromParentEnabled(false);
         spinner.setSaveEnabled(false);
         label.setText(row.titleRes);
-        container.addView(view);
-        rows.add(new RowHolder(row, view, null, null, spinner));
+        parent.addView(view);
+        rows.add(new RowHolder(row, view, null, null, spinner, label));
         bindChoice(row.id, spinner);
     }
 
-    private void addAction(LayoutInflater inflater, SettingsCatalog.Row row) {
-        View view = inflater.inflate(R.layout.item_setting_action, container, false);
+    private void addAction(LayoutInflater inflater, LinearLayout parent,
+                           SettingsCatalog.Row row) {
+        View view = inflater.inflate(R.layout.item_setting_action, parent, false);
         Button button = view.findViewById(R.id.settingAction);
         button.setText(row.titleRes);
         button.setOnClickListener(v -> handleAction(row.id));
-        container.addView(view);
+        parent.addView(view);
     }
 
-    private void addPermission(LayoutInflater inflater) {
-        View view = inflater.inflate(R.layout.item_setting_permission, container, false);
+    private void addPermission(LayoutInflater inflater, LinearLayout parent) {
+        View view = inflater.inflate(R.layout.item_setting_permission, parent, false);
         notifyPermissionStatus = view.findViewById(R.id.notifyPermissionStatus);
         btnNotifyPermission = view.findViewById(R.id.btnNotifyPermission);
         btnNotifyPermission.setOnClickListener(v -> requestNotifyPermission());
-        container.addView(view);
+        parent.addView(view);
     }
 
-    private void addReset(LayoutInflater inflater) {
-        View view = inflater.inflate(R.layout.item_setting_reset, container, false);
+    private void addReset(LayoutInflater inflater, LinearLayout parent) {
+        View view = inflater.inflate(R.layout.item_setting_reset, parent, false);
         ((Button) view.findViewById(R.id.btnResetDefaults))
                 .setOnClickListener(v -> confirmReset());
-        container.addView(view);
+        parent.addView(view);
+    }
+
+    private void toggleCard(String cardId) {
+        expandedCardId = cardId.equals(expandedCardId) ? null : cardId;
+        for (CardHolder holder : cards) {
+            boolean open = holder.card.id.equals(expandedCardId);
+            holder.detail.setVisibility(open ? View.VISIBLE : View.GONE);
+            holder.chevron.setRotation(open ? 180f : 0f);
+        }
+    }
+
+    private void chooseProfile(SettingsProfileId profile) {
+        if (updatingProfile) {
+            return;
+        }
+        AppModules.applyProfile(this, profile);
+        syncAllModules();
+        buildSettings();
+    }
+
+    private SettingsProfileId detectProfile() {
+        Map<ModuleId, Boolean> raw = new EnumMap<>(ModuleId.class);
+        for (ModuleId id : SettingsProfiles.managedModules()) {
+            raw.put(id, AppModules.rawEnabled(this, id));
+        }
+        return SettingsProfiles.detect(raw);
+    }
+
+    private void updateProfileUi() {
+        updatingProfile = true;
+        SettingsProfileId profile = detectProfile();
+        if (profile == SettingsProfileId.FULL) {
+            profileGroup.check(R.id.profileFull);
+            profileStatus.setText(getString(R.string.profile_current,
+                    getString(R.string.profile_full)));
+        } else if (profile == SettingsProfileId.COMPACT) {
+            profileGroup.check(R.id.profileCompact);
+            profileStatus.setText(getString(R.string.profile_current,
+                    getString(R.string.profile_compact)));
+        } else if (profile == SettingsProfileId.SILENT) {
+            profileGroup.check(R.id.profileSilent);
+            profileStatus.setText(getString(R.string.profile_current,
+                    getString(R.string.profile_silent)));
+        } else {
+            profileGroup.clearCheck();
+            profileStatus.setText(R.string.profile_custom);
+        }
+        updatingProfile = false;
+    }
+
+    private void refreshRows() {
+        for (RowHolder holder : rows) {
+            SettingsCatalog.Row row = holder.row;
+            if (row.type == SettingsCatalog.Type.MODULE_TOGGLE) {
+                boolean parentOn = row.parent == null
+                        || AppModules.isEnabled(this, row.parent);
+                holder.toggle.setEnabled(parentOn);
+                if (!parentOn) {
+                    holder.summary.setText(R.string.option_requires_parent);
+                    holder.summary.setVisibility(View.VISIBLE);
+                } else if (row.summaryRes != 0) {
+                    holder.summary.setText(row.summaryRes);
+                    holder.summary.setVisibility(View.VISIBLE);
+                } else {
+                    holder.summary.setVisibility(View.GONE);
+                }
+            } else if (row.type == SettingsCatalog.Type.CHOICE) {
+                boolean parentOn;
+                if (row.parent == null) {
+                    parentOn = true;
+                } else if (row.parent == ModuleId.APP_LOCK && !isDeviceSecure()) {
+                    parentOn = false;
+                } else {
+                    parentOn = AppModules.isEnabled(this, row.parent);
+                }
+                holder.spinner.setEnabled(parentOn);
+                float alpha = parentOn ? 1f : 0.5f;
+                holder.spinner.setAlpha(alpha);
+                holder.label.setAlpha(alpha);
+            }
+        }
+    }
+
+    private void updateCardState() {
+        for (CardHolder holder : cards) {
+            holder.summary.setText(summaryFor(holder.card.id));
+            if (holder.card.master == null) {
+                continue;
+            }
+            if (holder.card.master == ModuleId.APP_LOCK) {
+                boolean secure = isDeviceSecure();
+                boolean on = secure && AppModules.isEnabled(this, ModuleId.APP_LOCK);
+                holder.toggle.setEnabled(secure);
+                if (holder.disabledNote != null) {
+                    holder.disabledNote.setText(secure
+                            ? R.string.option_requires_parent
+                            : R.string.label_app_lock_unavailable);
+                    holder.disabledNote.setVisibility(
+                            secure && on ? View.GONE : View.VISIBLE);
+                }
+            } else {
+                boolean on = AppModules.isEnabled(this, holder.card.master);
+                if (holder.disabledNote != null) {
+                    holder.disabledNote.setText(R.string.option_requires_parent);
+                    holder.disabledNote.setVisibility(on ? View.GONE : View.VISIBLE);
+                }
+            }
+        }
+    }
+
+    private String summaryFor(String cardId) {
+        if (SettingsCatalog.CARD_APPEARANCE.equals(cardId)) {
+            String[] themes = getResources().getStringArray(R.array.theme_modes);
+            String[] sizes = getResources().getStringArray(R.array.text_sizes);
+            return getString(R.string.summary_card_appearance,
+                    valueAt(themes, AppConfig.themeMode(this)),
+                    state(AppModules.isEnabled(this, ModuleId.TOUCH)),
+                    valueAt(sizes, AppConfig.textSize(this)));
+        }
+        if (SettingsCatalog.CARD_SIDEBAR.equals(cardId)) {
+            if (!AppModules.isEnabled(this, ModuleId.SIDEBAR)) {
+                return getString(R.string.summary_card_sidebar_off);
+            }
+            String[] positions = getResources().getStringArray(R.array.bar_positions);
+            int positionIndex = AppConfig.barPosition(this) == AppConfig.POSITION_LEFT ? 0 : 1;
+            return getString(R.string.summary_card_sidebar_on,
+                    valueAt(positions, positionIndex), AppConfig.barSlots(this));
+        }
+        if (SettingsCatalog.CARD_NOTIFICATIONS.equals(cardId)) {
+            if (!AppModules.isEnabled(this, ModuleId.NOTIFICATIONS)) {
+                return getString(R.string.summary_card_notifications_off);
+            }
+            int types = 0;
+            if (AppModules.isEnabled(this, ModuleId.NOTIFY_APPROVAL)) types++;
+            if (AppModules.isEnabled(this, ModuleId.NOTIFY_QUESTION)) types++;
+            if (AppModules.isEnabled(this, ModuleId.NOTIFY_PLAN)) types++;
+            if (AppModules.isEnabled(this, ModuleId.NOTIFY_TURN)) types++;
+            return getString(R.string.summary_card_notifications_on, types,
+                    state(AppModules.isEnabled(this, ModuleId.NOTIFY_BACKGROUND)));
+        }
+        if (SettingsCatalog.CARD_SCREEN_GESTURES.equals(cardId)) {
+            return getString(R.string.summary_card_gestures,
+                    state(AppModules.isEnabled(this, ModuleId.PULL_REFRESH)),
+                    state(AppModules.isEnabled(this, ModuleId.MUTE_START)),
+                    state(AppModules.isEnabled(this, ModuleId.KEEP_SCREEN)));
+        }
+        if (SettingsCatalog.CARD_SECURITY.equals(cardId)) {
+            if (!isDeviceSecure() || !AppModules.isEnabled(this, ModuleId.APP_LOCK)) {
+                return getString(R.string.summary_card_security_off);
+            }
+            String[] timeouts = getResources().getStringArray(R.array.lock_timeout_options);
+            return getString(R.string.summary_card_security_on,
+                    valueAt(timeouts, lockTimeoutIndex(AppConfig.lockTimeout(this))));
+        }
+        if (SettingsCatalog.CARD_INTEGRATIONS.equals(cardId)) {
+            return getString(R.string.summary_card_integrations,
+                    state(AppModules.isEnabled(this, ModuleId.SHARE_TARGET)),
+                    state(AppModules.isEnabled(this, ModuleId.SHORTCUT_RELOAD)));
+        }
+        if (SettingsCatalog.CARD_ACCOUNT.equals(cardId)) {
+            return getString(R.string.summary_card_account);
+        }
+        return "";
+    }
+
+    private String state(boolean on) {
+        return getString(on ? R.string.state_yes : R.string.state_no);
+    }
+
+    private static String valueAt(String[] values, int index) {
+        if (values.length == 0) {
+            return "";
+        }
+        int safe = Math.max(0, Math.min(index, values.length - 1));
+        return values[safe];
     }
 
     private void bindChoice(String id, Spinner spinner) {
@@ -237,48 +511,6 @@ public class SetupActivity extends Activity {
                 }));
     }
 
-    private void refreshRows() {
-        for (RowHolder holder : rows) {
-            SettingsCatalog.Row row = holder.row;
-            if (row.type == SettingsCatalog.Type.MODULE_TOGGLE) {
-                boolean parentOn = row.parent == null
-                        || AppModules.isEnabled(this, row.parent);
-                boolean secure = row.module != ModuleId.APP_LOCK || isDeviceSecure();
-                holder.toggle.setEnabled(parentOn && secure);
-                if (row.module == ModuleId.APP_LOCK) {
-                    holder.toggle.setText(secure
-                            ? R.string.label_app_lock
-                            : R.string.label_app_lock_unavailable);
-                    if (row.summaryRes != 0) {
-                        holder.summary.setText(row.summaryRes);
-                        holder.summary.setVisibility(secure ? View.VISIBLE : View.GONE);
-                    }
-                } else {
-                    holder.toggle.setText(row.titleRes);
-                    if (!parentOn) {
-                        holder.summary.setText(R.string.option_requires_parent);
-                        holder.summary.setVisibility(View.VISIBLE);
-                    } else if (row.summaryRes != 0) {
-                        holder.summary.setText(row.summaryRes);
-                        holder.summary.setVisibility(View.VISIBLE);
-                    } else {
-                        holder.summary.setVisibility(View.GONE);
-                    }
-                }
-            } else if (row.type == SettingsCatalog.Type.CHOICE) {
-                boolean visible;
-                if (row.parent == null) {
-                    visible = true;
-                } else if (row.parent == ModuleId.APP_LOCK && !isDeviceSecure()) {
-                    visible = false;
-                } else {
-                    visible = AppModules.isEnabled(this, row.parent);
-                }
-                holder.view.setVisibility(visible ? View.VISIBLE : View.GONE);
-            }
-        }
-    }
-
     private void onModuleChanged(ModuleId id) {
         if (id == ModuleId.NOTIFICATIONS) {
             if (!AppModules.isEnabled(this, ModuleId.NOTIFICATIONS)) {
@@ -294,15 +526,37 @@ public class SetupActivity extends Activity {
         }
     }
 
+    private void syncAllModules() {
+        if (!AppModules.isEnabled(this, ModuleId.NOTIFICATIONS)) {
+            NotificationCenter.cancelAll(this);
+        }
+        NotifyService.refresh(this);
+        AppShareTarget.sync(this);
+        AppShortcuts.sync(this);
+    }
+
     private boolean isDeviceSecure() {
         KeyguardManager manager = (KeyguardManager) getSystemService(KEYGUARD_SERVICE);
         return manager != null && manager.isDeviceSecure();
+    }
+
+    private Drawable cardBackground() {
+        GradientDrawable background = new GradientDrawable();
+        background.setColor(ThemeUtil.isDark(this) ? 0xFF1E1E1E : 0xFFF5F6FA);
+        background.setCornerRadius(dp(12));
+        return background;
+    }
+
+    private int dp(int value) {
+        return Math.round(value * getResources().getDisplayMetrics().density);
     }
 
     @Override
     protected void onResume() {
         super.onResume();
         refreshRows();
+        updateCardState();
+        updateProfileUi();
         updateNotifyUi();
     }
 
@@ -362,6 +616,8 @@ public class SetupActivity extends Activity {
             finishWithAction("recovery");
         } else if (SettingsCatalog.ACTION_CHANGELOG.equals(id)) {
             startActivity(new Intent(SetupActivity.this, ChangelogActivity.class));
+        } else if (SettingsCatalog.ACTION_RESET.equals(id)) {
+            confirmReset();
         }
     }
 
@@ -376,9 +632,7 @@ public class SetupActivity extends Activity {
 
     private void restoreDefaults() {
         AppConfig.resetDefaults(this);
-        AppShareTarget.sync(this);
-        AppShortcuts.sync(this);
-        NotifyService.refresh(this);
+        syncAllModules();
         Toast.makeText(this, R.string.toast_defaults_restored, Toast.LENGTH_SHORT).show();
         recreate();
     }

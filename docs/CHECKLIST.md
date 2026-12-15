@@ -32,11 +32,16 @@ Roteiro para conferir uma versão nova no aparelho. Marque cada item.
 - [ ] **Notas de atualização** abre o histórico de versões, com a versão atual no topo.
 - [ ] **Puxar o topo da tela para baixo recarrega o DSH** está marcada e o gesto funciona.
 - [ ] A versão aparece no fim da tela.
-- [ ] As seções **Aparência**, **Barra lateral**, **Toque**, **Tela e gestos**, **Avisos**, **Segurança**, **Integrações** e **Conta e recuperação** aparecem na tela.
-- [ ] Desligar **Barra lateral flutuante** esconde a barra e a alça; posição, altura, velocidade e botões somem, e Configurar continua acessível pelo atalho fixo do ícone. Religar devolve a barra sem recarregar o DSH.
+- [ ] A tela começa com os perfis **Completo**, **Enxuto** e **Silencioso** e com os sete cartões fechados: **Aparência e toque**, **Barra lateral**, **Avisos**, **Tela e gestos**, **Segurança**, **Integrações** e **Conta e recuperação**.
+- [ ] Cada cartão mostra um resumo do estado atual; tocar no cartão abre os detalhes e tocar em outro fecha o anterior.
+- [ ] Trocar para **Enxuto** desliga compartilhamento, atalho Recarregar e avisos em segundo plano; o resumo dos cartões muda.
+- [ ] Trocar para **Silencioso** desliga o interruptor mestre de Avisos; tocar novamente em **Completo** religa os recursos de comportamento.
+- [ ] Alterar qualquer módulo de comportamento mostra **Personalizado** e desmarca os três perfis.
+- [ ] Os perfis não mudam tema, posição ou altura da barra, tamanho do texto, bloqueio do app nem privacidade na tela bloqueada.
+- [ ] Desligar o cartão **Barra lateral** pelo interruptor esconde a barra e a alça; posição, altura, velocidade e botões ficam desabilitados, e Configurar continua acessível pelo atalho fixo do ícone. Religar devolve a barra sem recarregar o DSH.
 - [ ] Com a barra lateral desligada, o botão discreto de engrenagem no canto superior direito abre Configurar; religar a barra faz o botão sumir.
-- [ ] Desligar **Modo toque** remove os botões maiores, esconde o tamanho do texto e volta o texto ao normal. Religar restaura.
-- [ ] Desligar **Avisos no celular** para o serviço em segundo plano, cancela avisos e desabilita os filhos com a explicação de ligar a opção principal. Religar preserva as escolhas anteriores.
+- [ ] Desligar **Modo toque** no cartão **Aparência e toque** remove os botões maiores, desabilita o tamanho do texto e volta o texto ao normal. Religar restaura.
+- [ ] Desligar o interruptor mestre do cartão **Avisos** para o serviço em segundo plano, cancela avisos e desabilita os filhos com a explicação de ligar a opção principal. Religar preserva as escolhas anteriores.
 - [ ] Tocar em **Restaurar padrões** e confirmar: os módulos voltam ao padrão, endereço, usuário, senha e sessão continuam iguais.
 - [ ] Não existe botão **Salvar**; voltar aplica as opções.
 
@@ -50,7 +55,7 @@ Roteiro para conferir uma versão nova no aparelho. Marque cada item.
 
 ## Avisos
 
-- [ ] Em **Configurar**, a seção **Avisos** aparece com o interruptor mestre, os quatro tipos, as opções de ações, privacidade, segundo plano, tela desligada e o botão de permissão.
+- [ ] Abrir o cartão **Avisos** em Configurar e conferir o interruptor mestre, os quatro tipos, as opções de ações, privacidade, segundo plano, tela desligada e o botão de permissão.
 - [ ] No Android 13 ou superior, **Permitir notificações** abre o pedido do sistema.
 - [ ] Com a permissão concedida, o estado muda para **Notificações permitidas**.
 - [ ] Com o app aberto e a tela ligada, pedir uma autorização não gera notificação.
@@ -73,6 +78,7 @@ Roteiro para conferir uma versão nova no aparelho. Marque cada item.
 
 ## Compartilhamento e atalhos
 
+- [ ] Abrir o cartão **Integrações** e conferir os interruptores de compartilhamento e atalho.
 - [ ] Compartilhar texto do Chrome ou de outro app para o DSH com o app aberto: o texto aparece no campo de mensagem e não é enviado.
 - [ ] Repetir com o app fechado: o texto aparece depois que o DSH carrega.
 - [ ] Se o campo não aparecer, o texto é copiado e o aviso **Texto copiado. Cole no DSH.** aparece.

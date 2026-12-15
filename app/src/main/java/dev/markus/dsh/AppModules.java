@@ -3,6 +3,8 @@ package dev.markus.dsh;
 import android.content.Context;
 import android.content.SharedPreferences;
 
+import java.util.Map;
+
 /**
  * Leitura e gravação dos módulos, com compatibilidade para as preferências
  * antigas.
@@ -36,5 +38,17 @@ final class AppModules {
 
     static void setEnabled(Context context, ModuleId id, boolean enabled) {
         AppConfig.prefs(context).edit().putBoolean(id.key(), enabled).apply();
+    }
+
+    static void applyProfile(Context context, SettingsProfileId profile) {
+        Map<ModuleId, Boolean> values = SettingsProfiles.values(profile);
+        if (values.isEmpty()) {
+            return;
+        }
+        SharedPreferences.Editor editor = AppConfig.prefs(context).edit();
+        for (Map.Entry<ModuleId, Boolean> entry : values.entrySet()) {
+            editor.putBoolean(entry.getKey().key(), entry.getValue());
+        }
+        editor.apply();
     }
 }

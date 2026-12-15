@@ -17,6 +17,10 @@ mostraria, com atalhos e avisos que faltam no navegador.
   atalho de recarregar têm interruptor mestre. Cada opção dependente só fica
   ativa quando o módulo principal está ligado. O botão **Restaurar padrões**
   volta ao estado inicial sem apagar endereço, usuário, senha ou sessão.
+- Para não abrir uma lista enorme de checkboxes, a tela começa com os perfis
+  **Completo**, **Enxuto** e **Silencioso**. Os módulos ficam em sete cartões
+  fechados, com um resumo do estado atual. Ao tocar em um cartão, só os
+  detalhes dele aparecem; abrir outro fecha o anterior.
 - Se a barra lateral for desligada, um botão discreto de engrenagem no canto
   superior direito continua abrindo **Configurar**, para religar a barra sem
   perder o acesso às configurações.
@@ -103,12 +107,14 @@ Na primeira abertura, a tela **Credenciais** pede:
 
 Toque em **Testar conexão** para conferir antes de salvar. O endereço pode ser
 trocado a qualquer momento pela tela **Credenciais**. A tela **Configurar**
-é montada a partir de módulos e reúne as seções **Aparência**, **Barra
-lateral**, **Toque**, **Tela e gestos**, **Avisos**, **Segurança**,
-**Integrações** e **Conta e recuperação**. Os módulos vêm da lista central
-`ModuleRegistry`; a tela só mostra as opções dos módulos ligados e desabilita
-as opções dependentes com uma explicação. As opções são aplicadas ao voltar, a
-troca de tema não recarrega a página, e a versão do app aparece no fim da tela.
+começa com os perfis **Completo**, **Enxuto** e **Silencioso** e mostra sete
+cartões fechados: **Aparência e toque**, **Barra lateral**, **Avisos**,
+**Tela e gestos**, **Segurança**, **Integrações** e **Conta e recuperação**.
+Cada cartão tem um resumo do estado atual e só abre os detalhes quando tocado.
+Os módulos vêm da lista central `ModuleRegistry`; as opções dependentes ficam
+desabilitadas com uma explicação. Mudar qualquer módulo coloca o perfil em
+**Personalizado**. As opções são aplicadas ao voltar, a troca de tema não
+recarrega a página, e a versão do app aparece no fim da tela.
 
 ## Como compilar
 
@@ -189,7 +195,9 @@ app/src/main/
 │   ├── ModuleRegistry.java     catálogo de módulos
 │   ├── ModuleRules.java        regras puras de ativação dos módulos
 │   ├── SetupActivity.java      renderiza Configurar a partir do catálogo
-│   ├── SettingsCatalog.java    seções e linhas da tela Configurar
+│   ├── SettingsCatalog.java    cartões e linhas da tela Configurar
+│   ├── SettingsProfileId.java  perfis Completo, Enxuto, Silencioso e Personalizado
+│   ├── SettingsProfiles.java   valores puros de cada perfil
 │   ├── ShareReceiveActivity.java recebe compartilhamento de texto
 │   ├── ShortcutCatalog.java    atalhos ativos do ícone
 │   ├── NotificationCenter.java canais, permissão e avisos locais
@@ -198,7 +206,7 @@ app/src/main/
 │   ├── NotifyService.java      processo vivo em segundo plano
 │   ├── ThemeUtil.java          tema claro ou escuro
 │   └── UrlRules.java           normalização e validação do endereço
-└── res/                        layouts, textos, tema, ícones, mute.js, notify.js e changelog.html
+└── res/                        layouts dos cartões e linhas, textos, tema, ícones, mute.js, notify.js e changelog.html
 
 app/src/test/java/dev/markus/dsh/UrlRulesTest.java
 app/src/test/java/dev/markus/dsh/TouchStyleTest.java
@@ -207,6 +215,8 @@ app/src/test/java/dev/markus/dsh/NotificationRulesTest.java
 app/src/test/java/dev/markus/dsh/LockRulesTest.java
 app/src/test/java/dev/markus/dsh/ModuleRulesTest.java
 app/src/test/java/dev/markus/dsh/ShortcutCatalogTest.java
+app/src/test/java/dev/markus/dsh/SettingsCatalogTest.java
+app/src/test/java/dev/markus/dsh/SettingsProfilesTest.java
 docs/CHECKLIST.md
 ```
 
