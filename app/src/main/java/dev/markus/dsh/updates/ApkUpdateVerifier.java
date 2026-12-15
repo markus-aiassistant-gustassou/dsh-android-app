@@ -6,7 +6,6 @@ import android.content.Context;
 import android.content.pm.PackageInfo;
 import android.content.pm.PackageManager;
 import android.content.pm.Signature;
-import android.os.Build;
 import java.io.File;
 import java.util.HashSet;
 import java.util.Set;
@@ -30,9 +29,7 @@ public final class ApkUpdateVerifier {
     static int verify(Context context, File apk) {
         PackageManager manager = context.getPackageManager();
         String packageName = context.getPackageName();
-        int flags = Build.VERSION.SDK_INT >= Build.VERSION_CODES.P
-                ? PackageManager.GET_SIGNING_CERTIFICATES
-                : PackageManager.GET_SIGNATURES;
+        int flags = PackageManager.GET_SIGNING_CERTIFICATES;
         PackageInfo installed;
         PackageInfo archive;
         try {
@@ -53,25 +50,15 @@ public final class ApkUpdateVerifier {
         return 0;
     }
 
-    @SuppressWarnings("deprecation")
     private static long versionCode(PackageInfo info) {
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
-            return info.getLongVersionCode();
-        }
-        return info.versionCode;
+        return info.getLongVersionCode();
     }
 
-    @SuppressWarnings("deprecation")
     private static Set<String> signatures(PackageInfo info) {
-        Signature[] values;
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
-            if (info.signingInfo == null) {
-                return new HashSet<>();
-            }
-            values = info.signingInfo.getApkContentsSigners();
-        } else {
-            values = info.signatures;
+        if (info.signingInfo == null) {
+            return new HashSet<>();
         }
+        Signature[] values = info.signingInfo.getApkContentsSigners();
         Set<String> result = new HashSet<>();
         if (values != null) {
             for (Signature signature : values) {

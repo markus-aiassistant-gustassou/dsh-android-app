@@ -20,6 +20,8 @@ import android.webkit.WebChromeClient;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.widget.Toast;
+import android.window.OnBackInvokedCallback;
+import android.window.OnBackInvokedDispatcher;
 import androidx.swiperefreshlayout.widget.SwipeRefreshLayout;
 import dev.markus.dsh.DshApp;
 import dev.markus.dsh.config.AppConfig;
@@ -88,6 +90,7 @@ public class MainActivity extends Activity {
     private final Object downloadNameLock = new Object();
     private String pendingDownloadName;
     private final Handler mainHandler = new Handler(Looper.getMainLooper());
+    private final OnBackInvokedCallback backCallback = () -> handleBack();
     private final Runnable recoveryRunnable = new Runnable() {
         @Override
         public void run() {
@@ -106,6 +109,8 @@ public class MainActivity extends Activity {
     protected void onCreate(Bundle savedInstanceState) {
         ThemeUtil.apply(this);
         super.onCreate(savedInstanceState);
+        getOnBackInvokedDispatcher().registerOnBackInvokedCallback(
+                OnBackInvokedDispatcher.PRIORITY_DEFAULT, backCallback);
         ThemeUtil.applySystemBars(this);
         MainActivityRef.attach(this);
         externalIntents = createExternalIntents();
@@ -765,6 +770,7 @@ public class MainActivity extends Activity {
 
     @Override
     protected void onDestroy() {
+        getOnBackInvokedDispatcher().unregisterOnBackInvokedCallback(backCallback);
         NotificationCenter.setAppVisible(false);
         boolean changingConfigurations = isChangingConfigurations();
         if (!changingConfigurations) {
@@ -874,8 +880,7 @@ public class MainActivity extends Activity {
         externalIntents.applyPendingShortcut();
     }
 
-    @Override
-    public void onBackPressed() {
+    private void handleBack() {
         if (AppModules.isEnabled(this, ModuleId.BACK_CLOSES_PANELS)) {
             if (leftPanelOpen) {
                 closeDshPanelForBack(EdgeSwipeRules.Side.LEFT);
@@ -893,7 +898,7 @@ public class MainActivity extends Activity {
             web.goBack();
             return;
         }
-        super.onBackPressed();
+        finish();
     }
 
     private void openSettings() {

@@ -254,7 +254,6 @@
     <string name="download_failed">Não foi possível iniciar o download.</string>
     <string name="download_too_large">Arquivo grande demais para baixar pela página.</string>
     <string name="download_saved">Arquivo salvo em Downloads/DSH: %1$s</string>
-    <string name="download_saved_app">Arquivo salvo na pasta do app: %1$s</string>
     <string name="download_blob_failed">Não foi possível baixar o arquivo da página.</string>
     <string name="failover_testing">Endereço atual falhou. Testando alternativas…</string>
     <string name="btn_check_update">Verificar atualização</string>

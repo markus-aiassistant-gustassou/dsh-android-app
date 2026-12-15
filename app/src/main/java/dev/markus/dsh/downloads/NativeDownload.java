@@ -6,9 +6,7 @@ import android.app.DownloadManager;
 import android.content.ContentResolver;
 import android.content.ContentValues;
 import android.content.Context;
-import android.media.MediaScannerConnection;
 import android.net.Uri;
-import android.os.Build;
 import android.os.Environment;
 import android.os.Handler;
 import android.os.Looper;
@@ -82,13 +80,8 @@ public final class NativeDownload {
                     ? DownloadRules.suggestName(url, contentDisposition, mimeType)
                     : DownloadRules.suggestName("x/" + preferredName, null, mimeType);
             DownloadManager.Request request = new DownloadManager.Request(Uri.parse(url));
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
-                request.setDestinationInExternalPublicDir(
-                        Environment.DIRECTORY_DOWNLOADS, FOLDER + "/" + name);
-            } else {
-                request.setDestinationInExternalFilesDir(
-                        context, Environment.DIRECTORY_DOWNLOADS, FOLDER + "/" + name);
-            }
+            request.setDestinationInExternalPublicDir(
+                    Environment.DIRECTORY_DOWNLOADS, FOLDER + "/" + name);
             request.setNotificationVisibility(
                     DownloadManager.Request.VISIBILITY_VISIBLE_NOTIFY_COMPLETED);
             request.setTitle(name);
@@ -236,51 +229,31 @@ public final class NativeDownload {
     }
 
     private boolean saveFinished(File temp, String name, String mime) throws IOException {
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
-            ContentResolver resolver = context.getContentResolver();
-            ContentValues values = new ContentValues();
-            values.put(MediaStore.MediaColumns.DISPLAY_NAME, name);
-            values.put(MediaStore.MediaColumns.MIME_TYPE, mime);
-            values.put(MediaStore.MediaColumns.RELATIVE_PATH,
-                    Environment.DIRECTORY_DOWNLOADS + "/" + FOLDER);
-            values.put(MediaStore.MediaColumns.IS_PENDING, 1);
-            Uri uri = resolver.insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, values);
-            if (uri == null) {
-                return false;
-            }
-            try (InputStream input = new FileInputStream(temp);
-                 OutputStream output = resolver.openOutputStream(uri)) {
-                if (output == null) {
-                    throw new IOException("sem fluxo de saída");
-                }
-                copy(input, output);
-            } catch (Exception error) {
-                resolver.delete(uri, null, null);
-                return false;
-            }
-            ContentValues done = new ContentValues();
-            done.put(MediaStore.MediaColumns.IS_PENDING, 0);
-            resolver.update(uri, done, null, null);
-            toastMessage(context.getString(R.string.download_saved, name));
-            return true;
-        }
-        File base = context.getExternalFilesDir(Environment.DIRECTORY_DOWNLOADS);
-        if (base == null) {
+        ContentResolver resolver = context.getContentResolver();
+        ContentValues values = new ContentValues();
+        values.put(MediaStore.MediaColumns.DISPLAY_NAME, name);
+        values.put(MediaStore.MediaColumns.MIME_TYPE, mime);
+        values.put(MediaStore.MediaColumns.RELATIVE_PATH,
+                Environment.DIRECTORY_DOWNLOADS + "/" + FOLDER);
+        values.put(MediaStore.MediaColumns.IS_PENDING, 1);
+        Uri uri = resolver.insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, values);
+        if (uri == null) {
             return false;
         }
-        File dir = new File(base, FOLDER);
-        if (!dir.exists() && !dir.mkdirs()) {
-            return false;
-        }
-        File target = uniqueFile(dir, name);
         try (InputStream input = new FileInputStream(temp);
-             OutputStream output = new FileOutputStream(target)) {
+             OutputStream output = resolver.openOutputStream(uri)) {
+            if (output == null) {
+                throw new IOException("sem fluxo de saída");
+            }
             copy(input, output);
+        } catch (Exception error) {
+            resolver.delete(uri, null, null);
+            return false;
         }
-        MediaScannerConnection.scanFile(context,
-                new String[]{target.getAbsolutePath()}, new String[]{mime}, null);
-        toastMessage(context.getString(
-                R.string.download_saved_app, target.getName()));
+        ContentValues done = new ContentValues();
+        done.put(MediaStore.MediaColumns.IS_PENDING, 0);
+        resolver.update(uri, done, null, null);
+        toastMessage(context.getString(R.string.download_saved, name));
         return true;
     }
 
@@ -294,22 +267,6 @@ public final class NativeDownload {
         }
         //noinspection ResultOfMethodCallIgnored
         session.temp.delete();
-    }
-
-    private static File uniqueFile(File dir, String name) {
-        File file = new File(dir, name);
-        if (!file.exists()) {
-            return file;
-        }
-        int dot = name.lastIndexOf('.');
-        String base = dot > 0 ? name.substring(0, dot) : name;
-        String extension = dot > 0 ? name.substring(dot) : "";
-        int suffix = 1;
-        while (file.exists() && suffix < 1000) {
-            file = new File(dir, base + " (" + suffix + ")" + extension);
-            suffix++;
-        }
-        return file;
     }
 
     private static void copy(InputStream input, OutputStream output) throws IOException {

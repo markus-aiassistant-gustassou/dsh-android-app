@@ -4,14 +4,15 @@ plugins {
 
 android {
     namespace 'dev.markus.dsh'
-    compileSdk 34
+    compileSdk 36
+    buildToolsVersion '36.0.0'
 
     defaultConfig {
         applicationId 'dev.markus.dsh'
-        minSdk 26
-        targetSdk 34
-        versionCode 53
-        versionName '0.29.0'
+        minSdk 33
+        targetSdk 36
+        versionCode 54
+        versionName '0.30.0'
     }
 
     buildTypes {

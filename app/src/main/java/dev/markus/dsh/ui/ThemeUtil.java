@@ -5,11 +5,16 @@ import dev.markus.dsh.R;
 import android.app.Activity;
 import android.content.res.Configuration;
 import android.graphics.Color;
-import android.os.Build;
+import android.view.View;
 import android.view.Window;
+import android.view.WindowManager;
+import androidx.core.graphics.Insets;
+import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowCompat;
+import androidx.core.view.WindowInsetsCompat;
 import androidx.core.view.WindowInsetsControllerCompat;
 import dev.markus.dsh.config.AppConfig;
+import dev.markus.dsh.main.MainActivity;
 
 
 
@@ -48,9 +53,27 @@ public final class ThemeUtil {
         int barColor = dark ? Color.BLACK : Color.WHITE;
         window.setStatusBarColor(barColor);
         window.setNavigationBarColor(barColor);
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
-            window.setNavigationBarContrastEnforced(false);
-            window.setStatusBarContrastEnforced(false);
+        window.setNavigationBarContrastEnforced(false);
+        window.setStatusBarContrastEnforced(false);
+        WindowCompat.setDecorFitsSystemWindows(window, false);
+        WindowManager.LayoutParams attrs = window.getAttributes();
+        attrs.layoutInDisplayCutoutMode =
+                WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES;
+        window.setAttributes(attrs);
+        if (!(activity instanceof MainActivity)) {
+            View content = activity.findViewById(android.R.id.content);
+            ViewCompat.setOnApplyWindowInsetsListener(content, (view, insets) -> {
+                Insets systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars());
+                Insets cutout = insets.getInsets(WindowInsetsCompat.Type.displayCutout());
+                Insets ime = insets.getInsets(WindowInsetsCompat.Type.ime());
+                int left = Math.max(systemBars.left, cutout.left);
+                int top = Math.max(systemBars.top, cutout.top);
+                int right = Math.max(systemBars.right, cutout.right);
+                int bottom = Math.max(systemBars.bottom, ime.bottom);
+                view.setPadding(left, top, right, bottom);
+                return insets;
+            });
+            ViewCompat.requestApplyInsets(content);
         }
         WindowInsetsControllerCompat controller =
                 WindowCompat.getInsetsController(window, window.getDecorView());

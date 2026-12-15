@@ -7,7 +7,6 @@ import android.app.KeyguardManager;
 import android.content.Context;
 import android.graphics.drawable.Drawable;
 import android.graphics.drawable.GradientDrawable;
-import android.os.Build;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.widget.AdapterView;
@@ -475,16 +474,11 @@ public final class SettingsPanel {
             return;
         }
         boolean granted = NotificationCenter.canPost(activity);
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-            notifyPermissionStatus.setText(granted
-                    ? R.string.notify_permission_ok : R.string.notify_permission_missing);
-            btnNotifyPermission.setVisibility(granted ? View.GONE : View.VISIBLE);
-            btnNotifyPermission.setText(AppConfig.isNotifyAsked(activity)
-                    ? R.string.btn_notify_settings : R.string.btn_notify_permission);
-        } else {
-            notifyPermissionStatus.setText(R.string.notify_permission_ok);
-            btnNotifyPermission.setVisibility(View.GONE);
-        }
+        notifyPermissionStatus.setText(granted
+                ? R.string.notify_permission_ok : R.string.notify_permission_missing);
+        btnNotifyPermission.setVisibility(granted ? View.GONE : View.VISIBLE);
+        btnNotifyPermission.setText(AppConfig.isNotifyAsked(activity)
+                ? R.string.btn_notify_settings : R.string.btn_notify_permission);
     }
 
     private boolean isDeviceSecure() {

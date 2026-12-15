@@ -58,6 +58,14 @@ Roteiro para conferir uma versão nova no aparelho. Marque cada item.
 - [ ] Tocar em **Restaurar padrões** com Configurar aberto: a tela Configurar volta ao tema claro e o DSH de trás já volta ao texto normal.
 - [ ] Salvar endereços alternativos, ativar **Trocar de endereço sozinho**, deixar o primário fora do ar para usar um alternativo e trocar o tema: a página recriada continua no servidor alternativo ativo.
 
+## Bordas, telas secundárias e voltar
+
+- [ ] Em aparelho Android 15 ou 16, abrir **Credenciais**, **Configurar**, **Diagnóstico**, **Notas de atualização** e o bloqueio do app: o conteúdo não fica sob a barra de status, o recorte de câmera ou a barra de navegação.
+- [ ] Em **Configurar**, tocar em um campo de texto: o teclado não cobre o campo e a rolagem continua alcançando os cartões.
+- [ ] Em aparelho Android 13 ou 14, as barras continuam com a cor do tema e o conteúdo respeita as bordas.
+- [ ] Com **Voltar fecha painéis do DSH** ligado, o gesto de voltar fecha o painel aberto; sem painel, restaura a barra nativa oculta, volta no WebView e, sem histórico, sai do app.
+- [ ] No bloqueio do app, voltar cancela o bloqueio e devolve o app sem desbloquear.
+
 ## Shell mobile, Enter e voz
 
 - [ ] Em **Configurar > Aparência e toque**, conferir **Shell mobile** e **Ditado por voz** desligados por padrão; **Enter cria nova linha no celular** vem ligado por padrão e não fica desabilitado quando **Shell mobile** está desligado.

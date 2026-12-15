@@ -168,7 +168,7 @@ mostraria, com atalhos e avisos que faltam no navegador.
 
 ## Requisitos
 
-- Android 8.0 (API 26) ou superior.
+- Android 13 (API 33) ou superior.
 - O proxy do DSH acessível pelo aparelho (por exemplo, pelo IP do Tailscale).
 - Tailscale instalado e conectado no aparelho, quando o endereço for o IP do
   Tailscale.
@@ -223,8 +223,8 @@ normalmente, sem exigir que o servidor seja o proxy deste app.
 
 ## Como compilar
 
-Pré-requisitos: JDK 17, Android SDK com `platforms;android-34` e
-`build-tools;34.0.0`, e Gradle 8.7 (o wrapper cuida disso).
+Pré-requisitos: JDK 17, Android SDK com `platforms;android-36` e
+`build-tools;36.0.0`, e Gradle 8.11.1 (o wrapper cuida disso).
 
 ```bash
 echo "sdk.dir=/caminho/do/Android/Sdk" > local.properties
@@ -270,11 +270,9 @@ adb install -r app/build/outputs/apk/debug/app-debug.apk
   abrir o DSH e responder manualmente.
 - O compartilhamento aceita texto e links (`text/plain`). Imagens ficam para
   uma versão futura.
-- Os downloads HTTP usam o gerenciador do Android. Em Android 10 ou superior
-  ficam em `Downloads/DSH`; em Android 8 e 9 ficam na pasta do próprio app,
-  sem pedir permissão de armazenamento. Arquivos `blob:` e `data:` passam pela
-  ponte da página, têm limite de 100 MB e também vão para `Downloads/DSH` no
-  Android 10 ou superior.
+- Os downloads HTTP usam o gerenciador do Android e ficam em `Downloads/DSH`.
+  Arquivos `blob:` e `data:` passam pela ponte da página, têm limite de
+  100 MB e vão para a mesma pasta.
 - O ditado por voz depende do serviço de reconhecimento do aparelho. O app não
   grava áudio; a gravação acontece na atividade do serviço de voz do sistema.
 - A compatibilidade com WebView antiga define `crypto.randomUUID` e

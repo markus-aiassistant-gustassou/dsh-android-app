@@ -1,3 +1,7 @@
+<h2>Versão 0.30.0</h2>
+<p>O app agora compila e mira o Android 16 (API 36), mantendo compatibilidade a partir do Android 13 (API 33). As telas secundárias passaram a usar edge-to-edge com padding para as barras do sistema, o recorte de câmera e o teclado, evitando conteúdo sob as barras.</p>
+<p>Os gestos de voltar usam a API moderna de previsão do Android, o serviço de avisos informa o tipo dataSync e encerra sozinho quando o sistema pede timeout. Também foram removidos caminhos antigos de permissões, downloads e assinatura de APK que não são mais alcançáveis com o Android 13 como mínimo.</p>
+
 <h2>Versão 0.29.0</h2>
 <p>Correções de robustez e limpeza interna. O arrasto horizontal de tabelas e blocos largos deixou de competir com o gesto de fechar painéis, evitando fechamentos acidentais. A autenticação do proxy não é mais cancelada no primeiro carregamento quando o WebView ainda não tem endereço registrado. Downloads de arquivos <code>blob:</code> e <code>data:</code> agora são copiados para Downloads em segundo plano, sem prender a página, e falhas mostram o aviso próprio.</p>
 <p>Trocar o tema passou a recriar a tela principal mantendo o endereço ativo, inclusive o servidor alternativo escolhido pelo failover. O botão da barra lateral voltou a mostrar o efeito de toque nativo, o teste de diagnóstico cancela a thread ao fechar a tela e as ações de notificação retomam o WebView pausado apenas durante a resposta.</p>

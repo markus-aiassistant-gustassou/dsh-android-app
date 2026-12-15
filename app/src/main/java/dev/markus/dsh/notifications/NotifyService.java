@@ -4,6 +4,7 @@ import android.annotation.SuppressLint;
 import android.app.Service;
 import android.content.Context;
 import android.content.Intent;
+import android.content.pm.ServiceInfo;
 import android.net.wifi.WifiManager;
 import android.os.IBinder;
 import android.os.PowerManager;
@@ -77,9 +78,15 @@ public class NotifyService extends Service {
             return START_NOT_STICKY;
         }
         startForeground(NotificationRules.ID_SERVICE,
-                NotificationCenter.buildServiceNotification(this));
+                NotificationCenter.buildServiceNotification(this),
+                ServiceInfo.FOREGROUND_SERVICE_TYPE_DATA_SYNC);
         updateLocks();
         return START_NOT_STICKY;
+    }
+
+    @Override
+    public void onTimeout(int startId, int fgsType) {
+        stopSelf();
     }
 
     @Override

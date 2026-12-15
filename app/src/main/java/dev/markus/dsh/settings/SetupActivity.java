@@ -9,7 +9,6 @@ import android.content.DialogInterface;
 import android.content.Intent;
 import android.content.pm.PackageManager;
 import android.net.Uri;
-import android.os.Build;
 import android.os.Bundle;
 import android.provider.Settings;
 import android.text.TextUtils;
@@ -224,8 +223,7 @@ public class SetupActivity extends Activity {
     }
 
     private void requestNotifyPermission() {
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU
-                && !AppConfig.isNotifyAsked(this)) {
+        if (!AppConfig.isNotifyAsked(this)) {
             AppConfig.setNotifyAsked(this, true);
             requestPermissions(new String[]{Manifest.permission.POST_NOTIFICATIONS}, REQ_NOTIF);
             return;
