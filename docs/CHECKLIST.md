@@ -254,11 +254,13 @@ Roteiro para conferir uma versão nova no aparelho. Marque cada item.
 ## Tela cheia e botão na barra
 
 - [ ] Em **Configurar > Tela e gestos**, ligar **Tela cheia**: a barra de notificações e a barra de navegação somem e o DSH ocupa a tela inteira.
+- [ ] Conferir que não sobra uma borda preta no topo, no lugar da barra de notificações, nem no aparelho com recorte de câmera.
 - [ ] Na primeira vez, o Android mostra o aviso **Visualização em tela cheia** com **Entendi**; depois disso as barras ficam ocultas.
 - [ ] Deslizar da borda de cima para baixo mostra as barras por alguns instantes e elas somem de novo.
 - [ ] Abrir o teclado em tela cheia: o composer fica acima do teclado e o Android mostra a barra de navegação enquanto o teclado está aberto; ao fechar o teclado, a tela cheia volta.
 - [ ] Em **Configurar > Barra lateral**, ligar **Mostrar botão de tela cheia na barra**: o ícone aparece na barra lateral e pode ser arrastado para outro slot.
 - [ ] Tocar no ícone alterna entre tela cheia e normal, troca o desenho do ícone e mostra a descrição certa.
+- [ ] Fechar e abrir o app com a tela cheia ligada: o ícone já aparece como **Sair da tela cheia**.
 - [ ] Desligar o módulo **Tela cheia** em Tela e gestos: as barras voltam e o ícone da barra passa a mostrar o desenho de entrar em tela cheia.
 - [ ] Arrastar da borda esquerda começando a uns 100 px do limite: o painel esquerdo abre (a faixa agora tem 48 dp).
 

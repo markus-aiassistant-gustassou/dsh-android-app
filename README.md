@@ -62,9 +62,11 @@ mostraria, com atalhos e avisos que faltam no navegador.
   rola esse conteúdo em vez de fechar o painel. O gesto pode ser desligado no
   cartão **Tela e gestos**.
 - Em **Configurar > Tela e gestos**, o módulo opcional **Tela cheia** oculta a
-  barra de notificações e a barra de navegação enquanto o DSH está aberto.
+  barra de notificações e a barra de navegação enquanto o DSH está aberto. O
+  conteúdo ocupa também a área do recorte da câmera, sem borda preta no topo.
   Deslizar da borda superior mostra as barras por alguns instantes. Com o
-  teclado aberto, o Android mantém a barra de navegação visível. Em
+  teclado aberto, o Android mantém a barra de navegação visível e a página sobe
+  acima do teclado. Em
   **Configurar > Barra lateral**, a opção **Mostrar botão de tela cheia na
   barra** adiciona um ícone ao lado dos de silenciar e recarregar; ele alterna a
   tela cheia e pode ser arrastado para outro slot.

@@ -235,10 +235,10 @@ public class MainActivity extends Activity {
     private void applyInitialSettings() {
         muted = AppModules.isEnabled(this, ModuleId.MUTE_START);
         sideBarController.setMuted(muted);
-        sideBarController.setFullscreen(appliedFullscreen);
-        pullRefresh = AppModules.isEnabled(this, ModuleId.PULL_REFRESH);
         appliedTheme = AppConfig.themeMode(this);
         appliedFullscreen = AppModules.isEnabled(this, ModuleId.FULLSCREEN);
+        sideBarController.setFullscreen(appliedFullscreen);
+        pullRefresh = AppModules.isEnabled(this, ModuleId.PULL_REFRESH);
         keepScreenOn = AppModules.isEnabled(this, ModuleId.KEEP_SCREEN);
         swipe.setEnabled(pullRefresh);
         swipe.setOnRefreshListener(() -> web.reload());
@@ -392,8 +392,8 @@ public class MainActivity extends Activity {
         findViewById(R.id.btnCredentials).setOnClickListener(v -> startActivityForResult(
                 new Intent(MainActivity.this, CredentialsActivity.class), REQ_CREDENTIALS));
 
-        if (views.content() != null) {
-            keyboardWatcher = new KeyboardWatcher(views.content(),
+        if (edgeSwipe != null) {
+            keyboardWatcher = new KeyboardWatcher(edgeSwipe,
                     getResources().getDisplayMetrics().density,
                     new KeyboardWatcher.Listener() {
                         @Override
