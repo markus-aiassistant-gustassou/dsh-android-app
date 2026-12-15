@@ -42,7 +42,7 @@ public class NotifyService extends Service {
 
     static void refresh(Context context) {
         stop(context);
-        if (AppConfig.isNotifyBackground(context) && NotificationCenter.canPost(context)) {
+        if (NotificationCenter.shouldKeepService(context)) {
             start(context);
         }
     }
@@ -55,7 +55,7 @@ public class NotifyService extends Service {
 
     @Override
     public int onStartCommand(Intent intent, int flags, int startId) {
-        if (!NotificationCenter.canPost(this)) {
+        if (!NotificationCenter.shouldKeepService(this)) {
             stopSelf();
             return START_NOT_STICKY;
         }
@@ -85,7 +85,9 @@ public class NotifyService extends Service {
 
     @SuppressLint("WakelockTimeout")
     private void updateLocks() {
-        boolean wanted = AppConfig.isNotifyBackground(this) && AppConfig.isNotifyScreenOff(this);
+        boolean wanted = AppModules.isEnabled(this, ModuleId.NOTIFICATIONS)
+                && AppModules.isEnabled(this, ModuleId.NOTIFY_BACKGROUND)
+                && AppModules.isEnabled(this, ModuleId.NOTIFY_SCREEN_OFF);
         if (!wanted) {
             releaseLocks();
             return;

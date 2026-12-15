@@ -29,6 +29,10 @@ public class NotificationActionReceiver extends BroadcastReceiver {
                 || NotificationRules.approvalButtonIndex(decision) < 0) {
             return;
         }
+        if (!AppModules.isEnabled(context, ModuleId.NOTIFICATIONS)
+                || !AppModules.isEnabled(context, ModuleId.NOTIFY_ACTIONS)) {
+            return;
+        }
         NotificationCenter.dismiss(context, kind);
         if (!MainActivity.dispatchApprovalAction(id, decision)) {
             NotificationCenter.actionFailed(context);

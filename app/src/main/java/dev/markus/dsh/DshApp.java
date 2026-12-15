@@ -18,6 +18,8 @@ public class DshApp extends Application {
     @Override
     public void onCreate() {
         super.onCreate();
+        AppShareTarget.sync(this);
+        AppShortcuts.sync(this);
         registerActivityLifecycleCallbacks(new ActivityLifecycleCallbacks() {
             @Override
             public void onActivityCreated(Activity activity, Bundle savedInstanceState) {

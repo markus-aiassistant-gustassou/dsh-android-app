@@ -27,14 +27,19 @@ public class NotificationRulesTest {
     @Test
     public void shouldNotifyRespectsEachPreference() {
         assertTrue(NotificationRules.shouldNotify(
-                NotificationRules.KIND_APPROVAL, true, false));
-        assertFalse(NotificationRules.shouldNotify(
-                NotificationRules.KIND_APPROVAL, false, true));
+                NotificationRules.KIND_APPROVAL, true, false, false, false));
         assertTrue(NotificationRules.shouldNotify(
-                NotificationRules.KIND_TURN, false, true));
+                NotificationRules.KIND_QUESTION, false, true, false, false));
+        assertTrue(NotificationRules.shouldNotify(
+                NotificationRules.KIND_PLAN, false, false, true, false));
+        assertTrue(NotificationRules.shouldNotify(
+                NotificationRules.KIND_TURN, false, false, false, true));
         assertFalse(NotificationRules.shouldNotify(
-                NotificationRules.KIND_TURN, true, false));
-        assertFalse(NotificationRules.shouldNotify("desconhecido", true, true));
+                NotificationRules.KIND_APPROVAL, false, true, true, true));
+        assertFalse(NotificationRules.shouldNotify(
+                NotificationRules.KIND_TURN, true, true, true, false));
+        assertFalse(NotificationRules.shouldNotify(
+                "desconhecido", true, true, true, true));
     }
 
     @Test

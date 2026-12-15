@@ -65,8 +65,6 @@ public class MainActivity extends Activity {
 
     private static final String TAG = "DSH";
     private static final String TAILSCALE_PACKAGE = "com.tailscale.ipn";
-    private static final String ACTION_RELOAD = "dev.markus.dsh.ACTION_RELOAD";
-    private static final String ACTION_SETTINGS = "dev.markus.dsh.ACTION_SETTINGS";
     private static final int BAR_WIDTH_DP = 56;
     private static final int REQ_FILE = 1001;
     private static final int REQ_SETUP = 1002;
@@ -101,6 +99,8 @@ public class MainActivity extends Activity {
     private boolean muted;
     private boolean showMute;
     private boolean showReload;
+    private boolean sidebarEnabled;
+    private boolean appliedSidebarEnabled;
     private boolean pullRefresh;
     private boolean notifyServiceStarted;
     private int position;
@@ -166,14 +166,16 @@ public class MainActivity extends Activity {
         barSlots = AppConfig.barSlots(this);
         appliedBarSlots = barSlots;
         barHidden = AppConfig.isBarHidden(this);
-        muted = AppConfig.isMuted(this);
-        showMute = AppConfig.isShowMute(this);
-        showReload = AppConfig.isShowReload(this);
-        pullRefresh = AppConfig.isPullRefresh(this);
+        sidebarEnabled = AppModules.isEnabled(this, ModuleId.SIDEBAR);
+        appliedSidebarEnabled = sidebarEnabled;
+        muted = AppModules.isEnabled(this, ModuleId.MUTE_START);
+        showMute = AppModules.isEnabled(this, ModuleId.SIDEBAR_SHOW_MUTE);
+        showReload = AppModules.isEnabled(this, ModuleId.SIDEBAR_SHOW_RELOAD);
+        pullRefresh = AppModules.isEnabled(this, ModuleId.PULL_REFRESH);
         appliedTheme = AppConfig.themeMode(this);
-        appliedTouchMode = AppConfig.isTouchMode(this);
+        appliedTouchMode = AppModules.isEnabled(this, ModuleId.TOUCH);
         appliedTextSize = AppConfig.textSize(this);
-        keepScreenOn = AppConfig.isKeepScreenOn(this);
+        keepScreenOn = AppModules.isEnabled(this, ModuleId.KEEP_SCREEN);
         buildLayout();
         installHideGesture(sideHide);
         installBarGesture();
@@ -246,7 +248,8 @@ public class MainActivity extends Activity {
             }
             return;
         }
-        if (ACTION_RELOAD.equals(action) || ACTION_SETTINGS.equals(action)) {
+        if (AppShortcuts.ACTION_RELOAD.equals(action)
+                || AppShortcuts.ACTION_SETTINGS.equals(action)) {
             pendingShortcut = action;
         }
     }
@@ -257,9 +260,9 @@ public class MainActivity extends Activity {
         }
         String action = pendingShortcut;
         pendingShortcut = null;
-        if (ACTION_SETTINGS.equals(action)) {
+        if (AppShortcuts.ACTION_SETTINGS.equals(action)) {
             openSettings();
-        } else if (ACTION_RELOAD.equals(action)) {
+        } else if (AppShortcuts.ACTION_RELOAD.equals(action)) {
             if (pageLoaded) {
                 retry();
             }
@@ -272,14 +275,15 @@ public class MainActivity extends Activity {
     }
 
     private boolean needsLock() {
-        boolean enabled = AppConfig.isAppLock(this);
+        boolean enabled = AppModules.isEnabled(this, ModuleId.APP_LOCK);
         boolean secure = isDeviceSecure();
         if (!enabled || !secure) {
             DshApp.markUnlocked();
             return false;
         }
         return LockRules.shouldLock(true, true, DshApp.isUnlocked(),
-                DshApp.backgroundSince(), SystemClock.elapsedRealtime());
+                DshApp.backgroundSince(), SystemClock.elapsedRealtime(),
+                AppConfig.lockTimeout(this));
     }
 
     private void requestLock() {
@@ -507,16 +511,20 @@ public class MainActivity extends Activity {
         if (web != null) {
             int pos = AppConfig.barPosition(this);
             int slots = AppConfig.barSlots(this);
-            boolean newShowMute = AppConfig.isShowMute(this);
-            boolean newShowReload = AppConfig.isShowReload(this);
+            boolean newSidebarEnabled = AppModules.isEnabled(this, ModuleId.SIDEBAR);
+            boolean newShowMute = AppModules.isEnabled(this, ModuleId.SIDEBAR_SHOW_MUTE);
+            boolean newShowReload = AppModules.isEnabled(this, ModuleId.SIDEBAR_SHOW_RELOAD);
             boolean layoutChanged = pos != appliedPosition
                     || slots != appliedBarSlots
                     || newShowMute != showMute
-                    || newShowReload != showReload;
+                    || newShowReload != showReload
+                    || newSidebarEnabled != appliedSidebarEnabled;
             position = pos;
             appliedPosition = pos;
             barSlots = slots;
             appliedBarSlots = slots;
+            sidebarEnabled = newSidebarEnabled;
+            appliedSidebarEnabled = newSidebarEnabled;
             showMute = newShowMute;
             showReload = newShowReload;
             int theme = AppConfig.themeMode(this);
@@ -528,20 +536,21 @@ public class MainActivity extends Activity {
                 buildLayout();
                 applyBarVisibility();
             }
-            boolean newTouchMode = AppConfig.isTouchMode(this);
+            boolean newTouchMode = AppModules.isEnabled(this, ModuleId.TOUCH);
             int newTextSize = AppConfig.textSize(this);
             if (newTouchMode != appliedTouchMode) {
                 appliedTouchMode = newTouchMode;
                 applyTouchCss();
+                applyTextSize();
             }
             if (newTextSize != appliedTextSize) {
                 appliedTextSize = newTextSize;
                 applyTextSize();
             }
-            keepScreenOn = AppConfig.isKeepScreenOn(this);
+            keepScreenOn = AppModules.isEnabled(this, ModuleId.KEEP_SCREEN);
             applyKeepScreen();
-            muted = AppConfig.isMuted(this);
-            pullRefresh = AppConfig.isPullRefresh(this);
+            muted = AppModules.isEnabled(this, ModuleId.MUTE_START);
+            pullRefresh = AppModules.isEnabled(this, ModuleId.PULL_REFRESH);
             if (swipe != null) {
                 swipe.setEnabled(pullRefresh);
             }
@@ -699,7 +708,7 @@ public class MainActivity extends Activity {
 
     @Override
     public void onBackPressed() {
-        if (barHidden) {
+        if (sidebarEnabled && barHidden) {
             setBarHidden(false);
             return;
         }
@@ -1091,13 +1100,13 @@ public class MainActivity extends Activity {
     }
 
     private void applyBarVisibility() {
-        sideBar.setVisibility(barHidden ? View.GONE : View.VISIBLE);
+        sideBar.setVisibility(sidebarEnabled && !barHidden ? View.VISIBLE : View.GONE);
         sideBar.setTranslationX(0f);
         sideBar.setTranslationY(0f);
         sideBar.setAlpha(1f);
         content.setTranslationX(0f);
         content.setTranslationY(0f);
-        restoreBar.setVisibility(barHidden ? View.VISIBLE : View.GONE);
+        restoreBar.setVisibility(sidebarEnabled && barHidden ? View.VISIBLE : View.GONE);
         restoreBar.setAlpha(1f);
     }
 
@@ -1200,7 +1209,7 @@ public class MainActivity extends Activity {
         if (web == null) {
             return;
         }
-        String css = AppConfig.isTouchMode(this) ? readRaw(R.raw.touch) : "";
+        String css = AppModules.isEnabled(this, ModuleId.TOUCH) ? readRaw(R.raw.touch) : "";
         String js = "(function(){"
                 + "var id='dsh-touch-style';"
                 + "var old=document.getElementById(id);if(old)old.remove();"
@@ -1214,7 +1223,8 @@ public class MainActivity extends Activity {
         if (web == null) {
             return;
         }
-        String css = TouchStyle.fontCss(AppConfig.textSize(this));
+        String css = AppModules.isEnabled(this, ModuleId.TOUCH)
+                ? TouchStyle.fontCss(AppConfig.textSize(this)) : "";
         String js = "(function(){"
                 + "var id='dsh-font-style';"
                 + "var old=document.getElementById(id);if(old)old.remove();"
@@ -1239,12 +1249,15 @@ public class MainActivity extends Activity {
     }
 
     private void syncNotifyService() {
-        boolean active = AppConfig.isNotifyBackground(this) && NotificationCenter.canPost(this);
+        boolean active = NotificationCenter.shouldKeepService(this);
         notifyServiceStarted = active;
         if (active) {
             NotifyService.start(this);
         } else {
             NotifyService.stop(this);
+            if (!AppModules.isEnabled(this, ModuleId.NOTIFICATIONS)) {
+                NotificationCenter.cancelAll(this);
+            }
         }
     }
 

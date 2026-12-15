@@ -1,0 +1,62 @@
+package dev.markus.dsh;
+
+import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertTrue;
+
+import java.util.EnumMap;
+import java.util.Map;
+
+import org.junit.Test;
+
+public class ModuleRulesTest {
+
+    @Test
+    public void defaultsMatchCurrentBehavior() {
+        assertTrue(ModuleId.SIDEBAR.defaultEnabled());
+        assertTrue(ModuleId.TOUCH.defaultEnabled());
+        assertTrue(ModuleId.NOTIFICATIONS.defaultEnabled());
+        assertTrue(ModuleId.NOTIFY_BACKGROUND.defaultEnabled());
+        assertFalse(ModuleId.NOTIFY_PRIVATE.defaultEnabled());
+        assertFalse(ModuleId.APP_LOCK.defaultEnabled());
+        assertTrue(ModuleId.SHARE_TARGET.defaultEnabled());
+        assertTrue(ModuleId.SHORTCUT_RELOAD.defaultEnabled());
+    }
+
+    @Test
+    public void parentDisabledTurnsChildOff() {
+        Map<ModuleId, Boolean> raw = new EnumMap<>(ModuleId.class);
+        raw.put(ModuleId.NOTIFICATIONS, false);
+        raw.put(ModuleId.NOTIFY_BACKGROUND, true);
+        raw.put(ModuleId.NOTIFY_SCREEN_OFF, true);
+
+        assertFalse(ModuleRules.effective(ModuleId.NOTIFY_BACKGROUND, raw));
+        assertFalse(ModuleRules.effective(ModuleId.NOTIFY_SCREEN_OFF, raw));
+    }
+
+    @Test
+    public void childWorksWhenParentsAreEnabled() {
+        Map<ModuleId, Boolean> raw = new EnumMap<>(ModuleId.class);
+        raw.put(ModuleId.NOTIFICATIONS, true);
+        raw.put(ModuleId.NOTIFY_BACKGROUND, true);
+        raw.put(ModuleId.NOTIFY_SCREEN_OFF, true);
+
+        assertTrue(ModuleRules.effective(ModuleId.NOTIFY_BACKGROUND, raw));
+        assertTrue(ModuleRules.effective(ModuleId.NOTIFY_SCREEN_OFF, raw));
+    }
+
+    @Test
+    public void sidebarButtonsDependOnSidebar() {
+        Map<ModuleId, Boolean> raw = new EnumMap<>(ModuleId.class);
+        raw.put(ModuleId.SIDEBAR, false);
+        raw.put(ModuleId.SIDEBAR_SHOW_MUTE, true);
+
+        assertFalse(ModuleRules.effective(ModuleId.SIDEBAR_SHOW_MUTE, raw));
+    }
+
+    @Test
+    public void missingRawValueUsesDefault() {
+        Map<ModuleId, Boolean> raw = new EnumMap<>(ModuleId.class);
+        assertTrue(ModuleRules.effective(ModuleId.SIDEBAR, raw));
+        assertFalse(ModuleRules.effective(ModuleId.APP_LOCK, raw));
+    }
+}

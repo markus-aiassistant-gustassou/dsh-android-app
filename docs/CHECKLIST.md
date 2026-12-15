@@ -32,7 +32,11 @@ Roteiro para conferir uma versão nova no aparelho. Marque cada item.
 - [ ] **Notas de atualização** abre o histórico de versões, com a versão atual no topo.
 - [ ] **Puxar o topo da tela para baixo recarrega o DSH** está marcada e o gesto funciona.
 - [ ] A versão aparece no fim da tela.
-- [ ] As seções **Barra e exibição**, **Toque**, **Avisos** e **Segurança** aparecem na tela.
+- [ ] As seções **Aparência**, **Barra lateral**, **Toque**, **Tela e gestos**, **Avisos**, **Segurança**, **Integrações** e **Conta e recuperação** aparecem na tela.
+- [ ] Desligar **Barra lateral flutuante** esconde a barra e a alça; posição, altura, velocidade e botões somem, e Configurar continua acessível pelo atalho fixo do ícone. Religar devolve a barra sem recarregar o DSH.
+- [ ] Desligar **Modo toque** remove os botões maiores, esconde o tamanho do texto e volta o texto ao normal. Religar restaura.
+- [ ] Desligar **Avisos no celular** para o serviço em segundo plano, cancela avisos e desabilita os filhos com a explicação de ligar a opção principal. Religar preserva as escolhas anteriores.
+- [ ] Tocar em **Restaurar padrões** e confirmar: os módulos voltam ao padrão, endereço, usuário, senha e sessão continuam iguais.
 - [ ] Não existe botão **Salvar**; voltar aplica as opções.
 
 ## Atualizar puxando
@@ -45,7 +49,7 @@ Roteiro para conferir uma versão nova no aparelho. Marque cada item.
 
 ## Avisos
 
-- [ ] Em **Configurar**, a seção **Avisos** aparece com os cinco controles e o botão de permissão.
+- [ ] Em **Configurar**, a seção **Avisos** aparece com o interruptor mestre, os quatro tipos, as opções de ações, privacidade, segundo plano, tela desligada e o botão de permissão.
 - [ ] No Android 13 ou superior, **Permitir notificações** abre o pedido do sistema.
 - [ ] Com a permissão concedida, o estado muda para **Notificações permitidas**.
 - [ ] Com o app aberto e a tela ligada, pedir uma autorização não gera notificação.
@@ -58,6 +62,8 @@ Roteiro para conferir uma versão nova no aparelho. Marque cada item.
 - [ ] Pedir uma tarefa longa e minimizar: a notificação **O DSH terminou** aparece ao final.
 - [ ] Tocar na notificação abre o app na conversa.
 - [ ] Desmarcar **Avisar quando o agente terminar a resposta**: só autorizações, perguntas e planos notificam.
+- [ ] Desmarcar **Avisar sobre perguntas** e confirmar que autorizações, planos e fim de resposta continuam notificando.
+- [ ] Desmarcar **Mostrar Permitir e Rejeitar na notificação** e confirmar que a notificação de autorização chega sem os botões.
 - [ ] Marcar **Esconder o texto dos avisos na tela bloqueada** e provocar uma autorização: `adb shell dumpsys notification --noredact` mostra a notificação pública com **DSH** e **Toque para abrir o DSH.**, sem o texto sensível.
 - [ ] Desmarcar **Continuar avisando com o app em segundo plano**: a notificação fixa some e o app deixa de avisar minimizado.
 - [ ] Negar a permissão: a tela avisa que as notificações estão bloqueadas e nada é notificado.
@@ -71,6 +77,8 @@ Roteiro para conferir uma versão nova no aparelho. Marque cada item.
 - [ ] Se o campo não aparecer, o texto é copiado e o aviso **Texto copiado. Cole no DSH.** aparece.
 - [ ] Segurar o ícone do DSH: aparecem os atalhos **Recarregar o DSH** e **Configurar o DSH**.
 - [ ] Tocar em **Recarregar o DSH** recarrega a página e tocar em **Configurar o DSH** abre a tela de configurações.
+- [ ] Desligar **Receber texto compartilhado de outros apps** e conferir com `adb shell cmd package query-activities -a android.intent.action.SEND -t text/plain` que o DSH saiu da lista; religar devolve.
+- [ ] Desligar o atalho **Recarregar** e conferir no toque longo do ícone que só **Configurar o DSH** aparece; religar devolve.
 
 ## Segurança
 
@@ -78,6 +86,8 @@ Roteiro para conferir uma versão nova no aparelho. Marque cada item.
 - [ ] Com PIN ou senha configurados no aparelho, marcar a opção, fechar e abrir o app: o desbloqueio é pedido antes de mostrar o DSH.
 - [ ] Sair para a tela inicial e voltar em menos de 60 segundos: o app não pede desbloqueio.
 - [ ] Sair para a tela inicial, esperar mais de 60 segundos e voltar: o app pede desbloqueio.
+- [ ] Trocar **Quando pedir o bloqueio** para **Imediatamente ao sair** e confirmar que voltar de segundo plano já pede desbloqueio.
+- [ ] Trocar para **Somente ao abrir** e confirmar que sair e voltar não pede desbloqueio, mas abrir o app de novo pede.
 - [ ] Cancelar o desbloqueio: o app fecha sem mostrar a conversa.
 - [ ] Com biometria cadastrada, o botão **Usar senha** permite cair para a senha do aparelho.
 - [ ] Desmarcar a opção e confirmar que o app volta a abrir sem pedir desbloqueio.

@@ -4,7 +4,11 @@
     <string name="setup_title">Configurar</string>
     <string name="setup_intro">Ajustes de exibição e comportamento do app.</string>
     <string name="setup_status">As opções são aplicadas ao voltar.</string>
-    <string name="section_display">Barra e exibição</string>
+    <string name="section_appearance">Aparência</string>
+    <string name="section_sidebar">Barra lateral</string>
+    <string name="section_screen_gestures">Tela e gestos</string>
+    <string name="section_integrations">Integrações</string>
+    <string name="section_account">Conta e recuperação</string>
     <string name="section_security">Segurança</string>
     <string name="btn_changelog">Notas de atualização</string>
     <string name="changelog_title">Notas de atualização</string>
@@ -54,6 +58,35 @@
     <string name="restore_bar">Mostrar a barra</string>
     <string name="hide_bar">Ocultar a barra</string>
     <string name="label_muted">Silenciar a página</string>
+    <string name="summary_sidebar">Atalhos e alça sobre o DSH, sem diminuir a página.</string>
+    <string name="label_sidebar_module">Barra lateral flutuante</string>
+    <string name="summary_touch">Botões maiores e texto do DSH ajustável.</string>
+    <string name="summary_pull">Puxar a faixa superior da tela recarrega o DSH.</string>
+    <string name="summary_mute">A página começa sem som; o botão da barra alterna.</string>
+    <string name="summary_keep_screen">Mantém a tela ligada enquanto o app está aberto.</string>
+    <string name="summary_app_lock">Pede biometria ou senha do aparelho.</string>
+    <string name="summary_notifications">Autorizações, perguntas, planos e fim de resposta.</string>
+    <string name="label_notifications_module">Avisos no celular</string>
+    <string name="label_notify_approval">Avisar sobre autorizações</string>
+    <string name="label_notify_question">Avisar sobre perguntas</string>
+    <string name="label_notify_plan">Avisar sobre revisão de plano</string>
+    <string name="label_notify_actions">Mostrar Permitir e Rejeitar na notificação</string>
+    <string name="label_lock_timeout">Quando pedir o bloqueio</string>
+    <string-array name="lock_timeout_options">
+        <item>1 minuto</item>
+        <item>Imediatamente ao sair</item>
+        <item>5 minutos</item>
+        <item>Somente ao abrir</item>
+    </string-array>
+    <string name="label_share_module">Receber texto compartilhado de outros apps</string>
+    <string name="summary_share">O DSH aparece na lista de compartilhamento do Android.</string>
+    <string name="label_shortcut_reload_module">Atalho Recarregar no toque longo do ícone</string>
+    <string name="summary_shortcut_reload">O atalho Configurar continua sempre disponível.</string>
+    <string name="option_requires_parent">Ligue a opção principal acima para usar esta.</string>
+    <string name="btn_reset_defaults">Restaurar padrões</string>
+    <string name="reset_defaults_title">Restaurar padrões</string>
+    <string name="reset_defaults_message">As configurações voltam ao padrão. Endereço, usuário, senha e sessão do DSH são mantidos.</string>
+    <string name="toast_defaults_restored">Configurações restauradas.</string>
     <string name="label_show_mute">Mostrar botão de silenciar na barra</string>
     <string name="label_show_reload">Mostrar botão de recarregar na barra</string>
     <string name="label_pull_refresh">Puxar o topo da tela para baixo recarrega o DSH</string>
@@ -66,7 +99,6 @@
         <item>Muito grande</item>
     </string-array>
     <string name="notify_section">Avisos</string>
-    <string name="label_notify_attention">Avisar quando o DSH precisar de mim (autorizações e perguntas)</string>
     <string name="label_notify_turn">Avisar quando o agente terminar a resposta</string>
     <string name="label_notify_background">Continuar avisando com o app em segundo plano</string>
     <string name="label_notify_screen_off">Manter os avisos com a tela desligada (gasta mais bateria)</string>

@@ -12,6 +12,11 @@ mostraria, com atalhos e avisos que faltam no navegador.
 - Guarda endereço, usuário e senha no armazenamento privado do aplicativo.
 - Mostra a tela **Credenciais**, com endereço, usuário, senha e **Testar
   conexão**, e a tela **Configurar**, com os ajustes de exibição.
+- As configurações são modulares: barra lateral, modo toque, puxar para
+  atualizar, silêncio, tela ligada, avisos, bloqueio do app, compartilhamento e
+  atalho de recarregar têm interruptor mestre. Cada opção dependente só fica
+  ativa quando o módulo principal está ligado. O botão **Restaurar padrões**
+  volta ao estado inicial sem apagar endereço, usuário, senha ou sessão.
 - Avisa quando o Tailscale está desligado e oferece um botão para abrir o app do
   Tailscale.
 - A engrenagem da barra abre **Configurar**, que reúne tema, posição, altura
@@ -38,11 +43,14 @@ mostraria, com atalhos e avisos que faltam no navegador.
   bloqueado.
 - Recebe texto compartilhado por outros apps: o texto vai para o campo de
   mensagem do DSH, sem enviar sozinho. Se o campo não estiver disponível, o
-  app copia o texto e avisa para colar.
+  app copia o texto e avisa para colar. O compartilhamento pode ser desligado
+  em Integrações e o DSH some da lista de destinos do Android.
 - Em **Segurança**, a opção **Pedir desbloqueio ao abrir o app** usa biometria
-  ou a senha do aparelho na abertura e depois de 60 segundos em segundo plano.
+  ou a senha do aparelho na abertura e depois do tempo escolhido: 1 minuto,
+  imediatamente ao sair, 5 minutos ou somente ao abrir.
 - No toque longo no ícone do app aparecem os atalhos **Recarregar** e
-  **Configurar**.
+  **Configurar**. O atalho Recarregar é opcional; Configurar fica sempre
+  disponível para servir de porta de entrada às configurações.
 - Segue o tema do sistema, com a barra branca no claro e preta no
   escuro, e permite forçar claro ou escuro no **Tema** em Configurar, sem
   recarregar a página.
@@ -92,12 +100,12 @@ Na primeira abertura, a tela **Credenciais** pede:
 
 Toque em **Testar conexão** para conferir antes de salvar. O endereço pode ser
 trocado a qualquer momento pela tela **Credenciais**. A tela **Configurar**
-reúne as seções **Barra e exibição**, **Toque**, **Avisos** e **Segurança**,
-com tema, posição, altura e animação da barra, tela ligada, silêncio,
-visibilidade do botão de silenciar, do botão de recarregar, puxar para
-atualizar, avisos e privacidade, bloqueio do app, credenciais e recuperação.
-As opções são aplicadas ao voltar, a troca de tema não recarrega a página, e a
-versão do app aparece no fim da tela.
+é montada a partir de módulos e reúne as seções **Aparência**, **Barra
+lateral**, **Toque**, **Tela e gestos**, **Avisos**, **Segurança**,
+**Integrações** e **Conta e recuperação**. Os módulos vêm da lista central
+`ModuleRegistry`; a tela só mostra as opções dos módulos ligados e desabilita
+as opções dependentes com uma explicação. As opções são aplicadas ao voltar, a
+troca de tema não recarrega a página, e a versão do app aparece no fim da tela.
 
 ## Como compilar
 
@@ -165,13 +173,22 @@ app/src/main/
 ├── AndroidManifest.xml
 ├── java/dev/markus/dsh/
 │   ├── AppConfig.java          preferências e configuração
+│   ├── AppModules.java         leitura e gravação dos módulos
+│   ├── AppShareTarget.java     liga e desliga o componente de compartilhamento
+│   ├── AppShortcuts.java       publica os atalhos dinâmicos do ícone
 │   ├── ChangelogActivity.java  histórico de versões
 │   ├── CredentialsActivity.java endereço, usuário e senha
 │   ├── DshApp.java             ciclo de vida do app e bloqueio
 │   ├── LockActivity.java       tela de desbloqueio
 │   ├── LockRules.java          regra de tempo do bloqueio
 │   ├── MainActivity.java       WebView, autenticação, barra lateral e erros
-│   ├── SetupActivity.java      tema, barra, silêncio e atalhos
+│   ├── ModuleId.java           identificadores e dependências dos módulos
+│   ├── ModuleRegistry.java     catálogo de módulos
+│   ├── ModuleRules.java        regras puras de ativação dos módulos
+│   ├── SetupActivity.java      renderiza Configurar a partir do catálogo
+│   ├── SettingsCatalog.java    seções e linhas da tela Configurar
+│   ├── ShareReceiveActivity.java recebe compartilhamento de texto
+│   ├── ShortcutCatalog.java    atalhos ativos do ícone
 │   ├── NotificationCenter.java canais, permissão e avisos locais
 │   ├── NotificationActionReceiver.java ações de autorização da notificação
 │   ├── NotificationRules.java  regras puras dos avisos
@@ -185,6 +202,8 @@ app/src/test/java/dev/markus/dsh/TouchStyleTest.java
 app/src/test/java/dev/markus/dsh/SideBarOrderTest.java
 app/src/test/java/dev/markus/dsh/NotificationRulesTest.java
 app/src/test/java/dev/markus/dsh/LockRulesTest.java
+app/src/test/java/dev/markus/dsh/ModuleRulesTest.java
+app/src/test/java/dev/markus/dsh/ShortcutCatalogTest.java
 docs/CHECKLIST.md
 ```
 

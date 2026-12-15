@@ -77,16 +77,27 @@ final class NotificationCenter {
         return true;
     }
 
+    static boolean shouldKeepService(Context context) {
+        return AppModules.isEnabled(context, ModuleId.NOTIFICATIONS)
+                && AppModules.isEnabled(context, ModuleId.NOTIFY_BACKGROUND)
+                && canPost(context);
+    }
+
     static void notify(Context context, String kind, String id, String title, String body) {
         if (!NotificationRules.isKnownKind(kind) || !canPost(context)) {
+            return;
+        }
+        if (!AppModules.isEnabled(context, ModuleId.NOTIFICATIONS)) {
             return;
         }
         if (APP_VISIBLE.get() && isScreenOn(context)) {
             return;
         }
         if (!NotificationRules.shouldNotify(kind,
-                AppConfig.isNotifyAttention(context),
-                AppConfig.isNotifyTurn(context))) {
+                AppModules.isEnabled(context, ModuleId.NOTIFY_APPROVAL),
+                AppModules.isEnabled(context, ModuleId.NOTIFY_QUESTION),
+                AppModules.isEnabled(context, ModuleId.NOTIFY_PLAN),
+                AppModules.isEnabled(context, ModuleId.NOTIFY_TURN))) {
             return;
         }
 
@@ -124,7 +135,9 @@ final class NotificationCenter {
                 .setColor(context.getColor(R.color.accent))
                 .setLocalOnly(true);
 
-        if (NotificationRules.hasApprovalActions(kind) && id != null && !id.isEmpty()) {
+        if (NotificationRules.hasApprovalActions(kind)
+                && AppModules.isEnabled(context, ModuleId.NOTIFY_ACTIONS)
+                && id != null && !id.isEmpty()) {
             builder.addAction(0, context.getString(R.string.notify_action_allow),
                     approvalActionIntent(context, kind, id,
                             NotificationRules.DECISION_ALLOW, 10));
@@ -133,7 +146,7 @@ final class NotificationCenter {
                             NotificationRules.DECISION_REJECT, 11));
         }
 
-        if (AppConfig.isNotifyPrivate(context)) {
+        if (AppModules.isEnabled(context, ModuleId.NOTIFY_PRIVATE)) {
             Notification publicVersion = new Notification.Builder(
                     context, NotificationRules.channelFor(kind))
                     .setSmallIcon(R.drawable.ic_notification)
@@ -157,7 +170,7 @@ final class NotificationCenter {
     }
 
     static void actionFailed(Context context) {
-        if (!canPost(context)) {
+        if (!canPost(context) || !AppModules.isEnabled(context, ModuleId.NOTIFICATIONS)) {
             return;
         }
         String title = context.getString(R.string.notify_action_failed_title);
@@ -190,6 +203,21 @@ final class NotificationCenter {
         }
         synchronized (LAST_SEEN) {
             LAST_SEEN.keySet().removeIf(key -> key.startsWith(kind + ":"));
+        }
+    }
+
+    static void cancelAll(Context context) {
+        NotificationManager manager = manager(context);
+        if (manager != null) {
+            manager.cancel(NotificationRules.ID_APPROVAL);
+            manager.cancel(NotificationRules.ID_QUESTION);
+            manager.cancel(NotificationRules.ID_PLAN);
+            manager.cancel(NotificationRules.ID_TURN);
+            manager.cancel(NotificationRules.ID_ACTION_FAILED);
+            manager.cancel(NotificationRules.ID_SERVICE);
+        }
+        synchronized (LAST_SEEN) {
+            LAST_SEEN.clear();
         }
     }
 

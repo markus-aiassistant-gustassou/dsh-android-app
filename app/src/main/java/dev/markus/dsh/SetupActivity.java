@@ -2,132 +2,77 @@ package dev.markus.dsh;
 
 import android.Manifest;
 import android.app.Activity;
+import android.app.AlertDialog;
 import android.app.KeyguardManager;
 import android.content.Intent;
 import android.content.pm.PackageManager;
 import android.net.Uri;
-import android.os.Bundle;
 import android.os.Build;
+import android.os.Bundle;
 import android.provider.Settings;
+import android.view.LayoutInflater;
 import android.view.View;
 import android.widget.AdapterView;
 import android.widget.ArrayAdapter;
 import android.widget.Button;
 import android.widget.CheckBox;
+import android.widget.LinearLayout;
 import android.widget.Spinner;
 import android.widget.TextView;
 import android.widget.Toast;
 
+import java.util.ArrayList;
+import java.util.List;
+
 /**
- * Tela de configuração: tema, barra, animação, tela ligada, silêncio e atalhos.
+ * Tela de configuração montada a partir do SettingsCatalog. Cada módulo tem
+ * um interruptor mestre e suas opções dependem dele.
  */
 public class SetupActivity extends Activity {
 
     private static final int REQ_CREDENTIALS = 2001;
     private static final int REQ_NOTIF = 2002;
-    private Spinner themeSpinner;
-    private Spinner positionSpinner;
-    private Spinner barSlotsSpinner;
-    private Spinner animationSpinner;
-    private Spinner textSizeSpinner;
-    private CheckBox checkKeepScreen;
-    private CheckBox checkMuted;
-    private CheckBox checkShowMute;
-    private CheckBox checkShowReload;
-    private CheckBox checkPullRefresh;
-    private CheckBox checkTouchMode;
-    private CheckBox checkNotifyAttention;
-    private CheckBox checkNotifyTurn;
-    private CheckBox checkNotifyBackground;
-    private CheckBox checkNotifyScreenOff;
-    private CheckBox checkNotifyPrivate;
-    private CheckBox checkAppLock;
+    private static final int[] ANIMATION_DURATIONS = {120, 200, 350};
+    private static final int[] LOCK_TIMEOUT_VALUES = {
+            LockRules.LOCK_ONE_MINUTE,
+            LockRules.LOCK_IMMEDIATE,
+            LockRules.LOCK_FIVE_MINUTES,
+            LockRules.LOCK_ON_OPEN_ONLY
+    };
+
+    private interface ChoiceHandler {
+        void onSelected(int index);
+    }
+
+    private static final class RowHolder {
+        final SettingsCatalog.Row row;
+        final View view;
+        final CheckBox toggle;
+        final TextView summary;
+        final Spinner spinner;
+
+        RowHolder(SettingsCatalog.Row row, View view, CheckBox toggle,
+                  TextView summary, Spinner spinner) {
+            this.row = row;
+            this.view = view;
+            this.toggle = toggle;
+            this.summary = summary;
+            this.spinner = spinner;
+        }
+    }
+
+    private LinearLayout container;
     private TextView notifyPermissionStatus;
     private Button btnNotifyPermission;
-    private static final int[] ANIMATION_DURATIONS = {120, 200, 350};
+    private final List<RowHolder> rows = new ArrayList<>();
+    private boolean binding;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         ThemeUtil.apply(this);
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_setup);
-
-        themeSpinner = findViewById(R.id.spinTheme);
-        positionSpinner = findViewById(R.id.spinPosition);
-        barSlotsSpinner = findViewById(R.id.spinBarSlots);
-        animationSpinner = findViewById(R.id.spinAnimation);
-        textSizeSpinner = findViewById(R.id.spinTextSize);
-        checkKeepScreen = findViewById(R.id.checkKeepScreen);
-        checkMuted = findViewById(R.id.checkMuted);
-        checkShowMute = findViewById(R.id.checkShowMute);
-        checkShowReload = findViewById(R.id.checkShowReload);
-        checkPullRefresh = findViewById(R.id.checkPullRefresh);
-        checkTouchMode = findViewById(R.id.checkTouchMode);
-        checkNotifyAttention = findViewById(R.id.checkNotifyAttention);
-        checkNotifyTurn = findViewById(R.id.checkNotifyTurn);
-        checkNotifyBackground = findViewById(R.id.checkNotifyBackground);
-        checkNotifyScreenOff = findViewById(R.id.checkNotifyScreenOff);
-        checkNotifyPrivate = findViewById(R.id.checkNotifyPrivate);
-        checkAppLock = findViewById(R.id.checkAppLock);
-        notifyPermissionStatus = findViewById(R.id.notifyPermissionStatus);
-        btnNotifyPermission = findViewById(R.id.btnNotifyPermission);
-
-        setupThemeSpinner();
-        setupPositionSpinner();
-        setupBarSlotsSpinner();
-        setupAnimationSpinner();
-        setupTextSizeSpinner();
-        checkKeepScreen.setChecked(AppConfig.isKeepScreenOn(this));
-        checkMuted.setChecked(AppConfig.isMuted(this));
-        checkShowMute.setChecked(AppConfig.isShowMute(this));
-        checkShowReload.setChecked(AppConfig.isShowReload(this));
-        checkPullRefresh.setChecked(AppConfig.isPullRefresh(this));
-        checkTouchMode.setChecked(AppConfig.isTouchMode(this));
-        checkNotifyAttention.setChecked(AppConfig.isNotifyAttention(this));
-        checkNotifyTurn.setChecked(AppConfig.isNotifyTurn(this));
-        checkNotifyBackground.setChecked(AppConfig.isNotifyBackground(this));
-        checkNotifyScreenOff.setChecked(AppConfig.isNotifyScreenOff(this));
-        checkNotifyPrivate.setChecked(AppConfig.isNotifyPrivate(this));
-        setupAppLock();
-        checkKeepScreen.setOnCheckedChangeListener((buttonView, isChecked) ->
-                AppConfig.setKeepScreenOn(SetupActivity.this, isChecked));
-        checkMuted.setOnCheckedChangeListener((buttonView, isChecked) ->
-                AppConfig.setMuted(SetupActivity.this, isChecked));
-        checkShowMute.setOnCheckedChangeListener((buttonView, isChecked) ->
-                AppConfig.setShowMute(SetupActivity.this, isChecked));
-        checkShowReload.setOnCheckedChangeListener((buttonView, isChecked) ->
-                AppConfig.setShowReload(SetupActivity.this, isChecked));
-        checkPullRefresh.setOnCheckedChangeListener((buttonView, isChecked) ->
-                AppConfig.setPullRefresh(SetupActivity.this, isChecked));
-        checkTouchMode.setOnCheckedChangeListener((buttonView, isChecked) ->
-                AppConfig.setTouchMode(SetupActivity.this, isChecked));
-        checkNotifyAttention.setOnCheckedChangeListener((buttonView, isChecked) ->
-                AppConfig.setNotifyAttention(SetupActivity.this, isChecked));
-        checkNotifyTurn.setOnCheckedChangeListener((buttonView, isChecked) ->
-                AppConfig.setNotifyTurn(SetupActivity.this, isChecked));
-        checkNotifyBackground.setOnCheckedChangeListener((buttonView, isChecked) -> {
-            AppConfig.setNotifyBackground(SetupActivity.this, isChecked);
-            if (!isChecked) {
-                AppConfig.setNotifyScreenOff(SetupActivity.this, false);
-                checkNotifyScreenOff.setChecked(false);
-            }
-            NotifyService.refresh(SetupActivity.this);
-            updateNotifyUi();
-        });
-        checkNotifyScreenOff.setOnCheckedChangeListener((buttonView, isChecked) -> {
-            AppConfig.setNotifyScreenOff(SetupActivity.this, isChecked);
-            NotifyService.refresh(SetupActivity.this);
-        });
-        checkNotifyPrivate.setOnCheckedChangeListener((buttonView, isChecked) ->
-                AppConfig.setNotifyPrivate(SetupActivity.this, isChecked));
-        checkAppLock.setOnCheckedChangeListener((buttonView, isChecked) ->
-                AppConfig.setAppLock(SetupActivity.this, isChecked));
-        btnNotifyPermission.setOnClickListener(v -> requestNotifyPermission());
-        findViewById(R.id.btnBatterySettings).setOnClickListener(v -> openBatterySettings());
-        findViewById(R.id.btnChangelog).setOnClickListener(v ->
-                startActivity(new Intent(SetupActivity.this, ChangelogActivity.class)));
-        updateNotifyUi();
-
+        container = findViewById(R.id.settingsContainer);
         TextView versionInfo = findViewById(R.id.versionInfo);
         String version = "";
         try {
@@ -136,31 +81,232 @@ public class SetupActivity extends Activity {
             // sem versão: o texto fica só "Versão"
         }
         versionInfo.setText(getString(R.string.version_info, version));
-
-        findViewById(R.id.btnCredentials).setOnClickListener(v -> startActivityForResult(
-                new Intent(SetupActivity.this, CredentialsActivity.class), REQ_CREDENTIALS));
-        findViewById(R.id.btnRecovery).setOnClickListener(v -> finishWithAction("recovery"));
+        buildSettings();
     }
 
-    private void setupAppLock() {
+    private void buildSettings() {
+        binding = true;
+        rows.clear();
+        container.removeAllViews();
+        notifyPermissionStatus = null;
+        btnNotifyPermission = null;
+        LayoutInflater inflater = LayoutInflater.from(this);
+        for (SettingsCatalog.Row row : SettingsCatalog.rows()) {
+            switch (row.type) {
+                case SECTION:
+                    addSection(inflater, row);
+                    break;
+                case MODULE_TOGGLE:
+                    addToggle(inflater, row);
+                    break;
+                case CHOICE:
+                    addChoice(inflater, row);
+                    break;
+                case ACTION:
+                    addAction(inflater, row);
+                    break;
+                case PERMISSION:
+                    addPermission(inflater);
+                    break;
+                case RESET:
+                    addReset(inflater);
+                    break;
+                default:
+                    break;
+            }
+        }
+        binding = false;
+        refreshRows();
+        updateNotifyUi();
+    }
+
+    private void addSection(LayoutInflater inflater, SettingsCatalog.Row row) {
+        View view = inflater.inflate(R.layout.item_setting_section, container, false);
+        ((TextView) view.findViewById(R.id.sectionTitle)).setText(row.titleRes);
+        container.addView(view);
+    }
+
+    private void addToggle(LayoutInflater inflater, SettingsCatalog.Row row) {
+        View view = inflater.inflate(R.layout.item_setting_toggle, container, false);
+        CheckBox toggle = view.findViewById(R.id.settingToggle);
+        TextView summary = view.findViewById(R.id.settingSummary);
+        view.setSaveFromParentEnabled(false);
+        toggle.setSaveEnabled(false);
+        RowHolder holder = new RowHolder(row, view, toggle, summary, null);
+        toggle.setChecked(AppModules.rawEnabled(this, row.module));
+        toggle.setOnCheckedChangeListener((buttonView, isChecked) -> {
+            if (binding) {
+                return;
+            }
+            AppModules.setEnabled(SetupActivity.this, row.module, isChecked);
+            onModuleChanged(row.module);
+            refreshRows();
+            updateNotifyUi();
+        });
+        container.addView(view);
+        rows.add(holder);
+    }
+
+    private void addChoice(LayoutInflater inflater, SettingsCatalog.Row row) {
+        View view = inflater.inflate(R.layout.item_setting_choice, container, false);
+        TextView label = view.findViewById(R.id.settingLabel);
+        Spinner spinner = view.findViewById(R.id.settingSpinner);
+        view.setSaveFromParentEnabled(false);
+        spinner.setSaveEnabled(false);
+        label.setText(row.titleRes);
+        container.addView(view);
+        rows.add(new RowHolder(row, view, null, null, spinner));
+        bindChoice(row.id, spinner);
+    }
+
+    private void addAction(LayoutInflater inflater, SettingsCatalog.Row row) {
+        View view = inflater.inflate(R.layout.item_setting_action, container, false);
+        Button button = view.findViewById(R.id.settingAction);
+        button.setText(row.titleRes);
+        button.setOnClickListener(v -> handleAction(row.id));
+        container.addView(view);
+    }
+
+    private void addPermission(LayoutInflater inflater) {
+        View view = inflater.inflate(R.layout.item_setting_permission, container, false);
+        notifyPermissionStatus = view.findViewById(R.id.notifyPermissionStatus);
+        btnNotifyPermission = view.findViewById(R.id.btnNotifyPermission);
+        btnNotifyPermission.setOnClickListener(v -> requestNotifyPermission());
+        container.addView(view);
+    }
+
+    private void addReset(LayoutInflater inflater) {
+        View view = inflater.inflate(R.layout.item_setting_reset, container, false);
+        ((Button) view.findViewById(R.id.btnResetDefaults))
+                .setOnClickListener(v -> confirmReset());
+        container.addView(view);
+    }
+
+    private void bindChoice(String id, Spinner spinner) {
+        if (SettingsCatalog.CHOICE_THEME.equals(id)) {
+            bindSpinner(spinner, R.array.theme_modes,
+                    AppConfig.themeMode(this), index -> AppConfig.setThemeMode(this, index));
+        } else if (SettingsCatalog.CHOICE_BAR_POSITION.equals(id)) {
+            int selected = AppConfig.barPosition(this) == AppConfig.POSITION_LEFT ? 0 : 1;
+            bindSpinner(spinner, R.array.bar_positions, selected,
+                    index -> AppConfig.setBarPosition(this,
+                            index == 0 ? AppConfig.POSITION_LEFT : AppConfig.POSITION_RIGHT));
+        } else if (SettingsCatalog.CHOICE_BAR_SLOTS.equals(id)) {
+            bindSpinner(spinner, R.array.bar_slots,
+                    slotsIndex(AppConfig.barSlots(this)),
+                    index -> AppConfig.setBarSlots(this, slotsFor(index)));
+        } else if (SettingsCatalog.CHOICE_ANIMATION.equals(id)) {
+            int current = AppConfig.animationDuration(this);
+            int selected = current <= 150 ? 0 : current >= 300 ? 2 : 1;
+            bindSpinner(spinner, R.array.animation_speeds, selected,
+                    index -> AppConfig.setAnimationDuration(this, durationFor(index)));
+        } else if (SettingsCatalog.CHOICE_TEXT_SIZE.equals(id)) {
+            bindSpinner(spinner, R.array.text_sizes, AppConfig.textSize(this),
+                    index -> AppConfig.setTextSize(this, index));
+        } else if (SettingsCatalog.CHOICE_LOCK_TIMEOUT.equals(id)) {
+            bindSpinner(spinner, R.array.lock_timeout_options,
+                    lockTimeoutIndex(AppConfig.lockTimeout(this)),
+                    index -> AppConfig.setLockTimeout(this,
+                            index >= 0 && index < LOCK_TIMEOUT_VALUES.length
+                                    ? LOCK_TIMEOUT_VALUES[index]
+                                    : LockRules.LOCK_ONE_MINUTE));
+        }
+    }
+
+    private void bindSpinner(Spinner spinner, int arrayRes, int selected,
+                             ChoiceHandler handler) {
+        ArrayAdapter<CharSequence> adapter = ArrayAdapter.createFromResource(
+                this, arrayRes, android.R.layout.simple_spinner_item);
+        adapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
+        spinner.setAdapter(adapter);
+        int safe = Math.max(0, Math.min(selected, adapter.getCount() - 1));
+        spinner.setSelection(safe);
+        spinner.post(() -> spinner.setOnItemSelectedListener(
+                new AdapterView.OnItemSelectedListener() {
+                    @Override
+                    public void onItemSelected(AdapterView<?> parent, View view,
+                                               int position, long id) {
+                        if (!binding) {
+                            handler.onSelected(position);
+                        }
+                    }
+
+                    @Override
+                    public void onNothingSelected(AdapterView<?> parent) {
+                    }
+                }));
+    }
+
+    private void refreshRows() {
+        for (RowHolder holder : rows) {
+            SettingsCatalog.Row row = holder.row;
+            if (row.type == SettingsCatalog.Type.MODULE_TOGGLE) {
+                boolean parentOn = row.parent == null
+                        || AppModules.isEnabled(this, row.parent);
+                boolean secure = row.module != ModuleId.APP_LOCK || isDeviceSecure();
+                holder.toggle.setEnabled(parentOn && secure);
+                if (row.module == ModuleId.APP_LOCK) {
+                    holder.toggle.setText(secure
+                            ? R.string.label_app_lock
+                            : R.string.label_app_lock_unavailable);
+                    if (row.summaryRes != 0) {
+                        holder.summary.setText(row.summaryRes);
+                        holder.summary.setVisibility(secure ? View.VISIBLE : View.GONE);
+                    }
+                } else {
+                    holder.toggle.setText(row.titleRes);
+                    if (!parentOn) {
+                        holder.summary.setText(R.string.option_requires_parent);
+                        holder.summary.setVisibility(View.VISIBLE);
+                    } else if (row.summaryRes != 0) {
+                        holder.summary.setText(row.summaryRes);
+                        holder.summary.setVisibility(View.VISIBLE);
+                    } else {
+                        holder.summary.setVisibility(View.GONE);
+                    }
+                }
+            } else if (row.type == SettingsCatalog.Type.CHOICE) {
+                boolean visible;
+                if (row.parent == null) {
+                    visible = true;
+                } else if (row.parent == ModuleId.APP_LOCK && !isDeviceSecure()) {
+                    visible = false;
+                } else {
+                    visible = AppModules.isEnabled(this, row.parent);
+                }
+                holder.view.setVisibility(visible ? View.VISIBLE : View.GONE);
+            }
+        }
+    }
+
+    private void onModuleChanged(ModuleId id) {
+        if (id == ModuleId.NOTIFICATIONS) {
+            if (!AppModules.isEnabled(this, ModuleId.NOTIFICATIONS)) {
+                NotificationCenter.cancelAll(this);
+            }
+            NotifyService.refresh(this);
+        } else if (id == ModuleId.NOTIFY_BACKGROUND || id == ModuleId.NOTIFY_SCREEN_OFF) {
+            NotifyService.refresh(this);
+        } else if (id == ModuleId.SHARE_TARGET) {
+            AppShareTarget.sync(this);
+        } else if (id == ModuleId.SHORTCUT_RELOAD) {
+            AppShortcuts.sync(this);
+        }
+    }
+
+    private boolean isDeviceSecure() {
         KeyguardManager manager = (KeyguardManager) getSystemService(KEYGUARD_SERVICE);
-        boolean secure = manager != null && manager.isDeviceSecure();
-        checkAppLock.setChecked(AppConfig.isAppLock(this));
-        checkAppLock.setEnabled(secure);
-        checkAppLock.setText(secure
-                ? R.string.label_app_lock : R.string.label_app_lock_unavailable);
+        return manager != null && manager.isDeviceSecure();
     }
 
     @Override
     protected void onResume() {
         super.onResume();
+        refreshRows();
         updateNotifyUi();
     }
 
     private void updateNotifyUi() {
-        if (checkNotifyScreenOff != null) {
-            checkNotifyScreenOff.setEnabled(AppConfig.isNotifyBackground(this));
-        }
         if (notifyPermissionStatus == null || btnNotifyPermission == null) {
             return;
         }
@@ -206,103 +352,35 @@ public class SetupActivity extends Activity {
         }
     }
 
-    private void setupThemeSpinner() {
-        ArrayAdapter<CharSequence> adapter = ArrayAdapter.createFromResource(
-                this, R.array.theme_modes, android.R.layout.simple_spinner_item);
-        adapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
-        themeSpinner.setAdapter(adapter);
-        themeSpinner.setSelection(AppConfig.themeMode(this));
-        themeSpinner.post(() -> themeSpinner.setOnItemSelectedListener(
-                new AdapterView.OnItemSelectedListener() {
-                    @Override
-                    public void onItemSelected(AdapterView<?> parent, View view, int selected, long id) {
-                        AppConfig.setThemeMode(SetupActivity.this, selected);
-                    }
-
-                    @Override
-                    public void onNothingSelected(AdapterView<?> parent) {
-                    }
-                }));
+    private void handleAction(String id) {
+        if (SettingsCatalog.ACTION_BATTERY.equals(id)) {
+            openBatterySettings();
+        } else if (SettingsCatalog.ACTION_CREDENTIALS.equals(id)) {
+            startActivityForResult(new Intent(SetupActivity.this, CredentialsActivity.class),
+                    REQ_CREDENTIALS);
+        } else if (SettingsCatalog.ACTION_RECOVERY.equals(id)) {
+            finishWithAction("recovery");
+        } else if (SettingsCatalog.ACTION_CHANGELOG.equals(id)) {
+            startActivity(new Intent(SetupActivity.this, ChangelogActivity.class));
+        }
     }
 
-    private void setupPositionSpinner() {
-        ArrayAdapter<CharSequence> adapter = ArrayAdapter.createFromResource(
-                this, R.array.bar_positions, android.R.layout.simple_spinner_item);
-        adapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
-        positionSpinner.setAdapter(adapter);
-        positionSpinner.setSelection(
-                AppConfig.barPosition(this) == AppConfig.POSITION_LEFT ? 0 : 1);
-        positionSpinner.post(() -> positionSpinner.setOnItemSelectedListener(
-                new AdapterView.OnItemSelectedListener() {
-                    @Override
-                    public void onItemSelected(AdapterView<?> parent, View view, int selected, long id) {
-                        AppConfig.setBarPosition(SetupActivity.this, selected == 0
-                                ? AppConfig.POSITION_LEFT : AppConfig.POSITION_RIGHT);
-                    }
-
-                    @Override
-                    public void onNothingSelected(AdapterView<?> parent) {
-                    }
-                }));
+    private void confirmReset() {
+        new AlertDialog.Builder(this)
+                .setTitle(R.string.reset_defaults_title)
+                .setMessage(R.string.reset_defaults_message)
+                .setPositiveButton(android.R.string.yes, (dialog, which) -> restoreDefaults())
+                .setNegativeButton(android.R.string.no, null)
+                .show();
     }
 
-    private void setupAnimationSpinner() {
-        ArrayAdapter<CharSequence> adapter = ArrayAdapter.createFromResource(
-                this, R.array.animation_speeds, android.R.layout.simple_spinner_item);
-        adapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
-        animationSpinner.setAdapter(adapter);
-        int current = AppConfig.animationDuration(this);
-        int position = current <= 150 ? 0 : current >= 300 ? 2 : 1;
-        animationSpinner.setSelection(position);
-        animationSpinner.post(() -> animationSpinner.setOnItemSelectedListener(
-                new AdapterView.OnItemSelectedListener() {
-                    @Override
-                    public void onItemSelected(AdapterView<?> parent, View view, int selected, long id) {
-                        AppConfig.setAnimationDuration(SetupActivity.this, durationFor(selected));
-                    }
-
-                    @Override
-                    public void onNothingSelected(AdapterView<?> parent) {
-                    }
-                }));
-    }
-
-    private void setupBarSlotsSpinner() {
-        ArrayAdapter<CharSequence> adapter = ArrayAdapter.createFromResource(
-                this, R.array.bar_slots, android.R.layout.simple_spinner_item);
-        adapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
-        barSlotsSpinner.setAdapter(adapter);
-        barSlotsSpinner.setSelection(slotsIndex(AppConfig.barSlots(this)));
-        barSlotsSpinner.post(() -> barSlotsSpinner.setOnItemSelectedListener(
-                new AdapterView.OnItemSelectedListener() {
-                    @Override
-                    public void onItemSelected(AdapterView<?> parent, View view, int selected, long id) {
-                        AppConfig.setBarSlots(SetupActivity.this, slotsFor(selected));
-                    }
-
-                    @Override
-                    public void onNothingSelected(AdapterView<?> parent) {
-                    }
-                }));
-    }
-
-    private void setupTextSizeSpinner() {
-        ArrayAdapter<CharSequence> adapter = ArrayAdapter.createFromResource(
-                this, R.array.text_sizes, android.R.layout.simple_spinner_item);
-        adapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
-        textSizeSpinner.setAdapter(adapter);
-        textSizeSpinner.setSelection(AppConfig.textSize(this));
-        textSizeSpinner.post(() -> textSizeSpinner.setOnItemSelectedListener(
-                new AdapterView.OnItemSelectedListener() {
-                    @Override
-                    public void onItemSelected(AdapterView<?> parent, View view, int selected, long id) {
-                        AppConfig.setTextSize(SetupActivity.this, selected);
-                    }
-
-                    @Override
-                    public void onNothingSelected(AdapterView<?> parent) {
-                    }
-                }));
+    private void restoreDefaults() {
+        AppConfig.resetDefaults(this);
+        AppShareTarget.sync(this);
+        AppShortcuts.sync(this);
+        NotifyService.refresh(this);
+        Toast.makeText(this, R.string.toast_defaults_restored, Toast.LENGTH_SHORT).show();
+        recreate();
     }
 
     private static int slotsIndex(int slots) {
@@ -320,6 +398,16 @@ public class SetupActivity extends Activity {
         return ANIMATION_DURATIONS[position];
     }
 
+    private static int lockTimeoutIndex(int timeout) {
+        int safe = LockRules.normalizeTimeout(timeout);
+        for (int index = 0; index < LOCK_TIMEOUT_VALUES.length; index++) {
+            if (LOCK_TIMEOUT_VALUES[index] == safe) {
+                return index;
+            }
+        }
+        return 0;
+    }
+
     private void finishWithAction(String action) {
         Intent result = new Intent();
         result.putExtra("action", action);
@@ -328,7 +416,8 @@ public class SetupActivity extends Activity {
     }
 
     @Override
-    public void onRequestPermissionsResult(int requestCode, String[] permissions, int[] grantResults) {
+    public void onRequestPermissionsResult(int requestCode, String[] permissions,
+                                           int[] grantResults) {
         if (requestCode == REQ_NOTIF) {
             boolean granted = grantResults.length > 0
                     && grantResults[0] == PackageManager.PERMISSION_GRANTED;
@@ -336,6 +425,7 @@ public class SetupActivity extends Activity {
                 NotifyService.refresh(this);
             }
             updateNotifyUi();
+            refreshRows();
             return;
         }
         super.onRequestPermissionsResult(requestCode, permissions, grantResults);

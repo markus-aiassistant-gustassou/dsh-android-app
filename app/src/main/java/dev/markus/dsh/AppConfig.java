@@ -34,6 +34,7 @@ final class AppConfig {
     private static final String KEY_NOTIFY_ASKED = "notifyAsked";
     private static final String KEY_NOTIFY_PRIVATE = "notifyPrivate";
     private static final String KEY_APP_LOCK = "appLock";
+    private static final String KEY_LOCK_TIMEOUT = "lockTimeout";
     private static final String KEY_TOUCH_MODE = "touchMode";
     private static final String KEY_TEXT_SIZE = "textSize";
 
@@ -47,7 +48,7 @@ final class AppConfig {
     private AppConfig() {
     }
 
-    private static SharedPreferences prefs(Context context) {
+    static SharedPreferences prefs(Context context) {
         return context.getSharedPreferences(FILE, Context.MODE_PRIVATE);
     }
 
@@ -216,6 +217,17 @@ final class AppConfig {
         prefs(context).edit().putBoolean(KEY_APP_LOCK, on).apply();
     }
 
+    static int lockTimeout(Context context) {
+        return LockRules.normalizeTimeout(
+                prefs(context).getInt(KEY_LOCK_TIMEOUT, LockRules.LOCK_ONE_MINUTE));
+    }
+
+    static void setLockTimeout(Context context, int timeoutMs) {
+        prefs(context).edit()
+                .putInt(KEY_LOCK_TIMEOUT, LockRules.normalizeTimeout(timeoutMs))
+                .apply();
+    }
+
     static boolean isTouchMode(Context context) {
         return prefs(context).getBoolean(KEY_TOUCH_MODE, true);
     }
@@ -237,6 +249,24 @@ final class AppConfig {
                 .putString(KEY_URL, normalize(url))
                 .putString(KEY_USER, user)
                 .putString(KEY_PASS, pass)
+                .apply();
+    }
+
+    /**
+     * Restaura os padrões sem tocar nas credenciais nem na sessão do DSH.
+     */
+    static void resetDefaults(Context context) {
+        SharedPreferences prefs = prefs(context);
+        String url = prefs.getString(KEY_URL, "");
+        String user = prefs.getString(KEY_USER, "");
+        String pass = prefs.getString(KEY_PASS, "");
+        boolean asked = prefs.getBoolean(KEY_NOTIFY_ASKED, false);
+        prefs.edit()
+                .clear()
+                .putString(KEY_URL, url)
+                .putString(KEY_USER, user)
+                .putString(KEY_PASS, pass)
+                .putBoolean(KEY_NOTIFY_ASKED, asked)
                 .apply();
     }
 

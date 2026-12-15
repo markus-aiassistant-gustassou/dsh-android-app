@@ -60,9 +60,17 @@ final class NotificationRules {
         return -1;
     }
 
-    static boolean shouldNotify(String kind, boolean attentionEnabled, boolean turnEnabled) {
-        if (isAttention(kind)) {
-            return attentionEnabled;
+    static boolean shouldNotify(String kind, boolean approvalEnabled,
+                                boolean questionEnabled, boolean planEnabled,
+                                boolean turnEnabled) {
+        if (KIND_APPROVAL.equals(kind)) {
+            return approvalEnabled;
+        }
+        if (KIND_QUESTION.equals(kind)) {
+            return questionEnabled;
+        }
+        if (KIND_PLAN.equals(kind)) {
+            return planEnabled;
         }
         if (KIND_TURN.equals(kind)) {
             return turnEnabled;
