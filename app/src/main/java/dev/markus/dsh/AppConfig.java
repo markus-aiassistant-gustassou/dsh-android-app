@@ -32,6 +32,8 @@ final class AppConfig {
     private static final String KEY_NOTIFY_BACKGROUND = "notifyBackground";
     private static final String KEY_NOTIFY_SCREEN_OFF = "notifyScreenOff";
     private static final String KEY_NOTIFY_ASKED = "notifyAsked";
+    private static final String KEY_NOTIFY_PRIVATE = "notifyPrivate";
+    private static final String KEY_APP_LOCK = "appLock";
     private static final String KEY_TOUCH_MODE = "touchMode";
     private static final String KEY_TEXT_SIZE = "textSize";
 
@@ -196,6 +198,22 @@ final class AppConfig {
 
     static void setNotifyAsked(Context context, boolean asked) {
         prefs(context).edit().putBoolean(KEY_NOTIFY_ASKED, asked).apply();
+    }
+
+    static boolean isNotifyPrivate(Context context) {
+        return prefs(context).getBoolean(KEY_NOTIFY_PRIVATE, false);
+    }
+
+    static void setNotifyPrivate(Context context, boolean on) {
+        prefs(context).edit().putBoolean(KEY_NOTIFY_PRIVATE, on).apply();
+    }
+
+    static boolean isAppLock(Context context) {
+        return prefs(context).getBoolean(KEY_APP_LOCK, false);
+    }
+
+    static void setAppLock(Context context, boolean on) {
+        prefs(context).edit().putBoolean(KEY_APP_LOCK, on).apply();
     }
 
     static boolean isTouchMode(Context context) {

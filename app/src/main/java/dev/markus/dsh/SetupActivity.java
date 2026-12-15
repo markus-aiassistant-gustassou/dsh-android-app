@@ -2,6 +2,7 @@ package dev.markus.dsh;
 
 import android.Manifest;
 import android.app.Activity;
+import android.app.KeyguardManager;
 import android.content.Intent;
 import android.content.pm.PackageManager;
 import android.net.Uri;
@@ -39,6 +40,8 @@ public class SetupActivity extends Activity {
     private CheckBox checkNotifyTurn;
     private CheckBox checkNotifyBackground;
     private CheckBox checkNotifyScreenOff;
+    private CheckBox checkNotifyPrivate;
+    private CheckBox checkAppLock;
     private TextView notifyPermissionStatus;
     private Button btnNotifyPermission;
     private static final int[] ANIMATION_DURATIONS = {120, 200, 350};
@@ -64,6 +67,8 @@ public class SetupActivity extends Activity {
         checkNotifyTurn = findViewById(R.id.checkNotifyTurn);
         checkNotifyBackground = findViewById(R.id.checkNotifyBackground);
         checkNotifyScreenOff = findViewById(R.id.checkNotifyScreenOff);
+        checkNotifyPrivate = findViewById(R.id.checkNotifyPrivate);
+        checkAppLock = findViewById(R.id.checkAppLock);
         notifyPermissionStatus = findViewById(R.id.notifyPermissionStatus);
         btnNotifyPermission = findViewById(R.id.btnNotifyPermission);
 
@@ -82,6 +87,8 @@ public class SetupActivity extends Activity {
         checkNotifyTurn.setChecked(AppConfig.isNotifyTurn(this));
         checkNotifyBackground.setChecked(AppConfig.isNotifyBackground(this));
         checkNotifyScreenOff.setChecked(AppConfig.isNotifyScreenOff(this));
+        checkNotifyPrivate.setChecked(AppConfig.isNotifyPrivate(this));
+        setupAppLock();
         checkKeepScreen.setOnCheckedChangeListener((buttonView, isChecked) ->
                 AppConfig.setKeepScreenOn(SetupActivity.this, isChecked));
         checkMuted.setOnCheckedChangeListener((buttonView, isChecked) ->
@@ -111,6 +118,10 @@ public class SetupActivity extends Activity {
             AppConfig.setNotifyScreenOff(SetupActivity.this, isChecked);
             NotifyService.refresh(SetupActivity.this);
         });
+        checkNotifyPrivate.setOnCheckedChangeListener((buttonView, isChecked) ->
+                AppConfig.setNotifyPrivate(SetupActivity.this, isChecked));
+        checkAppLock.setOnCheckedChangeListener((buttonView, isChecked) ->
+                AppConfig.setAppLock(SetupActivity.this, isChecked));
         btnNotifyPermission.setOnClickListener(v -> requestNotifyPermission());
         findViewById(R.id.btnBatterySettings).setOnClickListener(v -> openBatterySettings());
         findViewById(R.id.btnChangelog).setOnClickListener(v ->
@@ -129,6 +140,15 @@ public class SetupActivity extends Activity {
         findViewById(R.id.btnCredentials).setOnClickListener(v -> startActivityForResult(
                 new Intent(SetupActivity.this, CredentialsActivity.class), REQ_CREDENTIALS));
         findViewById(R.id.btnRecovery).setOnClickListener(v -> finishWithAction("recovery"));
+    }
+
+    private void setupAppLock() {
+        KeyguardManager manager = (KeyguardManager) getSystemService(KEYGUARD_SERVICE);
+        boolean secure = manager != null && manager.isDeviceSecure();
+        checkAppLock.setChecked(AppConfig.isAppLock(this));
+        checkAppLock.setEnabled(secure);
+        checkAppLock.setText(secure
+                ? R.string.label_app_lock : R.string.label_app_lock_unavailable);
     }
 
     @Override

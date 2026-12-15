@@ -13,6 +13,9 @@ final class NotificationRules {
     static final String KIND_PLAN = "plan";
     static final String KIND_TURN = "turn";
 
+    static final String DECISION_ALLOW = "allow";
+    static final String DECISION_REJECT = "reject";
+
     static final String CHANNEL_ATTENTION = "dsh_atencao";
     static final String CHANNEL_MESSAGES = "dsh_mensagens";
     static final String CHANNEL_SERVICE = "dsh_servico";
@@ -21,6 +24,7 @@ final class NotificationRules {
     static final int ID_QUESTION = 1002;
     static final int ID_PLAN = 1003;
     static final int ID_TURN = 1004;
+    static final int ID_ACTION_FAILED = 1005;
     static final int ID_SERVICE = 2001;
 
     private NotificationRules() {
@@ -37,6 +41,23 @@ final class NotificationRules {
         return KIND_APPROVAL.equals(kind)
                 || KIND_QUESTION.equals(kind)
                 || KIND_PLAN.equals(kind);
+    }
+
+    static boolean hasApprovalActions(String kind) {
+        return KIND_APPROVAL.equals(kind);
+    }
+
+    /**
+     * O cartão do DSH mostra Rejeitar primeiro e Permitir depois.
+     */
+    static int approvalButtonIndex(String decision) {
+        if (DECISION_REJECT.equals(decision)) {
+            return 0;
+        }
+        if (DECISION_ALLOW.equals(decision)) {
+            return 1;
+        }
+        return -1;
     }
 
     static boolean shouldNotify(String kind, boolean attentionEnabled, boolean turnEnabled) {

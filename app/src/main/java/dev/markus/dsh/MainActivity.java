@@ -2,6 +2,10 @@ package dev.markus.dsh;
 
 import android.annotation.SuppressLint;
 import android.app.Activity;
+import android.app.KeyguardManager;
+import android.content.ClipData;
+import android.content.ClipboardManager;
+import android.content.Context;
 import android.content.Intent;
 import android.content.res.ColorStateList;
 import android.content.res.Configuration;
@@ -11,6 +15,7 @@ import android.graphics.Color;
 import android.graphics.drawable.GradientDrawable;
 import android.net.Uri;
 import android.os.Bundle;
+import android.os.SystemClock;
 import android.util.Log;
 import android.util.TypedValue;
 import android.view.Gravity;
@@ -48,6 +53,7 @@ import org.json.JSONObject;
 
 import java.io.ByteArrayOutputStream;
 import java.io.InputStream;
+import java.lang.ref.WeakReference;
 import java.nio.charset.StandardCharsets;
 import java.util.List;
 
@@ -59,10 +65,14 @@ public class MainActivity extends Activity {
 
     private static final String TAG = "DSH";
     private static final String TAILSCALE_PACKAGE = "com.tailscale.ipn";
+    private static final String ACTION_RELOAD = "dev.markus.dsh.ACTION_RELOAD";
+    private static final String ACTION_SETTINGS = "dev.markus.dsh.ACTION_SETTINGS";
     private static final int BAR_WIDTH_DP = 56;
     private static final int REQ_FILE = 1001;
     private static final int REQ_SETUP = 1002;
     private static final int REQ_CREDENTIALS = 1003;
+    private static final int REQ_LOCK = 1004;
+    private static WeakReference<MainActivity> current = new WeakReference<>(null);
     private WebView web;
     private SwipeRefreshLayout swipe;
     private ProgressBar progress;
@@ -104,16 +114,34 @@ public class MainActivity extends Activity {
     private ViewTreeObserver.OnGlobalLayoutListener layoutListener;
     private String baseUrl;
     private Uri baseUri;
+    private boolean pageLoaded;
+    private boolean lockRequested;
+    private String pendingShareText;
+    private String pendingShortcut;
+    private String pendingApprovalId;
+    private String pendingApprovalDecision;
+    private int shareTries;
+    private int approvalTries;
+    private boolean shareRetryPending;
+    private boolean approvalRetryPending;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         ThemeUtil.apply(this);
         super.onCreate(savedInstanceState);
+        current = new WeakReference<>(this);
+        captureIntent(getIntent());
+        setIntent(new Intent(Intent.ACTION_MAIN));
         if (!AppConfig.isConfigured(this)) {
             startActivityForResult(new Intent(this, CredentialsActivity.class), REQ_CREDENTIALS);
             return;
         }
+        if (needsLock()) {
+            requestLock();
+            return;
+        }
         showApp();
+        applyPendingShortcut();
     }
 
     private void showApp() {
@@ -202,6 +230,193 @@ public class MainActivity extends Activity {
         loadPath("");
     }
 
+    private void captureIntent(Intent intent) {
+        if (intent == null) {
+            return;
+        }
+        String action = intent.getAction();
+        if (Intent.ACTION_SEND.equals(action)) {
+            CharSequence text = intent.getCharSequenceExtra(Intent.EXTRA_TEXT);
+            if (text != null) {
+                String value = text.toString();
+                if (!value.trim().isEmpty()) {
+                    pendingShareText = value;
+                    shareTries = 0;
+                }
+            }
+            return;
+        }
+        if (ACTION_RELOAD.equals(action) || ACTION_SETTINGS.equals(action)) {
+            pendingShortcut = action;
+        }
+    }
+
+    private void applyPendingShortcut() {
+        if (pendingShortcut == null || web == null) {
+            return;
+        }
+        String action = pendingShortcut;
+        pendingShortcut = null;
+        if (ACTION_SETTINGS.equals(action)) {
+            openSettings();
+        } else if (ACTION_RELOAD.equals(action)) {
+            if (pageLoaded) {
+                retry();
+            }
+        }
+    }
+
+    private boolean isDeviceSecure() {
+        KeyguardManager manager = (KeyguardManager) getSystemService(KEYGUARD_SERVICE);
+        return manager != null && manager.isDeviceSecure();
+    }
+
+    private boolean needsLock() {
+        boolean enabled = AppConfig.isAppLock(this);
+        boolean secure = isDeviceSecure();
+        if (!enabled || !secure) {
+            DshApp.markUnlocked();
+            return false;
+        }
+        return LockRules.shouldLock(true, true, DshApp.isUnlocked(),
+                DshApp.backgroundSince(), SystemClock.elapsedRealtime());
+    }
+
+    private void requestLock() {
+        if (lockRequested) {
+            return;
+        }
+        lockRequested = true;
+        DshApp.lock();
+        startActivityForResult(new Intent(this, LockActivity.class), REQ_LOCK);
+    }
+
+    private void applyPendingShare() {
+        if (pendingShareText == null || web == null || shareRetryPending) {
+            return;
+        }
+        String currentUrl = web.getUrl();
+        if (!pageLoaded || currentUrl == null || !isSameServer(Uri.parse(currentUrl))) {
+            return;
+        }
+        final String shared = pendingShareText;
+        String script = "(function(){var el=document.querySelector('[data-composer-input]');"
+                + "if(!el)return 'missing';try{el.focus();var sel=window.getSelection();"
+                + "var range=document.createRange();range.selectNodeContents(el);"
+                + "range.collapse(false);sel.removeAllRanges();sel.addRange(range);"
+                + "var ok=document.execCommand('insertText',false," + JSONObject.quote(shared) + ");"
+                + "if(!ok && !el.textContent)return 'missing';return 'ok';}catch(e){return 'error';}})()";
+        web.evaluateJavascript(script, value -> {
+            if ("\"ok\"".equals(value)) {
+                shareTries = 0;
+                if (shared.equals(pendingShareText)) {
+                    pendingShareText = null;
+                }
+            } else if ("\"missing\"".equals(value) && shareTries < 20) {
+                shareTries++;
+                shareRetryPending = true;
+                web.postDelayed(() -> {
+                    shareRetryPending = false;
+                    applyPendingShare();
+                }, 250L);
+            } else if (shared.equals(pendingShareText)) {
+                shareTries = 0;
+                copyShareAndClear();
+            }
+        });
+    }
+
+    private void copyShareAndClear() {
+        String text = pendingShareText;
+        pendingShareText = null;
+        if (text == null) {
+            return;
+        }
+        ClipboardManager clipboard = (ClipboardManager) getSystemService(Context.CLIPBOARD_SERVICE);
+        if (clipboard != null) {
+            clipboard.setPrimaryClip(ClipData.newPlainText("DSH", text));
+        }
+        toast(getString(R.string.toast_share_copied));
+    }
+
+    static boolean dispatchApprovalAction(String id, String decision) {
+        if (id == null || id.isEmpty()
+                || NotificationRules.approvalButtonIndex(decision) < 0) {
+            return false;
+        }
+        MainActivity activity = current.get();
+        if (activity == null || activity.web == null || activity.rendererGone) {
+            return false;
+        }
+        activity.runOnUiThread(() -> activity.applyApprovalAction(id, decision));
+        return true;
+    }
+
+    private void applyApprovalAction(String id, String decision) {
+        if (web == null || rendererGone) {
+            NotificationCenter.actionFailed(this);
+            return;
+        }
+        String currentUrl = web.getUrl();
+        if (!pageLoaded || currentUrl == null) {
+            pendingApprovalId = id;
+            pendingApprovalDecision = decision;
+            return;
+        }
+        if (!isSameServer(Uri.parse(currentUrl))) {
+            pendingApprovalId = null;
+            pendingApprovalDecision = null;
+            NotificationCenter.actionFailed(this);
+            return;
+        }
+        int index = NotificationRules.approvalButtonIndex(decision);
+        if (index < 0) {
+            return;
+        }
+        pendingApprovalId = id;
+        pendingApprovalDecision = decision;
+        String script = "(function(){var id=" + JSONObject.quote(id)
+                + ";var cards=document.querySelectorAll('[data-approval-key]');"
+                + "var card=null;for(var i=0;i<cards.length;i++){"
+                + "if(cards[i].getAttribute('data-approval-key')===id){card=cards[i];break;}}"
+                + "if(!card)return 'missing';var buttons=card.querySelectorAll('button');"
+                + "if(buttons.length<2)return 'missing';var button=buttons[" + index + "];"
+                + "if(button.disabled)return 'disabled';button.click();return 'ok';})()";
+        web.evaluateJavascript(script, value -> {
+            if ("\"ok\"".equals(value)) {
+                approvalTries = 0;
+                pendingApprovalId = null;
+                pendingApprovalDecision = null;
+            } else if ("\"missing\"".equals(value) && approvalTries < 20) {
+                approvalTries++;
+                approvalRetryPending = true;
+                web.postDelayed(() -> {
+                    approvalRetryPending = false;
+                    applyPendingApproval();
+                }, 250L);
+            } else {
+                approvalTries = 0;
+                pendingApprovalId = null;
+                pendingApprovalDecision = null;
+                NotificationCenter.actionFailed(MainActivity.this);
+            }
+        });
+    }
+
+    private void applyPendingApproval() {
+        if (pendingApprovalId == null || pendingApprovalDecision == null
+                || approvalRetryPending) {
+            return;
+        }
+        if (web == null || rendererGone) {
+            pendingApprovalId = null;
+            pendingApprovalDecision = null;
+            NotificationCenter.actionFailed(this);
+            return;
+        }
+        applyApprovalAction(pendingApprovalId, pendingApprovalDecision);
+    }
+
     private void loadPath(String path) {
         hideError();
         progress.setVisibility(View.VISIBLE);
@@ -277,8 +492,18 @@ public class MainActivity extends Activity {
     @Override
     protected void onResume() {
         super.onResume();
+        if (lockRequested) {
+            return;
+        }
         NotificationCenter.setAppVisible(true);
         syncNotifyService();
+        if (web != null && needsLock()) {
+            requestLock();
+            return;
+        }
+        if (web != null) {
+            DshApp.clearBackgroundSince();
+        }
         if (web != null) {
             int pos = AppConfig.barPosition(this);
             int slots = AppConfig.barSlots(this);
@@ -324,6 +549,8 @@ public class MainActivity extends Activity {
             updateMuteVisibility();
             updateReloadVisibility();
             applyMute();
+            applyPendingShare();
+            applyPendingShortcut();
             web.onResume();
         }
     }
@@ -373,6 +600,10 @@ public class MainActivity extends Activity {
     @Override
     protected void onDestroy() {
         NotificationCenter.setAppVisible(false);
+        MainActivity cur = current.get();
+        if (cur == this) {
+            current = new WeakReference<>(null);
+        }
         NotifyService.stop(this);
         if (content != null && layoutListener != null) {
             ViewTreeObserver observer = content.getViewTreeObserver();
@@ -389,6 +620,26 @@ public class MainActivity extends Activity {
 
     @Override
     protected void onActivityResult(int requestCode, int resultCode, Intent data) {
+        if (requestCode == REQ_LOCK) {
+            lockRequested = false;
+            if (resultCode == RESULT_OK) {
+                DshApp.markUnlocked();
+                DshApp.clearBackgroundSince();
+                if (web == null) {
+                    showApp();
+                    applyPendingShortcut();
+                    applyPendingShare();
+                } else {
+                    applyPendingShare();
+                    applyPendingShortcut();
+                    applyPendingApproval();
+                }
+            } else {
+                lockRequested = true;
+                finishAndRemoveTask();
+            }
+            return;
+        }
         if (requestCode == REQ_FILE) {
             if (fileCallback != null) {
                 fileCallback.onReceiveValue(WebChromeClient.FileChooserParams.parseResult(resultCode, data));
@@ -415,7 +666,9 @@ public class MainActivity extends Activity {
                 baseUrl = AppConfig.url(this);
                 baseUri = Uri.parse(baseUrl);
                 if (web == null) {
-                    recreate();
+                    showApp();
+                    applyPendingShortcut();
+                    applyPendingShare();
                 } else {
                     loadPath("");
                 }
@@ -425,6 +678,23 @@ public class MainActivity extends Activity {
             return;
         }
         super.onActivityResult(requestCode, resultCode, data);
+    }
+
+    @Override
+    protected void onNewIntent(Intent intent) {
+        super.onNewIntent(intent);
+        captureIntent(intent);
+        setIntent(new Intent(Intent.ACTION_MAIN));
+        if (!AppConfig.isConfigured(this)) {
+            startActivityForResult(new Intent(this, CredentialsActivity.class), REQ_CREDENTIALS);
+            return;
+        }
+        if (needsLock()) {
+            requestLock();
+            return;
+        }
+        applyPendingShare();
+        applyPendingShortcut();
     }
 
     @Override
@@ -1159,11 +1429,13 @@ public class MainActivity extends Activity {
 
         @Override
         public void onPageStarted(WebView view, String url, Bitmap favicon) {
+            pageLoaded = false;
             progress.setVisibility(View.VISIBLE);
         }
 
         @Override
         public void onPageFinished(WebView view, String url) {
+            pageLoaded = true;
             progress.setVisibility(View.GONE);
             if (swipe != null) {
                 swipe.setRefreshing(false);
@@ -1172,6 +1444,8 @@ public class MainActivity extends Activity {
             applyNotifyScript();
             applyTouchCss();
             applyTextSize();
+            applyPendingShare();
+            applyPendingApproval();
         }
 
         @Override
@@ -1216,6 +1490,14 @@ public class MainActivity extends Activity {
             }
             if (request.isForMainFrame()) {
                 showError(getString(R.string.error_offline), true);
+                if (pendingShareText != null) {
+                    copyShareAndClear();
+                }
+                if (pendingApprovalId != null) {
+                    pendingApprovalId = null;
+                    pendingApprovalDecision = null;
+                    NotificationCenter.actionFailed(MainActivity.this);
+                }
             }
         }
 

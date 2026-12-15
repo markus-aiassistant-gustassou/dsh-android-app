@@ -112,7 +112,7 @@ final class NotificationCenter {
             safeBody = context.getString(R.string.notify_open_hint);
         }
 
-        Notification notification = new Notification.Builder(
+        Notification.Builder builder = new Notification.Builder(
                 context, NotificationRules.channelFor(kind))
                 .setSmallIcon(R.drawable.ic_notification)
                 .setContentTitle(safeTitle)
@@ -122,11 +122,61 @@ final class NotificationCenter {
                 .setAutoCancel(true)
                 .setCategory(Notification.CATEGORY_MESSAGE)
                 .setColor(context.getColor(R.color.accent))
-                .build();
+                .setLocalOnly(true);
+
+        if (NotificationRules.hasApprovalActions(kind) && id != null && !id.isEmpty()) {
+            builder.addAction(0, context.getString(R.string.notify_action_allow),
+                    approvalActionIntent(context, kind, id,
+                            NotificationRules.DECISION_ALLOW, 10));
+            builder.addAction(0, context.getString(R.string.notify_action_reject),
+                    approvalActionIntent(context, kind, id,
+                            NotificationRules.DECISION_REJECT, 11));
+        }
+
+        if (AppConfig.isNotifyPrivate(context)) {
+            Notification publicVersion = new Notification.Builder(
+                    context, NotificationRules.channelFor(kind))
+                    .setSmallIcon(R.drawable.ic_notification)
+                    .setContentTitle(context.getString(R.string.app_name))
+                    .setContentText(context.getString(R.string.notify_private_body))
+                    .setContentIntent(openAppIntent(context))
+                    .setAutoCancel(true)
+                    .setColor(context.getColor(R.color.accent))
+                    .build();
+            builder.setVisibility(Notification.VISIBILITY_PRIVATE);
+            builder.setPublicVersion(publicVersion);
+        }
 
         NotificationManager manager = manager(context);
         if (manager != null) {
-            manager.notify(NotificationRules.notificationId(kind), notification);
+            manager.notify(NotificationRules.notificationId(kind), builder.build());
+            if (NotificationRules.KIND_APPROVAL.equals(kind)) {
+                manager.cancel(NotificationRules.ID_ACTION_FAILED);
+            }
+        }
+    }
+
+    static void actionFailed(Context context) {
+        if (!canPost(context)) {
+            return;
+        }
+        String title = context.getString(R.string.notify_action_failed_title);
+        String body = context.getString(R.string.notify_action_failed_body);
+        Notification notification = new Notification.Builder(
+                context, NotificationRules.CHANNEL_ATTENTION)
+                .setSmallIcon(R.drawable.ic_notification)
+                .setContentTitle(title)
+                .setContentText(body)
+                .setStyle(new Notification.BigTextStyle().bigText(body))
+                .setContentIntent(openAppIntent(context))
+                .setAutoCancel(true)
+                .setCategory(Notification.CATEGORY_ERROR)
+                .setColor(context.getColor(R.color.accent))
+                .setLocalOnly(true)
+                .build();
+        NotificationManager manager = manager(context);
+        if (manager != null) {
+            manager.notify(NotificationRules.ID_ACTION_FAILED, notification);
         }
     }
 
@@ -169,6 +219,21 @@ final class NotificationCenter {
                 1,
                 new Intent(context, MainActivity.class)
                         .addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP),
+                PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
+    }
+
+    private static PendingIntent approvalActionIntent(Context context, String kind,
+                                                      String id, String decision,
+                                                      int requestCode) {
+        Intent intent = new Intent(context, NotificationActionReceiver.class);
+        intent.setAction(NotificationActionReceiver.ACTION_APPROVAL);
+        intent.putExtra(NotificationActionReceiver.EXTRA_KIND, kind);
+        intent.putExtra(NotificationActionReceiver.EXTRA_ID, id);
+        intent.putExtra(NotificationActionReceiver.EXTRA_DECISION, decision);
+        return PendingIntent.getBroadcast(
+                context,
+                requestCode,
+                intent,
                 PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
     }
 

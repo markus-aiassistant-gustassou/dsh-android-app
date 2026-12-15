@@ -30,6 +30,19 @@ mostraria, com atalhos e avisos que faltam no navegador.
   A tela **Configurar** reúne os controles de aviso, inclusive a opção de
   continuar avisando em segundo plano e a de manter a conexão com a tela
   desligada, que gasta mais bateria.
+- As notificações de autorização têm os botões **Permitir** e **Rejeitar**.
+  A resposta é feita no cartão aberto do DSH, sem trazer o app para a frente
+  quando ele ainda está vivo em segundo plano.
+- Em **Configurar**, a opção **Esconder o texto dos avisos na tela bloqueada**
+  troca o conteúdo sensível por um aviso curto enquanto o aparelho está
+  bloqueado.
+- Recebe texto compartilhado por outros apps: o texto vai para o campo de
+  mensagem do DSH, sem enviar sozinho. Se o campo não estiver disponível, o
+  app copia o texto e avisa para colar.
+- Em **Segurança**, a opção **Pedir desbloqueio ao abrir o app** usa biometria
+  ou a senha do aparelho na abertura e depois de 60 segundos em segundo plano.
+- No toque longo no ícone do app aparecem os atalhos **Recarregar** e
+  **Configurar**.
 - Segue o tema do sistema, com a barra branca no claro e preta no
   escuro, e permite forçar claro ou escuro no **Tema** em Configurar, sem
   recarregar a página.
@@ -79,11 +92,12 @@ Na primeira abertura, a tela **Credenciais** pede:
 
 Toque em **Testar conexão** para conferir antes de salvar. O endereço pode ser
 trocado a qualquer momento pela tela **Credenciais**. A tela **Configurar**
-reúne tema, posição, altura e animação da barra, tela ligada, silêncio,
-visibilidade do botão de silenciar, do botão de recarregar, credenciais,
-recuperação e a opção de puxar para atualizar. As opções são aplicadas ao
-voltar, a troca de tema não recarrega a página, e a versão do app aparece no
-fim da tela.
+reúne as seções **Barra e exibição**, **Toque**, **Avisos** e **Segurança**,
+com tema, posição, altura e animação da barra, tela ligada, silêncio,
+visibilidade do botão de silenciar, do botão de recarregar, puxar para
+atualizar, avisos e privacidade, bloqueio do app, credenciais e recuperação.
+As opções são aplicadas ao voltar, a troca de tema não recarrega a página, e a
+versão do app aparece no fim da tela.
 
 ## Como compilar
 
@@ -124,6 +138,15 @@ adb install -r app/build/outputs/apk/debug/app-debug.apk
   copiar a senha para fora do aparelho.
 - O WebView não acessa arquivos locais. As credenciais só são entregues para o
   mesmo host, porta e esquema do endereço configurado.
+- O bloqueio do app protege a abertura do app. Os botões **Permitir** e
+  **Rejeitar** da notificação funcionam sem desbloquear o aparelho.
+- As ações da notificação dependem dos atributos internos do cartão de
+  autorização do DSH. Se o cartão não estiver disponível, o app avisa para
+  abrir o DSH e responder manualmente.
+- O compartilhamento aceita texto e links (`text/plain`). Imagens ficam para
+  uma versão futura.
+- A opção de esconder o texto na tela bloqueada depende da configuração de
+  notificações do Android.
 - Os avisos dependem dos atributos internos da interface do DSH. Uma
   atualização do DSH pode mudar esses atributos; o checklist manual tem um
   teste para detectar isso.
@@ -144,9 +167,13 @@ app/src/main/
 │   ├── AppConfig.java          preferências e configuração
 │   ├── ChangelogActivity.java  histórico de versões
 │   ├── CredentialsActivity.java endereço, usuário e senha
+│   ├── DshApp.java             ciclo de vida do app e bloqueio
+│   ├── LockActivity.java       tela de desbloqueio
+│   ├── LockRules.java          regra de tempo do bloqueio
 │   ├── MainActivity.java       WebView, autenticação, barra lateral e erros
 │   ├── SetupActivity.java      tema, barra, silêncio e atalhos
 │   ├── NotificationCenter.java canais, permissão e avisos locais
+│   ├── NotificationActionReceiver.java ações de autorização da notificação
 │   ├── NotificationRules.java  regras puras dos avisos
 │   ├── NotifyService.java      processo vivo em segundo plano
 │   ├── ThemeUtil.java          tema claro ou escuro
@@ -154,6 +181,10 @@ app/src/main/
 └── res/                        layouts, textos, tema, ícones, mute.js, notify.js e changelog.html
 
 app/src/test/java/dev/markus/dsh/UrlRulesTest.java
+app/src/test/java/dev/markus/dsh/TouchStyleTest.java
+app/src/test/java/dev/markus/dsh/SideBarOrderTest.java
+app/src/test/java/dev/markus/dsh/NotificationRulesTest.java
+app/src/test/java/dev/markus/dsh/LockRulesTest.java
 docs/CHECKLIST.md
 ```
 

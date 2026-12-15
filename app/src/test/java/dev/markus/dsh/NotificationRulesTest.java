@@ -64,4 +64,20 @@ public class NotificationRulesTest {
         assertEquals(NotificationRules.ID_TURN,
                 NotificationRules.notificationId(NotificationRules.KIND_TURN));
     }
+
+    @Test
+    public void onlyApprovalHasQuickActions() {
+        assertTrue(NotificationRules.hasApprovalActions(NotificationRules.KIND_APPROVAL));
+        assertFalse(NotificationRules.hasApprovalActions(NotificationRules.KIND_QUESTION));
+        assertFalse(NotificationRules.hasApprovalActions(NotificationRules.KIND_PLAN));
+        assertFalse(NotificationRules.hasApprovalActions(NotificationRules.KIND_TURN));
+    }
+
+    @Test
+    public void approvalDecisionMapsToCardButtonIndex() {
+        assertEquals(1, NotificationRules.approvalButtonIndex(NotificationRules.DECISION_ALLOW));
+        assertEquals(0, NotificationRules.approvalButtonIndex(NotificationRules.DECISION_REJECT));
+        assertEquals(-1, NotificationRules.approvalButtonIndex("outra"));
+        assertEquals(-1, NotificationRules.approvalButtonIndex(null));
+    }
 }

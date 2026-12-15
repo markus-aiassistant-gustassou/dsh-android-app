@@ -32,6 +32,7 @@ Roteiro para conferir uma versão nova no aparelho. Marque cada item.
 - [ ] **Notas de atualização** abre o histórico de versões, com a versão atual no topo.
 - [ ] **Puxar o topo da tela para baixo recarrega o DSH** está marcada e o gesto funciona.
 - [ ] A versão aparece no fim da tela.
+- [ ] As seções **Barra e exibição**, **Toque**, **Avisos** e **Segurança** aparecem na tela.
 - [ ] Não existe botão **Salvar**; voltar aplica as opções.
 
 ## Atualizar puxando
@@ -44,21 +45,43 @@ Roteiro para conferir uma versão nova no aparelho. Marque cada item.
 
 ## Avisos
 
-- [ ] Em **Configurar**, a seção **Avisos** aparece com os quatro controles e o botão de permissão.
+- [ ] Em **Configurar**, a seção **Avisos** aparece com os cinco controles e o botão de permissão.
 - [ ] No Android 13 ou superior, **Permitir notificações** abre o pedido do sistema.
 - [ ] Com a permissão concedida, o estado muda para **Notificações permitidas**.
 - [ ] Com o app aberto e a tela ligada, pedir uma autorização não gera notificação.
 - [ ] Minimizar o app e pedir uma autorização: a notificação **O DSH pede autorização** aparece.
 - [ ] Aprovar pelo app: a notificação de autorização some.
+- [ ] Com a notificação de autorização visível, tocar em **Permitir** ou **Rejeitar** responde o cartão do DSH sem abrir o app.
+- [ ] Tocar na ação depois que o cartão já fechou mostra **Não foi possível responder** e, ao tocar nela, abre o app.
 - [ ] Fazer uma pergunta ao agente e minimizar: a notificação **O DSH tem uma pergunta** aparece.
 - [ ] Pedir revisão de plano e minimizar: a notificação **O DSH quer revisar um plano** aparece.
 - [ ] Pedir uma tarefa longa e minimizar: a notificação **O DSH terminou** aparece ao final.
 - [ ] Tocar na notificação abre o app na conversa.
 - [ ] Desmarcar **Avisar quando o agente terminar a resposta**: só autorizações, perguntas e planos notificam.
+- [ ] Marcar **Esconder o texto dos avisos na tela bloqueada** e provocar uma autorização: `adb shell dumpsys notification --noredact` mostra a notificação pública com **DSH** e **Toque para abrir o DSH.**, sem o texto sensível.
 - [ ] Desmarcar **Continuar avisando com o app em segundo plano**: a notificação fixa some e o app deixa de avisar minimizado.
 - [ ] Negar a permissão: a tela avisa que as notificações estão bloqueadas e nada é notificado.
 - [ ] `adb shell dumpsys notification --noredact | grep dev.markus.dsh` mostra os canais `dsh_atencao`, `dsh_mensagens` e `dsh_servico`.
 - [ ] `adb forward tcp:9222 localabstract:webview_devtools_remote_<pid>` e o console da página mostra `[DSHNotify] pronto`.
+
+## Compartilhamento e atalhos
+
+- [ ] Compartilhar texto do Chrome ou de outro app para o DSH com o app aberto: o texto aparece no campo de mensagem e não é enviado.
+- [ ] Repetir com o app fechado: o texto aparece depois que o DSH carrega.
+- [ ] Se o campo não aparecer, o texto é copiado e o aviso **Texto copiado. Cole no DSH.** aparece.
+- [ ] Segurar o ícone do DSH: aparecem os atalhos **Recarregar o DSH** e **Configurar o DSH**.
+- [ ] Tocar em **Recarregar o DSH** recarrega a página e tocar em **Configurar o DSH** abre a tela de configurações.
+
+## Segurança
+
+- [ ] Sem bloqueio de tela configurado no aparelho, a opção **Pedir desbloqueio ao abrir o app** aparece desabilitada com o texto para configurar uma senha.
+- [ ] Com PIN ou senha configurados no aparelho, marcar a opção, fechar e abrir o app: o desbloqueio é pedido antes de mostrar o DSH.
+- [ ] Sair para a tela inicial e voltar em menos de 60 segundos: o app não pede desbloqueio.
+- [ ] Sair para a tela inicial, esperar mais de 60 segundos e voltar: o app pede desbloqueio.
+- [ ] Cancelar o desbloqueio: o app fecha sem mostrar a conversa.
+- [ ] Com biometria cadastrada, o botão **Usar senha** permite cair para a senha do aparelho.
+- [ ] Desmarcar a opção e confirmar que o app volta a abrir sem pedir desbloqueio.
+- [ ] Ao terminar o teste em aparelho de desenvolvimento, remover o PIN temporário do aparelho.
 
 ## Toque
 
