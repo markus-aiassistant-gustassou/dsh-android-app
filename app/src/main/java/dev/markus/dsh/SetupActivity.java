@@ -24,7 +24,6 @@ import android.widget.EditText;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.PopupMenu;
-import android.widget.ProgressBar;
 import android.widget.RadioButton;
 import android.widget.ScrollView;
 import android.widget.Spinner;
@@ -32,9 +31,6 @@ import android.widget.Switch;
 import android.widget.TextView;
 import android.widget.Toast;
 
-import androidx.core.content.FileProvider;
-
-import java.io.File;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -46,7 +42,6 @@ public class SetupActivity extends Activity {
 
     private static final int REQ_CREDENTIALS = 2001;
     private static final int REQ_NOTIF = 2002;
-    private static final int REQ_INSTALL_PERMISSION = 2003;
     private static final int PROFILE_MENU_RENAME = 1;
     private static final int PROFILE_MENU_UPDATE = 2;
     private static final int PROFILE_MENU_DELETE = 3;
@@ -106,14 +101,7 @@ public class SetupActivity extends Activity {
     private TextView profileEmpty;
     private TextView notifyPermissionStatus;
     private Button btnNotifyPermission;
-    private String currentVersion = "";
-    private AlertDialog updateDialog;
-    private TextView updateProgressText;
-    private ProgressBar updateProgressBar;
-    private UpdateDownloader.Task updateTask;
-    private File pendingUpdateFile;
-    private boolean updateChecking;
-    private boolean updateCancelled;
+    private UpdateFlow updateFlow;
     private final List<RowHolder> rows = new ArrayList<>();
     private final List<CardHolder> cards = new ArrayList<>();
     private boolean binding;
@@ -145,8 +133,8 @@ public class SetupActivity extends Activity {
         } catch (Exception ignored) {
             // sem versão: o texto fica só "Versão"
         }
-        currentVersion = version;
         versionInfo.setText(getString(R.string.version_info, version));
+        updateFlow = new UpdateFlow(this, version);
         buildSettings();
         if (savedInstanceState != null) {
             int scrollY = savedInstanceState.getInt(STATE_SCROLL_Y, 0);
@@ -842,12 +830,9 @@ public class SetupActivity extends Activity {
 
     @Override
     protected void onDestroy() {
-        updateCancelled = true;
-        if (updateTask != null) {
-            updateTask.cancel();
-            updateTask = null;
+        if (updateFlow != null) {
+            updateFlow.onDestroy();
         }
-        dismissUpdateDialog();
         super.onDestroy();
     }
 
@@ -897,211 +882,6 @@ public class SetupActivity extends Activity {
         }
     }
 
-    private void checkForUpdates() {
-        if (updateChecking || updateTask != null) {
-            return;
-        }
-        updateChecking = true;
-        showUpdateProgress(getString(R.string.update_checking), true, false);
-        UpdateChecker.check(this, new UpdateChecker.Callback() {
-            @Override
-            public void onUpdate(UpdateRelease release) {
-                updateChecking = false;
-                if (isFinishing()) {
-                    return;
-                }
-                dismissUpdateDialog();
-                showUpdateAvailable(release);
-            }
-
-            @Override
-            public void onUpToDate(String version) {
-                updateChecking = false;
-                if (isFinishing()) {
-                    return;
-                }
-                dismissUpdateDialog();
-                Toast.makeText(SetupActivity.this,
-                        getString(R.string.update_up_to_date,
-                                version.isEmpty() ? currentVersion : version),
-                        Toast.LENGTH_SHORT).show();
-            }
-
-            @Override
-            public void onError(int messageRes) {
-                updateChecking = false;
-                if (isFinishing()) {
-                    return;
-                }
-                dismissUpdateDialog();
-                showUpdateError(messageRes);
-            }
-        });
-    }
-
-    private void showUpdateAvailable(UpdateRelease release) {
-        String notes = release.notes == null ? "" : release.notes.trim();
-        if (notes.length() > 600) {
-            notes = notes.substring(0, 599) + "…";
-        }
-        String message = notes.isEmpty()
-                ? getString(R.string.update_available_message_no_notes, release.version)
-                : getString(R.string.update_available_message, release.version, notes);
-        new AlertDialog.Builder(this)
-                .setTitle(R.string.update_available_title)
-                .setMessage(message)
-                .setPositiveButton(R.string.btn_download_install,
-                        (dialog, which) -> downloadUpdate(release))
-                .setNeutralButton(R.string.btn_open_release,
-                        (dialog, which) -> openReleasePage(release.releaseUrl))
-                .setNegativeButton(android.R.string.cancel, null)
-                .show();
-    }
-
-    private void downloadUpdate(UpdateRelease release) {
-        updateCancelled = false;
-        showUpdateProgress(getString(R.string.update_downloading, release.version),
-                false, true);
-        updateTask = UpdateDownloader.start(this, release,
-                new UpdateDownloader.Listener() {
-                    @Override
-                    public void onProgress(int percent) {
-                        if (updateCancelled || updateProgressBar == null) {
-                            return;
-                        }
-                        if (percent < 0) {
-                            updateProgressBar.setIndeterminate(true);
-                            updateProgressText.setText(getString(
-                                    R.string.update_downloading, release.version));
-                        } else {
-                            updateProgressBar.setIndeterminate(false);
-                            updateProgressBar.setProgress(percent);
-                            updateProgressText.setText(getString(
-                                    R.string.update_downloading_progress,
-                                    release.version, percent));
-                        }
-                    }
-
-                    @Override
-                    public void onComplete(File file) {
-                        updateTask = null;
-                        if (updateCancelled) {
-                            return;
-                        }
-                        if (isFinishing()) {
-                            return;
-                        }
-                        dismissUpdateDialog();
-                        pendingUpdateFile = file;
-                        requestInstall(file);
-                    }
-
-                    @Override
-                    public void onError(int messageRes) {
-                        updateTask = null;
-                        if (updateCancelled) {
-                            return;
-                        }
-                        if (isFinishing()) {
-                            return;
-                        }
-                        dismissUpdateDialog();
-                        showUpdateError(messageRes);
-                    }
-                });
-    }
-
-    private void showUpdateProgress(String message, boolean indeterminate,
-                                    boolean cancelable) {
-        dismissUpdateDialog();
-        View view = getLayoutInflater().inflate(
-                R.layout.dialog_update_progress, null);
-        updateProgressText = view.findViewById(R.id.updateProgressText);
-        updateProgressBar = view.findViewById(R.id.updateProgressBar);
-        updateProgressText.setText(message);
-        updateProgressBar.setIndeterminate(indeterminate);
-        updateProgressBar.setProgress(0);
-        updateDialog = new AlertDialog.Builder(this)
-                .setTitle(R.string.update_progress_title)
-                .setView(view)
-                .setCancelable(cancelable)
-                .create();
-        if (cancelable) {
-            updateDialog.setOnCancelListener(dialog -> cancelUpdateDownload());
-        }
-        updateDialog.show();
-    }
-
-    private void cancelUpdateDownload() {
-        updateCancelled = true;
-        if (updateTask != null) {
-            updateTask.cancel();
-            updateTask = null;
-        }
-        dismissUpdateDialog();
-    }
-
-    private void showUpdateError(int messageRes) {
-        new AlertDialog.Builder(this)
-                .setTitle(R.string.update_error_title)
-                .setMessage(messageRes)
-                .setPositiveButton(R.string.btn_open_release,
-                        (dialog, which) -> openReleasePage(UpdateChecker.RELEASES_URL))
-                .setNegativeButton(android.R.string.cancel, null)
-                .show();
-    }
-
-    private void openReleasePage(String url) {
-        try {
-            startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(url)));
-        } catch (Exception error) {
-            Toast.makeText(this, R.string.toast_link, Toast.LENGTH_SHORT).show();
-        }
-    }
-
-    private void requestInstall(File file) {
-        if (!getPackageManager().canRequestPackageInstalls()) {
-            pendingUpdateFile = file;
-            try {
-                startActivityForResult(new Intent(
-                                Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES,
-                                Uri.parse("package:" + getPackageName())),
-                        REQ_INSTALL_PERMISSION);
-            } catch (Exception error) {
-                pendingUpdateFile = null;
-                showUpdateError(R.string.update_install_permission_failed);
-            }
-            return;
-        }
-        installApk(file);
-    }
-
-    private void installApk(File file) {
-        try {
-            Uri uri = FileProvider.getUriForFile(this,
-                    getPackageName() + ".fileprovider", file);
-            Intent intent = new Intent(Intent.ACTION_VIEW);
-            intent.setDataAndType(uri, "application/vnd.android.package-archive");
-            intent.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION
-                    | Intent.FLAG_ACTIVITY_NEW_TASK);
-            startActivity(intent);
-            pendingUpdateFile = null;
-        } catch (Exception error) {
-            showUpdateError(R.string.update_install_failed);
-        }
-    }
-
-    private void dismissUpdateDialog() {
-        if (updateDialog != null) {
-            if (updateDialog.isShowing()) {
-                updateDialog.dismiss();
-            }
-            updateDialog = null;
-        }
-        updateProgressText = null;
-        updateProgressBar = null;
-    }
-
     private void handleAction(String id) {
         if (SettingsCatalog.ACTION_BATTERY.equals(id)) {
             openBatterySettings();
@@ -1111,7 +891,7 @@ public class SetupActivity extends Activity {
         } else if (SettingsCatalog.ACTION_RECOVERY.equals(id)) {
             finishWithAction("recovery");
         } else if (SettingsCatalog.ACTION_UPDATE.equals(id)) {
-            checkForUpdates();
+            updateFlow.checkForUpdates();
         } else if (SettingsCatalog.ACTION_CHANGELOG.equals(id)) {
             startActivity(new Intent(SetupActivity.this, ChangelogActivity.class));
         } else if (SettingsCatalog.ACTION_RESET.equals(id)) {
@@ -1161,17 +941,8 @@ public class SetupActivity extends Activity {
 
     @Override
     protected void onActivityResult(int requestCode, int resultCode, Intent data) {
-        if (requestCode == REQ_INSTALL_PERMISSION) {
-            if (getPackageManager().canRequestPackageInstalls()
-                    && pendingUpdateFile != null) {
-                File file = pendingUpdateFile;
-                pendingUpdateFile = null;
-                installApk(file);
-            } else {
-                pendingUpdateFile = null;
-                Toast.makeText(this, R.string.update_permission_needed,
-                        Toast.LENGTH_LONG).show();
-            }
+        if (updateFlow != null
+                && updateFlow.onActivityResult(requestCode, resultCode, data)) {
             return;
         }
         if (requestCode == REQ_CREDENTIALS) {
