@@ -16,7 +16,10 @@ mostraria, com atalhos e avisos que faltam no navegador.
   atualizar, silêncio, tela ligada, avisos, bloqueio do app, compartilhamento e
   atalho de recarregar têm interruptor mestre. Cada opção dependente só fica
   ativa quando o módulo principal está ligado. O botão **Restaurar padrões**
-  volta ao estado inicial sem apagar endereço, usuário, senha ou sessão.
+  volta ao estado inicial sem apagar endereço, usuário, senha, sessão ou
+  perfis salvos.
+- No modo toque, os botões do cabeçalho ficam maiores e continuam alinhados
+  com o título do chat.
 - Para não abrir uma lista enorme de checkboxes, a tela começa com o perfil
   **Padrão** e os perfis salvos pelo usuário. Um perfil salvo guarda tema,
   barra, texto, avisos e comportamento, sem mexer em segurança, privacidade

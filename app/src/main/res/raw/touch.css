@@ -19,7 +19,6 @@
 [data-sidebar-right-expand] {
   min-width: 36px;
   min-height: 36px;
-  transform: translateY(-7px);
 }
 
 [data-conversation-tabs] button {
