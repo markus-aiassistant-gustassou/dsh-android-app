@@ -234,21 +234,31 @@ app/src/main/
 │   ├── CustomProfileRules.java validação de nome e quantidade de perfis
 │   ├── CustomProfileStore.java arquivo separado dos perfis salvos
 │   ├── DshApp.java             ciclo de vida do app e bloqueio
+│   ├── DshChromeClient.java    progresso, console e arquivos do WebView
+│   ├── DshNotifyBridge.java    ponte DSHNotify usada pelos scripts da página
+│   ├── DshWebViewClient.java   navegação, autenticação e erros do WebView
 │   ├── EdgeSwipeLayout.java    captura o arrasto das bordas sobre o WebView
 │   ├── EdgeSwipeRules.java     regra pura dos gestos de abrir e fechar
 │   ├── LockActivity.java       tela de desbloqueio
 │   ├── LockRules.java          regra de tempo do bloqueio
-│   ├── MainActivity.java       WebView, autenticação, barra lateral e erros
+│   ├── MainActivity.java       WebView, autenticação, ciclo de vida e ações
 │   ├── ModuleId.java           identificadores e dependências dos módulos
 │   ├── ModuleRegistry.java     catálogo de módulos
 │   ├── ModuleRules.java        regras puras de ativação dos módulos
+│   ├── PageScripts.java        scripts e estilos injetados no WebView
 │   ├── ProfileSettings.java    catálogo de campos e valores do perfil Padrão
-│   ├── SetupActivity.java      renderiza Configurar a partir do catálogo
+│   ├── ProfileSection.java     lista de perfis e diálogos de perfil
+│   ├── ServerRules.java        regra pura de mesmo servidor
+│   ├── SettingOptions.java     conversões das opções de Configurar
 │   ├── SettingsCatalog.java    cartões e linhas da tela Configurar
+│   ├── SettingsPanel.java      cartões, linhas e resumos de Configurar
+│   ├── SetupActivity.java      coordena perfis, configurações e atualizações
+│   ├── SideBarController.java  barra lateral nativa, arrasto e gestos
 │   ├── UpdateAsset.java        dados do APK da release
 │   ├── UpdateAssetSelector.java escolhe o APK oficial e valida a URL
 │   ├── UpdateChecker.java      consulta a release mais nova no GitHub
 │   ├── UpdateDownloader.java   baixa, valida e informa o progresso
+│   ├── UpdateFlow.java         verifica, baixa e instala atualização
 │   ├── UpdateRelease.java      dados da release
 │   ├── UpdateVersion.java      comparação pura de versões
 │   ├── ShareReceiveActivity.java recebe compartilhamento de texto
@@ -276,6 +286,8 @@ app/src/test/java/dev/markus/dsh/UpdateVersionTest.java
 app/src/test/java/dev/markus/dsh/UpdateAssetSelectorTest.java
 app/src/test/java/dev/markus/dsh/EdgeSwipeRulesTest.java
 app/src/test/java/dev/markus/dsh/CredentialsProbeTest.java
+app/src/test/java/dev/markus/dsh/SettingOptionsTest.java
+app/src/test/java/dev/markus/dsh/ServerRulesTest.java
 docs/CHECKLIST.md
 ```
 
