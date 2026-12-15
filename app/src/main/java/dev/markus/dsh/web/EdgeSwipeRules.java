@@ -1,0 +1,59 @@
+package dev.markus.dsh.web;
+
+
+
+/**
+ * Decide se um movimento começado numa borda é um arrasto para abrir o painel
+ * do DSH daquele lado. Classe pura para testar na JVM.
+ */
+public final class EdgeSwipeRules {
+
+    public enum Side {
+        LEFT,
+        RIGHT
+    }
+
+    private static final float HORIZONTAL_RATIO = 1.5f;
+
+    private EdgeSwipeRules() {
+    }
+
+    static Side decide(float width, float edgeWidth, float distance,
+                       float startX, float startY, float x, float y) {
+        if (width <= 0f || edgeWidth <= 0f || distance <= 0f) {
+            return null;
+        }
+        float dx = x - startX;
+        float dy = y - startY;
+        if (startX <= edgeWidth && isInward(Side.LEFT, dx, dy, distance)) {
+            return Side.LEFT;
+        }
+        if (startX >= width - edgeWidth && isInward(Side.RIGHT, dx, dy, distance)) {
+            return Side.RIGHT;
+        }
+        return null;
+    }
+
+    public static boolean isInward(Side side, float dx, float dy, float distance) {
+        float inward = side == Side.LEFT ? dx : -dx;
+        return inward >= distance
+                && inward >= Math.abs(dy) * HORIZONTAL_RATIO;
+    }
+
+    static Side closingSide(boolean leftOpen, boolean rightOpen,
+                            float dx, float dy, float distance) {
+        if (leftOpen && isOutward(Side.LEFT, dx, dy, distance)) {
+            return Side.LEFT;
+        }
+        if (rightOpen && isOutward(Side.RIGHT, dx, dy, distance)) {
+            return Side.RIGHT;
+        }
+        return null;
+    }
+
+    private static boolean isOutward(Side side, float dx, float dy, float distance) {
+        float outward = side == Side.LEFT ? -dx : dx;
+        return outward >= distance
+                && outward >= Math.abs(dy) * HORIZONTAL_RATIO;
+    }
+}

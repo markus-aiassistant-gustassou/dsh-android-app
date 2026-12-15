@@ -1,0 +1,66 @@
+package dev.markus.dsh.connection;
+
+import org.junit.Test;
+import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertTrue;
+
+
+
+
+public class ServerRulesTest {
+
+    @Test
+    public void sameHostSchemeAndDefaultPorts() {
+        assertTrue(ServerRules.isSameServer(
+                "http", "192.0.2.10", -1,
+                "http", "192.0.2.10", 80));
+        assertTrue(ServerRules.isSameServer(
+                "https", "192.0.2.10", -1,
+                "https", "192.0.2.10", 443));
+        assertTrue(ServerRules.isSameServer(
+                "http", "192.0.2.10", 8080,
+                "http", "192.0.2.10", 8080));
+        assertEquals(80, ServerRules.effectivePort("http", -1));
+        assertEquals(443, ServerRules.effectivePort("https", -1));
+        assertEquals(3080, ServerRules.effectivePort("http", 3080));
+    }
+
+    @Test
+    public void hostComparisonIgnoresCase() {
+        assertTrue(ServerRules.isSameServer(
+                "http", "Example.TEST", -1,
+                "http", "example.test", 80));
+    }
+
+    @Test
+    public void rejectsDifferentHostSchemeOrPort() {
+        assertFalse(ServerRules.isSameServer(
+                "http", "192.0.2.10", -1,
+                "http", "192.0.2.11", 80));
+        assertFalse(ServerRules.isSameServer(
+                "https", "192.0.2.10", -1,
+                "http", "192.0.2.10", 80));
+        assertFalse(ServerRules.isSameServer(
+                "http", "192.0.2.10", 3080,
+                "http", "192.0.2.10", 3081));
+    }
+
+    @Test
+    public void rejectsInvalidSchemeAndMissingHost() {
+        assertFalse(ServerRules.isSameServer(
+                "http", "192.0.2.10", -1,
+                "ftp", "192.0.2.10", 80));
+        assertFalse(ServerRules.isSameServer(
+                "http", null, -1,
+                "http", "192.0.2.10", 80));
+    }
+
+    @Test
+    public void buildsBasicAuthorization() {
+        assertEquals("Basic dXNlcjpwYXNz",
+                ServerRules.authorization("user", "pass"));
+        assertEquals("Basic Og==", ServerRules.authorization("", ""));
+        assertEquals("Basic dXNlcjo=", ServerRules.authorization("user", null));
+    }
+}

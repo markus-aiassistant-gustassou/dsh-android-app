@@ -1,0 +1,304 @@
+package dev.markus.dsh.settings;
+
+import dev.markus.dsh.R;
+
+import android.app.Activity;
+import android.app.AlertDialog;
+import android.content.DialogInterface;
+import android.text.InputFilter;
+import android.view.LayoutInflater;
+import android.view.View;
+import android.widget.Button;
+import android.widget.EditText;
+import android.widget.LinearLayout;
+import android.widget.PopupMenu;
+import android.widget.RadioButton;
+import android.widget.TextView;
+import android.widget.Toast;
+import java.util.List;
+import dev.markus.dsh.config.AppProfiles;
+import dev.markus.dsh.config.CustomProfile;
+import dev.markus.dsh.config.CustomProfileRules;
+import dev.markus.dsh.config.CustomProfileStore;
+import dev.markus.dsh.config.ProfileSettings;
+
+
+
+
+/**
+ * Lista de perfis e diálogos de salvar, renomear, atualizar e excluir perfil
+ * da tela Configurar.
+ */
+public final class ProfileSection {
+
+    interface Listener {
+        void onApplyProfile(ProfileSettings settings, String name);
+        void onProfileSaved();
+    }
+
+    private interface NameSubmit {
+        String submit(String rawName);
+    }
+
+    private static final int PROFILE_MENU_RENAME = 1;
+    private static final int PROFILE_MENU_UPDATE = 2;
+    private static final int PROFILE_MENU_DELETE = 3;
+
+    private final Activity activity;
+    private final LinearLayout profileList;
+    private final TextView profileStatus;
+    private final TextView profileEmpty;
+    private final Listener listener;
+
+    ProfileSection(Activity activity, LinearLayout profileList,
+                   TextView profileStatus, TextView profileEmpty, Listener listener) {
+        this.activity = activity;
+        this.profileList = profileList;
+        this.profileStatus = profileStatus;
+        this.profileEmpty = profileEmpty;
+        this.listener = listener;
+    }
+
+    void refresh() {
+        List<CustomProfile> profiles = CustomProfileStore.loadAll(activity);
+        ProfileSettings current = AppProfiles.capture(activity);
+        boolean defaultMatched = current.equals(ProfileSettings.defaults());
+        CustomProfile matched = defaultMatched
+                ? null : CustomProfileRules.findCurrent(profiles, current);
+        profileList.removeAllViews();
+        profileEmpty.setVisibility(profiles.isEmpty() ? View.VISIBLE : View.GONE);
+        LayoutInflater inflater = LayoutInflater.from(activity);
+        View defaultRow = inflater.inflate(R.layout.item_setting_profile, profileList, false);
+        defaultRow.setSaveFromParentEnabled(false);
+        RadioButton defaultRadio = defaultRow.findViewById(R.id.profileRadio);
+        Button defaultOptions = defaultRow.findViewById(R.id.profileOptions);
+        defaultRadio.setSaveEnabled(false);
+        defaultOptions.setVisibility(View.GONE);
+        defaultRadio.setText(R.string.profile_default);
+        defaultRadio.setChecked(defaultMatched);
+        defaultRadio.setOnClickListener(v -> listener.onApplyProfile(
+                ProfileSettings.defaults(), activity.getString(R.string.profile_default)));
+        profileList.addView(defaultRow);
+        for (CustomProfile profile : profiles) {
+            View row = inflater.inflate(R.layout.item_setting_profile, profileList, false);
+            row.setSaveFromParentEnabled(false);
+            RadioButton radio = row.findViewById(R.id.profileRadio);
+            Button options = row.findViewById(R.id.profileOptions);
+            radio.setSaveEnabled(false);
+            options.setSaveEnabled(false);
+            radio.setText(profile.name());
+            radio.setChecked(matched != null && matched.id() == profile.id());
+            radio.setOnClickListener(v -> applyCustomProfile(profile.id()));
+            options.setContentDescription(activity.getString(
+                    R.string.profile_options_desc, profile.name()));
+            options.setOnClickListener(v -> showProfileOptions(v, profile));
+            profileList.addView(row);
+        }
+        if (matched != null) {
+            profileStatus.setText(activity.getString(R.string.profile_current, matched.name()));
+        } else if (defaultMatched) {
+            profileStatus.setText(activity.getString(R.string.profile_current,
+                    activity.getString(R.string.profile_default)));
+        } else {
+            profileStatus.setText(activity.getString(R.string.profile_current,
+                    activity.getString(R.string.profile_custom)));
+        }
+    }
+
+    void showSaveDialog() {
+        if (!CustomProfileRules.canAdd(CustomProfileStore.loadAll(activity).size())) {
+            Toast.makeText(activity, R.string.profile_limit, Toast.LENGTH_LONG).show();
+            return;
+        }
+        final ProfileSettings snapshot = AppProfiles.capture(activity);
+        showProfileNameDialog(R.string.profile_save_title, R.string.profile_btn_save,
+                "", rawName -> {
+            List<CustomProfile> existing = CustomProfileStore.loadAll(activity);
+            String error = validateProfileName(rawName, existing, null);
+            if (error != null) {
+                return error;
+            }
+            if (snapshot.equals(ProfileSettings.defaults())) {
+                return activity.getString(R.string.profile_settings_default_duplicate);
+            }
+            CustomProfile duplicate = CustomProfileRules.findDuplicateSettings(
+                    snapshot, existing, null);
+            if (duplicate != null) {
+                return activity.getString(
+                        R.string.profile_settings_duplicate, duplicate.name());
+            }
+            String name = CustomProfileRules.normalizeName(rawName);
+            CustomProfileStore.create(activity, name, snapshot);
+            Toast.makeText(activity,
+                    activity.getString(R.string.toast_profile_saved, name),
+                    Toast.LENGTH_SHORT).show();
+            listener.onProfileSaved();
+            return null;
+        });
+    }
+
+    private void applyCustomProfile(long id) {
+        CustomProfile profile = findProfile(CustomProfileStore.loadAll(activity), id);
+        if (profile == null) {
+            refresh();
+            return;
+        }
+        listener.onApplyProfile(profile.settings(), profile.name());
+    }
+
+    private void showRenameProfileDialog(CustomProfile profile) {
+        showProfileNameDialog(R.string.profile_rename_title,
+                R.string.profile_action_rename, profile.name(), rawName -> {
+            List<CustomProfile> existing = CustomProfileStore.loadAll(activity);
+            String error = validateProfileName(rawName, existing, profile.id());
+            if (error != null) {
+                return error;
+            }
+            String name = CustomProfileRules.normalizeName(rawName);
+            if (!CustomProfileStore.rename(activity, profile.id(), name)) {
+                refresh();
+                return null;
+            }
+            Toast.makeText(activity, R.string.toast_profile_renamed,
+                    Toast.LENGTH_SHORT).show();
+            refresh();
+            return null;
+        });
+    }
+
+    private void showProfileNameDialog(int titleRes, int positiveRes, String initial,
+                                       NameSubmit submit) {
+        View content = activity.getLayoutInflater().inflate(
+                R.layout.dialog_profile_name, null);
+        EditText input = content.findViewById(R.id.profileNameInput);
+        TextView errorView = content.findViewById(R.id.profileNameError);
+        input.setFilters(new InputFilter[]{
+                new InputFilter.LengthFilter(CustomProfileRules.MAX_NAME_LENGTH)});
+        input.setText(initial);
+        input.setSelection(input.getText().length());
+        AlertDialog dialog = new AlertDialog.Builder(activity)
+                .setTitle(titleRes)
+                .setView(content)
+                .setPositiveButton(positiveRes, null)
+                .setNegativeButton(android.R.string.cancel, null)
+                .create();
+        dialog.setOnShowListener(ignored -> dialog.getButton(DialogInterface.BUTTON_POSITIVE)
+                .setOnClickListener(v -> {
+                    String error = submit.submit(input.getText().toString());
+                    if (error != null) {
+                        errorView.setText(error);
+                        errorView.setVisibility(View.VISIBLE);
+                        return;
+                    }
+                    dialog.dismiss();
+                }));
+        dialog.show();
+    }
+
+    private String validateProfileName(String rawName, List<CustomProfile> existing,
+                                       Long ignoreId) {
+        CustomProfileRules.NameError error =
+                CustomProfileRules.nameError(rawName, existing, ignoreId);
+        if (error == null) {
+            return null;
+        }
+        if (error == CustomProfileRules.NameError.EMPTY) {
+            return activity.getString(R.string.profile_name_empty);
+        }
+        if (error == CustomProfileRules.NameError.TOO_LONG) {
+            return activity.getString(R.string.profile_name_too_long);
+        }
+        CustomProfile conflict =
+                CustomProfileRules.findNameConflict(rawName, existing, ignoreId);
+        String name = conflict != null
+                ? conflict.name() : CustomProfileRules.normalizeName(rawName);
+        return activity.getString(R.string.profile_name_duplicate, name);
+    }
+
+    private void showProfileOptions(View anchor, CustomProfile profile) {
+        PopupMenu popup = new PopupMenu(activity, anchor);
+        popup.getMenu().add(0, PROFILE_MENU_RENAME, 0, R.string.profile_action_rename);
+        popup.getMenu().add(0, PROFILE_MENU_UPDATE, 1, R.string.profile_action_update);
+        popup.getMenu().add(0, PROFILE_MENU_DELETE, 2, R.string.profile_action_delete);
+        popup.setOnMenuItemClickListener(item -> {
+            if (item.getItemId() == PROFILE_MENU_RENAME) {
+                showRenameProfileDialog(profile);
+            } else if (item.getItemId() == PROFILE_MENU_UPDATE) {
+                confirmUpdateProfile(profile);
+            } else if (item.getItemId() == PROFILE_MENU_DELETE) {
+                confirmDeleteProfile(profile);
+            }
+            return true;
+        });
+        popup.show();
+    }
+
+    private void confirmUpdateProfile(CustomProfile profile) {
+        new AlertDialog.Builder(activity)
+                .setTitle(R.string.profile_update_title)
+                .setMessage(activity.getString(R.string.profile_update_message, profile.name()))
+                .setPositiveButton(R.string.profile_btn_update,
+                        (dialog, which) -> updateCustomProfile(profile.id()))
+                .setNegativeButton(android.R.string.cancel, null)
+                .show();
+    }
+
+    private void updateCustomProfile(long id) {
+        List<CustomProfile> existing = CustomProfileStore.loadAll(activity);
+        CustomProfile profile = findProfile(existing, id);
+        if (profile == null) {
+            refresh();
+            return;
+        }
+        ProfileSettings snapshot = AppProfiles.capture(activity);
+        if (snapshot.equals(ProfileSettings.defaults())) {
+            Toast.makeText(activity, R.string.profile_settings_default_duplicate,
+                    Toast.LENGTH_LONG).show();
+            return;
+        }
+        CustomProfile duplicate = CustomProfileRules.findDuplicateSettings(
+                snapshot, existing, id);
+        if (duplicate != null) {
+            Toast.makeText(activity,
+                    activity.getString(R.string.profile_settings_duplicate, duplicate.name()),
+                    Toast.LENGTH_LONG).show();
+            return;
+        }
+        if (!CustomProfileStore.update(activity, id, snapshot)) {
+            refresh();
+            return;
+        }
+        Toast.makeText(activity,
+                activity.getString(R.string.toast_profile_updated, profile.name()),
+                Toast.LENGTH_SHORT).show();
+        refresh();
+    }
+
+    private void confirmDeleteProfile(CustomProfile profile) {
+        new AlertDialog.Builder(activity)
+                .setTitle(R.string.profile_delete_title)
+                .setMessage(activity.getString(R.string.profile_delete_message, profile.name()))
+                .setPositiveButton(R.string.profile_btn_delete,
+                        (dialog, which) -> deleteCustomProfile(profile.id(), profile.name()))
+                .setNegativeButton(android.R.string.cancel, null)
+                .show();
+    }
+
+    private void deleteCustomProfile(long id, String name) {
+        if (CustomProfileStore.delete(activity, id)) {
+            Toast.makeText(activity,
+                    activity.getString(R.string.toast_profile_deleted, name),
+                    Toast.LENGTH_SHORT).show();
+        }
+        refresh();
+    }
+
+    private static CustomProfile findProfile(List<CustomProfile> profiles, long id) {
+        for (CustomProfile profile : profiles) {
+            if (profile.id() == id) {
+                return profile;
+            }
+        }
+        return null;
+    }
+}

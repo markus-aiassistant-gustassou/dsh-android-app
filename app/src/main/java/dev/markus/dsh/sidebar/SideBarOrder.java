@@ -1,0 +1,214 @@
+package dev.markus.dsh.sidebar;
+
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.List;
+
+
+
+/**
+ * Ordem dos atalhos da barra lateral. Classe pura, sem Android, para poder
+ * ser testada na JVM e usada pela tela principal.
+ */
+public final class SideBarOrder {
+
+    static final String RELOAD = "reload";
+    static final String MUTE = "mute";
+    static final String GEAR = "gear";
+    static final String EMPTY = "empty";
+    static final int MAX_SLOTS = 8;
+    public static final String DEFAULT_ORDER = RELOAD + "," + MUTE + "," + GEAR
+            + "," + EMPTY + "," + EMPTY + "," + EMPTY + "," + EMPTY + "," + EMPTY;
+
+    private static final List<String> KEYS = Arrays.asList(RELOAD, MUTE, GEAR);
+
+    private SideBarOrder() {
+    }
+
+    public static List<String> parse(String raw) {
+        List<String> order = new ArrayList<>();
+        if (raw != null) {
+            for (String part : raw.split(",", -1)) {
+                String key = part.trim();
+                if (EMPTY.equals(key)) {
+                    order.add(EMPTY);
+                } else if (KEYS.contains(key) && !order.contains(key)) {
+                    order.add(key);
+                }
+            }
+        }
+        for (String key : KEYS) {
+            if (!order.contains(key)) {
+                int empty = order.indexOf(EMPTY);
+                if (empty >= 0) {
+                    order.set(empty, key);
+                } else {
+                    order.add(key);
+                }
+            }
+        }
+        while (order.size() < MAX_SLOTS) {
+            order.add(EMPTY);
+        }
+        if (order.size() > MAX_SLOTS) {
+            order.subList(MAX_SLOTS, order.size()).clear();
+        }
+        return order;
+    }
+
+    public static String join(List<String> order) {
+        return String.join(",", order);
+    }
+
+    static List<String> split(String raw) {
+        List<String> slots = new ArrayList<>();
+        if (raw != null) {
+            for (String part : raw.split(",", -1)) {
+                String key = part.trim();
+                if (EMPTY.equals(key) || KEYS.contains(key)) {
+                    slots.add(key);
+                }
+            }
+        }
+        return slots;
+    }
+
+    static boolean isVisible(String key, boolean showMute, boolean showReload) {
+        if (MUTE.equals(key)) {
+            return showMute;
+        }
+        if (RELOAD.equals(key)) {
+            return showReload;
+        }
+        return GEAR.equals(key);
+    }
+
+    static List<String> visibleSlots(List<String> order, int slots) {
+        List<String> result = new ArrayList<>();
+        int count = Math.max(0, Math.min(slots, order.size()));
+        for (int index = 0; index < count; index++) {
+            result.add(order.get(index));
+        }
+        return result;
+    }
+
+    static int visibleButtonCount(List<String> slots, boolean showMute, boolean showReload) {
+        int count = 0;
+        for (String key : slots) {
+            if (isVisible(key, showMute, showReload)) {
+                count++;
+            }
+        }
+        return count;
+    }
+
+    static int aboveCount(int visibleButtons) {
+        return (visibleButtons + 1) / 2;
+    }
+
+    /**
+     * Remove os botões escondidos da ordem. O slot do botão escondido deixa
+     * de existir, então os outros botões se aproximam, como no comportamento
+     * antigo. Os espaços vazios escolhidos pelo usuário continuam na lista.
+     */
+    static List<String> filterHidden(List<String> order, boolean showMute, boolean showReload) {
+        List<String> result = new ArrayList<>();
+        for (String key : order) {
+            if (EMPTY.equals(key) || isVisible(key, showMute, showReload)) {
+                result.add(key);
+            }
+        }
+        if (!result.contains(GEAR)) {
+            int empty = result.indexOf(EMPTY);
+            if (empty >= 0) {
+                result.set(empty, GEAR);
+            } else {
+                result.add(0, GEAR);
+            }
+        }
+        while (result.size() < MAX_SLOTS) {
+            result.add(EMPTY);
+        }
+        if (result.size() > MAX_SLOTS) {
+            result.subList(MAX_SLOTS, result.size()).clear();
+        }
+        return result;
+    }
+
+    /**
+     * Ajusta a ordem ao número de slots da barra. Quando todos os botões
+     * cabem, os espaços vazios escolhidos pelo usuário são preservados. Quando
+     * não cabem, os botões visíveis são compactados e a engrenagem é mantida
+     * no último slot visível para não sumir da barra.
+     */
+    static String fitOrder(String raw, int slots, boolean showMute, boolean showReload) {
+        List<String> order = filterHidden(parse(raw), showMute, showReload);
+        int safeSlots = Math.max(1, Math.min(slots, MAX_SLOTS));
+        List<String> rawSlots = visibleSlots(order, safeSlots);
+        if (rawSlots.contains(GEAR)) {
+            return join(order);
+        }
+
+        List<String> visible = new ArrayList<>();
+        for (String key : order) {
+            if (isVisible(key, showMute, showReload)) {
+                visible.add(key);
+            }
+        }
+
+        List<String> result = new ArrayList<>();
+        for (String key : visible) {
+            if (result.size() >= safeSlots) {
+                break;
+            }
+            result.add(key);
+        }
+        if (!result.contains(GEAR)) {
+            if (result.size() >= safeSlots) {
+                result.set(safeSlots - 1, GEAR);
+            } else {
+                result.add(GEAR);
+            }
+        }
+        for (String key : visible) {
+            if (!result.contains(key)) {
+                result.add(key);
+            }
+        }
+        for (String key : KEYS) {
+            if (!result.contains(key)) {
+                result.add(key);
+            }
+        }
+        while (result.size() < MAX_SLOTS) {
+            result.add(EMPTY);
+        }
+        if (result.size() > MAX_SLOTS) {
+            result.subList(MAX_SLOTS, result.size()).clear();
+        }
+        return join(result);
+    }
+
+    /**
+     * Troca o conteúdo de dois slots. O slot vazio também participa, então
+     * arrastar um botão para um espaço livre deixa o espaço na posição antiga.
+     */
+    static String swap(String order, int fromSlot, int toSlot) {
+        List<String> slots = split(order);
+        while (slots.size() < MAX_SLOTS) {
+            slots.add(EMPTY);
+        }
+        if (slots.size() > MAX_SLOTS) {
+            slots.subList(MAX_SLOTS, slots.size()).clear();
+        }
+        int from = Math.max(0, Math.min(fromSlot, MAX_SLOTS - 1));
+        int to = Math.max(0, Math.min(toSlot, MAX_SLOTS - 1));
+        if (from == to) {
+            return join(slots);
+        }
+        String moved = slots.get(from);
+        slots.set(from, slots.get(to));
+        slots.set(to, moved);
+        return join(slots);
+    }
+}

@@ -1,0 +1,202 @@
+package dev.markus.dsh.config;
+
+import dev.markus.dsh.R;
+
+import java.util.ArrayList;
+import java.util.List;
+
+
+
+/**
+ * Descreve a tela Configurar em perfis e cartões expansíveis. O backend de
+ * módulos continua sendo ModuleId, ModuleRegistry e AppModules.
+ */
+public final class SettingsCatalog {
+
+    public enum Type {
+        MODULE_TOGGLE,
+        CHOICE,
+        ACTION,
+        PERMISSION,
+        RESET
+    }
+
+    public static final String CARD_APPEARANCE = "appearance";
+    public static final String CARD_SIDEBAR = "sidebar";
+    public static final String CARD_NOTIFICATIONS = "notifications";
+    public static final String CARD_SCREEN_GESTURES = "screenGestures";
+    public static final String CARD_SECURITY = "security";
+    public static final String CARD_INTEGRATIONS = "integrations";
+    public static final String CARD_ACCOUNT = "account";
+
+    public static final String CHOICE_THEME = "theme";
+    public static final String CHOICE_BAR_POSITION = "barPosition";
+    public static final String CHOICE_BAR_SLOTS = "barSlots";
+    public static final String CHOICE_ANIMATION = "animation";
+    public static final String CHOICE_TEXT_SIZE = "textSize";
+    public static final String CHOICE_LOCK_TIMEOUT = "lockTimeout";
+
+    public static final String ACTION_BATTERY = "battery";
+    public static final String ACTION_CREDENTIALS = "credentials";
+    public static final String ACTION_RECOVERY = "recovery";
+    public static final String ACTION_CHANGELOG = "changelog";
+    public static final String ACTION_UPDATE = "update";
+    public static final String ACTION_ADDRESSES = "addresses";
+    public static final String ACTION_DIAGNOSTICS = "diagnostics";
+    public static final String ACTION_RESET = "reset";
+    static final String PERMISSION = "permission";
+
+    public static final class Row {
+        public final Type type;
+        public final int titleRes;
+        public final int summaryRes;
+        public final ModuleId module;
+        public final String id;
+        public final ModuleId parent;
+
+        private Row(Type type, int titleRes, int summaryRes,
+                    ModuleId module, String id, ModuleId parent) {
+            this.type = type;
+            this.titleRes = titleRes;
+            this.summaryRes = summaryRes;
+            this.module = module;
+            this.id = id;
+            this.parent = parent;
+        }
+    }
+
+    public static final class Card {
+        public final String id;
+        public final int titleRes;
+        public final ModuleId master;
+        public final List<Row> rows;
+
+        private Card(String id, int titleRes, ModuleId master, List<Row> rows) {
+            this.id = id;
+            this.titleRes = titleRes;
+            this.master = master;
+            this.rows = rows;
+        }
+    }
+
+    private SettingsCatalog() {
+    }
+
+    public static List<Card> cards() {
+        List<Card> cards = new ArrayList<>();
+
+        List<Row> appearance = new ArrayList<>();
+        appearance.add(choice(CHOICE_THEME, R.string.menu_theme, null));
+        appearance.add(toggle(ModuleId.TOUCH, R.string.label_touch_mode,
+                R.string.summary_touch));
+        appearance.add(choice(CHOICE_TEXT_SIZE, R.string.label_text_size, ModuleId.TOUCH));
+        appearance.add(toggle(ModuleId.MOBILE_SHELL,
+                R.string.label_mobile_shell, R.string.summary_mobile_shell));
+        appearance.add(toggle(ModuleId.ENTER_NEWLINE,
+                R.string.label_enter_newline, R.string.summary_enter_newline));
+        appearance.add(toggle(ModuleId.VOICE_INPUT,
+                R.string.label_voice_input, R.string.summary_voice_input));
+        cards.add(card(CARD_APPEARANCE, R.string.section_appearance, null, appearance));
+
+        List<Row> sidebar = new ArrayList<>();
+        sidebar.add(choice(CHOICE_BAR_POSITION, R.string.label_bar_position, ModuleId.SIDEBAR));
+        sidebar.add(choice(CHOICE_BAR_SLOTS, R.string.label_bar_slots, ModuleId.SIDEBAR));
+        sidebar.add(choice(CHOICE_ANIMATION, R.string.label_animation, ModuleId.SIDEBAR));
+        sidebar.add(toggle(ModuleId.SIDEBAR_SHOW_RELOAD, R.string.label_show_reload, 0));
+        sidebar.add(toggle(ModuleId.SIDEBAR_SHOW_MUTE, R.string.label_show_mute, 0));
+        cards.add(card(CARD_SIDEBAR, R.string.section_sidebar, ModuleId.SIDEBAR, sidebar));
+
+        List<Row> notifications = new ArrayList<>();
+        notifications.add(toggle(ModuleId.NOTIFY_APPROVAL, R.string.label_notify_approval, 0));
+        notifications.add(toggle(ModuleId.NOTIFY_QUESTION, R.string.label_notify_question, 0));
+        notifications.add(toggle(ModuleId.NOTIFY_PLAN, R.string.label_notify_plan, 0));
+        notifications.add(toggle(ModuleId.NOTIFY_TURN, R.string.label_notify_turn, 0));
+        notifications.add(toggle(ModuleId.NOTIFY_ACTIONS, R.string.label_notify_actions, 0));
+        notifications.add(toggle(ModuleId.NOTIFY_PRIVATE, R.string.label_notify_private, 0));
+        notifications.add(toggle(ModuleId.NOTIFY_BACKGROUND, R.string.label_notify_background, 0));
+        notifications.add(toggle(ModuleId.NOTIFY_BACKGROUND_SMART,
+                R.string.label_notify_background_smart,
+                R.string.summary_notify_background_smart));
+        notifications.add(toggle(ModuleId.NOTIFY_SCREEN_OFF, R.string.label_notify_screen_off, 0));
+        notifications.add(permission());
+        notifications.add(action(ACTION_BATTERY, R.string.btn_battery_settings));
+        cards.add(card(CARD_NOTIFICATIONS, R.string.notify_section,
+                ModuleId.NOTIFICATIONS, notifications));
+
+        List<Row> gestures = new ArrayList<>();
+        gestures.add(toggle(ModuleId.PULL_REFRESH, R.string.label_pull_refresh,
+                R.string.summary_pull));
+        gestures.add(toggle(ModuleId.PANEL_SWIPE, R.string.label_panel_swipe,
+                R.string.summary_panel_swipe));
+        gestures.add(toggle(ModuleId.BACK_CLOSES_PANELS,
+                R.string.label_back_closes_panels,
+                R.string.summary_back_closes_panels));
+        gestures.add(toggle(ModuleId.MUTE_START, R.string.label_muted,
+                R.string.summary_mute));
+        gestures.add(toggle(ModuleId.KEEP_SCREEN, R.string.menu_keep_screen,
+                R.string.summary_keep_screen));
+        cards.add(card(CARD_SCREEN_GESTURES, R.string.section_screen_gestures,
+                null, gestures));
+
+        List<Row> security = new ArrayList<>();
+        security.add(choice(CHOICE_LOCK_TIMEOUT, R.string.label_lock_timeout,
+                ModuleId.APP_LOCK));
+        cards.add(card(CARD_SECURITY, R.string.section_security,
+                ModuleId.APP_LOCK, security));
+
+        List<Row> integrations = new ArrayList<>();
+        integrations.add(toggle(ModuleId.SHARE_TARGET, R.string.label_share_module,
+                R.string.summary_share));
+        integrations.add(toggle(ModuleId.SHORTCUT_RELOAD,
+                R.string.label_shortcut_reload_module, R.string.summary_shortcut_reload));
+        integrations.add(toggle(ModuleId.NATIVE_DOWNLOAD,
+                R.string.label_native_download, R.string.summary_native_download));
+        cards.add(card(CARD_INTEGRATIONS, R.string.section_integrations,
+                null, integrations));
+
+        List<Row> account = new ArrayList<>();
+        account.add(toggle(ModuleId.AUTO_RECONNECT,
+                R.string.label_auto_reconnect, R.string.summary_auto_reconnect));
+        account.add(toggle(ModuleId.WEBVIEW_RECOVERY,
+                R.string.label_webview_recovery, R.string.summary_webview_recovery));
+        account.add(toggle(ModuleId.SERVER_FAILOVER,
+                R.string.label_server_failover, R.string.summary_server_failover));
+        account.add(action(ACTION_ADDRESSES, R.string.btn_addresses));
+        account.add(toggle(ModuleId.WEB_COMPAT,
+                R.string.label_web_compat, R.string.summary_web_compat));
+        account.add(action(ACTION_DIAGNOSTICS, R.string.btn_diagnostics));
+        account.add(action(ACTION_CREDENTIALS, R.string.btn_credentials));
+        account.add(action(ACTION_RECOVERY, R.string.btn_recovery));
+        account.add(action(ACTION_UPDATE, R.string.btn_check_update));
+        account.add(action(ACTION_CHANGELOG, R.string.btn_changelog));
+        account.add(reset());
+        cards.add(card(CARD_ACCOUNT, R.string.section_account, null, account));
+
+        return cards;
+    }
+
+    private static Card card(String id, int titleRes, ModuleId master, List<Row> rows) {
+        return new Card(id, titleRes, master, rows);
+    }
+
+    private static Row toggle(ModuleId module, int titleRes, int summaryRes) {
+        return new Row(Type.MODULE_TOGGLE, titleRes, summaryRes,
+                module, module.key(), module.parent());
+    }
+
+    private static Row choice(String id, int titleRes, ModuleId parent) {
+        return new Row(Type.CHOICE, titleRes, 0, null, id, parent);
+    }
+
+    private static Row action(String id, int titleRes) {
+        return new Row(Type.ACTION, titleRes, 0, null, id, null);
+    }
+
+    private static Row permission() {
+        return new Row(Type.PERMISSION, 0, 0, null, PERMISSION, null);
+    }
+
+    private static Row reset() {
+        return new Row(Type.RESET, R.string.btn_reset_defaults, 0, null, ACTION_RESET, null);
+    }
+}

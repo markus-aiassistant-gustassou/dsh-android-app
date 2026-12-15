@@ -1,0 +1,380 @@
+package dev.markus.dsh.settings;
+
+import dev.markus.dsh.R;
+
+import android.Manifest;
+import android.app.Activity;
+import android.app.AlertDialog;
+import android.content.DialogInterface;
+import android.content.Intent;
+import android.content.pm.PackageManager;
+import android.net.Uri;
+import android.os.Build;
+import android.os.Bundle;
+import android.provider.Settings;
+import android.text.TextUtils;
+import android.view.View;
+import android.widget.Button;
+import android.widget.EditText;
+import android.widget.LinearLayout;
+import android.widget.ScrollView;
+import android.widget.TextView;
+import android.widget.Toast;
+import dev.markus.dsh.config.AppConfig;
+import dev.markus.dsh.config.AppModules;
+import dev.markus.dsh.config.AppProfiles;
+import dev.markus.dsh.config.ModuleId;
+import dev.markus.dsh.config.ProfileSettings;
+import dev.markus.dsh.config.SettingsCatalog;
+import dev.markus.dsh.connection.ServerAddresses;
+import dev.markus.dsh.credentials.CredentialsActivity;
+import dev.markus.dsh.diagnostics.DiagnosticsActivity;
+import dev.markus.dsh.integrations.AppShareTarget;
+import dev.markus.dsh.integrations.AppShortcuts;
+import dev.markus.dsh.main.MainActivity;
+import dev.markus.dsh.notifications.NotificationCenter;
+import dev.markus.dsh.notifications.NotifyService;
+import dev.markus.dsh.ui.ChangelogActivity;
+import dev.markus.dsh.ui.ThemeUtil;
+import dev.markus.dsh.updates.UpdateFlow;
+
+
+
+/**
+ * Tela de configuração: coordena perfis, cartões, permissões, ações e
+ * atualização do app.
+ */
+public class SetupActivity extends Activity {
+
+    private static final int REQ_CREDENTIALS = 2001;
+    private static final int REQ_NOTIF = 2002;
+    private static final String STATE_EXPANDED_CARD = "expandedCardId";
+    private static final String STATE_SCROLL_Y = "scrollY";
+
+    private ProfileSection profileSection;
+    private SettingsPanel settingsPanel;
+    private UpdateFlow updateFlow;
+    private ScrollView scrollView;
+    private boolean appliedDark;
+
+    @Override
+    protected void onCreate(Bundle savedInstanceState) {
+        ThemeUtil.apply(this);
+        super.onCreate(savedInstanceState);
+        ThemeUtil.applySystemBars(this);
+        appliedDark = ThemeUtil.isDark(this);
+        setContentView(R.layout.activity_setup);
+        scrollView = findViewById(R.id.setupScroll);
+        LinearLayout container = findViewById(R.id.settingsContainer);
+        settingsPanel = new SettingsPanel(this, container, new SettingsPanel.Listener() {
+            @Override
+            public void onModuleChanged(ModuleId id) {
+                SetupActivity.this.onModuleChanged(id);
+            }
+
+            @Override
+            public void onOptionChanged() {
+                SetupActivity.this.onOptionChanged();
+            }
+
+            @Override
+            public void onThemeChanged() {
+                SetupActivity.this.onThemeChanged();
+            }
+
+            @Override
+            public void onAction(String actionId) {
+                handleAction(actionId);
+            }
+
+            @Override
+            public void onPermissionButton() {
+                requestNotifyPermission();
+            }
+        });
+        if (savedInstanceState != null) {
+            settingsPanel.setExpandedCardId(
+                    savedInstanceState.getString(STATE_EXPANDED_CARD));
+        }
+        LinearLayout profileList = findViewById(R.id.profileList);
+        TextView profileStatus = findViewById(R.id.profileStatus);
+        TextView profileEmpty = findViewById(R.id.profileEmpty);
+        profileSection = new ProfileSection(this, profileList, profileStatus, profileEmpty,
+                new ProfileSection.Listener() {
+                    @Override
+                    public void onApplyProfile(ProfileSettings settings, String name) {
+                        applySettingsProfile(settings, name);
+                    }
+
+                    @Override
+                    public void onProfileSaved() {
+                        rebuildUi();
+                    }
+                });
+        Button btnSaveProfile = findViewById(R.id.btnSaveProfile);
+        btnSaveProfile.setOnClickListener(v -> profileSection.showSaveDialog());
+        TextView versionInfo = findViewById(R.id.versionInfo);
+        String version = "";
+        try {
+            version = getPackageManager().getPackageInfo(getPackageName(), 0).versionName;
+        } catch (Exception ignored) {
+            // sem versão: o texto fica só "Versão"
+        }
+        versionInfo.setText(getString(R.string.version_info, version));
+        updateFlow = new UpdateFlow(this, version);
+        rebuildUi();
+        if (savedInstanceState != null) {
+            int scrollY = savedInstanceState.getInt(STATE_SCROLL_Y, 0);
+            scrollView.post(() -> scrollView.scrollTo(0, scrollY));
+        }
+    }
+
+    private void rebuildUi() {
+        settingsPanel.rebuild();
+        profileSection.refresh();
+        settingsPanel.updateNotifyUi();
+    }
+
+    private void applySettingsProfile(ProfileSettings settings, String name) {
+        AppProfiles.apply(this, settings);
+        syncAllModules();
+        MainActivity.applySettingsLive();
+        Toast.makeText(this,
+                getString(R.string.toast_profile_applied, name),
+                Toast.LENGTH_SHORT).show();
+        if (ThemeUtil.isDark(this) != appliedDark) {
+            recreate();
+        } else {
+            rebuildUi();
+        }
+    }
+
+    private void onModuleChanged(ModuleId id) {
+        if (id == ModuleId.NOTIFICATIONS) {
+            if (!AppModules.isEnabled(this, ModuleId.NOTIFICATIONS)) {
+                NotificationCenter.cancelAll(this);
+            }
+            NotifyService.refresh(this);
+        } else if (id == ModuleId.NOTIFY_BACKGROUND
+                || id == ModuleId.NOTIFY_BACKGROUND_SMART
+                || id == ModuleId.NOTIFY_SCREEN_OFF) {
+            NotifyService.refresh(this);
+        } else if (id == ModuleId.SHARE_TARGET) {
+            AppShareTarget.sync(this);
+        } else if (id == ModuleId.SHORTCUT_RELOAD) {
+            AppShortcuts.sync(this);
+        }
+        MainActivity.applySettingsLive();
+        settingsPanel.refreshRows();
+        settingsPanel.refreshCardState();
+        profileSection.refresh();
+        settingsPanel.updateNotifyUi();
+    }
+
+    private void onOptionChanged() {
+        settingsPanel.refreshCardState();
+        profileSection.refresh();
+        MainActivity.applySettingsLive();
+    }
+
+    private void onThemeChanged() {
+        if (ThemeUtil.isDark(this) != appliedDark) {
+            MainActivity.applySettingsLive();
+            recreate();
+        } else {
+            onOptionChanged();
+        }
+    }
+
+    private void syncAllModules() {
+        if (!AppModules.isEnabled(this, ModuleId.NOTIFICATIONS)) {
+            NotificationCenter.cancelAll(this);
+        }
+        NotifyService.refresh(this);
+        AppShareTarget.sync(this);
+        AppShortcuts.sync(this);
+    }
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+        ThemeUtil.applySystemBars(this);
+        settingsPanel.refreshRows();
+        settingsPanel.refreshCardState();
+        profileSection.refresh();
+        settingsPanel.updateNotifyUi();
+    }
+
+    @Override
+    protected void onSaveInstanceState(Bundle outState) {
+        outState.putString(STATE_EXPANDED_CARD, settingsPanel.expandedCardId());
+        if (scrollView != null) {
+            outState.putInt(STATE_SCROLL_Y, scrollView.getScrollY());
+        }
+        super.onSaveInstanceState(outState);
+    }
+
+    @Override
+    protected void onDestroy() {
+        if (updateFlow != null) {
+            updateFlow.onDestroy();
+        }
+        super.onDestroy();
+    }
+
+    private void requestNotifyPermission() {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU
+                && !AppConfig.isNotifyAsked(this)) {
+            AppConfig.setNotifyAsked(this, true);
+            requestPermissions(new String[]{Manifest.permission.POST_NOTIFICATIONS}, REQ_NOTIF);
+            return;
+        }
+        openNotificationSettings();
+    }
+
+    private void openNotificationSettings() {
+        Intent intent = new Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS)
+                .putExtra(Settings.EXTRA_APP_PACKAGE, getPackageName());
+        try {
+            startActivity(intent);
+        } catch (Exception error) {
+            Toast.makeText(this, R.string.notify_permission_missing, Toast.LENGTH_SHORT).show();
+        }
+    }
+
+    private void openBatterySettings() {
+        try {
+            startActivity(new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
+                    Uri.parse("package:" + getPackageName())));
+        } catch (Exception ignored) {
+            // Alguns fabricantes não expõem a tela de detalhes.
+        }
+    }
+
+    private void handleAction(String id) {
+        if (SettingsCatalog.ACTION_BATTERY.equals(id)) {
+            openBatterySettings();
+        } else if (SettingsCatalog.ACTION_CREDENTIALS.equals(id)) {
+            startActivityForResult(new Intent(SetupActivity.this, CredentialsActivity.class),
+                    REQ_CREDENTIALS);
+        } else if (SettingsCatalog.ACTION_RECOVERY.equals(id)) {
+            finishWithAction("recovery");
+        } else if (SettingsCatalog.ACTION_UPDATE.equals(id)) {
+            updateFlow.checkForUpdates();
+        } else if (SettingsCatalog.ACTION_CHANGELOG.equals(id)) {
+            startActivity(new Intent(SetupActivity.this, ChangelogActivity.class));
+        } else if (SettingsCatalog.ACTION_ADDRESSES.equals(id)) {
+            showAddressesDialog();
+        } else if (SettingsCatalog.ACTION_DIAGNOSTICS.equals(id)) {
+            startActivity(new Intent(SetupActivity.this, DiagnosticsActivity.class));
+        } else if (SettingsCatalog.ACTION_RESET.equals(id)) {
+            confirmReset();
+        }
+    }
+
+    private void showAddressesDialog() {
+        View view = getLayoutInflater().inflate(R.layout.dialog_addresses, null);
+        TextView primary = view.findViewById(R.id.addressesPrimary);
+        EditText input = view.findViewById(R.id.addressesInput);
+        TextView error = view.findViewById(R.id.addressesError);
+        primary.setText(getString(R.string.addresses_primary, AppConfig.url(this)));
+        input.setText(TextUtils.join("\n", AppConfig.alternativeUrls(this)));
+        final AlertDialog dialog = new AlertDialog.Builder(this)
+                .setTitle(R.string.addresses_title)
+                .setView(view)
+                .setPositiveButton(android.R.string.ok, null)
+                .setNegativeButton(android.R.string.cancel, null)
+                .create();
+        dialog.setOnShowListener(ignored -> dialog.getButton(
+                DialogInterface.BUTTON_POSITIVE).setOnClickListener(v -> {
+            ServerAddresses.SaveResult result = ServerAddresses.parseForSave(
+                    AppConfig.url(this), input.getText().toString());
+            if (result.error != ServerAddresses.Error.NONE) {
+                error.setText(addressesError(result));
+                error.setVisibility(View.VISIBLE);
+                return;
+            }
+            AppConfig.setAlternativeUrls(this, result.urls);
+            MainActivity.applySettingsLive();
+            Toast.makeText(this, R.string.addresses_saved, Toast.LENGTH_SHORT).show();
+            dialog.dismiss();
+        }));
+        dialog.show();
+    }
+
+    private String addressesError(ServerAddresses.SaveResult result) {
+        String message;
+        switch (result.error) {
+            case INVALID_FORMAT:
+                message = getString(R.string.addresses_error_invalid);
+                break;
+            case DUPLICATE_PRIMARY:
+                message = getString(R.string.addresses_error_duplicate_primary);
+                break;
+            case DUPLICATE:
+                message = getString(R.string.addresses_error_duplicate);
+                break;
+            case TOO_MANY:
+                message = getString(R.string.addresses_error_too_many);
+                break;
+            default:
+                return "";
+        }
+        return getString(R.string.addresses_error_line, message, result.line);
+    }
+
+    private void confirmReset() {
+        new AlertDialog.Builder(this)
+                .setTitle(R.string.reset_defaults_title)
+                .setMessage(R.string.reset_defaults_message)
+                .setPositiveButton(android.R.string.yes, (dialog, which) -> restoreDefaults())
+                .setNegativeButton(android.R.string.no, null)
+                .show();
+    }
+
+    private void restoreDefaults() {
+        AppConfig.resetDefaults(this);
+        syncAllModules();
+        MainActivity.applySettingsLive();
+        Toast.makeText(this, R.string.toast_defaults_restored, Toast.LENGTH_SHORT).show();
+        recreate();
+    }
+
+    private void finishWithAction(String action) {
+        Intent result = new Intent();
+        result.putExtra("action", action);
+        setResult(RESULT_OK, result);
+        finish();
+    }
+
+    @Override
+    public void onRequestPermissionsResult(int requestCode, String[] permissions,
+                                           int[] grantResults) {
+        if (requestCode == REQ_NOTIF) {
+            boolean granted = grantResults.length > 0
+                    && grantResults[0] == PackageManager.PERMISSION_GRANTED;
+            if (granted) {
+                NotifyService.refresh(this);
+            }
+            settingsPanel.updateNotifyUi();
+            settingsPanel.refreshRows();
+            return;
+        }
+        super.onRequestPermissionsResult(requestCode, permissions, grantResults);
+    }
+
+    @Override
+    protected void onActivityResult(int requestCode, int resultCode, Intent data) {
+        if (updateFlow != null
+                && updateFlow.onActivityResult(requestCode, resultCode, data)) {
+            return;
+        }
+        if (requestCode == REQ_CREDENTIALS) {
+            if (resultCode == RESULT_OK) {
+                finishWithAction("credentials");
+            }
+            return;
+        }
+        super.onActivityResult(requestCode, resultCode, data);
+    }
+}

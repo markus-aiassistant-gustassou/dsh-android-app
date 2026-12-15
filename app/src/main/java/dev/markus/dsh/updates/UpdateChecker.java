@@ -1,0 +1,176 @@
+package dev.markus.dsh.updates;
+
+import dev.markus.dsh.R;
+
+import android.content.Context;
+import android.content.pm.PackageInfo;
+import android.os.Handler;
+import android.os.Looper;
+import java.io.ByteArrayOutputStream;
+import java.io.InputStream;
+import java.net.HttpURLConnection;
+import java.net.URL;
+import java.nio.charset.StandardCharsets;
+import java.util.ArrayList;
+import java.util.List;
+import org.json.JSONArray;
+import org.json.JSONObject;
+
+
+
+
+
+/**
+ * Consulta a release estável mais nova no GitHub e escolhe o APK Android.
+ */
+public final class UpdateChecker {
+
+    static final String RELEASES_URL =
+            "https://github.com/markus-aiassistant-gustassou/dsh-android-app/releases";
+    private static final String API_URL =
+            "https://api.github.com/repos/markus-aiassistant-gustassou/"
+                    + "dsh-android-app/releases/latest";
+    private static final int MAX_RESPONSE_BYTES = 1024 * 1024;
+
+    interface Callback {
+        void onUpdate(UpdateRelease release);
+
+        void onUpToDate(String currentVersion);
+
+        void onError(int messageRes);
+    }
+
+    private static final class CheckException extends Exception {
+        final int messageRes;
+
+        CheckException(int messageRes) {
+            this.messageRes = messageRes;
+        }
+    }
+
+    private UpdateChecker() {
+    }
+
+    static void check(Context context, Callback callback) {
+        Context app = context.getApplicationContext();
+        Handler main = new Handler(Looper.getMainLooper());
+        new Thread(() -> {
+            try {
+                String current = installedVersion(app);
+                UpdateRelease release = fetch(app, current);
+                main.post(() -> {
+                    if (release == null) {
+                        callback.onUpToDate(current);
+                    } else {
+                        callback.onUpdate(release);
+                    }
+                });
+            } catch (CheckException error) {
+                main.post(() -> callback.onError(error.messageRes));
+            } catch (Exception error) {
+                main.post(() -> callback.onError(R.string.update_check_failed));
+            }
+        }, "dsh-update-check").start();
+    }
+
+    /**
+     * Devolve null quando a versão instalada já está atualizada.
+     */
+    private static UpdateRelease fetch(Context context, String currentVersion)
+            throws Exception {
+        HttpURLConnection connection = null;
+        try {
+            connection = (HttpURLConnection) new URL(API_URL).openConnection();
+            connection.setConnectTimeout(10000);
+            connection.setReadTimeout(20000);
+            connection.setRequestProperty("Accept", "application/vnd.github+json");
+            connection.setRequestProperty("X-GitHub-Api-Version", "2022-11-28");
+            connection.setRequestProperty("User-Agent", "DSH-Android/" + currentVersion);
+            int status = connection.getResponseCode();
+            if (status < 200 || status >= 300) {
+                throw new CheckException(R.string.update_check_failed);
+            }
+            String body = readBody(connection.getInputStream());
+            JSONObject json = new JSONObject(body);
+            if (json.optBoolean("draft") || json.optBoolean("prerelease")) {
+                throw new CheckException(R.string.update_check_failed);
+            }
+            String tag = json.optString("tag_name", "");
+            String version;
+            try {
+                version = UpdateVersion.normalize(tag);
+            } catch (IllegalArgumentException error) {
+                throw new CheckException(R.string.update_check_failed);
+            }
+            String releaseUrl = safeReleaseUrl(json.optString("html_url"));
+            if (!UpdateVersion.isNewer(version, currentVersion)) {
+                return null;
+            }
+            List<UpdateAsset> assets = readAssets(json.optJSONArray("assets"));
+            UpdateAsset asset = UpdateAssetSelector.find(version, assets);
+            if (asset == null) {
+                throw new CheckException(R.string.update_release_missing);
+            }
+            return new UpdateRelease(version, tag, json.optString("body", ""),
+                    releaseUrl, asset);
+        } finally {
+            if (connection != null) {
+                connection.disconnect();
+            }
+        }
+    }
+
+    private static List<UpdateAsset> readAssets(JSONArray array) {
+        List<UpdateAsset> assets = new ArrayList<>();
+        if (array == null) {
+            return assets;
+        }
+        for (int index = 0; index < array.length(); index++) {
+            JSONObject item = array.optJSONObject(index);
+            if (item == null) {
+                continue;
+            }
+            assets.add(new UpdateAsset(
+                    item.optString("name", ""),
+                    item.optString("browser_download_url", ""),
+                    item.optLong("size", 0L),
+                    UpdateAssetSelector.normalizeDigest(item.optString("digest", ""))));
+        }
+        return assets;
+    }
+
+    private static String safeReleaseUrl(String raw) {
+        if (raw != null && raw.startsWith(
+                "https://github.com/markus-aiassistant-gustassou/dsh-android-app/releases/")) {
+            return raw;
+        }
+        return RELEASES_URL;
+    }
+
+    private static String readBody(InputStream input) throws Exception {
+        try (InputStream stream = input;
+             ByteArrayOutputStream output = new ByteArrayOutputStream()) {
+            byte[] buffer = new byte[8192];
+            int read;
+            int total = 0;
+            while ((read = stream.read(buffer)) >= 0) {
+                total += read;
+                if (total > MAX_RESPONSE_BYTES) {
+                    throw new CheckException(R.string.update_check_failed);
+                }
+                output.write(buffer, 0, read);
+            }
+            return output.toString(StandardCharsets.UTF_8.name());
+        }
+    }
+
+    private static String installedVersion(Context context) {
+        try {
+            PackageInfo info = context.getPackageManager()
+                    .getPackageInfo(context.getPackageName(), 0);
+            return info.versionName == null ? "0" : info.versionName;
+        } catch (Exception ignored) {
+            return "0";
+        }
+    }
+}

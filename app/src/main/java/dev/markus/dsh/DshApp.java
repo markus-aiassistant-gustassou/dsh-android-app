@@ -1,5 +1,9 @@
 package dev.markus.dsh;
 
+import dev.markus.dsh.integrations.AppShareTarget;
+import dev.markus.dsh.integrations.AppShortcuts;
+import dev.markus.dsh.web.RecoveryRules;
+
 import android.app.Activity;
 import android.app.Application;
 import android.os.Bundle;
@@ -60,27 +64,27 @@ public class DshApp extends Application {
         });
     }
 
-    static boolean isUnlocked() {
+    public static boolean isUnlocked() {
         return unlocked;
     }
 
-    static void markUnlocked() {
+    public static void markUnlocked() {
         unlocked = true;
     }
 
-    static void lock() {
+    public static void lock() {
         unlocked = false;
     }
 
-    static long backgroundSince() {
+    public static long backgroundSince() {
         return backgroundSince;
     }
 
-    static void clearBackgroundSince() {
+    public static void clearBackgroundSince() {
         backgroundSince = 0L;
     }
 
-    static boolean allowRendererRecovery() {
+    public static boolean allowRendererRecovery() {
         long now = SystemClock.elapsedRealtime();
         rendererCrashes = RecoveryRules.prune(rendererCrashes, now);
         if (!RecoveryRules.canAttempt(rendererCrashes.size())) {
@@ -90,7 +94,7 @@ public class DshApp extends Application {
         return true;
     }
 
-    static void clearRendererCrashes() {
+    public static void clearRendererCrashes() {
         rendererCrashes.clear();
     }
 }

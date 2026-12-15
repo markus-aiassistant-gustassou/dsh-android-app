@@ -29,33 +29,33 @@
         android:usesCleartextTraffic="true">
 
         <activity
-            android:name=".SetupActivity"
+            android:name=".settings.SetupActivity"
             android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboardHidden"
             android:exported="false"
             android:label="@string/setup_title"
             android:windowSoftInputMode="adjustResize" />
 
         <activity
-            android:name=".CredentialsActivity"
+            android:name=".credentials.CredentialsActivity"
             android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboardHidden"
             android:exported="false"
             android:label="@string/credentials_title"
             android:windowSoftInputMode="adjustResize" />
 
         <activity
-            android:name=".ChangelogActivity"
+            android:name=".ui.ChangelogActivity"
             android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboardHidden"
             android:exported="false"
             android:label="@string/changelog_title" />
 
         <activity
-            android:name=".DiagnosticsActivity"
+            android:name=".diagnostics.DiagnosticsActivity"
             android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboardHidden"
             android:exported="false"
             android:label="@string/diagnostics_title" />
 
         <activity
-            android:name=".MainActivity"
+            android:name=".main.MainActivity"
             android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboardHidden|uiMode"
             android:exported="true"
             android:launchMode="singleTask"
@@ -67,7 +67,7 @@
         </activity>
 
         <activity
-            android:name=".ShareReceiveActivity"
+            android:name=".integrations.ShareReceiveActivity"
             android:exported="true"
             android:theme="@android:style/Theme.Translucent.NoTitleBar">
             <intent-filter>
@@ -78,13 +78,13 @@
         </activity>
 
         <activity
-            android:name=".LockActivity"
+            android:name=".lock.LockActivity"
             android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboardHidden|uiMode"
             android:exported="false"
             android:theme="@style/AppTheme" />
 
         <receiver
-            android:name=".NotificationActionReceiver"
+            android:name=".notifications.NotificationActionReceiver"
             android:exported="false" />
 
         <provider
@@ -98,7 +98,7 @@
         </provider>
 
         <service
-            android:name=".NotifyService"
+            android:name=".notifications.NotifyService"
             android:exported="false"
             android:foregroundServiceType="dataSync" />
     </application>

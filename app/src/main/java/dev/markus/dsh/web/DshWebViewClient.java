@@ -1,0 +1,106 @@
+package dev.markus.dsh.web;
+
+import android.graphics.Bitmap;
+import android.net.Uri;
+import android.webkit.HttpAuthHandler;
+import android.webkit.RenderProcessGoneDetail;
+import android.webkit.WebResourceError;
+import android.webkit.WebResourceRequest;
+import android.webkit.WebResourceResponse;
+import android.webkit.WebView;
+import android.webkit.WebViewClient;
+import dev.markus.dsh.main.MainActivity;
+
+
+
+/**
+ * Navegação, autenticação do proxy e tratamento de erros do WebView.
+ */
+public final class DshWebViewClient extends WebViewClient {
+
+    private final MainActivity activity;
+    private int authFailures;
+    private long lastAuthMs;
+
+    public DshWebViewClient(MainActivity activity) {
+        this.activity = activity;
+    }
+
+    public void resetAuthFailures() {
+        authFailures = 0;
+    }
+
+    @Override
+    public void onPageStarted(WebView view, String url, Bitmap favicon) {
+        activity.onPageStarted();
+    }
+
+    @Override
+    public void onPageFinished(WebView view, String url) {
+        activity.onPageFinished();
+    }
+
+    @Override
+    public void onReceivedHttpAuthRequest(WebView view, HttpAuthHandler handler,
+                                          String hostName, String realm) {
+        long now = System.currentTimeMillis();
+        if (now - lastAuthMs > 15000L) {
+            authFailures = 0;
+        }
+        lastAuthMs = now;
+
+        // Só entrega credenciais ao próprio servidor configurado, na mesma
+        // porta e no mesmo esquema da URL atual.
+        String currentUrl = view.getUrl();
+        Uri current = currentUrl == null ? null : Uri.parse(currentUrl);
+        if (current == null || !activity.isSameServer(current)
+                || current.getHost() == null
+                || !current.getHost().equalsIgnoreCase(hostName)) {
+            handler.cancel();
+            return;
+        }
+
+        String user = activity.username();
+        String pass = activity.password();
+        if (user.isEmpty() && pass.isEmpty()) {
+            handler.cancel();
+            activity.openCredentials();
+            return;
+        }
+        if (authFailures >= 2) {
+            handler.cancel();
+            activity.showAuthError();
+            return;
+        }
+        authFailures++;
+        handler.proceed(user, pass);
+    }
+
+    @Override
+    public void onReceivedError(WebView view, WebResourceRequest request,
+                                WebResourceError error) {
+        activity.onWebError(request.isForMainFrame());
+    }
+
+    @Override
+    public void onReceivedHttpError(WebView view, WebResourceRequest request,
+                                    WebResourceResponse response) {
+        activity.onWebHttpError(request.isForMainFrame(), response.getStatusCode());
+    }
+
+    @Override
+    public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest request) {
+        Uri uri = request.getUrl();
+        if (activity.isSameServer(uri)) {
+            return false;
+        }
+        activity.openExternal(uri);
+        return true;
+    }
+
+    @Override
+    public boolean onRenderProcessGone(WebView view, RenderProcessGoneDetail detail) {
+        activity.onRendererGone();
+        return true;
+    }
+}

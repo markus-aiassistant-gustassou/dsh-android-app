@@ -1,0 +1,174 @@
+package dev.markus.dsh.web;
+
+import android.annotation.SuppressLint;
+import android.content.Context;
+import android.util.AttributeSet;
+import android.view.MotionEvent;
+import android.view.ViewConfiguration;
+import android.widget.FrameLayout;
+
+
+
+/**
+ * Envolve apenas o WebView. Um arrasto que começa junto a uma borda e vai
+ * para dentro abre o painel do DSH daquele lado. Com um painel aberto, um
+ * arrasto para fora fecha esse painel. Toques comuns, rolagem e o puxar para
+ * atualizar continuam com os filhos.
+ */
+public final class EdgeSwipeLayout extends FrameLayout {
+
+    private static final int EDGE_WIDTH_DP = 24;
+    private static final int OPEN_DISTANCE_DP = 28;
+    private static final int CLOSE_DISTANCE_DP = 36;
+
+    public interface OnEdgeSwipeListener {
+        void onEdgeSwipe(EdgeSwipeRules.Side side, boolean opening);
+    }
+
+    private final float edgeWidthPx;
+    private final float openDistancePx;
+    private final float closeDistancePx;
+    private final float touchSlopPx;
+    private OnEdgeSwipeListener listener;
+    private boolean swipeEnabled = true;
+    private boolean tracking;
+    private boolean intercepted;
+    private boolean closingMode;
+    private boolean leftOpen;
+    private boolean rightOpen;
+    private volatile boolean horizontalContent;
+    private float startX;
+    private float startY;
+    private int activePointerId = -1;
+
+    public EdgeSwipeLayout(Context context, AttributeSet attrs) {
+        super(context, attrs);
+        float density = context.getResources().getDisplayMetrics().density;
+        edgeWidthPx = EDGE_WIDTH_DP * density;
+        openDistancePx = OPEN_DISTANCE_DP * density;
+        closeDistancePx = CLOSE_DISTANCE_DP * density;
+        touchSlopPx = ViewConfiguration.get(context).getScaledTouchSlop();
+    }
+
+    public void setOnEdgeSwipeListener(OnEdgeSwipeListener listener) {
+        this.listener = listener;
+    }
+
+    public void setSwipeEnabled(boolean enabled) {
+        swipeEnabled = enabled;
+        if (!enabled) {
+            clearGesture();
+        }
+    }
+
+    public void setOpenPanels(boolean leftOpen, boolean rightOpen) {
+        this.leftOpen = leftOpen;
+        this.rightOpen = rightOpen;
+    }
+
+    public void setHorizontalContent(boolean horizontal) {
+        horizontalContent = horizontal;
+    }
+
+    @Override
+    public boolean onInterceptTouchEvent(MotionEvent event) {
+        switch (event.getActionMasked()) {
+            case MotionEvent.ACTION_DOWN: {
+                clearGesture();
+                horizontalContent = false;
+                if (!swipeEnabled || event.getPointerCount() != 1) {
+                    return false;
+                }
+                startX = event.getX();
+                startY = event.getY();
+                closingMode = leftOpen || rightOpen;
+                if (closingMode || startX <= edgeWidthPx
+                        || startX >= getWidth() - edgeWidthPx) {
+                    tracking = true;
+                    activePointerId = event.getPointerId(0);
+                }
+                return false;
+            }
+            case MotionEvent.ACTION_POINTER_DOWN:
+                clearGesture();
+                return false;
+            case MotionEvent.ACTION_MOVE: {
+                if (!tracking) {
+                    return intercepted;
+                }
+                int index = event.findPointerIndex(activePointerId);
+                if (index < 0) {
+                    clearGesture();
+                    return false;
+                }
+                float x = event.getX(index);
+                float y = event.getY(index);
+                float dx = x - startX;
+                float dy = y - startY;
+                if (closingMode && horizontalContent) {
+                    tracking = false;
+                    return false;
+                }
+                if (Math.abs(dy) > touchSlopPx && Math.abs(dy) > Math.abs(dx)) {
+                    tracking = false;
+                    return false;
+                }
+                EdgeSwipeRules.Side side;
+                if (closingMode) {
+                    side = EdgeSwipeRules.closingSide(
+                            leftOpen, rightOpen, dx, dy, closeDistancePx);
+                } else {
+                    boolean leftEdge = startX <= edgeWidthPx;
+                    if (leftEdge ? dx < -touchSlopPx : dx > touchSlopPx) {
+                        tracking = false;
+                        return false;
+                    }
+                    side = EdgeSwipeRules.decide(
+                            getWidth(), edgeWidthPx, openDistancePx,
+                            startX, startY, x, y);
+                }
+                if (side != null) {
+                    intercepted = true;
+                    tracking = false;
+                    dispatch(side, !closingMode);
+                    return true;
+                }
+                return false;
+            }
+            case MotionEvent.ACTION_UP:
+            case MotionEvent.ACTION_CANCEL:
+                clearGesture();
+                return false;
+            default:
+                return false;
+        }
+    }
+
+    // O gesto dispara ao cruzar o limite, ainda com o dedo na tela. Depois
+    // disso o restante do toque é consumido até soltar.
+    @SuppressLint("ClickableViewAccessibility")
+    @Override
+    public boolean onTouchEvent(MotionEvent event) {
+        switch (event.getActionMasked()) {
+            case MotionEvent.ACTION_UP:
+            case MotionEvent.ACTION_CANCEL:
+                clearGesture();
+                return true;
+            default:
+                return true;
+        }
+    }
+
+    private void dispatch(EdgeSwipeRules.Side side, boolean opening) {
+        if (swipeEnabled && listener != null) {
+            listener.onEdgeSwipe(side, opening);
+        }
+    }
+
+    private void clearGesture() {
+        tracking = false;
+        intercepted = false;
+        closingMode = false;
+        activePointerId = -1;
+    }
+}

@@ -1,0 +1,62 @@
+package dev.markus.dsh.config;
+
+
+
+/**
+ * Identidade, chave de preferência e dependência de cada módulo do app.
+ * Classe pura para permitir testes na JVM.
+ */
+public enum ModuleId {
+    SIDEBAR("moduleSidebar", true, null),
+    SIDEBAR_SHOW_RELOAD("showReload", true, SIDEBAR),
+    SIDEBAR_SHOW_MUTE("showMute", true, SIDEBAR),
+    TOUCH("touchMode", true, null),
+    PULL_REFRESH("pullRefresh", true, null),
+    PANEL_SWIPE("panelSwipe", true, null),
+    MUTE_START("muted", true, null),
+    KEEP_SCREEN("keepScreen", false, null),
+    NOTIFICATIONS("moduleNotifications", true, null),
+    NOTIFY_APPROVAL("notifyApproval", true, NOTIFICATIONS),
+    NOTIFY_QUESTION("notifyQuestion", true, NOTIFICATIONS),
+    NOTIFY_PLAN("notifyPlan", true, NOTIFICATIONS),
+    NOTIFY_TURN("notifyTurn", true, NOTIFICATIONS),
+    NOTIFY_ACTIONS("notifyActions", true, NOTIFICATIONS),
+    NOTIFY_PRIVATE("notifyPrivate", false, NOTIFICATIONS),
+    NOTIFY_BACKGROUND("notifyBackground", true, NOTIFICATIONS),
+    NOTIFY_BACKGROUND_SMART("notifyBackgroundSmart", false, NOTIFY_BACKGROUND),
+    NOTIFY_SCREEN_OFF("notifyScreenOff", false, NOTIFY_BACKGROUND),
+    APP_LOCK("appLock", false, null),
+    SHARE_TARGET("moduleShare", true, null),
+    SHORTCUT_RELOAD("moduleShortcutReload", true, null),
+    BACK_CLOSES_PANELS("backClosesPanels", false, null),
+    AUTO_RECONNECT("autoReconnect", false, null),
+    WEBVIEW_RECOVERY("webViewRecovery", false, null),
+    MOBILE_SHELL("mobileShell", false, null),
+    ENTER_NEWLINE("enterNewline", true, null),
+    VOICE_INPUT("voiceInput", false, null),
+    WEB_COMPAT("webCompat", true, null),
+    NATIVE_DOWNLOAD("nativeDownload", false, null),
+    SERVER_FAILOVER("serverFailover", false, null);
+
+    private final String key;
+    private final boolean defaultEnabled;
+    private final ModuleId parent;
+
+    ModuleId(String key, boolean defaultEnabled, ModuleId parent) {
+        this.key = key;
+        this.defaultEnabled = defaultEnabled;
+        this.parent = parent;
+    }
+
+    String key() {
+        return key;
+    }
+
+    boolean defaultEnabled() {
+        return defaultEnabled;
+    }
+
+    ModuleId parent() {
+        return parent;
+    }
+}
