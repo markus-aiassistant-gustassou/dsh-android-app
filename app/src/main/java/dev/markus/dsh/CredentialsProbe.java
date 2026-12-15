@@ -44,9 +44,14 @@ final class CredentialsProbe {
 
     static Result test(String baseUrl, String authorization,
                        String cookie, String userAgent) {
+        return test(baseUrl, authorization, cookie, userAgent, TIMEOUT_MS);
+    }
+
+    static Result test(String baseUrl, String authorization,
+                       String cookie, String userAgent, int timeoutMs) {
         try {
             Probe status = probe(baseUrl + "/__dsh-status",
-                    authorization, cookie, userAgent);
+                    authorization, cookie, userAgent, timeoutMs);
             if (status.code == 200) {
                 return new Result(Outcome.STATUS_OK, 200, status.body);
             }
@@ -54,7 +59,7 @@ final class CredentialsProbe {
                 return new Result(Outcome.UNAUTHORIZED, 401, "");
             }
             if (status.code == 404) {
-                Probe root = probe(baseUrl, authorization, cookie, userAgent);
+                Probe root = probe(baseUrl, authorization, cookie, userAgent, timeoutMs);
                 if (root.code >= 200 && root.code < 400) {
                     return new Result(Outcome.ROOT_OK, root.code, "");
                 }
@@ -80,12 +85,13 @@ final class CredentialsProbe {
     }
 
     private static Probe probe(String target, String authorization,
-                               String cookie, String userAgent) throws Exception {
+                               String cookie, String userAgent, int timeoutMs)
+            throws Exception {
         HttpURLConnection conn = null;
         try {
             conn = (HttpURLConnection) new URL(target).openConnection();
-            conn.setConnectTimeout(TIMEOUT_MS);
-            conn.setReadTimeout(TIMEOUT_MS);
+            conn.setConnectTimeout(timeoutMs);
+            conn.setReadTimeout(timeoutMs);
             conn.setRequestProperty("Accept", ACCEPT);
             conn.setRequestProperty("Accept-Language", "pt-BR,pt;q=0.9,en;q=0.8");
             if (userAgent != null && !userAgent.isEmpty()) {

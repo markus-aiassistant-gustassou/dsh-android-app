@@ -37,6 +37,8 @@ final class SettingsCatalog {
     static final String ACTION_RECOVERY = "recovery";
     static final String ACTION_CHANGELOG = "changelog";
     static final String ACTION_UPDATE = "update";
+    static final String ACTION_ADDRESSES = "addresses";
+    static final String ACTION_DIAGNOSTICS = "diagnostics";
     static final String ACTION_RESET = "reset";
     static final String PERMISSION = "permission";
 
@@ -84,6 +86,12 @@ final class SettingsCatalog {
         appearance.add(toggle(ModuleId.TOUCH, R.string.label_touch_mode,
                 R.string.summary_touch));
         appearance.add(choice(CHOICE_TEXT_SIZE, R.string.label_text_size, ModuleId.TOUCH));
+        appearance.add(toggle(ModuleId.MOBILE_SHELL,
+                R.string.label_mobile_shell, R.string.summary_mobile_shell));
+        appearance.add(toggle(ModuleId.ENTER_NEWLINE,
+                R.string.label_enter_newline, R.string.summary_enter_newline));
+        appearance.add(toggle(ModuleId.VOICE_INPUT,
+                R.string.label_voice_input, R.string.summary_voice_input));
         cards.add(card(CARD_APPEARANCE, R.string.section_appearance, null, appearance));
 
         List<Row> sidebar = new ArrayList<>();
@@ -137,6 +145,8 @@ final class SettingsCatalog {
                 R.string.summary_share));
         integrations.add(toggle(ModuleId.SHORTCUT_RELOAD,
                 R.string.label_shortcut_reload_module, R.string.summary_shortcut_reload));
+        integrations.add(toggle(ModuleId.NATIVE_DOWNLOAD,
+                R.string.label_native_download, R.string.summary_native_download));
         cards.add(card(CARD_INTEGRATIONS, R.string.section_integrations,
                 null, integrations));
 
@@ -145,6 +155,12 @@ final class SettingsCatalog {
                 R.string.label_auto_reconnect, R.string.summary_auto_reconnect));
         account.add(toggle(ModuleId.WEBVIEW_RECOVERY,
                 R.string.label_webview_recovery, R.string.summary_webview_recovery));
+        account.add(toggle(ModuleId.SERVER_FAILOVER,
+                R.string.label_server_failover, R.string.summary_server_failover));
+        account.add(action(ACTION_ADDRESSES, R.string.btn_addresses));
+        account.add(toggle(ModuleId.WEB_COMPAT,
+                R.string.label_web_compat, R.string.summary_web_compat));
+        account.add(action(ACTION_DIAGNOSTICS, R.string.btn_diagnostics));
         account.add(action(ACTION_CREDENTIALS, R.string.btn_credentials));
         account.add(action(ACTION_RECOVERY, R.string.btn_recovery));
         account.add(action(ACTION_UPDATE, R.string.btn_check_update));

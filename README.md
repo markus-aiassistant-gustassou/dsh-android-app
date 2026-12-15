@@ -22,6 +22,33 @@ mostraria, com atalhos e avisos que faltam no navegador.
   do DSH** (em Tela e gestos), **Reconectar sozinho** e **Recuperar o WebView
   sozinho** (em Conta e recuperação) e **Segundo plano só durante a tarefa**
   (em Avisos, dependente do aviso em segundo plano).
+- A versão 0.25.0 acrescenta seis módulos. Ficam desligados por padrão:
+  **Shell mobile** e **Enter cria nova linha no celular** (em Aparência e
+  toque), **Ditado por voz no campo de mensagem** (em Aparência e toque),
+  **Downloads nativos do DSH** (em Integrações) e **Trocar de endereço
+  sozinho** (em Conta e recuperação). **Compatibilidade com WebView antiga**
+  (em Conta e recuperação) vem ligada por padrão, porque só completa funções
+  que faltam e pode ser desligada.
+- Com **Shell mobile** ligado, a página bloqueia zoom e repique, recolhe o
+  compositor quando ele perde o foco, compacta a linha de ações e esconde as
+  abas de conversa enquanto o teclado está aberto. Com **Enter cria nova
+  linha** ligado, o Enter do teclado abre uma linha em vez de enviar; o botão
+  de enviar continua igual.
+- Com **Ditado por voz** ligado, aparece um botão de microfone no compositor.
+  Ele abre o serviço de reconhecimento de voz do aparelho e insere o texto no
+  campo de mensagem, sem enviar. Se o aparelho não tiver serviço de
+  reconhecimento disponível, o app avisa.
+- Com **Downloads nativos do DSH** ligado, arquivos baixados pela página usam
+  o gerenciador do Android e vão para `Downloads/DSH`. Links `blob:` e `data:`
+  também são salvos, com o nome do arquivo quando a página informa.
+- Com **Trocar de endereço sozinho** ligado, o app guarda até cinco endereços
+  alternativos com o mesmo usuário e a mesma senha. Se o endereço atual
+  falhar, ele testa os outros e usa o primeiro que responder. Os alternativos
+  só valem com o módulo ligado.
+- Em **Conta e recuperação**, **Endereços alternativos** abre a lista para
+  edição e **Diagnóstico da conexão** mostra versão do app, Android, WebView,
+  endereços, estado da rede, avisos, permissões e testa a conexão, sem exibir
+  senha nem cookie.
 - No modo toque, os botões do cabeçalho ficam maiores e continuam alinhados
   com o título do chat. No navegador embutido, o X de fechar a aba mantém o
   tamanho original para não sair do lugar.
@@ -160,6 +187,13 @@ da tela.
 O cartão **Tela e gestos** tem o interruptor **Arrasto das bordas para abrir
 painéis do DSH**, ligado por padrão.
 
+Em **Conta e recuperação**, o botão **Endereços alternativos** aceita um
+endereço por linha, normaliza e valida cada linha e guarda no máximo cinco
+endereços, sem repetir o primário. Eles continuam guardados depois de
+**Restaurar padrões**, assim como o endereço primário e as credenciais. O
+diagnóstico da conexão fica na mesma tela e não inclui senha nem cookie no
+relatório copiado.
+
 O teste consulta `/__dsh-status` quando o servidor oferece esse diagnóstico. Se
 receber 404, ele testa a mesma página que o WebView abre, com os cookies e a
 identificação de navegador do WebView, e mostra conectado quando ela abre
@@ -203,7 +237,10 @@ adb install -r app/build/outputs/apk/debug/app-debug.apk
   `dataExtractionRules` e `backupRules` também excluem as preferências para não
   copiar a senha para fora do aparelho.
 - O WebView não acessa arquivos locais. As credenciais só são entregues para o
-  mesmo host, porta e esquema do endereço configurado.
+  endereço primário e, com **Trocar de endereço sozinho** ligado, para os
+  endereços alternativos configurados; sempre no mesmo host, porta e esquema.
+  Um endereço alternativo guardado não recebe credenciais enquanto o módulo
+  estiver desligado.
 - O bloqueio do app protege a abertura do app. Os botões **Permitir** e
   **Rejeitar** da notificação funcionam sem desbloquear o aparelho.
 - As ações da notificação dependem dos atributos internos do cartão de
@@ -211,6 +248,18 @@ adb install -r app/build/outputs/apk/debug/app-debug.apk
   abrir o DSH e responder manualmente.
 - O compartilhamento aceita texto e links (`text/plain`). Imagens ficam para
   uma versão futura.
+- Os downloads HTTP usam o gerenciador do Android. Em Android 10 ou superior
+  ficam em `Downloads/DSH`; em Android 8 e 9 ficam na pasta do próprio app,
+  sem pedir permissão de armazenamento. Arquivos `blob:` e `data:` passam pela
+  ponte da página, têm limite de 100 MB e também vão para `Downloads/DSH` no
+  Android 10 ou superior.
+- O ditado por voz depende do serviço de reconhecimento do aparelho. O app não
+  grava áudio; a gravação acontece na atividade do serviço de voz do sistema.
+- A compatibilidade com WebView antiga define `crypto.randomUUID` e
+  `AbortSignal.any` quando faltam. No Android System WebView sem injeção no
+  início do documento, o script é aplicado um pouco mais tarde, ao carregar a
+  página. Desligar o módulo impede novas injeções, mas não remove funções já
+  definidas na página aberta.
 - A opção de esconder o texto na tela bloqueada depende da configuração de
   notificações do Android.
 - A atualização consulta apenas o repositório oficial, valida o SHA-256 quando
@@ -251,6 +300,9 @@ app/src/main/
 │   ├── DshChromeClient.java    progresso, console e arquivos do WebView
 │   ├── DshNotifyBridge.java    ponte DSHNotify usada pelos scripts da página
 │   ├── DshWebViewClient.java   navegação, autenticação e erros do WebView
+│   ├── DiagnosticsActivity.java relatório de conexão e versão do WebView
+│   ├── DiagnosticsRules.java   leitura pura da versão do Chrome no User-Agent
+│   ├── DownloadRules.java      nomes, tipos e limites de download
 │   ├── EdgeSwipeLayout.java    captura o arrasto das bordas sobre o WebView
 │   ├── EdgeSwipeRules.java     regra pura dos gestos de abrir e fechar
 │   ├── LockActivity.java       tela de desbloqueio
@@ -259,11 +311,13 @@ app/src/main/
 │   ├── ModuleId.java           identificadores e dependências dos módulos
 │   ├── ModuleRegistry.java     catálogo de módulos
 │   ├── ModuleRules.java        regras puras de ativação dos módulos
+│   ├── NativeDownload.java     DownloadManager e gravação de blob e data
 │   ├── PageScripts.java        scripts e estilos injetados no WebView
 │   ├── ProfileSettings.java    catálogo de campos e valores do perfil Padrão
 │   ├── ProfileSection.java     lista de perfis e diálogos de perfil
 │   ├── ReconnectRules.java     regra pura de espera da reconexão automática
 │   ├── RecoveryRules.java      regra pura do limite de recuperação do WebView
+│   ├── ServerAddresses.java    lista pura de endereços alternativos e failover
 │   ├── ServerRules.java        regra pura de mesmo servidor
 │   ├── SettingOptions.java     conversões das opções de Configurar
 │   ├── SettingsCatalog.java    cartões e linhas da tela Configurar
@@ -284,8 +338,9 @@ app/src/main/
 │   ├── NotificationRules.java  regras puras dos avisos
 │   ├── NotifyService.java      processo vivo em segundo plano
 │   ├── ThemeUtil.java          tema claro ou escuro
-│   └── UrlRules.java           normalização e validação do endereço
-└── res/                        layouts dos cartões e linhas, textos, tema, ícones, mute.js, notify.js, panel_state.js e changelog.html
+│   ├── UrlRules.java           normalização e validação do endereço
+│   └── VoiceRules.java         escolha pura do texto devolvido pelo reconhecimento
+└── res/                        layouts dos cartões e linhas, textos, tema, ícones, mute.js, notify.js, panel_state.js, compat.js, mobile_shell.css, mobile_shell_script.js, voice.js, download.js e changelog.html
 
 app/src/test/java/dev/markus/dsh/UrlRulesTest.java
 app/src/test/java/dev/markus/dsh/TouchStyleTest.java
@@ -306,6 +361,12 @@ app/src/test/java/dev/markus/dsh/SettingOptionsTest.java
 app/src/test/java/dev/markus/dsh/ServerRulesTest.java
 app/src/test/java/dev/markus/dsh/ReconnectRulesTest.java
 app/src/test/java/dev/markus/dsh/RecoveryRulesTest.java
+app/src/test/java/dev/markus/dsh/ServerAddressesTest.java
+app/src/test/java/dev/markus/dsh/DownloadRulesTest.java
+app/src/test/java/dev/markus/dsh/DiagnosticsRulesTest.java
+app/src/test/java/dev/markus/dsh/VoiceRulesTest.java
+app/src/test/java/dev/markus/dsh/MobileShellCssTest.java
+app/src/test/java/dev/markus/dsh/CompatScriptTest.java
 docs/CHECKLIST.md
 ```
 

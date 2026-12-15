@@ -48,4 +48,8 @@ final class UrlRules {
         }
         return null;
     }
+
+    static boolean hasValidScheme(String raw) {
+        return validate(raw) == null;
+    }
 }

@@ -28,7 +28,13 @@ enum ModuleId {
     SHORTCUT_RELOAD("moduleShortcutReload", true, null),
     BACK_CLOSES_PANELS("backClosesPanels", false, null),
     AUTO_RECONNECT("autoReconnect", false, null),
-    WEBVIEW_RECOVERY("webViewRecovery", false, null);
+    WEBVIEW_RECOVERY("webViewRecovery", false, null),
+    MOBILE_SHELL("mobileShell", false, null),
+    ENTER_NEWLINE("enterNewline", false, MOBILE_SHELL),
+    VOICE_INPUT("voiceInput", false, null),
+    WEB_COMPAT("webCompat", true, null),
+    NATIVE_DOWNLOAD("nativeDownload", false, null),
+    SERVER_FAILOVER("serverFailover", false, null);
 
     private final String key;
     private final boolean defaultEnabled;

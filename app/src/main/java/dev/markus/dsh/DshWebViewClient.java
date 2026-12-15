@@ -48,12 +48,11 @@ final class DshWebViewClient extends WebViewClient {
 
         // Só entrega credenciais ao próprio servidor configurado, na mesma
         // porta e no mesmo esquema da URL atual.
-        Uri base = activity.baseUri();
         String currentUrl = view.getUrl();
         Uri current = currentUrl == null ? null : Uri.parse(currentUrl);
-        if (base == null || base.getHost() == null
-                || current == null || !activity.isSameServer(current)
-                || !base.getHost().equalsIgnoreCase(hostName)) {
+        if (current == null || !activity.isSameServer(current)
+                || current.getHost() == null
+                || !current.getHost().equalsIgnoreCase(hostName)) {
             handler.cancel();
             return;
         }

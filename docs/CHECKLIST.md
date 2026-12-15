@@ -50,10 +50,24 @@ Roteiro para conferir uma versão nova no aparelho. Marque cada item.
 - [ ] Desligar **Modo toque** no cartão **Aparência e toque** remove os botões maiores, desabilita o tamanho do texto e volta o texto ao normal. Religar restaura.
 - [ ] Desligar o interruptor mestre do cartão **Avisos** para o serviço em segundo plano, cancela avisos e desabilita os filhos com a explicação de ligar a opção principal. Religar preserva as escolhas anteriores.
 - [ ] Tocar em **Restaurar padrões** e confirmar: as configurações voltam ao padrão, endereço, usuário, senha, sessão e perfis salvos continuam iguais.
+- [ ] Salvar endereços alternativos, tocar em **Restaurar padrões** e confirmar que o primário, os alternativos, credenciais, sessão e perfis continuam guardados.
 - [ ] Não existe botão **Salvar** para os cartões; as opções são aplicadas na hora. O diálogo de perfil tem seu próprio botão **Salvar**.
 - [ ] Trocar o tema em Configurar muda a própria tela Configurar imediatamente, mantendo o cartão aberto e a posição da rolagem.
 - [ ] Com Configurar aberto, mudar texto, modo toque ou um interruptor e conferir pelo WebView que o DSH de trás já recebeu a alteração, sem esperar voltar.
 - [ ] Tocar em **Restaurar padrões** com Configurar aberto: a tela Configurar volta ao tema claro e o DSH de trás já volta ao texto normal.
+
+## Shell mobile, Enter e voz
+
+- [ ] Em **Configurar > Aparência e toque**, conferir **Shell mobile**, **Enter cria nova linha no celular** e **Ditado por voz** desligados por padrão; **Enter** fica desabilitado enquanto **Shell mobile** estiver desligado.
+- [ ] Ligar **Shell mobile** com Configurar aberto: pelo WebView, `document.documentElement.classList.contains('dsh-mobile-shell')` vira verdadeiro e `document.getElementById('dsh-mobile-shell-style')` existe, sem recarregar a página.
+- [ ] Com **Shell mobile** ligado, a página não faz repique ao puxar além do fim, o compositor vazio fica com altura de uma linha quando perde o foco e volta a crescer ao ser tocado; os botões do compositor continuam com os mesmos alvos de toque do modo toque.
+- [ ] Abrir o teclado tocando no compositor: a classe `dsh-keyboard-open` aparece no `html` e as abas de conversa somem; fechar o teclado devolve as abas.
+- [ ] Ligar **Enter cria nova linha**, abrir o teclado, digitar texto e pressionar Enter: o texto continua no compositor com uma nova linha e não é enviado; o botão de enviar continua enviando.
+- [ ] Com o teclado físico ou Shift+Enter, o comportamento do DSH continua igual.
+- [ ] Ligar **Ditado por voz**: o botão de microfone aparece no compositor, com o rótulo **Ditar mensagem por voz**.
+- [ ] Tocar no microfone em aparelho com serviço de reconhecimento: abre o reconhecimento, o texto falado entra no compositor sem enviar e cancelar não altera o rascunho.
+- [ ] Tocar no microfone em aparelho sem serviço de reconhecimento disponível: aparece o aviso de indisponibilidade, sem quebrar a página. No Moto G52 de desenvolvimento o aviso foi observado; confirmar o ditado no Xiaomi 14T.
+- [ ] Desligar o módulo de voz: o botão de microfone e o estilo são removidos na hora.
 
 ## Atualizar puxando
 
@@ -99,6 +113,32 @@ Roteiro para conferir uma versão nova no aparelho. Marque cada item.
 - [ ] Tocar em **Recarregar o DSH** recarrega a página e tocar em **Configurar o DSH** abre a tela de configurações.
 - [ ] Desligar **Receber texto compartilhado de outros apps** e conferir com `adb shell cmd package query-activities -a android.intent.action.SEND -t text/plain` que o DSH saiu da lista; religar devolve.
 - [ ] Desligar o atalho **Recarregar** e conferir no toque longo do ícone que só **Configurar o DSH** aparece; religar devolve.
+
+## Downloads nativos
+
+- [ ] Em **Configurar > Integrações**, conferir **Downloads nativos do DSH** desligado por padrão.
+- [ ] Com o módulo desligado, clicar em um link de download mantém o comportamento anterior de abrir fora.
+- [ ] Ligar o módulo e baixar um arquivo HTTP do mesmo servidor do DSH: o arquivo aparece em `Downloads/DSH`, com nome e conteúdo corretos, e o gerenciador do Android mostra a notificação de conclusão.
+- [ ] Baixar um arquivo `blob:` com `download="nome.txt"` na página: o arquivo aparece em `Downloads/DSH` com esse nome e o conteúdo correto.
+- [ ] Baixar um arquivo `data:` com nome sugerido: o arquivo aparece em `Downloads/DSH` com nome seguro e extensão pelo tipo.
+- [ ] Tentar baixar pela página um arquivo acima de 100 MB: o app avisa e não cria arquivo parcial.
+- [ ] Fechar o app durante um download HTTP: o gerenciador do Android continua o download.
+
+## Endereços alternativos, failover e diagnóstico
+
+- [ ] Em **Configurar > Conta e recuperação**, abrir **Endereços alternativos** e conferir o endereço primário, o campo de várias linhas e a ajuda.
+- [ ] Salvar uma linha inválida: a mensagem aponta a linha e o diálogo continua aberto.
+- [ ] Salvar o endereço primário ou um repetido: a mensagem explica o problema e o diálogo continua aberto.
+- [ ] Salvar lista válida: o diálogo fecha e o valor fica guardado; reabrir mostra os endereços salvos e **Restaurar padrões** não os apaga.
+- [ ] Com **Trocar de endereço sozinho** desligado, colocar o primário fora do ar: o app mostra o erro e não usa os alternativos.
+- [ ] Ligar **Trocar de endereço sozinho**, deixar o primário fora do ar e um alternativo funcionando: ao carregar ou tocar em **Tentar de novo**, o app testa os endereços e abre o alternativo sem limpar cookies nem trocar o primário salvo.
+- [ ] Com todos os endereços fora do ar, o painel de erro aparece normalmente.
+- [ ] Se o servidor responder 401 em um endereço, o app mostra o erro de credenciais e não continua testando os outros.
+- [ ] Desligar **Trocar de endereço sozinho** enquanto está no alternativo: o app volta ao primário e não usa mais os alternativos.
+- [ ] Abrir **Diagnóstico da conexão**: mostra versão do app, Android, WebView, endereço primário, alternativos, endereço ativo, módulos, rede e avisos, sem senha nem cookie.
+- [ ] Tocar em **Testar conexão** no diagnóstico: mostra conectado com a versão do DSH ou o erro correspondente.
+- [ ] Tocar em **Copiar**: o relatório vai para a área de transferência com o mesmo texto.
+- [ ] Em **Conta e recuperação**, conferir **Compatibilidade com WebView antiga** ligada por padrão; desligar e religar o módulo não quebra a página.
 
 ## Segurança
 

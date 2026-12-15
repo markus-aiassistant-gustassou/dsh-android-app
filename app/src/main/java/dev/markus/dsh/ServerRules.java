@@ -1,5 +1,8 @@
 package dev.markus.dsh;
 
+import java.nio.charset.StandardCharsets;
+import java.util.Base64;
+
 /**
  * Regra pura para saber se uma URL pertence ao mesmo servidor configurado.
  */
@@ -24,5 +27,24 @@ final class ServerRules {
             return port;
         }
         return "https".equals(scheme) ? 443 : 80;
+    }
+
+    static boolean isSameServerUrl(String first, String second) {
+        try {
+            java.net.URI a = new java.net.URI(UrlRules.normalize(first));
+            java.net.URI b = new java.net.URI(UrlRules.normalize(second));
+            return isSameServer(a.getScheme(), a.getHost(), a.getPort(),
+                    b.getScheme(), b.getHost(), b.getPort());
+        } catch (Exception ignored) {
+            return false;
+        }
+    }
+
+    static String authorization(String user, String pass) {
+        String safeUser = user == null ? "" : user;
+        String safePass = pass == null ? "" : pass;
+        String raw = safeUser + ":" + safePass;
+        return "Basic " + Base64.getEncoder().encodeToString(
+                raw.getBytes(StandardCharsets.UTF_8));
     }
 }

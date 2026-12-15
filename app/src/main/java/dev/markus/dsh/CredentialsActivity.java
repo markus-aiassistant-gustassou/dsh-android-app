@@ -5,7 +5,6 @@ import android.content.Intent;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
-import android.util.Base64;
 import android.webkit.CookieManager;
 import android.webkit.WebSettings;
 import android.widget.Button;
@@ -13,8 +12,6 @@ import android.widget.EditText;
 import android.widget.TextView;
 
 import org.json.JSONObject;
-
-import java.nio.charset.StandardCharsets;
 
 /**
  * Tela de credenciais: endereço do proxy, usuário e senha do Basic Auth.
@@ -75,7 +72,7 @@ public class CredentialsActivity extends Activity {
         new Thread(() -> {
             String message;
             CredentialsProbe.Result result = CredentialsProbe.test(
-                    url, basic(user, pass), cookie, userAgent);
+                    url, ServerRules.authorization(user, pass), cookie, userAgent);
             if (result.outcome == CredentialsProbe.Outcome.STATUS_OK) {
                 String version = "";
                 try {
@@ -125,11 +122,6 @@ public class CredentialsActivity extends Activity {
         CookieManager.getInstance().flush();
         setResult(RESULT_OK, new Intent());
         finish();
-    }
-
-    private static String basic(String user, String pass) {
-        String raw = user + ":" + pass;
-        return "Basic " + Base64.encodeToString(raw.getBytes(StandardCharsets.UTF_8), Base64.NO_WRAP);
     }
 
 }

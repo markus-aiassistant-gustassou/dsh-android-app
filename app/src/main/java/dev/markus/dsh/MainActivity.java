@@ -17,6 +17,7 @@ import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
 import android.os.SystemClock;
+import android.speech.RecognizerIntent;
 import android.view.View;
 import android.view.ViewTreeObserver;
 import android.view.WindowManager;
@@ -33,6 +34,8 @@ import android.widget.Toast;
 import androidx.swiperefreshlayout.widget.SwipeRefreshLayout;
 
 import java.lang.ref.WeakReference;
+import java.util.ArrayList;
+import java.util.List;
 
 /**
  * Tela principal: mostra a interface do DSH dentro de um WebView e resolve o
@@ -45,6 +48,7 @@ public class MainActivity extends Activity {
     private static final int REQ_SETUP = 1002;
     private static final int REQ_CREDENTIALS = 1003;
     private static final int REQ_LOCK = 1004;
+    private static final int REQ_VOICE = 1005;
     private static WeakReference<MainActivity> current = new WeakReference<>(null);
     private WebView web;
     private PageScripts pageScripts;
@@ -66,8 +70,11 @@ public class MainActivity extends Activity {
     private boolean appliedTouchMode;
     private int appliedTextSize;
     private int lastContentHeight;
+    private int maxContentHeight;
     private ViewTreeObserver.OnGlobalLayoutListener layoutListener;
     private String baseUrl;
+    private String primaryUrl;
+    private List<String> alternativeUrls = new ArrayList<>();
     private Uri baseUri;
     private boolean pageLoaded;
     private boolean leftPanelOpen;
@@ -77,6 +84,12 @@ public class MainActivity extends Activity {
     private boolean reconnectScheduled;
     private int reconnectAttempt;
     private boolean networkCallbackRegistered;
+    private boolean keyboardOpen;
+    private NativeDownload nativeDownload;
+    private volatile boolean failoverInProgress;
+    private volatile int failoverGeneration;
+    private final Object downloadNameLock = new Object();
+    private String pendingDownloadName;
     private final Handler mainHandler = new Handler(Looper.getMainLooper());
     private final Runnable reconnectRunnable = new Runnable() {
         @Override
@@ -153,8 +166,12 @@ public class MainActivity extends Activity {
     }
 
     private void showApp() {
-        baseUrl = AppConfig.url(this);
+        primaryUrl = AppConfig.url(this);
+        alternativeUrls = AppConfig.alternativeUrls(this);
+        baseUrl = primaryUrl;
         baseUri = Uri.parse(baseUrl);
+        failoverInProgress = false;
+        failoverGeneration++;
         leftPanelOpen = false;
         rightPanelOpen = false;
         autoReconnect = AppModules.isEnabled(this, ModuleId.AUTO_RECONNECT);
@@ -165,6 +182,7 @@ public class MainActivity extends Activity {
         errorText = findViewById(R.id.errorText);
         web = findViewById(R.id.web);
         pageScripts = new PageScripts(this, web);
+        nativeDownload = new NativeDownload(this);
         edgeSwipe = findViewById(R.id.edgeSwipe);
         swipe = findViewById(R.id.swipe);
         content = findViewById(android.R.id.content);
@@ -248,11 +266,81 @@ public class MainActivity extends Activity {
                 NotificationCenter.setSessionActive(active);
                 notifyServiceStarted = NotifyService.sync(MainActivity.this);
             }
+
+            @Override
+            public void onStartVoice() {
+                startVoiceInput();
+            }
+
+            @Override
+            public boolean onDownloadStart(String token, String name, String mime, long size) {
+                if (!AppModules.isEnabled(MainActivity.this, ModuleId.NATIVE_DOWNLOAD)) {
+                    return false;
+                }
+                if (!DownloadRules.isAllowedBlobSize(size)) {
+                    toast(getString(R.string.download_too_large));
+                    return false;
+                }
+                return nativeDownload != null && nativeDownload.startBlob(token, name, mime, size);
+            }
+
+            @Override
+            public boolean onDownloadChunk(String token, String base64) {
+                return nativeDownload != null && nativeDownload.appendBlob(token, base64);
+            }
+
+            @Override
+            public boolean onDownloadFinish(String token) {
+                return nativeDownload != null && nativeDownload.finishBlob(token);
+            }
+
+            @Override
+            public void onDownloadCancel(String token) {
+                if (nativeDownload != null) {
+                    nativeDownload.cancelBlob(token);
+                }
+            }
+
+            @Override
+            public void onDownloadFailed(String token) {
+                if (nativeDownload != null) {
+                    nativeDownload.failedBlob(token);
+                }
+            }
+
+            @Override
+            public void onDownloadName(String name) {
+                if (!AppModules.isEnabled(MainActivity.this, ModuleId.NATIVE_DOWNLOAD)) {
+                    return;
+                }
+                synchronized (downloadNameLock) {
+                    pendingDownloadName = name;
+                }
+            }
         }), "DSHNotify");
         web.setDownloadListener(new DownloadListener() {
             @Override
             public void onDownloadStart(String url, String userAgent, String contentDisposition,
                                         String mimeType, long contentLength) {
+                String hinted = takePendingDownloadName();
+                if (AppModules.isEnabled(MainActivity.this, ModuleId.NATIVE_DOWNLOAD)) {
+                    DownloadRules.Scheme scheme = DownloadRules.schemeOf(url);
+                    if (scheme == DownloadRules.Scheme.HTTP) {
+                        Uri target = Uri.parse(url);
+                        nativeDownload.startHttp(url, userAgent, contentDisposition, mimeType,
+                                hinted, username(), password(), isSameServer(target));
+                        return;
+                    }
+                    if (scheme == DownloadRules.Scheme.BLOB
+                            || scheme == DownloadRules.Scheme.DATA) {
+                        String name = hinted == null || hinted.isEmpty()
+                                ? DownloadRules.suggestName(url, contentDisposition, mimeType)
+                                : DownloadRules.suggestName(
+                                        "x/" + hinted, contentDisposition, mimeType);
+                        pageScripts.startBlobDownload(url, name);
+                        return;
+                    }
+                }
                 try {
                     startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(url)));
                 } catch (Exception e) {
@@ -268,6 +356,8 @@ public class MainActivity extends Activity {
                 new Intent(MainActivity.this, CredentialsActivity.class), REQ_CREDENTIALS));
 
         installLayoutWatcher();
+        pageScripts.setCompatEnabled(
+                AppModules.isEnabled(this, ModuleId.WEB_COMPAT));
         loadPath("");
     }
 
@@ -448,6 +538,7 @@ public class MainActivity extends Activity {
     }
 
     private void loadPath(String path) {
+        cancelFailover();
         hideError();
         progress.setVisibility(View.VISIBLE);
         progress.setProgress(0);
@@ -488,6 +579,78 @@ public class MainActivity extends Activity {
     private void cancelReconnect() {
         reconnectScheduled = false;
         mainHandler.removeCallbacks(reconnectRunnable);
+    }
+
+    private void cancelFailover() {
+        failoverGeneration++;
+        failoverInProgress = false;
+    }
+
+    private void startFailover() {
+        if (!AppModules.isEnabled(this, ModuleId.SERVER_FAILOVER)
+                || failoverInProgress || web == null
+                || isFinishing() || isDestroyed()) {
+            return;
+        }
+        final List<String> order = ServerAddresses.failoverOrder(
+                primaryUrl, alternativeUrls, baseUrl);
+        if (order.size() <= 1) {
+            return;
+        }
+        failoverInProgress = true;
+        final int generation = ++failoverGeneration;
+        final String authorization = ServerRules.authorization(username(), password());
+        final String userAgent = defaultUserAgent();
+        toast(getString(R.string.failover_testing));
+        new Thread(() -> {
+            String chosen = null;
+            boolean unauthorized = false;
+            for (String candidate : order) {
+                if (generation != failoverGeneration
+                        || isFinishing() || isDestroyed()) {
+                    return;
+                }
+                String cookie = CookieManager.getInstance().getCookie(candidate);
+                CredentialsProbe.Result result = CredentialsProbe.test(
+                        candidate, authorization, cookie, userAgent, 3000);
+                if (result.outcome == CredentialsProbe.Outcome.STATUS_OK
+                        || result.outcome == CredentialsProbe.Outcome.ROOT_OK) {
+                    chosen = candidate;
+                    break;
+                }
+                if (result.outcome == CredentialsProbe.Outcome.UNAUTHORIZED) {
+                    unauthorized = true;
+                    break;
+                }
+            }
+            final String finalChosen = chosen;
+            final boolean finalUnauthorized = unauthorized;
+            mainHandler.post(() -> {
+                if (generation != failoverGeneration
+                        || isFinishing() || isDestroyed()) {
+                    return;
+                }
+                failoverInProgress = false;
+                if (finalChosen != null) {
+                    baseUrl = finalChosen;
+                    baseUri = Uri.parse(finalChosen);
+                    if (webClient != null) {
+                        webClient.resetAuthFailures();
+                    }
+                    retryNow();
+                } else if (finalUnauthorized) {
+                    showAuthError();
+                }
+            });
+        }, "dsh-failover").start();
+    }
+
+    private String defaultUserAgent() {
+        try {
+            return WebSettings.getDefaultUserAgent(this);
+        } catch (Exception unavailable) {
+            return System.getProperty("http.agent", "");
+        }
     }
 
     private void registerNetworkCallback() {
@@ -574,16 +737,30 @@ public class MainActivity extends Activity {
     }
 
     boolean isSameServer(Uri uri) {
-        if (baseUri == null || uri == null) {
+        if (uri == null) {
             return false;
         }
-        return ServerRules.isSameServer(
-                baseUri.getScheme(), baseUri.getHost(), baseUri.getPort(),
-                uri.getScheme(), uri.getHost(), uri.getPort());
+        return ServerAddresses.isConfiguredServer(
+                uri.getScheme(), uri.getHost(), uri.getPort(), configuredServers());
+    }
+
+    private List<String> configuredServers() {
+        List<String> servers = new ArrayList<>();
+        if (primaryUrl != null && !primaryUrl.isEmpty()) {
+            servers.add(primaryUrl);
+        }
+        if (AppModules.isEnabled(this, ModuleId.SERVER_FAILOVER)) {
+            servers.addAll(alternativeUrls);
+        }
+        return ServerAddresses.candidates("", servers);
     }
 
     private void toast(String text) {
-        Toast.makeText(this, text, Toast.LENGTH_SHORT).show();
+        if (Looper.myLooper() == Looper.getMainLooper()) {
+            Toast.makeText(this, text, Toast.LENGTH_SHORT).show();
+        } else {
+            runOnUiThread(() -> Toast.makeText(this, text, Toast.LENGTH_SHORT).show());
+        }
     }
 
     @Override
@@ -625,6 +802,18 @@ public class MainActivity extends Activity {
         if (web == null) {
             return;
         }
+        primaryUrl = AppConfig.url(this);
+        alternativeUrls = AppConfig.alternativeUrls(this);
+        boolean failoverEnabled = AppModules.isEnabled(this, ModuleId.SERVER_FAILOVER);
+        if (!failoverEnabled && primaryUrl != null && !primaryUrl.isEmpty()
+                && !primaryUrl.equals(baseUrl)) {
+            baseUrl = primaryUrl;
+            baseUri = Uri.parse(baseUrl);
+            cancelFailover();
+            if (pageLoaded) {
+                loadPath("");
+            }
+        }
         int theme = AppConfig.themeMode(this);
         if (theme != appliedTheme) {
             appliedTheme = theme;
@@ -655,6 +844,25 @@ public class MainActivity extends Activity {
         }
         sideBarController.setMuted(muted);
         pageScripts.applyMute(muted);
+        boolean compat = AppModules.isEnabled(this, ModuleId.WEB_COMPAT);
+        pageScripts.setCompatEnabled(compat);
+        if (!AppModules.isEnabled(this, ModuleId.NATIVE_DOWNLOAD)) {
+            synchronized (downloadNameLock) {
+                pendingDownloadName = null;
+            }
+        }
+        if (pageLoaded) {
+            pageScripts.applyMobileShell(
+                    AppModules.isEnabled(this, ModuleId.MOBILE_SHELL),
+                    AppModules.isEnabled(this, ModuleId.ENTER_NEWLINE),
+                    keyboardOpen);
+            pageScripts.applyVoice(AppModules.isEnabled(this, ModuleId.VOICE_INPUT));
+            if (compat) {
+                pageScripts.applyCompatNow();
+            }
+            pageScripts.applyDownloadHook(
+                    AppModules.isEnabled(this, ModuleId.NATIVE_DOWNLOAD));
+        }
         updateAutoReconnectSetting();
     }
 
@@ -673,6 +881,8 @@ public class MainActivity extends Activity {
     @Override
     public void onConfigurationChanged(Configuration newConfig) {
         super.onConfigurationChanged(newConfig);
+        maxContentHeight = 0;
+        lastContentHeight = 0;
         if (web != null && AppConfig.themeMode(this) == AppConfig.THEME_SYSTEM) {
             applyThemeInPlace();
         }
@@ -692,6 +902,21 @@ public class MainActivity extends Activity {
                     return;
                 }
                 int height = content.getHeight();
+                if (height <= 0) {
+                    return;
+                }
+                if (height > maxContentHeight) {
+                    maxContentHeight = height;
+                }
+                int keyboardGap = Math.round(150
+                        * getResources().getDisplayMetrics().density);
+                boolean newKeyboardOpen = maxContentHeight - height > keyboardGap;
+                if (newKeyboardOpen != keyboardOpen) {
+                    keyboardOpen = newKeyboardOpen;
+                    if (pageScripts != null) {
+                        pageScripts.setKeyboardOpen(keyboardOpen);
+                    }
+                }
                 if (height == lastContentHeight) {
                     return;
                 }
@@ -707,6 +932,7 @@ public class MainActivity extends Activity {
         NotificationCenter.setAppVisible(false);
         activityResumed = false;
         cancelReconnect();
+        cancelFailover();
         unregisterNetworkCallback();
         if (web != null && !notifyServiceStarted) {
             web.onPause();
@@ -738,6 +964,10 @@ public class MainActivity extends Activity {
         if (web != null) {
             web.destroy();
             web = null;
+        }
+        if (nativeDownload != null) {
+            nativeDownload.shutdown();
+            nativeDownload = null;
         }
         super.onDestroy();
     }
@@ -777,8 +1007,11 @@ public class MainActivity extends Activity {
                 if ("recovery".equals(action)) {
                     loadPath("/__dsh-recovery");
                 } else if ("credentials".equals(action)) {
-                    baseUrl = AppConfig.url(this);
+                    primaryUrl = AppConfig.url(this);
+                    alternativeUrls = AppConfig.alternativeUrls(this);
+                    baseUrl = primaryUrl;
                     baseUri = Uri.parse(baseUrl);
+                    cancelFailover();
                     loadPath("");
                 }
             }
@@ -789,8 +1022,11 @@ public class MainActivity extends Activity {
                 if (webClient != null) {
                     webClient.resetAuthFailures();
                 }
-                baseUrl = AppConfig.url(this);
+                primaryUrl = AppConfig.url(this);
+                alternativeUrls = AppConfig.alternativeUrls(this);
+                baseUrl = primaryUrl;
                 baseUri = Uri.parse(baseUrl);
+                cancelFailover();
                 if (web == null) {
                     showApp();
                     applyPendingShortcut();
@@ -801,6 +1037,10 @@ public class MainActivity extends Activity {
             } else if (web == null) {
                 finish();
             }
+            return;
+        }
+        if (requestCode == REQ_VOICE) {
+            handleVoiceResult(resultCode, data);
             return;
         }
         super.onActivityResult(requestCode, resultCode, data);
@@ -942,6 +1182,11 @@ public class MainActivity extends Activity {
     void onPageStarted() {
         pageLoaded = false;
         progress.setVisibility(View.VISIBLE);
+        if (AppModules.isEnabled(this, ModuleId.WEB_COMPAT)
+                && pageScripts != null
+                && !pageScripts.compatDocumentStartSupported()) {
+            pageScripts.applyCompatNow();
+        }
     }
 
     void onPageFinished() {
@@ -960,12 +1205,40 @@ public class MainActivity extends Activity {
         pageScripts.applyPanelState();
         pageScripts.applyTouchCss(touch);
         pageScripts.applyTextSize(touch, AppConfig.textSize(this));
+        boolean compat = AppModules.isEnabled(this, ModuleId.WEB_COMPAT);
+        pageScripts.setCompatEnabled(compat);
+        pageScripts.applyMobileShell(
+                AppModules.isEnabled(this, ModuleId.MOBILE_SHELL),
+                AppModules.isEnabled(this, ModuleId.ENTER_NEWLINE),
+                keyboardOpen);
+        pageScripts.applyVoice(AppModules.isEnabled(this, ModuleId.VOICE_INPUT));
+        if (compat) {
+            pageScripts.applyCompatNow();
+        }
+        pageScripts.applyDownloadHook(
+                AppModules.isEnabled(this, ModuleId.NATIVE_DOWNLOAD));
         applyPendingShare();
         applyPendingApproval();
     }
 
     Uri baseUri() {
         return baseUri;
+    }
+
+    static MainActivity currentActivity() {
+        return current.get();
+    }
+
+    String activeBaseUrl() {
+        return baseUrl;
+    }
+
+    private String takePendingDownloadName() {
+        synchronized (downloadNameLock) {
+            String name = pendingDownloadName;
+            pendingDownloadName = null;
+            return name;
+        }
     }
 
     String username() {
@@ -991,6 +1264,7 @@ public class MainActivity extends Activity {
         if (mainFrame) {
             showError(getString(R.string.error_offline), true);
             scheduleReconnect();
+            startFailover();
             if (pendingShareText != null) {
                 copyShareAndClear();
             }
@@ -1009,6 +1283,7 @@ public class MainActivity extends Activity {
         if (mainFrame && statusCode >= 500) {
             showError(getString(R.string.error_server), false);
             scheduleReconnect();
+            startFailover();
         }
     }
 
@@ -1053,5 +1328,49 @@ public class MainActivity extends Activity {
             return false;
         }
         return true;
+    }
+
+    private void startVoiceInput() {
+        if (web == null
+                || !AppModules.isEnabled(this, ModuleId.VOICE_INPUT)) {
+            return;
+        }
+        Intent intent = new Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH);
+        intent.putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL,
+                RecognizerIntent.LANGUAGE_MODEL_FREE_FORM);
+        intent.putExtra(RecognizerIntent.EXTRA_LANGUAGE, "pt-BR");
+        intent.putExtra(RecognizerIntent.EXTRA_LANGUAGE_PREFERENCE, "pt-BR");
+        intent.putExtra(RecognizerIntent.EXTRA_PROMPT, getString(R.string.voice_prompt));
+        if (intent.resolveActivity(getPackageManager()) == null) {
+            toast(getString(R.string.voice_unavailable));
+            return;
+        }
+        try {
+            startActivityForResult(intent, REQ_VOICE);
+        } catch (Exception error) {
+            toast(getString(R.string.voice_unavailable));
+        }
+    }
+
+    private void handleVoiceResult(int resultCode, Intent data) {
+        if (resultCode != RESULT_OK || data == null) {
+            return;
+        }
+        ArrayList<String> results =
+                data.getStringArrayListExtra(RecognizerIntent.EXTRA_RESULTS);
+        String text = VoiceRules.firstResult(results);
+        if (text.isEmpty()) {
+            return;
+        }
+        if (web == null || pageScripts == null || !pageLoaded
+                || !AppModules.isEnabled(this, ModuleId.VOICE_INPUT)) {
+            toast(getString(R.string.voice_failed));
+            return;
+        }
+        pageScripts.insertShareText(text, value -> {
+            if (!"\"ok\"".equals(value)) {
+                toast(getString(R.string.voice_failed));
+            }
+        });
     }
 }

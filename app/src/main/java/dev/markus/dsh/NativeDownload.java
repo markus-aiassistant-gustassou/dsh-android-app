@@ -1,0 +1,299 @@
+package dev.markus.dsh;
+
+import android.app.DownloadManager;
+import android.content.ContentResolver;
+import android.content.ContentValues;
+import android.content.Context;
+import android.media.MediaScannerConnection;
+import android.net.Uri;
+import android.os.Build;
+import android.os.Environment;
+import android.os.Handler;
+import android.os.Looper;
+import android.provider.MediaStore;
+import android.util.Base64;
+import android.webkit.CookieManager;
+import android.widget.Toast;
+
+import java.io.File;
+import java.io.FileInputStream;
+import java.io.FileOutputStream;
+import java.io.IOException;
+import java.io.InputStream;
+import java.io.OutputStream;
+import java.util.HashMap;
+import java.util.Map;
+
+/**
+ * Downloads nativos: DownloadManager para HTTP e gravação em blocos para
+ * endereços blob e data.
+ */
+final class NativeDownload {
+
+    private static final String FOLDER = "DSH";
+
+    private static final class Session {
+        final String token;
+        final String name;
+        final String mime;
+        final File temp;
+        FileOutputStream output;
+        long written;
+
+        Session(String token, String name, String mime, File temp, FileOutputStream output) {
+            this.token = token;
+            this.name = name;
+            this.mime = mime;
+            this.temp = temp;
+            this.output = output;
+        }
+    }
+
+    private final Context context;
+    private final Handler main = new Handler(Looper.getMainLooper());
+    private final Map<String, Session> sessions = new HashMap<>();
+    private final File workDir;
+
+    NativeDownload(Context context) {
+        this.context = context.getApplicationContext();
+        this.workDir = new File(this.context.getCacheDir(), "downloads");
+    }
+
+    void startHttp(String url, String userAgent, String contentDisposition,
+                   String mimeType, String preferredName, String user, String pass,
+                   boolean sameServer) {
+        try {
+            String name = preferredName == null || preferredName.isEmpty()
+                    ? DownloadRules.suggestName(url, contentDisposition, mimeType)
+                    : DownloadRules.suggestName("x/" + preferredName, null, mimeType);
+            DownloadManager.Request request = new DownloadManager.Request(Uri.parse(url));
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+                request.setDestinationInExternalPublicDir(
+                        Environment.DIRECTORY_DOWNLOADS, FOLDER + "/" + name);
+            } else {
+                request.setDestinationInExternalFilesDir(
+                        context, Environment.DIRECTORY_DOWNLOADS, FOLDER + "/" + name);
+            }
+            request.setNotificationVisibility(
+                    DownloadManager.Request.VISIBILITY_VISIBLE_NOTIFY_COMPLETED);
+            request.setTitle(name);
+            if (mimeType != null && !mimeType.trim().isEmpty()) {
+                request.setMimeType(mimeType.trim());
+            }
+            if (sameServer) {
+                if (user != null && !user.isEmpty() || pass != null && !pass.isEmpty()) {
+                    request.addRequestHeader("Authorization",
+                            ServerRules.authorization(user, pass));
+                }
+                String cookie = CookieManager.getInstance().getCookie(url);
+                if (cookie != null && !cookie.isEmpty()) {
+                    request.addRequestHeader("Cookie", cookie);
+                }
+            }
+            if (userAgent != null && !userAgent.isEmpty()) {
+                request.addRequestHeader("User-Agent", userAgent);
+            }
+            DownloadManager manager =
+                    (DownloadManager) context.getSystemService(Context.DOWNLOAD_SERVICE);
+            if (manager == null) {
+                toast(R.string.download_failed);
+                return;
+            }
+            manager.enqueue(request);
+            toast(R.string.download_started);
+        } catch (Exception error) {
+            toast(R.string.download_failed);
+        }
+    }
+
+    synchronized boolean startBlob(String token, String name, String mime, long size) {
+        if (!validToken(token) || !DownloadRules.isAllowedBlobSize(size)) {
+            return false;
+        }
+        if (sessions.containsKey(token)) {
+            return false;
+        }
+        try {
+            if (!workDir.exists() && !workDir.mkdirs()) {
+                return false;
+            }
+            String safeName = DownloadRules.suggestName(
+                    "x/" + (name == null ? "" : name), null, mime);
+            String safeMime = mime == null ? "application/octet-stream" : mime.trim();
+            if (!safeMime.matches("[A-Za-z0-9.+-]+/[A-Za-z0-9.+-]+")) {
+                safeMime = "application/octet-stream";
+            }
+            File temp = new File(workDir, token + ".tmp");
+            FileOutputStream output = new FileOutputStream(temp);
+            sessions.put(token, new Session(token, safeName, safeMime, temp, output));
+            return true;
+        } catch (Exception error) {
+            return false;
+        }
+    }
+
+    synchronized boolean appendBlob(String token, String base64) {
+        Session session = token == null ? null : sessions.get(token);
+        if (session == null || base64 == null) {
+            return false;
+        }
+        try {
+            byte[] bytes = Base64.decode(base64, Base64.DEFAULT);
+            if (session.written + bytes.length > DownloadRules.MAX_BLOB_BYTES) {
+                dispose(session);
+                sessions.remove(token);
+                toast(R.string.download_too_large);
+                return false;
+            }
+            session.output.write(bytes);
+            session.written += bytes.length;
+            return true;
+        } catch (Exception error) {
+            dispose(session);
+            sessions.remove(token);
+            return false;
+        }
+    }
+
+    synchronized boolean finishBlob(String token) {
+        Session session = token == null ? null : sessions.get(token);
+        if (session == null) {
+            return false;
+        }
+        try {
+            session.output.close();
+            session.output = null;
+            boolean saved = saveFinished(session.temp, session.name, session.mime);
+            sessions.remove(token);
+            if (!saved) {
+                //noinspection ResultOfMethodCallIgnored
+                session.temp.delete();
+                return false;
+            }
+            //noinspection ResultOfMethodCallIgnored
+            session.temp.delete();
+            return true;
+        } catch (Exception error) {
+            dispose(session);
+            sessions.remove(token);
+            return false;
+        }
+    }
+
+    synchronized void cancelBlob(String token) {
+        Session session = token == null ? null : sessions.remove(token);
+        if (session != null) {
+            dispose(session);
+        }
+    }
+
+    void failedBlob(String token) {
+        cancelBlob(token);
+        toast(R.string.download_blob_failed);
+    }
+
+    synchronized void shutdown() {
+        for (Session session : sessions.values()) {
+            dispose(session);
+        }
+        sessions.clear();
+    }
+
+    private boolean saveFinished(File temp, String name, String mime) throws IOException {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+            ContentResolver resolver = context.getContentResolver();
+            ContentValues values = new ContentValues();
+            values.put(MediaStore.MediaColumns.DISPLAY_NAME, name);
+            values.put(MediaStore.MediaColumns.MIME_TYPE, mime);
+            values.put(MediaStore.MediaColumns.RELATIVE_PATH,
+                    Environment.DIRECTORY_DOWNLOADS + "/" + FOLDER);
+            values.put(MediaStore.MediaColumns.IS_PENDING, 1);
+            Uri uri = resolver.insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, values);
+            if (uri == null) {
+                return false;
+            }
+            try (InputStream input = new FileInputStream(temp);
+                 OutputStream output = resolver.openOutputStream(uri)) {
+                if (output == null) {
+                    throw new IOException("sem fluxo de saída");
+                }
+                copy(input, output);
+            } catch (Exception error) {
+                resolver.delete(uri, null, null);
+                return false;
+            }
+            ContentValues done = new ContentValues();
+            done.put(MediaStore.MediaColumns.IS_PENDING, 0);
+            resolver.update(uri, done, null, null);
+            toastMessage(context.getString(R.string.download_saved, name));
+            return true;
+        }
+        File base = context.getExternalFilesDir(Environment.DIRECTORY_DOWNLOADS);
+        if (base == null) {
+            return false;
+        }
+        File dir = new File(base, FOLDER);
+        if (!dir.exists() && !dir.mkdirs()) {
+            return false;
+        }
+        File target = uniqueFile(dir, name);
+        try (InputStream input = new FileInputStream(temp);
+             OutputStream output = new FileOutputStream(target)) {
+            copy(input, output);
+        }
+        MediaScannerConnection.scanFile(context,
+                new String[]{target.getAbsolutePath()}, new String[]{mime}, null);
+        toastMessage(context.getString(
+                R.string.download_saved_app, target.getName()));
+        return true;
+    }
+
+    private void dispose(Session session) {
+        try {
+            if (session.output != null) {
+                session.output.close();
+            }
+        } catch (Exception ignored) {
+            // Arquivo temporário será removido de qualquer forma.
+        }
+        //noinspection ResultOfMethodCallIgnored
+        session.temp.delete();
+    }
+
+    private static File uniqueFile(File dir, String name) {
+        File file = new File(dir, name);
+        if (!file.exists()) {
+            return file;
+        }
+        int dot = name.lastIndexOf('.');
+        String base = dot > 0 ? name.substring(0, dot) : name;
+        String extension = dot > 0 ? name.substring(dot) : "";
+        int suffix = 1;
+        while (file.exists() && suffix < 1000) {
+            file = new File(dir, base + " (" + suffix + ")" + extension);
+            suffix++;
+        }
+        return file;
+    }
+
+    private static void copy(InputStream input, OutputStream output) throws IOException {
+        byte[] buffer = new byte[16 * 1024];
+        int read;
+        while ((read = input.read(buffer)) >= 0) {
+            output.write(buffer, 0, read);
+        }
+    }
+
+    private static boolean validToken(String token) {
+        return token != null && !token.isEmpty() && token.length() <= 64
+                && token.matches("[A-Za-z0-9_-]+");
+    }
+
+    private void toast(int resId) {
+        toastMessage(context.getString(resId));
+    }
+
+    private void toastMessage(String message) {
+        main.post(() -> Toast.makeText(context, message, Toast.LENGTH_SHORT).show());
+    }
+}

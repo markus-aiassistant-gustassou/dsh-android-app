@@ -1,0 +1,42 @@
+html.dsh-mobile-shell,
+html.dsh-mobile-shell body {
+  overscroll-behavior: none;
+}
+
+html.dsh-mobile-shell * {
+  -webkit-tap-highlight-color: transparent;
+}
+
+html.dsh-mobile-shell button,
+html.dsh-mobile-shell [role="button"] {
+  touch-action: manipulation;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+html.dsh-mobile-shell [data-composer-seat] {
+  flex-wrap: nowrap;
+}
+
+html.dsh-mobile-shell [data-composer-seat] button {
+  max-width: 42vw;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+html.dsh-mobile-shell [data-composer-input] {
+  max-height: 48px !important;
+  overflow-y: hidden !important;
+}
+
+html.dsh-mobile-shell [data-composer-input]:focus,
+html.dsh-mobile-shell [data-composer-input]:focus-within,
+html.dsh-mobile-shell [data-composer-input].dsh-composer-expanded {
+  max-height: none !important;
+  overflow-y: auto !important;
+}
+
+html.dsh-mobile-shell.dsh-keyboard-open [data-conversation-tabs] {
+  display: none !important;
+}

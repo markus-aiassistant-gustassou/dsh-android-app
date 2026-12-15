@@ -134,4 +134,60 @@ public class SettingsCatalogTest {
         }
         assertEquals(true, found);
     }
+
+    @Test
+    public void phaseTwoRowsAreInTheExpectedCards() {
+        assertEquals(true, hasRow(SettingsCatalog.CARD_APPEARANCE, ModuleId.MOBILE_SHELL));
+        assertEquals(true, hasRow(SettingsCatalog.CARD_APPEARANCE, ModuleId.ENTER_NEWLINE));
+        assertEquals(true, hasRow(SettingsCatalog.CARD_APPEARANCE, ModuleId.VOICE_INPUT));
+        assertEquals(true, hasRow(SettingsCatalog.CARD_INTEGRATIONS, ModuleId.NATIVE_DOWNLOAD));
+        assertEquals(true, hasRow(SettingsCatalog.CARD_ACCOUNT, ModuleId.SERVER_FAILOVER));
+        assertEquals(true, hasRow(SettingsCatalog.CARD_ACCOUNT, ModuleId.WEB_COMPAT));
+    }
+
+    @Test
+    public void enterNewLineDependsOnMobileShell() {
+        for (SettingsCatalog.Card card : SettingsCatalog.cards()) {
+            for (SettingsCatalog.Row row : card.rows) {
+                if (row.module == ModuleId.ENTER_NEWLINE) {
+                    assertEquals(ModuleId.MOBILE_SHELL, row.parent);
+                }
+            }
+        }
+    }
+
+    @Test
+    public void addressesAndDiagnosticsAreActionsInTheAccountCard() {
+        boolean addresses = false;
+        boolean diagnostics = false;
+        for (SettingsCatalog.Card card : SettingsCatalog.cards()) {
+            if (!SettingsCatalog.CARD_ACCOUNT.equals(card.id)) {
+                continue;
+            }
+            for (SettingsCatalog.Row row : card.rows) {
+                if (SettingsCatalog.ACTION_ADDRESSES.equals(row.id)) {
+                    addresses = row.type == SettingsCatalog.Type.ACTION;
+                }
+                if (SettingsCatalog.ACTION_DIAGNOSTICS.equals(row.id)) {
+                    diagnostics = row.type == SettingsCatalog.Type.ACTION;
+                }
+            }
+        }
+        assertEquals(true, addresses);
+        assertEquals(true, diagnostics);
+    }
+
+    private static boolean hasRow(String cardId, ModuleId module) {
+        for (SettingsCatalog.Card card : SettingsCatalog.cards()) {
+            if (!cardId.equals(card.id)) {
+                continue;
+            }
+            for (SettingsCatalog.Row row : card.rows) {
+                if (row.module == module) {
+                    return true;
+                }
+            }
+        }
+        return false;
+    }
 }

@@ -53,4 +53,12 @@ public class ServerRulesTest {
                 "http", null, -1,
                 "http", "192.0.2.10", 80));
     }
+
+    @Test
+    public void buildsBasicAuthorization() {
+        assertEquals("Basic dXNlcjpwYXNz",
+                ServerRules.authorization("user", "pass"));
+        assertEquals("Basic Og==", ServerRules.authorization("", ""));
+        assertEquals("Basic dXNlcjo=", ServerRules.authorization("user", null));
+    }
 }

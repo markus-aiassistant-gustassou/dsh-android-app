@@ -318,7 +318,8 @@ final class SettingsPanel {
             return activity.getString(R.string.summary_card_appearance,
                     valueAt(themes, AppConfig.themeMode(activity)),
                     state(AppModules.isEnabled(activity, ModuleId.TOUCH)),
-                    valueAt(sizes, AppConfig.textSize(activity)));
+                    valueAt(sizes, AppConfig.textSize(activity)),
+                    state(AppModules.isEnabled(activity, ModuleId.MOBILE_SHELL)));
         }
         if (SettingsCatalog.CARD_SIDEBAR.equals(cardId)) {
             if (!AppModules.isEnabled(activity, ModuleId.SIDEBAR)) {
@@ -364,7 +365,8 @@ final class SettingsPanel {
         if (SettingsCatalog.CARD_INTEGRATIONS.equals(cardId)) {
             return activity.getString(R.string.summary_card_integrations,
                     state(AppModules.isEnabled(activity, ModuleId.SHARE_TARGET)),
-                    state(AppModules.isEnabled(activity, ModuleId.SHORTCUT_RELOAD)));
+                    state(AppModules.isEnabled(activity, ModuleId.SHORTCUT_RELOAD)),
+                    state(AppModules.isEnabled(activity, ModuleId.NATIVE_DOWNLOAD)));
         }
         if (SettingsCatalog.CARD_ACCOUNT.equals(cardId)) {
             return activity.getString(R.string.summary_card_account);

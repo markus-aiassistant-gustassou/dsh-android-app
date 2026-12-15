@@ -4,11 +4,16 @@ import android.content.Context;
 import android.webkit.ValueCallback;
 import android.webkit.WebView;
 
+import androidx.webkit.ScriptHandler;
+import androidx.webkit.WebViewCompat;
+import androidx.webkit.WebViewFeature;
+
 import org.json.JSONObject;
 
 import java.io.ByteArrayOutputStream;
 import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
+import java.util.Collections;
 
 /**
  * Scripts e estilos injetados no WebView do DSH.
@@ -17,6 +22,8 @@ final class PageScripts {
 
     private final Context context;
     private final WebView web;
+    private ScriptHandler compatHandler;
+    private boolean compatRegistered;
 
     PageScripts(Context context, WebView web) {
         this.context = context;
@@ -37,6 +44,102 @@ final class PageScripts {
 
     void applyPanelState() {
         web.evaluateJavascript(readRaw(R.raw.panel_state), null);
+    }
+
+    boolean compatDocumentStartSupported() {
+        return WebViewFeature.isFeatureSupported(WebViewFeature.DOCUMENT_START_SCRIPT);
+    }
+
+    void setCompatEnabled(boolean enabled) {
+        if (enabled) {
+            if (!compatRegistered && compatDocumentStartSupported()) {
+                try {
+                    compatHandler = WebViewCompat.addDocumentStartJavaScript(
+                            web, readRaw(R.raw.compat), Collections.singleton("*"));
+                    compatRegistered = true;
+                } catch (RuntimeException error) {
+                    compatHandler = null;
+                    compatRegistered = false;
+                }
+            }
+            return;
+        }
+        if (compatHandler != null && compatDocumentStartSupported()) {
+            try {
+                compatHandler.remove();
+            } catch (RuntimeException ignored) {
+                // O script pode já ter sido removido pela destruição da página.
+            }
+            compatHandler = null;
+        }
+        compatRegistered = false;
+    }
+
+    void applyCompatNow() {
+        String script = readRaw(R.raw.compat);
+        if (!script.isEmpty()) {
+            web.evaluateJavascript(script, null);
+        }
+    }
+
+    void applyMobileShell(boolean enabled, boolean enterNewline, boolean keyboardOpen) {
+        String css = readRaw(R.raw.mobile_shell);
+        String script = readRaw(R.raw.mobile_shell_script);
+        StringBuilder js = new StringBuilder("(function(){");
+        js.append("var id='dsh-mobile-shell-style';"
+                + "var old=document.getElementById(id);if(old)old.remove();");
+        if (enabled && !css.isEmpty()) {
+            js.append("var s=document.createElement('style');s.id=id;")
+                    .append("s.textContent=").append(JSONObject.quote(css))
+                    .append(";document.head.appendChild(s);");
+        }
+        if (enabled && !script.isEmpty()) {
+            js.append("if(!window.__dshMobileShell){").append(script).append("}");
+        }
+        js.append("if(window.__dshMobileShell){window.__dshMobileShell.set(")
+                .append(enabled ? "true" : "false").append(",")
+                .append(enterNewline ? "true" : "false").append(",")
+                .append(keyboardOpen ? "true" : "false").append(");}");
+        js.append("})();");
+        web.evaluateJavascript(js.toString(), null);
+    }
+
+    void setKeyboardOpen(boolean open) {
+        String js = "(function(){if(window.__dshMobileShell){"
+                + "window.__dshMobileShell.setKeyboardOpen("
+                + (open ? "true" : "false") + ");}})();";
+        web.evaluateJavascript(js, null);
+    }
+
+    void applyVoice(boolean enabled) {
+        String script = readRaw(R.raw.voice);
+        StringBuilder js = new StringBuilder("(function(){");
+        if (enabled && !script.isEmpty()) {
+            js.append("if(!window.__dshVoice){").append(script).append("}");
+        }
+        js.append("if(window.__dshVoice){window.__dshVoice.setEnabled(")
+                .append(enabled ? "true" : "false").append(");}})();");
+        web.evaluateJavascript(js.toString(), null);
+    }
+
+    void startBlobDownload(String url, String suggestedName) {
+        String script = readRaw(R.raw.download);
+        String js = "(function(){if(!window.__dshDownload){" + script + "}"
+                + "if(window.__dshDownload){window.__dshDownload.start("
+                + JSONObject.quote(url) + "," + JSONObject.quote(suggestedName)
+                + ");}})()";
+        web.evaluateJavascript(js, null);
+    }
+
+    void applyDownloadHook(boolean enabled) {
+        if (!enabled) {
+            return;
+        }
+        String script = readRaw(R.raw.download);
+        if (!script.isEmpty()) {
+            web.evaluateJavascript(
+                    "(function(){if(!window.__dshDownload){" + script + "}})();", null);
+        }
     }
 
     void applyTouchCss(boolean enabled) {

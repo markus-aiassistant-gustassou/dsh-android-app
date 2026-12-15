@@ -3,13 +3,17 @@ package dev.markus.dsh;
 import android.Manifest;
 import android.app.Activity;
 import android.app.AlertDialog;
+import android.content.DialogInterface;
 import android.content.Intent;
 import android.content.pm.PackageManager;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
 import android.provider.Settings;
+import android.text.TextUtils;
+import android.view.View;
 import android.widget.Button;
+import android.widget.EditText;
 import android.widget.LinearLayout;
 import android.widget.ScrollView;
 import android.widget.TextView;
@@ -238,9 +242,64 @@ public class SetupActivity extends Activity {
             updateFlow.checkForUpdates();
         } else if (SettingsCatalog.ACTION_CHANGELOG.equals(id)) {
             startActivity(new Intent(SetupActivity.this, ChangelogActivity.class));
+        } else if (SettingsCatalog.ACTION_ADDRESSES.equals(id)) {
+            showAddressesDialog();
+        } else if (SettingsCatalog.ACTION_DIAGNOSTICS.equals(id)) {
+            startActivity(new Intent(SetupActivity.this, DiagnosticsActivity.class));
         } else if (SettingsCatalog.ACTION_RESET.equals(id)) {
             confirmReset();
         }
+    }
+
+    private void showAddressesDialog() {
+        View view = getLayoutInflater().inflate(R.layout.dialog_addresses, null);
+        TextView primary = view.findViewById(R.id.addressesPrimary);
+        EditText input = view.findViewById(R.id.addressesInput);
+        TextView error = view.findViewById(R.id.addressesError);
+        primary.setText(getString(R.string.addresses_primary, AppConfig.url(this)));
+        input.setText(TextUtils.join("\n", AppConfig.alternativeUrls(this)));
+        final AlertDialog dialog = new AlertDialog.Builder(this)
+                .setTitle(R.string.addresses_title)
+                .setView(view)
+                .setPositiveButton(android.R.string.ok, null)
+                .setNegativeButton(android.R.string.cancel, null)
+                .create();
+        dialog.setOnShowListener(ignored -> dialog.getButton(
+                DialogInterface.BUTTON_POSITIVE).setOnClickListener(v -> {
+            ServerAddresses.SaveResult result = ServerAddresses.parseForSave(
+                    AppConfig.url(this), input.getText().toString());
+            if (result.error != ServerAddresses.Error.NONE) {
+                error.setText(addressesError(result));
+                error.setVisibility(View.VISIBLE);
+                return;
+            }
+            AppConfig.setAlternativeUrls(this, result.urls);
+            MainActivity.applySettingsLive();
+            Toast.makeText(this, R.string.addresses_saved, Toast.LENGTH_SHORT).show();
+            dialog.dismiss();
+        }));
+        dialog.show();
+    }
+
+    private String addressesError(ServerAddresses.SaveResult result) {
+        String message;
+        switch (result.error) {
+            case INVALID_FORMAT:
+                message = getString(R.string.addresses_error_invalid);
+                break;
+            case DUPLICATE_PRIMARY:
+                message = getString(R.string.addresses_error_duplicate_primary);
+                break;
+            case DUPLICATE:
+                message = getString(R.string.addresses_error_duplicate);
+                break;
+            case TOO_MANY:
+                message = getString(R.string.addresses_error_too_many);
+                break;
+            default:
+                return "";
+        }
+        return getString(R.string.addresses_error_line, message, result.line);
     }
 
     private void confirmReset() {

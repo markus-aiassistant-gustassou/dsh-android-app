@@ -3,6 +3,8 @@ package dev.markus.dsh;
 import android.content.Context;
 import android.content.SharedPreferences;
 
+import java.util.List;
+
 /**
  * Guarda e valida a configuração do app.
  *
@@ -14,6 +16,7 @@ final class AppConfig {
 
     private static final String FILE = "dsh";
     private static final String KEY_URL = "url";
+    private static final String KEY_ALT_URLS = "altUrls";
     private static final String KEY_USER = "user";
     private static final String KEY_PASS = "pass";
     private static final String KEY_THEME = "theme";
@@ -249,6 +252,16 @@ final class AppConfig {
         prefs(context).edit().putInt(KEY_TEXT_SIZE, TouchStyle.clampTextSize(mode)).apply();
     }
 
+    static List<String> alternativeUrls(Context context) {
+        return ServerAddresses.parseStored(prefs(context).getString(KEY_ALT_URLS, ""));
+    }
+
+    static void setAlternativeUrls(Context context, List<String> urls) {
+        prefs(context).edit()
+                .putString(KEY_ALT_URLS, ServerAddresses.join(urls))
+                .apply();
+    }
+
     static void save(Context context, String url, String user, String pass) {
         prefs(context).edit()
                 .putString(KEY_URL, normalize(url))
@@ -263,12 +276,14 @@ final class AppConfig {
     static void resetDefaults(Context context) {
         SharedPreferences prefs = prefs(context);
         String url = prefs.getString(KEY_URL, "");
+        String alternativeUrls = prefs.getString(KEY_ALT_URLS, "");
         String user = prefs.getString(KEY_USER, "");
         String pass = prefs.getString(KEY_PASS, "");
         boolean asked = prefs.getBoolean(KEY_NOTIFY_ASKED, false);
         prefs.edit()
                 .clear()
                 .putString(KEY_URL, url)
+                .putString(KEY_ALT_URLS, alternativeUrls)
                 .putString(KEY_USER, user)
                 .putString(KEY_PASS, pass)
                 .putBoolean(KEY_NOTIFY_ASKED, asked)
