@@ -120,6 +120,10 @@ desabilitadas com uma explicação. Mudar qualquer módulo coloca o perfil em
 **Personalizado**. As opções são aplicadas ao voltar, a troca de tema não
 recarrega a página, e a versão do app aparece no fim da tela.
 
+O teste consulta `/__dsh-status` quando o servidor oferece esse diagnóstico. Se
+receber 404, ele testa a página principal e mostra conectado quando ela abre
+normalmente, sem exigir que o servidor seja o proxy deste app.
+
 ## Como compilar
 
 Pré-requisitos: JDK 17, Android SDK com `platforms;android-34` e

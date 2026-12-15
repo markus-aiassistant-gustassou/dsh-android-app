@@ -63,6 +63,7 @@
     </string-array>
     <string name="test_connecting">Testando…</string>
     <string name="test_ok">Conectado. DSH %1$s.</string>
+    <string name="test_ok_unknown">Conectado. O servidor não informou a versão do DSH.</string>
     <string name="test_unauthorized">Usuário ou senha recusados.</string>
     <string name="test_http">O servidor respondeu %1$d.</string>
     <string name="test_unreachable">Sem resposta. Confira o Tailscale e o endereço.</string>

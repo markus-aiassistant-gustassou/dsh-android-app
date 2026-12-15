@@ -70,27 +70,34 @@ public class CredentialsActivity extends Activity {
         new Thread(() -> {
             String message;
             try {
-                URL target = new URL(url + "/__dsh-status");
-                HttpURLConnection conn = (HttpURLConnection) target.openConnection();
-                conn.setConnectTimeout(6000);
-                conn.setReadTimeout(6000);
-                conn.setRequestProperty("Authorization", basic(user, pass));
-                int code = conn.getResponseCode();
+                String authorization = basic(user, pass);
+                Probe status = probe(url + "/__dsh-status", authorization);
+                int code = status.code;
                 if (code == 200) {
-                    String body = read(conn.getInputStream());
                     String version = "";
                     try {
-                        version = new JSONObject(body).optString("dsh", "");
+                        version = new JSONObject(status.body).optString("dsh", "");
                     } catch (Exception ignored) {
                         // resposta sem JSON: mostra a versão desconhecida
                     }
                     message = getString(R.string.test_ok, version.isEmpty() ? "?" : version);
                 } else if (code == 401) {
                     message = getString(R.string.test_unauthorized);
+                } else if (code == 404) {
+                    // Servidores que não são o proxy do DSH não têm o
+                    // diagnóstico /__dsh-status, mas ainda podem abrir o DSH
+                    // na página principal.
+                    Probe root = probe(url + "/", authorization);
+                    if (root.code >= 200 && root.code < 400) {
+                        message = getString(R.string.test_ok_unknown);
+                    } else if (root.code == 401) {
+                        message = getString(R.string.test_unauthorized);
+                    } else {
+                        message = getString(R.string.test_http, root.code);
+                    }
                 } else {
                     message = getString(R.string.test_http, code);
                 }
-                conn.disconnect();
             } catch (Exception e) {
                 message = getString(R.string.test_unreachable);
             }
@@ -100,6 +107,33 @@ public class CredentialsActivity extends Activity {
                 testButton.setEnabled(true);
             });
         }).start();
+    }
+
+    private static final class Probe {
+        final int code;
+        final String body;
+
+        Probe(int code, String body) {
+            this.code = code;
+            this.body = body;
+        }
+    }
+
+    private static Probe probe(String target, String authorization) throws Exception {
+        HttpURLConnection conn = null;
+        try {
+            conn = (HttpURLConnection) new URL(target).openConnection();
+            conn.setConnectTimeout(6000);
+            conn.setReadTimeout(6000);
+            conn.setRequestProperty("Authorization", authorization);
+            int code = conn.getResponseCode();
+            String body = code == 200 ? read(conn.getInputStream()) : "";
+            return new Probe(code, body);
+        } finally {
+            if (conn != null) {
+                conn.disconnect();
+            }
+        }
     }
 
     private void save() {
