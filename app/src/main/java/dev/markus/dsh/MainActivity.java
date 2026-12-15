@@ -130,6 +130,7 @@ public class MainActivity extends Activity {
     protected void onCreate(Bundle savedInstanceState) {
         ThemeUtil.apply(this);
         super.onCreate(savedInstanceState);
+        ThemeUtil.applySystemBars(this);
         current = new WeakReference<>(this);
         captureIntent(getIntent());
         setIntent(new Intent(Intent.ACTION_MAIN));
@@ -499,6 +500,7 @@ public class MainActivity extends Activity {
     @Override
     protected void onResume() {
         super.onResume();
+        ThemeUtil.applySystemBars(this);
         if (lockRequested) {
             return;
         }
@@ -1174,16 +1176,7 @@ public class MainActivity extends Activity {
         setTextColor(R.id.btnTailscale, tint);
         setTextColor(R.id.btnRecovery, tint);
         setTextColor(R.id.btnCredentials, tint);
-        getWindow().setStatusBarColor(dark ? Color.BLACK : Color.WHITE);
-        getWindow().setNavigationBarColor(Color.BLACK);
-        int flags = getWindow().getDecorView().getSystemUiVisibility();
-        if (dark) {
-            flags &= ~View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR;
-        } else {
-            flags |= View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR;
-        }
-        flags &= ~View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR;
-        getWindow().getDecorView().setSystemUiVisibility(flags);
+        ThemeUtil.applySystemBars(this);
     }
 
     private void setTextColor(int id, ColorStateList color) {

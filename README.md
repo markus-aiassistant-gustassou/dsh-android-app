@@ -65,6 +65,10 @@ mostraria, com atalhos e avisos que faltam no navegador.
 - Segue o tema do sistema, com a barra branca no claro e preta no
   escuro, e permite forçar claro ou escuro no **Tema** em Configurar, sem
   recarregar a página.
+- As barras de status e de navegação seguem o tema do app: brancas no claro e
+  pretas no escuro, com ícones escuros ou claros conforme o fundo. A cor é
+  reaplicada ao abrir e ao voltar do segundo plano para evitar que o Xiaomi
+  restaure a barra branca.
 - A barra pode ficar na esquerda ou na direita, e o padrão é a direita. Ela
   vira um painel flutuante sobre o DSH, com o comprimento escolhido em
   Configurar (2, 4, 6 ou 8 atalhos), centralizado e com cantos internos

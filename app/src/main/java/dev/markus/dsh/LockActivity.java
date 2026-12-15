@@ -21,9 +21,16 @@ public class LockActivity extends Activity {
     protected void onCreate(Bundle savedInstanceState) {
         ThemeUtil.apply(this);
         super.onCreate(savedInstanceState);
+        ThemeUtil.applySystemBars(this);
         setContentView(R.layout.activity_lock);
         findViewById(R.id.btnUnlock).setOnClickListener(v -> authenticate());
         authenticate();
+    }
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+        ThemeUtil.applySystemBars(this);
     }
 
     private void authenticate() {

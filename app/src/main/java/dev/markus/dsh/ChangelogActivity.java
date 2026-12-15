@@ -18,9 +18,16 @@ public class ChangelogActivity extends Activity {
     protected void onCreate(Bundle savedInstanceState) {
         ThemeUtil.apply(this);
         super.onCreate(savedInstanceState);
+        ThemeUtil.applySystemBars(this);
         setContentView(R.layout.activity_changelog);
         TextView text = findViewById(R.id.changelogText);
         text.setText(Html.fromHtml(readRaw(R.raw.changelog), Html.FROM_HTML_MODE_LEGACY));
+    }
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+        ThemeUtil.applySystemBars(this);
     }
 
     private String readRaw(int resId) {

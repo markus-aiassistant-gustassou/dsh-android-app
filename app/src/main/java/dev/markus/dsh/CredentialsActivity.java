@@ -39,6 +39,7 @@ public class CredentialsActivity extends Activity {
     protected void onCreate(Bundle savedInstanceState) {
         ThemeUtil.apply(this);
         super.onCreate(savedInstanceState);
+        ThemeUtil.applySystemBars(this);
         setContentView(R.layout.activity_credentials);
 
         urlField = findViewById(R.id.fieldUrl);
@@ -53,6 +54,12 @@ public class CredentialsActivity extends Activity {
 
         testButton.setOnClickListener(v -> test());
         findViewById(R.id.btnSave).setOnClickListener(v -> save());
+    }
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+        ThemeUtil.applySystemBars(this);
     }
 
     private void test() {

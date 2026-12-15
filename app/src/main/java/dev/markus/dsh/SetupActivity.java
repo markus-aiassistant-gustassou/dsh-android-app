@@ -122,6 +122,7 @@ public class SetupActivity extends Activity {
     protected void onCreate(Bundle savedInstanceState) {
         ThemeUtil.apply(this);
         super.onCreate(savedInstanceState);
+        ThemeUtil.applySystemBars(this);
         setContentView(R.layout.activity_setup);
         container = findViewById(R.id.settingsContainer);
         profileGroup = findViewById(R.id.profileGroup);
@@ -568,6 +569,7 @@ public class SetupActivity extends Activity {
     @Override
     protected void onResume() {
         super.onResume();
+        ThemeUtil.applySystemBars(this);
         refreshRows();
         updateCardState();
         updateProfileUi();

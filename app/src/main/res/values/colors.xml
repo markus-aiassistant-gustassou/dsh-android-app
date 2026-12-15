@@ -2,7 +2,6 @@
 <resources>
     <color name="topbar_light">#FFFFFF</color>
     <color name="topbar_dark">#000000</color>
-    <color name="navbar">#000000</color>
     <color name="accent">#4D6BFE</color>
     <color name="background_light">#FFFFFF</color>
     <color name="background_dark">#121212</color>
