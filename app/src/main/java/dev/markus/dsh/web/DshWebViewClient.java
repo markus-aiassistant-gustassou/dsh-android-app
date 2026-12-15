@@ -32,12 +32,12 @@ public final class DshWebViewClient extends WebViewClient {
 
     @Override
     public void onPageStarted(WebView view, String url, Bitmap favicon) {
-        activity.onPageStarted();
+        activity.onPageStarted(url);
     }
 
     @Override
     public void onPageFinished(WebView view, String url) {
-        activity.onPageFinished();
+        activity.onPageFinished(url);
     }
 
     @Override

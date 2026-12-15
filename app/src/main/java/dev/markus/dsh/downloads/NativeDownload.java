@@ -22,7 +22,9 @@ import java.io.FileOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
+import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 import dev.markus.dsh.connection.ServerRules;
 
@@ -160,29 +162,33 @@ public final class NativeDownload {
         }
     }
 
-    public synchronized boolean finishBlob(String token) {
-        Session session = token == null ? null : sessions.get(token);
-        if (session == null) {
-            return false;
-        }
-        try {
-            session.output.close();
-            session.output = null;
-            boolean saved = saveFinished(session.temp, session.name, session.mime);
-            sessions.remove(token);
-            if (!saved) {
-                //noinspection ResultOfMethodCallIgnored
-                session.temp.delete();
+    public boolean finishBlob(String token) {
+        Session session;
+        synchronized (this) {
+            session = token == null ? null : sessions.remove(token);
+            if (session == null) {
                 return false;
             }
-            //noinspection ResultOfMethodCallIgnored
-            session.temp.delete();
-            return true;
-        } catch (Exception error) {
-            dispose(session);
-            sessions.remove(token);
-            return false;
+            try {
+                if (session.output != null) {
+                    session.output.close();
+                    session.output = null;
+                }
+            } catch (Exception ignored) {
+                // A cópia abaixo ainda pode aproveitar o que foi gravado.
+            }
         }
+        // A sessão já saiu do mapa: nenhum appendBlob a alcança mais e o
+        // shutdown do onDestroy não espera a cópia grande.
+        boolean saved = false;
+        try {
+            saved = saveFinished(session.temp, session.name, session.mime);
+        } catch (Exception error) {
+            saved = false;
+        }
+        //noinspection ResultOfMethodCallIgnored
+        session.temp.delete();
+        return saved;
     }
 
     public synchronized void cancelBlob(String token) {
@@ -197,11 +203,15 @@ public final class NativeDownload {
         toast(R.string.download_blob_failed);
     }
 
-    public synchronized void shutdown() {
-        for (Session session : sessions.values()) {
+    public void shutdown() {
+        List<Session> pending;
+        synchronized (this) {
+            pending = new ArrayList<>(sessions.values());
+            sessions.clear();
+        }
+        for (Session session : pending) {
             dispose(session);
         }
-        sessions.clear();
     }
 
     private boolean saveFinished(File temp, String name, String mime) throws IOException {

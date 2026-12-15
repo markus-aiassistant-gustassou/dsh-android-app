@@ -65,8 +65,7 @@ public final class AppProfiles {
     private static void applyOption(Context context, String key, String raw) {
         Integer number = parseInteger(raw);
         if (ProfileSettings.KEY_THEME.equals(key)) {
-            if (number != null && number >= AppConfig.THEME_SYSTEM
-                    && number <= AppConfig.THEME_DARK) {
+            if (number != null) {
                 AppConfig.setThemeMode(context, number);
             }
         } else if (ProfileSettings.KEY_BAR_POSITION.equals(key)) {
@@ -75,12 +74,11 @@ public final class AppProfiles {
                 AppConfig.setBarPosition(context, number);
             }
         } else if (ProfileSettings.KEY_BAR_SLOTS.equals(key)) {
-            if (number != null && (number == 2 || number == 4
-                    || number == 6 || number == 8)) {
+            if (number != null) {
                 AppConfig.setBarSlots(context, number);
             }
         } else if (ProfileSettings.KEY_ANIMATION.equals(key)) {
-            if (number != null && number > 0 && number <= 60000) {
+            if (number != null) {
                 AppConfig.setAnimationDuration(context, number);
             }
         } else if (ProfileSettings.KEY_TEXT_SIZE.equals(key)) {

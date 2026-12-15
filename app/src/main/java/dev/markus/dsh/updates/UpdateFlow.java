@@ -31,6 +31,7 @@ public final class UpdateFlow {
     private TextView updateProgressText;
     private ProgressBar updateProgressBar;
     private UpdateDownloader.Task updateTask;
+    private UpdateChecker.Task checkTask;
     private File pendingUpdateFile;
     private boolean updateChecking;
     private boolean updateCancelled;
@@ -46,11 +47,12 @@ public final class UpdateFlow {
         }
         updateChecking = true;
         showUpdateProgress(activity.getString(R.string.update_checking), true, false);
-        UpdateChecker.check(activity, new UpdateChecker.Callback() {
+        checkTask = UpdateChecker.check(activity, new UpdateChecker.Callback() {
             @Override
             public void onUpdate(UpdateRelease release) {
+                checkTask = null;
                 updateChecking = false;
-                if (activity.isFinishing()) {
+                if (activity.isFinishing() || activity.isDestroyed()) {
                     return;
                 }
                 dismissUpdateDialog();
@@ -59,8 +61,9 @@ public final class UpdateFlow {
 
             @Override
             public void onUpToDate(String version) {
+                checkTask = null;
                 updateChecking = false;
-                if (activity.isFinishing()) {
+                if (activity.isFinishing() || activity.isDestroyed()) {
                     return;
                 }
                 dismissUpdateDialog();
@@ -72,8 +75,9 @@ public final class UpdateFlow {
 
             @Override
             public void onError(int messageRes) {
+                checkTask = null;
                 updateChecking = false;
-                if (activity.isFinishing()) {
+                if (activity.isFinishing() || activity.isDestroyed()) {
                     return;
                 }
                 dismissUpdateDialog();
@@ -84,6 +88,10 @@ public final class UpdateFlow {
 
     public void onDestroy() {
         updateCancelled = true;
+        if (checkTask != null) {
+            checkTask.cancel();
+            checkTask = null;
+        }
         if (updateTask != null) {
             updateTask.cancel();
             updateTask = null;
@@ -157,7 +165,7 @@ public final class UpdateFlow {
                         if (updateCancelled) {
                             return;
                         }
-                        if (activity.isFinishing()) {
+                        if (activity.isFinishing() || activity.isDestroyed()) {
                             return;
                         }
                         dismissUpdateDialog();
@@ -171,7 +179,7 @@ public final class UpdateFlow {
                         if (updateCancelled) {
                             return;
                         }
-                        if (activity.isFinishing()) {
+                        if (activity.isFinishing() || activity.isDestroyed()) {
                             return;
                         }
                         dismissUpdateDialog();

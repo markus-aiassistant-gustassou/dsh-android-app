@@ -241,6 +241,16 @@ Roteiro para conferir uma versão nova no aparelho. Marque cada item.
 - [ ] `adb forward tcp:9222 localabstract:webview_devtools_remote_<pid>`
 - [ ] `node /tmp/dl/ws-check.mjs` mostra handshake 101 e 10 frames em cada direção.
 
+## Revisão interna 0.26.0
+
+- [ ] Abrir o app e confirmar que a página do DSH carrega e a barra lateral aparece.
+- [ ] Abrir Configurar pelo ícone da barra e voltar; conferir que a página não recarrega.
+- [ ] Alterar o tamanho do texto em Configurar e confirmar que o DSH atrás recebe a mudança sem recarregar.
+- [ ] Arrastar um ícone da barra para outro slot e conferir que a ordem continua salva depois de reabrir o app.
+- [ ] Iniciar um download blob grande, fechar o app durante a cópia e confirmar que o fechamento não trava.
+- [ ] Com failover ligado, remover o endereço alternativo em uso: o app deve voltar ao primário.
+- [ ] Pedir confirmação no Xiaomi 14T sobre o teclado, a barra lateral e o arrasto dos ícones.
+
 ## Release
 
 - [ ] Baixar o APK da release e conferir o status 200 e o sha256.

@@ -8,14 +8,19 @@ import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
 import android.webkit.CookieManager;
-import android.webkit.WebSettings;
 import android.widget.Button;
 import android.widget.EditText;
 import android.widget.TextView;
-import org.json.JSONObject;
+
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.Future;
+
 import dev.markus.dsh.config.AppConfig;
+import dev.markus.dsh.connection.ConnectionMessages;
 import dev.markus.dsh.connection.CredentialsProbe;
 import dev.markus.dsh.connection.ServerRules;
+import dev.markus.dsh.connection.UserAgent;
 import dev.markus.dsh.ui.ThemeUtil;
 
 
@@ -35,6 +40,12 @@ public class CredentialsActivity extends Activity {
     private TextView status;
     private Button testButton;
     private final Handler main = new Handler(Looper.getMainLooper());
+    private final ExecutorService worker = Executors.newSingleThreadExecutor(r -> {
+        Thread thread = new Thread(r, "dsh-credentials-test");
+        thread.setDaemon(true);
+        return thread;
+    });
+    private Future<?> testTask;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -75,43 +86,33 @@ public class CredentialsActivity extends Activity {
         status.setText(R.string.test_connecting);
         testButton.setEnabled(false);
         final String cookie = CookieManager.getInstance().getCookie(url);
-        final String userAgent = defaultUserAgent();
+        final String userAgent = UserAgent.defaultUserAgent(this);
 
-        new Thread(() -> {
-            String message;
+        if (testTask != null) {
+            testTask.cancel(true);
+        }
+        testTask = worker.submit(() -> {
             CredentialsProbe.Result result = CredentialsProbe.test(
                     url, ServerRules.authorization(user, pass), cookie, userAgent);
-            if (result.outcome == CredentialsProbe.Outcome.STATUS_OK) {
-                String version = "";
-                try {
-                    version = new JSONObject(result.body).optString("dsh", "");
-                } catch (Exception ignored) {
-                    // resposta sem JSON: mostra a versão desconhecida
-                }
-                message = getString(R.string.test_ok, version.isEmpty() ? "?" : version);
-            } else if (result.outcome == CredentialsProbe.Outcome.ROOT_OK) {
-                message = getString(R.string.test_ok_unknown);
-            } else if (result.outcome == CredentialsProbe.Outcome.UNAUTHORIZED) {
-                message = getString(R.string.test_unauthorized);
-            } else if (result.outcome == CredentialsProbe.Outcome.HTTP_ERROR) {
-                message = getString(R.string.test_http, result.code);
-            } else {
-                message = getString(R.string.test_unreachable);
-            }
-            final String finalMessage = message;
             main.post(() -> {
-                status.setText(finalMessage);
+                if (isFinishing() || isDestroyed()) {
+                    return;
+                }
+                status.setText(ConnectionMessages.credentialsMessage(this, result));
                 testButton.setEnabled(true);
             });
-        }).start();
+        });
     }
 
-    private String defaultUserAgent() {
-        try {
-            return WebSettings.getDefaultUserAgent(this);
-        } catch (Exception unavailable) {
-            return System.getProperty("http.agent", "");
+    @Override
+    protected void onDestroy() {
+        if (testTask != null) {
+            testTask.cancel(true);
+            testTask = null;
         }
+        worker.shutdownNow();
+        main.removeCallbacksAndMessages(null);
+        super.onDestroy();
     }
 
     private void save() {

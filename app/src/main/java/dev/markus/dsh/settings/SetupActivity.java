@@ -32,6 +32,7 @@ import dev.markus.dsh.diagnostics.DiagnosticsActivity;
 import dev.markus.dsh.integrations.AppShareTarget;
 import dev.markus.dsh.integrations.AppShortcuts;
 import dev.markus.dsh.main.MainActivity;
+import dev.markus.dsh.main.MainActivityRef;
 import dev.markus.dsh.notifications.NotificationCenter;
 import dev.markus.dsh.notifications.NotifyService;
 import dev.markus.dsh.ui.ChangelogActivity;
@@ -138,7 +139,7 @@ public class SetupActivity extends Activity {
     private void applySettingsProfile(ProfileSettings settings, String name) {
         AppProfiles.apply(this, settings);
         syncAllModules();
-        MainActivity.applySettingsLive();
+        MainActivityRef.applySettingsLive();
         Toast.makeText(this,
                 getString(R.string.toast_profile_applied, name),
                 Toast.LENGTH_SHORT).show();
@@ -164,7 +165,7 @@ public class SetupActivity extends Activity {
         } else if (id == ModuleId.SHORTCUT_RELOAD) {
             AppShortcuts.sync(this);
         }
-        MainActivity.applySettingsLive();
+        MainActivityRef.applySettingsLive();
         settingsPanel.refreshRows();
         settingsPanel.refreshCardState();
         profileSection.refresh();
@@ -174,12 +175,12 @@ public class SetupActivity extends Activity {
     private void onOptionChanged() {
         settingsPanel.refreshCardState();
         profileSection.refresh();
-        MainActivity.applySettingsLive();
+        MainActivityRef.applySettingsLive();
     }
 
     private void onThemeChanged() {
         if (ThemeUtil.isDark(this) != appliedDark) {
-            MainActivity.applySettingsLive();
+            MainActivityRef.applySettingsLive();
             recreate();
         } else {
             onOptionChanged();
@@ -295,7 +296,7 @@ public class SetupActivity extends Activity {
                 return;
             }
             AppConfig.setAlternativeUrls(this, result.urls);
-            MainActivity.applySettingsLive();
+            MainActivityRef.applySettingsLive();
             Toast.makeText(this, R.string.addresses_saved, Toast.LENGTH_SHORT).show();
             dialog.dismiss();
         }));
@@ -335,7 +336,7 @@ public class SetupActivity extends Activity {
     private void restoreDefaults() {
         AppConfig.resetDefaults(this);
         syncAllModules();
-        MainActivity.applySettingsLive();
+        MainActivityRef.applySettingsLive();
         Toast.makeText(this, R.string.toast_defaults_restored, Toast.LENGTH_SHORT).show();
         recreate();
     }

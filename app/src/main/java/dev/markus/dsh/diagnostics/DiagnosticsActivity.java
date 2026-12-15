@@ -24,8 +24,11 @@ import dev.markus.dsh.config.AppConfig;
 import dev.markus.dsh.config.AppModules;
 import dev.markus.dsh.config.ModuleId;
 import dev.markus.dsh.connection.CredentialsProbe;
+import dev.markus.dsh.connection.ConnectionMessages;
 import dev.markus.dsh.connection.ServerRules;
+import dev.markus.dsh.connection.UserAgent;
 import dev.markus.dsh.main.MainActivity;
+import dev.markus.dsh.main.MainActivityRef;
 import dev.markus.dsh.notifications.NotificationCenter;
 import dev.markus.dsh.ui.ThemeUtil;
 
@@ -78,7 +81,7 @@ public class DiagnosticsActivity extends Activity {
         builder.append("Android: ").append(Build.VERSION.RELEASE)
                 .append(" (SDK ").append(Build.VERSION.SDK_INT).append(")\n");
 
-        String userAgent = userAgent();
+        String userAgent = UserAgent.defaultUserAgent(this);
         String chrome = DiagnosticsRules.chromeVersion(userAgent);
         int major = DiagnosticsRules.major(chrome);
         builder.append("WebView: ")
@@ -99,7 +102,7 @@ public class DiagnosticsActivity extends Activity {
         builder.append("Endereços alternativos: ")
                 .append(alternatives.isEmpty() ? "nenhum" : String.join(", ", alternatives))
                 .append('\n');
-        MainActivity current = MainActivity.currentActivity();
+        MainActivity current = MainActivityRef.current();
         String active = current == null ? primary : current.activeBaseUrl();
         if (active == null || active.isEmpty()) {
             active = primary;
@@ -131,45 +134,26 @@ public class DiagnosticsActivity extends Activity {
         if (!testButton.isEnabled()) {
             return;
         }
-        MainActivity current = MainActivity.currentActivity();
+        MainActivity current = MainActivityRef.current();
         String active = current == null ? null : current.activeBaseUrl();
         final String url = active == null || active.isEmpty()
                 ? AppConfig.url(this) : active;
         final String authorization = ServerRules.authorization(
                 AppConfig.user(this), AppConfig.pass(this));
         final String cookie = CookieManager.getInstance().getCookie(url);
-        final String userAgent = userAgent();
+        final String userAgent = UserAgent.defaultUserAgent(this);
         testButton.setEnabled(false);
         testLine = getString(R.string.diagnostics_testing);
         render();
         new Thread(() -> {
             CredentialsProbe.Result result = CredentialsProbe.test(
                     url, authorization, cookie, userAgent);
-            String message;
-            if (result.outcome == CredentialsProbe.Outcome.STATUS_OK) {
-                String version = "";
-                try {
-                    version = new JSONObject(result.body).optString("dsh", "");
-                } catch (Exception ignored) {
-                    // resposta sem JSON
-                }
-                message = getString(R.string.diagnostics_connect_ok,
-                        version.isEmpty() ? "?" : version);
-            } else if (result.outcome == CredentialsProbe.Outcome.ROOT_OK) {
-                message = getString(R.string.diagnostics_connect_ok_unknown);
-            } else if (result.outcome == CredentialsProbe.Outcome.UNAUTHORIZED) {
-                message = getString(R.string.diagnostics_connect_unauthorized);
-            } else if (result.outcome == CredentialsProbe.Outcome.HTTP_ERROR) {
-                message = getString(R.string.diagnostics_connect_http, result.code);
-            } else {
-                message = getString(R.string.diagnostics_connect_unreachable);
-            }
-            final String finalMessage = message;
+            String message = ConnectionMessages.diagnosticsMessage(this, result);
             main.post(() -> {
                 if (isFinishing() || isDestroyed()) {
                     return;
                 }
-                testLine = finalMessage;
+                testLine = message;
                 testButton.setEnabled(true);
                 render();
             });
@@ -196,14 +180,6 @@ public class DiagnosticsActivity extends Activity {
             return version == null ? "?" : version;
         } catch (Exception error) {
             return "?";
-        }
-    }
-
-    private String userAgent() {
-        try {
-            return WebSettings.getDefaultUserAgent(this);
-        } catch (Exception error) {
-            return System.getProperty("http.agent", "");
         }
     }
 

@@ -1,0 +1,273 @@
+package dev.markus.dsh.sidebar;
+
+import android.annotation.SuppressLint;
+import android.app.Activity;
+import android.graphics.Color;
+import android.graphics.drawable.GradientDrawable;
+import android.util.TypedValue;
+import android.view.Gravity;
+import android.view.HapticFeedbackConstants;
+import android.view.MotionEvent;
+import android.view.View;
+import android.widget.FrameLayout;
+import android.widget.ImageButton;
+import android.widget.ImageView;
+
+import java.util.List;
+
+/**
+ * Arrasto dos ícones da barra lateral: toque longo, ícone flutuante, destaque
+ * do slot de destino e troca de posição. A barra informa os slots visíveis e
+ * aplica a troca; este controlador cuida apenas do gesto e do desenho do
+ * arrasto.
+ */
+final class SideBarDragController {
+
+    interface Host {
+        List<String> visibleSlots();
+
+        int aboveCount(List<String> slots);
+
+        int barHeight();
+
+        float density();
+
+        int dp(int value);
+
+        void setBarHidden(boolean hidden);
+
+        boolean isBarHidden();
+
+        boolean isHideSwipe(float dx, float dy, int threshold);
+
+        void applyDrop(String draggedKey, int targetIndex);
+    }
+
+    private final Activity activity;
+    private final Host host;
+    private final View sideBar;
+    private final View content;
+    private View dropLine;
+    private ImageView dragIcon;
+    private View dragButton;
+    private boolean dragActive;
+    private String draggedKey;
+    private int dragTouchOffsetX;
+    private int dragTouchOffsetY;
+
+    SideBarDragController(Activity activity, Host host, View sideBar, View content) {
+        this.activity = activity;
+        this.host = host;
+        this.sideBar = sideBar;
+        this.content = content;
+    }
+
+    void createDropLine() {
+        dropLine = new View(activity);
+        applyDropLineColor();
+        FrameLayout.LayoutParams lp = new FrameLayout.LayoutParams(
+                host.dp(44), host.dp(44));
+        lp.gravity = Gravity.TOP | Gravity.CENTER_HORIZONTAL;
+        dropLine.setLayoutParams(lp);
+        dropLine.setVisibility(View.GONE);
+        ((FrameLayout) sideBar).addView(dropLine);
+    }
+
+    void applyTheme() {
+        if (dropLine != null) {
+            applyDropLineColor();
+        }
+    }
+
+    private void applyDropLineColor() {
+        TypedValue accent = new TypedValue();
+        activity.getTheme().resolveAttribute(android.R.attr.colorAccent, accent, true);
+        int color = accent.data;
+        GradientDrawable highlight = new GradientDrawable();
+        highlight.setColor(Color.argb(48,
+                Color.red(color), Color.green(color), Color.blue(color)));
+        highlight.setCornerRadius(host.dp(16));
+        dropLine.setBackground(highlight);
+    }
+
+    @SuppressLint("ClickableViewAccessibility")
+    void installSideDrag(View button, String key, Runnable tapAction) {
+        final int threshold = host.dp(24);
+        final boolean[] dragging = {false};
+        final float[] downX = {0f};
+        final float[] downY = {0f};
+        final Runnable longPress = () -> {
+            dragging[0] = true;
+            beginSideDrag(button, key, downX[0], downY[0]);
+        };
+        button.setOnClickListener(v -> tapAction.run());
+        button.setOnTouchListener((view, event) -> {
+            switch (event.getActionMasked()) {
+                case MotionEvent.ACTION_DOWN:
+                    downX[0] = event.getX();
+                    downY[0] = event.getY();
+                    dragging[0] = false;
+                    view.postDelayed(longPress, 400);
+                    return true;
+                case MotionEvent.ACTION_MOVE: {
+                    float dx = event.getX() - downX[0];
+                    float dy = event.getY() - downY[0];
+                    if (dragging[0]) {
+                        moveSideDrag(event.getRawX(), event.getRawY());
+                    } else if (Math.abs(dx) > threshold || Math.abs(dy) > threshold) {
+                        view.removeCallbacks(longPress);
+                    }
+                    return true;
+                }
+                case MotionEvent.ACTION_UP:
+                case MotionEvent.ACTION_CANCEL: {
+                    view.removeCallbacks(longPress);
+                    if (dragging[0]) {
+                        endSideDrag(event.getRawX(), event.getRawY(),
+                                event.getActionMasked() == MotionEvent.ACTION_UP);
+                        return true;
+                    }
+                    float ux = event.getX() - downX[0];
+                    float uy = event.getY() - downY[0];
+                    if (host.isHideSwipe(ux, uy, threshold)) {
+                        host.setBarHidden(true);
+                    } else if (Math.abs(ux) < threshold && Math.abs(uy) < threshold) {
+                        view.performClick();
+                    }
+                    return true;
+                }
+                default:
+                    return true;
+            }
+        });
+    }
+
+    private void beginSideDrag(View button, String key, float localX, float localY) {
+        if (host.isBarHidden() || dragActive) {
+            return;
+        }
+        dragActive = true;
+        draggedKey = key;
+        dragButton = button;
+        button.performHapticFeedback(HapticFeedbackConstants.LONG_PRESS);
+        button.setAlpha(0.25f);
+
+        dragIcon = new ImageView(activity);
+        if (button instanceof ImageButton) {
+            ImageButton imageButton = (ImageButton) button;
+            dragIcon.setImageDrawable(imageButton.getDrawable());
+            dragIcon.setImageTintList(imageButton.getImageTintList());
+        }
+        dragIcon.setAlpha(0.9f);
+        dragIcon.setElevation(host.dp(8));
+
+        int[] buttonLoc = new int[2];
+        button.getLocationInWindow(buttonLoc);
+        int[] contentLoc = new int[2];
+        content.getLocationInWindow(contentLoc);
+        FrameLayout.LayoutParams lp = new FrameLayout.LayoutParams(
+                button.getWidth(), button.getHeight());
+        lp.leftMargin = buttonLoc[0] - contentLoc[0];
+        lp.topMargin = buttonLoc[1] - contentLoc[1];
+        dragIcon.setLayoutParams(lp);
+        ((FrameLayout) content).addView(dragIcon);
+
+        dragTouchOffsetX = Math.round(localX);
+        dragTouchOffsetY = Math.round(localY);
+        moveSideDrag(buttonLoc[0] + localX, buttonLoc[1] + localY);
+    }
+
+    private void moveSideDrag(float rawX, float rawY) {
+        if (!dragActive || dragIcon == null) {
+            return;
+        }
+        int[] contentLoc = new int[2];
+        content.getLocationInWindow(contentLoc);
+        FrameLayout.LayoutParams lp = (FrameLayout.LayoutParams) dragIcon.getLayoutParams();
+        lp.leftMargin = Math.round(rawX - dragTouchOffsetX - contentLoc[0]);
+        lp.topMargin = Math.round(rawY - dragTouchOffsetY - contentLoc[1]);
+        dragIcon.setLayoutParams(lp);
+
+        int[] barLoc = new int[2];
+        sideBar.getLocationInWindow(barLoc);
+        float iconCenterY = lp.topMargin + contentLoc[1] - barLoc[1]
+                + dragIcon.getHeight() / 2f;
+        showDropLine(iconCenterY);
+    }
+
+    private void endSideDrag(float rawX, float rawY, boolean apply) {
+        if (!dragActive) {
+            return;
+        }
+        if (apply && dragIcon != null) {
+            int[] barLoc = new int[2];
+            sideBar.getLocationInWindow(barLoc);
+            int[] contentLoc = new int[2];
+            content.getLocationInWindow(contentLoc);
+            FrameLayout.LayoutParams lp = (FrameLayout.LayoutParams) dragIcon.getLayoutParams();
+            float iconCenterY = lp.topMargin + contentLoc[1] - barLoc[1]
+                    + dragIcon.getHeight() / 2f;
+            boolean inside = rawX >= barLoc[0]
+                    && rawX <= barLoc[0] + sideBar.getWidth()
+                    && rawY >= barLoc[1]
+                    && rawY <= barLoc[1] + sideBar.getHeight();
+            if (inside) {
+                applyDrop(iconCenterY);
+            }
+        }
+        hideDropLine();
+        if (dragIcon != null) {
+            ((FrameLayout) content).removeView(dragIcon);
+            dragIcon = null;
+        }
+        if (dragButton != null) {
+            dragButton.setAlpha(1f);
+            dragButton = null;
+        }
+        dragActive = false;
+        draggedKey = null;
+    }
+
+    private void showDropLine(float y) {
+        if (dropLine == null) {
+            return;
+        }
+        List<String> slots = host.visibleSlots();
+        if (slots.isEmpty()) {
+            return;
+        }
+        int target = Math.max(0, Math.min(targetIndex(y), slots.size() - 1));
+        int above = host.aboveCount(slots);
+        int centerY = SideBarLayout.slotCenter(target, host.barHeight(), slots,
+                above, host.density());
+        FrameLayout.LayoutParams lp = (FrameLayout.LayoutParams) dropLine.getLayoutParams();
+        lp.topMargin = centerY - host.dp(22);
+        dropLine.setLayoutParams(lp);
+        dropLine.setVisibility(View.VISIBLE);
+    }
+
+    private void hideDropLine() {
+        if (dropLine != null) {
+            dropLine.setVisibility(View.GONE);
+        }
+    }
+
+    private int targetIndex(float y) {
+        List<String> slots = host.visibleSlots();
+        return SideBarLayout.targetIndex(y, host.barHeight(), slots,
+                host.aboveCount(slots), host.density());
+    }
+
+    private void applyDrop(float y) {
+        if (draggedKey == null) {
+            return;
+        }
+        List<String> slots = host.visibleSlots();
+        int from = slots.indexOf(draggedKey);
+        if (from < 0) {
+            return;
+        }
+        int target = Math.max(0, Math.min(targetIndex(y), slots.size() - 1));
+        host.applyDrop(draggedKey, target);
+    }
+}

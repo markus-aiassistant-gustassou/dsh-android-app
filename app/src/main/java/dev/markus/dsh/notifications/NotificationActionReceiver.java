@@ -5,7 +5,7 @@ import android.content.Context;
 import android.content.Intent;
 import dev.markus.dsh.config.AppModules;
 import dev.markus.dsh.config.ModuleId;
-import dev.markus.dsh.main.MainActivity;
+import dev.markus.dsh.main.MainActivityRef;
 
 
 
@@ -39,7 +39,7 @@ public class NotificationActionReceiver extends BroadcastReceiver {
             return;
         }
         NotificationCenter.dismiss(context, kind);
-        if (!MainActivity.dispatchApprovalAction(id, decision)) {
+        if (!MainActivityRef.dispatchApprovalAction(id, decision)) {
             NotificationCenter.actionFailed(context);
         }
     }

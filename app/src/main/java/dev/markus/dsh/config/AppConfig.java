@@ -30,22 +30,11 @@ public final class AppConfig {
     private static final String KEY_BAR_HIDDEN = "barHidden";
     private static final String KEY_ANIMATION = "animDuration";
     private static final String KEY_BAR_POSITION = "barPosition";
-    private static final String KEY_MUTED = "muted";
-    private static final String KEY_SHOW_MUTE = "showMute";
-    private static final String KEY_KEEP_SCREEN = "keepScreen";
-    private static final String KEY_SHOW_RELOAD = "showReload";
-    private static final String KEY_PULL_REFRESH = "pullRefresh";
     private static final String KEY_BAR_SLOTS = "barSlots";
     private static final String KEY_SIDE_ORDER = "sideOrder";
-    private static final String KEY_NOTIFY_ATTENTION = "notifyAttention";
-    private static final String KEY_NOTIFY_TURN = "notifyTurn";
-    private static final String KEY_NOTIFY_BACKGROUND = "notifyBackground";
-    private static final String KEY_NOTIFY_SCREEN_OFF = "notifyScreenOff";
     private static final String KEY_NOTIFY_ASKED = "notifyAsked";
-    private static final String KEY_NOTIFY_PRIVATE = "notifyPrivate";
     private static final String KEY_APP_LOCK = "appLock";
     private static final String KEY_LOCK_TIMEOUT = "lockTimeout";
-    private static final String KEY_TOUCH_MODE = "touchMode";
     private static final String KEY_TEXT_SIZE = "textSize";
 
     public static final int THEME_SYSTEM = 0;
@@ -116,46 +105,6 @@ public final class AppConfig {
         prefs(context).edit().putInt(KEY_BAR_POSITION, safe).apply();
     }
 
-    static boolean isMuted(Context context) {
-        return prefs(context).getBoolean(KEY_MUTED, true);
-    }
-
-    public static void setMuted(Context context, boolean muted) {
-        prefs(context).edit().putBoolean(KEY_MUTED, muted).apply();
-    }
-
-    static boolean isShowMute(Context context) {
-        return prefs(context).getBoolean(KEY_SHOW_MUTE, true);
-    }
-
-    static void setShowMute(Context context, boolean show) {
-        prefs(context).edit().putBoolean(KEY_SHOW_MUTE, show).apply();
-    }
-
-    static boolean isKeepScreenOn(Context context) {
-        return prefs(context).getBoolean(KEY_KEEP_SCREEN, false);
-    }
-
-    static void setKeepScreenOn(Context context, boolean on) {
-        prefs(context).edit().putBoolean(KEY_KEEP_SCREEN, on).apply();
-    }
-
-    static boolean isShowReload(Context context) {
-        return prefs(context).getBoolean(KEY_SHOW_RELOAD, true);
-    }
-
-    static void setShowReload(Context context, boolean show) {
-        prefs(context).edit().putBoolean(KEY_SHOW_RELOAD, show).apply();
-    }
-
-    static boolean isPullRefresh(Context context) {
-        return prefs(context).getBoolean(KEY_PULL_REFRESH, true);
-    }
-
-    static void setPullRefresh(Context context, boolean on) {
-        prefs(context).edit().putBoolean(KEY_PULL_REFRESH, on).apply();
-    }
-
     public static int barSlots(Context context) {
         int slots = prefs(context).getInt(KEY_BAR_SLOTS, DEFAULT_BAR_SLOTS);
         return slots == 2 || slots == 4 || slots == 6 || slots == 8
@@ -176,60 +125,12 @@ public final class AppConfig {
         prefs(context).edit().putString(KEY_SIDE_ORDER, order).apply();
     }
 
-    static boolean isNotifyAttention(Context context) {
-        return prefs(context).getBoolean(KEY_NOTIFY_ATTENTION, true);
-    }
-
-    static void setNotifyAttention(Context context, boolean on) {
-        prefs(context).edit().putBoolean(KEY_NOTIFY_ATTENTION, on).apply();
-    }
-
-    static boolean isNotifyTurn(Context context) {
-        return prefs(context).getBoolean(KEY_NOTIFY_TURN, true);
-    }
-
-    static void setNotifyTurn(Context context, boolean on) {
-        prefs(context).edit().putBoolean(KEY_NOTIFY_TURN, on).apply();
-    }
-
-    static boolean isNotifyBackground(Context context) {
-        return prefs(context).getBoolean(KEY_NOTIFY_BACKGROUND, true);
-    }
-
-    static void setNotifyBackground(Context context, boolean on) {
-        prefs(context).edit().putBoolean(KEY_NOTIFY_BACKGROUND, on).apply();
-    }
-
-    static boolean isNotifyScreenOff(Context context) {
-        return prefs(context).getBoolean(KEY_NOTIFY_SCREEN_OFF, false);
-    }
-
-    static void setNotifyScreenOff(Context context, boolean on) {
-        prefs(context).edit().putBoolean(KEY_NOTIFY_SCREEN_OFF, on).apply();
-    }
-
     public static boolean isNotifyAsked(Context context) {
         return prefs(context).getBoolean(KEY_NOTIFY_ASKED, false);
     }
 
     public static void setNotifyAsked(Context context, boolean asked) {
         prefs(context).edit().putBoolean(KEY_NOTIFY_ASKED, asked).apply();
-    }
-
-    static boolean isNotifyPrivate(Context context) {
-        return prefs(context).getBoolean(KEY_NOTIFY_PRIVATE, false);
-    }
-
-    static void setNotifyPrivate(Context context, boolean on) {
-        prefs(context).edit().putBoolean(KEY_NOTIFY_PRIVATE, on).apply();
-    }
-
-    static boolean isAppLock(Context context) {
-        return prefs(context).getBoolean(KEY_APP_LOCK, false);
-    }
-
-    static void setAppLock(Context context, boolean on) {
-        prefs(context).edit().putBoolean(KEY_APP_LOCK, on).apply();
     }
 
     public static int lockTimeout(Context context) {
@@ -241,14 +142,6 @@ public final class AppConfig {
         prefs(context).edit()
                 .putInt(KEY_LOCK_TIMEOUT, LockRules.normalizeTimeout(timeoutMs))
                 .apply();
-    }
-
-    static boolean isTouchMode(Context context) {
-        return prefs(context).getBoolean(KEY_TOUCH_MODE, true);
-    }
-
-    static void setTouchMode(Context context, boolean on) {
-        prefs(context).edit().putBoolean(KEY_TOUCH_MODE, on).apply();
     }
 
     public static int textSize(Context context) {

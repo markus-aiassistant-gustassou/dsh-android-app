@@ -40,6 +40,23 @@ public final class UpdateChecker {
         void onError(int messageRes);
     }
 
+    public static final class Task {
+        private volatile boolean cancelled;
+        private volatile HttpURLConnection connection;
+
+        public void cancel() {
+            cancelled = true;
+            HttpURLConnection current = connection;
+            if (current != null) {
+                current.disconnect();
+            }
+        }
+
+        boolean isCancelled() {
+            return cancelled;
+        }
+    }
+
     private static final class CheckException extends Exception {
         final int messageRes;
 
@@ -51,14 +68,18 @@ public final class UpdateChecker {
     private UpdateChecker() {
     }
 
-    static void check(Context context, Callback callback) {
+    static Task check(Context context, Callback callback) {
         Context app = context.getApplicationContext();
         Handler main = new Handler(Looper.getMainLooper());
-        new Thread(() -> {
+        Task task = new Task();
+        Thread thread = new Thread(() -> {
             try {
                 String current = installedVersion(app);
-                UpdateRelease release = fetch(app, current);
+                UpdateRelease release = fetch(app, current, task);
                 main.post(() -> {
+                    if (task.isCancelled()) {
+                        return;
+                    }
                     if (release == null) {
                         callback.onUpToDate(current);
                     } else {
@@ -66,21 +87,33 @@ public final class UpdateChecker {
                     }
                 });
             } catch (CheckException error) {
-                main.post(() -> callback.onError(error.messageRes));
+                main.post(() -> {
+                    if (!task.isCancelled()) {
+                        callback.onError(error.messageRes);
+                    }
+                });
             } catch (Exception error) {
-                main.post(() -> callback.onError(R.string.update_check_failed));
+                main.post(() -> {
+                    if (!task.isCancelled()) {
+                        callback.onError(R.string.update_check_failed);
+                    }
+                });
             }
-        }, "dsh-update-check").start();
+        }, "dsh-update-check");
+        thread.setDaemon(true);
+        thread.start();
+        return task;
     }
 
     /**
      * Devolve null quando a versão instalada já está atualizada.
      */
-    private static UpdateRelease fetch(Context context, String currentVersion)
+    private static UpdateRelease fetch(Context context, String currentVersion, Task task)
             throws Exception {
         HttpURLConnection connection = null;
         try {
             connection = (HttpURLConnection) new URL(API_URL).openConnection();
+            task.connection = connection;
             connection.setConnectTimeout(10000);
             connection.setReadTimeout(20000);
             connection.setRequestProperty("Accept", "application/vnd.github+json");

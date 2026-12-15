@@ -40,8 +40,6 @@ public final class SideBarController {
         void openDshPanel(EdgeSwipeRules.Side side);
     }
 
-    private static final int BAR_WIDTH_DP = 56;
-
     private final Activity activity;
     private final Listener listener;
     private final View sideBar;
@@ -52,13 +50,7 @@ public final class SideBarController {
     private final View content;
     private final ImageButton restoreBar;
     private final ImageButton settingsFallback;
-    private View dropLine;
-    private String draggedKey;
-    private ImageView dragIcon;
-    private View dragButton;
-    private boolean dragActive;
-    private int dragTouchOffsetX;
-    private int dragTouchOffsetY;
+    private final SideBarDragController dragController;
     private boolean barHidden;
     private boolean showMute;
     private boolean showReload;
@@ -81,6 +73,52 @@ public final class SideBarController {
         content = activity.findViewById(android.R.id.content);
         restoreBar = activity.findViewById(R.id.restoreBar);
         settingsFallback = activity.findViewById(R.id.settingsFallback);
+        dragController = new SideBarDragController(activity, new SideBarDragController.Host() {
+            @Override
+            public List<String> visibleSlots() {
+                return SideBarController.this.visibleSlots();
+            }
+
+            @Override
+            public int aboveCount(List<String> slots) {
+                return aboveCountFor(slots);
+            }
+
+            @Override
+            public int barHeight() {
+                return sideBar.getHeight();
+            }
+
+            @Override
+            public float density() {
+                return activity.getResources().getDisplayMetrics().density;
+            }
+
+            @Override
+            public int dp(int value) {
+                return SideBarController.this.dp(value);
+            }
+
+            @Override
+            public void setBarHidden(boolean hidden) {
+                SideBarController.this.setBarHidden(hidden);
+            }
+
+            @Override
+            public boolean isBarHidden() {
+                return barHidden;
+            }
+
+            @Override
+            public boolean isHideSwipe(float dx, float dy, int threshold) {
+                return SideBarController.this.isHideSwipe(dx, dy, threshold);
+            }
+
+            @Override
+            public void applyDrop(String draggedKey, int targetIndex) {
+                SideBarController.this.applyDrop(draggedKey, targetIndex);
+            }
+        }, sideBar, content);
     }
 
     public void install() {
@@ -99,10 +137,10 @@ public final class SideBarController {
         installHideGesture(sideHide);
         installBarGesture();
         installRestoreGesture();
-        installSideDrag(sideMute, SideBarOrder.MUTE, listener::toggleMute);
-        installSideDrag(sideReload, SideBarOrder.RELOAD, listener::reloadPage);
-        installSideDrag(sideOverflow, SideBarOrder.GEAR, listener::openSettings);
-        createDropLine();
+        dragController.installSideDrag(sideMute, SideBarOrder.MUTE, listener::toggleMute);
+        dragController.installSideDrag(sideReload, SideBarOrder.RELOAD, listener::reloadPage);
+        dragController.installSideDrag(sideOverflow, SideBarOrder.GEAR, listener::openSettings);
+        dragController.createDropLine();
         updateMuteVisibility();
         updateReloadVisibility();
         applyBarVisibility();
@@ -145,11 +183,7 @@ public final class SideBarController {
 
     public void applyTheme() {
         configureSideBar();
-        if (dropLine != null) {
-            TypedValue accent = new TypedValue();
-            activity.getTheme().resolveAttribute(android.R.attr.colorAccent, accent, true);
-            dropLine.setBackgroundColor(accent.data);
-        }
+        dragController.applyTheme();
         ColorStateList tint = ColorStateList.valueOf(
                 ThemeUtil.isDark(activity) ? Color.WHITE : Color.BLACK);
         sideHide.setImageTintList(tint);
@@ -196,24 +230,15 @@ public final class SideBarController {
         content.setTranslationY(0f);
 
         sideBar.setVisibility(View.VISIBLE);
-        int barHeight = barHeightPx();
+        int barHeight = SideBarLayout.barHeightPx(barSlots, content.getHeight(), density());
         FrameLayout.LayoutParams lp = new FrameLayout.LayoutParams(
-                dp(BAR_WIDTH_DP), barHeight);
+                dp(SideBarLayout.BAR_WIDTH_DP), barHeight);
         lp.gravity = (position == AppConfig.POSITION_LEFT ? Gravity.LEFT : Gravity.RIGHT)
                 | Gravity.CENTER_VERTICAL;
         sideBar.setLayoutParams(lp);
         configureSideBar();
         configureHandle();
         layoutSideButtons(barHeight);
-    }
-
-    private int barHeightPx() {
-        int height = dp(barSlots * 56 + 48 + 16);
-        int available = content.getHeight();
-        if (available > 0) {
-            height = Math.min(height, available);
-        }
-        return height;
     }
 
     private List<String> visibleSlots() {
@@ -227,48 +252,19 @@ public final class SideBarController {
                 SideBarOrder.visibleButtonCount(slots, showMute, showReload));
     }
 
-    private int slotHeight(int barHeight, int slots) {
-        int available = barHeight - dp(48) - dp(16);
-        int height = available / Math.max(slots, 1);
-        return Math.max(dp(32), Math.min(dp(56), height));
-    }
-
-    private int slotCenter(int index, int barHeight, List<String> slots) {
-        int aboveCount = aboveCountFor(slots);
-        int arrowHalf = dp(24);
-        int slot = slotHeight(barHeight, slots.size());
-        int center = barHeight / 2;
-        if (index < aboveCount) {
-            int slotIndex = aboveCount - 1 - index;
-            return center - arrowHalf - slot / 2 - slotIndex * slot;
-        }
-        int slotIndex = index - aboveCount;
-        return center + arrowHalf + slot / 2 + slotIndex * slot;
-    }
-
     private void layoutSideButtons(int barHeight) {
         sideReload.setVisibility(View.GONE);
         sideMute.setVisibility(View.GONE);
         sideOverflow.setVisibility(View.GONE);
         List<String> slots = visibleSlots();
         int aboveCount = aboveCountFor(slots);
-        int slot = slotHeight(barHeight, slots.size());
-        int arrowHalf = dp(24);
-        int center = barHeight / 2;
         for (int i = 0; i < slots.size(); i++) {
             View button = buttonFor(slots.get(i));
             if (button == null) {
                 continue;
             }
             button.setVisibility(View.VISIBLE);
-            int centerY;
-            if (i < aboveCount) {
-                int slotIndex = aboveCount - 1 - i;
-                centerY = center - arrowHalf - slot / 2 - slotIndex * slot;
-            } else {
-                int slotIndex = i - aboveCount;
-                centerY = center + arrowHalf + slot / 2 + slotIndex * slot;
-            }
+            int centerY = SideBarLayout.slotCenter(i, barHeight, slots, aboveCount, density());
             placeSideButton(button, centerY);
         }
     }
@@ -286,202 +282,7 @@ public final class SideBarController {
         return sideOverflow;
     }
 
-    private void createDropLine() {
-        dropLine = new View(activity);
-        TypedValue accent = new TypedValue();
-        activity.getTheme().resolveAttribute(android.R.attr.colorAccent, accent, true);
-        int color = accent.data;
-        GradientDrawable highlight = new GradientDrawable();
-        highlight.setColor(Color.argb(48,
-                Color.red(color), Color.green(color), Color.blue(color)));
-        highlight.setCornerRadius(dp(16));
-        dropLine.setBackground(highlight);
-        FrameLayout.LayoutParams lp = new FrameLayout.LayoutParams(dp(44), dp(44));
-        lp.gravity = Gravity.TOP | Gravity.CENTER_HORIZONTAL;
-        dropLine.setLayoutParams(lp);
-        dropLine.setVisibility(View.GONE);
-        ((FrameLayout) sideBar).addView(dropLine);
-    }
-
-    @SuppressLint("ClickableViewAccessibility")
-    private void installSideDrag(View button, String key, Runnable tapAction) {
-        final int threshold = gestureThreshold();
-        final boolean[] dragging = {false};
-        final float[] downX = {0f};
-        final float[] downY = {0f};
-        final Runnable longPress = () -> {
-            dragging[0] = true;
-            beginSideDrag(button, key, downX[0], downY[0]);
-        };
-        button.setOnClickListener(v -> tapAction.run());
-        button.setOnTouchListener((view, event) -> {
-            switch (event.getActionMasked()) {
-                case MotionEvent.ACTION_DOWN:
-                    downX[0] = event.getX();
-                    downY[0] = event.getY();
-                    dragging[0] = false;
-                    view.postDelayed(longPress, 400);
-                    return true;
-                case MotionEvent.ACTION_MOVE: {
-                    float dx = event.getX() - downX[0];
-                    float dy = event.getY() - downY[0];
-                    if (dragging[0]) {
-                        moveSideDrag(event.getRawX(), event.getRawY());
-                    } else if (Math.abs(dx) > threshold || Math.abs(dy) > threshold) {
-                        view.removeCallbacks(longPress);
-                    }
-                    return true;
-                }
-                case MotionEvent.ACTION_UP:
-                case MotionEvent.ACTION_CANCEL: {
-                    view.removeCallbacks(longPress);
-                    if (dragging[0]) {
-                        endSideDrag(event.getRawX(), event.getRawY(),
-                                event.getActionMasked() == MotionEvent.ACTION_UP);
-                        return true;
-                    }
-                    float ux = event.getX() - downX[0];
-                    float uy = event.getY() - downY[0];
-                    if (isHideSwipe(ux, uy, threshold)) {
-                        setBarHidden(true);
-                    } else if (Math.abs(ux) < threshold && Math.abs(uy) < threshold) {
-                        view.performClick();
-                    }
-                    return true;
-                }
-                default:
-                    return true;
-            }
-        });
-    }
-
-    private void beginSideDrag(View button, String key, float localX, float localY) {
-        if (barHidden || dragActive) {
-            return;
-        }
-        dragActive = true;
-        draggedKey = key;
-        dragButton = button;
-        button.performHapticFeedback(HapticFeedbackConstants.LONG_PRESS);
-        button.setAlpha(0.25f);
-
-        dragIcon = new ImageView(activity);
-        if (button instanceof ImageButton) {
-            ImageButton imageButton = (ImageButton) button;
-            dragIcon.setImageDrawable(imageButton.getDrawable());
-            dragIcon.setImageTintList(imageButton.getImageTintList());
-        }
-        dragIcon.setAlpha(0.9f);
-        dragIcon.setElevation(dp(8));
-
-        int[] buttonLoc = new int[2];
-        button.getLocationInWindow(buttonLoc);
-        int[] contentLoc = new int[2];
-        content.getLocationInWindow(contentLoc);
-        FrameLayout.LayoutParams lp = new FrameLayout.LayoutParams(
-                button.getWidth(), button.getHeight());
-        lp.leftMargin = buttonLoc[0] - contentLoc[0];
-        lp.topMargin = buttonLoc[1] - contentLoc[1];
-        dragIcon.setLayoutParams(lp);
-        ((FrameLayout) content).addView(dragIcon);
-
-        dragTouchOffsetX = Math.round(localX);
-        dragTouchOffsetY = Math.round(localY);
-        moveSideDrag(buttonLoc[0] + localX, buttonLoc[1] + localY);
-    }
-
-    private void moveSideDrag(float rawX, float rawY) {
-        if (!dragActive || dragIcon == null) {
-            return;
-        }
-        int[] contentLoc = new int[2];
-        content.getLocationInWindow(contentLoc);
-        FrameLayout.LayoutParams lp = (FrameLayout.LayoutParams) dragIcon.getLayoutParams();
-        lp.leftMargin = Math.round(rawX - dragTouchOffsetX - contentLoc[0]);
-        lp.topMargin = Math.round(rawY - dragTouchOffsetY - contentLoc[1]);
-        dragIcon.setLayoutParams(lp);
-
-        int[] barLoc = new int[2];
-        sideBar.getLocationInWindow(barLoc);
-        float iconCenterY = lp.topMargin + contentLoc[1] - barLoc[1]
-                + dragIcon.getHeight() / 2f;
-        showDropLine(iconCenterY);
-    }
-
-    private void endSideDrag(float rawX, float rawY, boolean apply) {
-        if (!dragActive) {
-            return;
-        }
-        if (apply && dragIcon != null) {
-            int[] barLoc = new int[2];
-            sideBar.getLocationInWindow(barLoc);
-            int[] contentLoc = new int[2];
-            content.getLocationInWindow(contentLoc);
-            FrameLayout.LayoutParams lp = (FrameLayout.LayoutParams) dragIcon.getLayoutParams();
-            float iconCenterY = lp.topMargin + contentLoc[1] - barLoc[1]
-                    + dragIcon.getHeight() / 2f;
-            boolean inside = rawX >= barLoc[0]
-                    && rawX <= barLoc[0] + sideBar.getWidth()
-                    && rawY >= barLoc[1]
-                    && rawY <= barLoc[1] + sideBar.getHeight();
-            if (inside) {
-                applyDrop(iconCenterY);
-            }
-        }
-        hideDropLine();
-        if (dragIcon != null) {
-            ((FrameLayout) content).removeView(dragIcon);
-            dragIcon = null;
-        }
-        if (dragButton != null) {
-            dragButton.setAlpha(1f);
-            dragButton = null;
-        }
-        dragActive = false;
-        draggedKey = null;
-    }
-
-    private void showDropLine(float y) {
-        if (dropLine == null) {
-            return;
-        }
-        List<String> slots = visibleSlots();
-        if (slots.isEmpty()) {
-            return;
-        }
-        int target = Math.max(0, Math.min(targetIndex(y), slots.size() - 1));
-        int centerY = slotCenter(target, sideBar.getHeight(), slots);
-        FrameLayout.LayoutParams lp = (FrameLayout.LayoutParams) dropLine.getLayoutParams();
-        lp.topMargin = centerY - dp(22);
-        dropLine.setLayoutParams(lp);
-        dropLine.setVisibility(View.VISIBLE);
-    }
-
-    private void hideDropLine() {
-        if (dropLine != null) {
-            dropLine.setVisibility(View.GONE);
-        }
-    }
-
-    private int targetIndex(float y) {
-        List<String> slots = visibleSlots();
-        if (slots.isEmpty()) {
-            return 0;
-        }
-        int barHeight = sideBar.getHeight();
-        int best = 0;
-        int bestDistance = Integer.MAX_VALUE;
-        for (int i = 0; i < slots.size(); i++) {
-            int distance = Math.abs(slotCenter(i, barHeight, slots) - Math.round(y));
-            if (distance < bestDistance) {
-                bestDistance = distance;
-                best = i;
-            }
-        }
-        return best;
-    }
-
-    private void applyDrop(float y) {
+    private void applyDrop(String draggedKey, int target) {
         if (draggedKey == null) {
             return;
         }
@@ -490,7 +291,6 @@ public final class SideBarController {
         if (from < 0) {
             return;
         }
-        int target = Math.max(0, Math.min(targetIndex(y), slots.size() - 1));
         String fitted = SideBarOrder.fitOrder(
                 AppConfig.sideOrder(activity), barSlots, showMute, showReload);
         String order = SideBarOrder.swap(fitted, from, target);
@@ -550,8 +350,12 @@ public final class SideBarController {
         restoreBar.setLayoutParams(lp);
     }
 
+    private float density() {
+        return activity.getResources().getDisplayMetrics().density;
+    }
+
     private int dp(int value) {
-        return Math.round(value * activity.getResources().getDisplayMetrics().density);
+        return SideBarLayout.dp(density(), value);
     }
 
     private void applyBarVisibility() {
@@ -579,7 +383,7 @@ public final class SideBarController {
     }
 
     private void animateSideBar(final boolean hidden) {
-        final int extent = dp(BAR_WIDTH_DP);
+        final int extent = dp(SideBarLayout.BAR_WIDTH_DP);
         final int duration = AppConfig.animationDuration(activity);
         final int handleDuration = Math.max(80, duration / 2);
         final float offset = position == AppConfig.POSITION_RIGHT ? extent : -extent;

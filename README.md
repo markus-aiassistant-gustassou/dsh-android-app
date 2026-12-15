@@ -286,95 +286,76 @@ aqui apenas para identificar o serviço. Este projeto não é oficial.
 
 ## Estrutura
 
+O código Java fica em pacotes por funcionalidade. As telas dependem de `config`, `web` e dos controladores; as regras puras não dependem de Activity, WebView nem view.
+
 ```
 app/src/main/
 ├── AndroidManifest.xml
 ├── java/dev/markus/dsh/
-│   ├── AppConfig.java          preferências e configuração
-│   ├── AppModules.java         leitura e gravação dos módulos
-│   ├── AppProfiles.java        lê e aplica as configurações de um perfil
-│   ├── AppShareTarget.java     liga e desliga o componente de compartilhamento
-│   ├── AppShortcuts.java       publica os atalhos dinâmicos do ícone
-│   ├── ApkUpdateVerifier.java  confere pacote, versão e assinatura do APK baixado
-│   ├── ChangelogActivity.java  histórico de versões
-│   ├── CredentialsActivity.java endereço, usuário e senha
-│   ├── CredentialsProbe.java  teste HTTP e fallback para a página principal
-│   ├── CustomProfile.java      identidade, nome e configurações de um perfil
-│   ├── CustomProfileCodec.java texto versionado de um perfil
-│   ├── CustomProfileRules.java validação de nome e quantidade de perfis
-│   ├── CustomProfileStore.java arquivo separado dos perfis salvos
-│   ├── DshApp.java             ciclo de vida do app e bloqueio
-│   ├── DshChromeClient.java    progresso, console e arquivos do WebView
-│   ├── DshNotifyBridge.java    ponte DSHNotify usada pelos scripts da página
-│   ├── DshWebViewClient.java   navegação, autenticação e erros do WebView
-│   ├── DiagnosticsActivity.java relatório de conexão e versão do WebView
-│   ├── DiagnosticsRules.java   leitura pura da versão do Chrome no User-Agent
-│   ├── DownloadRules.java      nomes, tipos e limites de download
-│   ├── EdgeSwipeLayout.java    captura o arrasto das bordas sobre o WebView
-│   ├── EdgeSwipeRules.java     regra pura dos gestos de abrir e fechar
-│   ├── LockActivity.java       tela de desbloqueio
-│   ├── LockRules.java          regra de tempo do bloqueio
-│   ├── MainActivity.java       WebView, autenticação, ciclo de vida e ações
-│   ├── ModuleId.java           identificadores e dependências dos módulos
-│   ├── ModuleRegistry.java     catálogo de módulos
-│   ├── ModuleRules.java        regras puras de ativação dos módulos
-│   ├── NativeDownload.java     DownloadManager e gravação de blob e data
-│   ├── PageScripts.java        scripts e estilos injetados no WebView
-│   ├── ProfileSettings.java    catálogo de campos e valores do perfil Padrão
-│   ├── ProfileSection.java     lista de perfis e diálogos de perfil
-│   ├── ReconnectRules.java     regra pura de espera da reconexão automática
-│   ├── RecoveryRules.java      regra pura do limite de recuperação do WebView
-│   ├── ServerAddresses.java    lista pura de endereços alternativos e failover
-│   ├── ServerRules.java        regra pura de mesmo servidor
-│   ├── SettingOptions.java     conversões das opções de Configurar
-│   ├── SettingsCatalog.java    cartões e linhas da tela Configurar
-│   ├── SettingsPanel.java      cartões, linhas e resumos de Configurar
-│   ├── SetupActivity.java      coordena perfis, configurações e atualizações
-│   ├── SideBarController.java  barra lateral nativa, arrasto e gestos
-│   ├── UpdateAsset.java        dados do APK da release
-│   ├── UpdateAssetSelector.java escolhe o APK oficial e valida a URL
-│   ├── UpdateChecker.java      consulta a release mais nova no GitHub
-│   ├── UpdateDownloader.java   baixa, valida e informa o progresso
-│   ├── UpdateFlow.java         verifica, baixa e instala atualização
-│   ├── UpdateRelease.java      dados da release
-│   ├── UpdateVersion.java      comparação pura de versões
-│   ├── ShareReceiveActivity.java recebe compartilhamento de texto
-│   ├── ShortcutCatalog.java    atalhos ativos do ícone
-│   ├── NotificationCenter.java canais, permissão e avisos locais
-│   ├── NotificationActionReceiver.java ações de autorização da notificação
-│   ├── NotificationRules.java  regras puras dos avisos
-│   ├── NotifyService.java      processo vivo em segundo plano
-│   ├── ThemeUtil.java          tema claro ou escuro
-│   ├── UrlRules.java           normalização e validação do endereço
-│   └── VoiceRules.java         escolha pura do texto devolvido pelo reconhecimento
-└── res/                        layouts dos cartões e linhas, textos, tema, ícones, mute.js, notify.js, panel_state.js, panel_scroll.css, compat.js, mobile_shell.css, mobile_shell_script.js, voice.js, download.js e changelog.html
+│   ├── DshApp.java                 ciclo de vida do app e bloqueio
+│   ├── config/                     preferências, módulos, perfis e catálogo de Configurar
+│   │   ├── AppConfig.java          preferências e configuração
+│   │   ├── AppModules.java         leitura e gravação dos módulos
+│   │   ├── ModuleId.java           identificadores e dependências dos módulos
+│   │   ├── ModuleRegistry.java     catálogo de módulos
+│   │   ├── ModuleRules.java        regras puras de ativação dos módulos
+│   │   ├── ProfileSettings.java    campos e valores do perfil Padrão
+│   │   ├── AppProfiles.java        lê e aplica as configurações de um perfil
+│   │   ├── CustomProfile.java      identidade, nome e configurações de um perfil
+│   │   ├── CustomProfileCodec.java texto versionado de um perfil
+│   │   ├── CustomProfileRules.java validação de nome e quantidade de perfis
+│   │   ├── CustomProfileStore.java arquivo separado dos perfis salvos
+│   │   ├── SettingsCatalog.java    cartões e linhas da tela Configurar
+│   │   └── SettingOptions.java     conversões das opções de Configurar
+│   ├── web/                        integração com o WebView
+│   │   ├── DshWebViewClient.java   navegação, autenticação e erros do WebView
+│   │   ├── DshChromeClient.java    progresso, console e arquivos do WebView
+│   │   ├── DshNotifyBridge.java    ponte DSHNotify usada pelos scripts da página
+│   │   ├── PageScripts.java        scripts e estilos injetados no WebView
+│   │   ├── PageFeatures.java       único lugar que aplica os módulos na página
+│   │   ├── PageState.java          fotografia dos módulos da página
+│   │   ├── EdgeSwipeLayout.java    captura o arrasto das bordas sobre o WebView
+│   │   ├── EdgeSwipeRules.java     regra pura dos gestos de abrir e fechar
+│   │   ├── TopPullSwipeRefresh.java puxar para atualizar só na faixa superior
+│   │   ├── TouchStyle.java         tamanhos de texto e CSS gerado
+│   │   └── RecoveryRules.java      regra pura do limite de recuperação do WebView
+│   ├── connection/                 endereços, autenticação, reconexão e failover
+│   │   ├── UrlRules.java           normalização e validação do endereço
+│   │   ├── ServerRules.java        regra pura de mesmo servidor
+│   │   ├── ServerAddresses.java    endereços alternativos e ordem de failover
+│   │   ├── CredentialsProbe.java   teste HTTP e fallback para a página principal
+│   │   ├── FailoverController.java dono da thread e do cancelamento do failover
+│   │   ├── ReconnectController.java reconexão automática e callback de rede
+│   │   ├── ReconnectRules.java     espera crescente da reconexão
+│   │   ├── ConnectionMessages.java mensagens do teste de conexão
+│   │   └── UserAgent.java          User-Agent do WebView
+│   ├── main/                       tela principal e colaboradores
+│   │   ├── MainActivity.java       ciclo de vida, eventos e ligação entre partes
+│   │   ├── MainViews.java          progresso, erro e cores do tema
+│   │   ├── MainNotifyListener.java traduz a ponte DSHNotify para a tela principal
+│   │   ├── MainActivityRef.java    acesso da tela principal por outras telas
+│   │   ├── KeyboardWatcher.java    detecta a abertura do teclado
+│   │   └── WebActionRetrier.java   tentativas de compartilhar texto e aprovar
+│   ├── sidebar/                    barra lateral nativa
+│   │   ├── SideBarController.java  instalação, visibilidade e persistência
+│   │   ├── SideBarLayout.java      geometria pura dos slots
+│   │   ├── SideBarDragController.java arrasto dos ícones e destaque do slot
+│   │   └── SideBarOrder.java       slots, ordem, vazios e troca
+│   ├── settings/                   Configurar
+│   │   ├── SetupActivity.java      perfis, permissões, diálogos e atualização
+│   │   ├── SettingsPanel.java      cartões, linhas e resumos
+│   │   └── ProfileSection.java     lista de perfis e diálogos
+│   ├── credentials/CredentialsActivity.java
+│   ├── diagnostics/                DiagnosticsActivity.java, DiagnosticsRules.java
+│   ├── lock/                       LockActivity.java, LockRules.java
+│   ├── integrations/               compartilhamento, atalhos e voz
+│   ├── downloads/                  NativeDownload.java, DownloadRules.java
+│   ├── notifications/              NotificationCenter, NotificationRules, NotifyService e receptor
+│   ├── updates/                    fluxo, consulta, download e validação do APK
+│   └── ui/                         ChangelogActivity.java, ThemeUtil.java
+└── res/                            layouts, textos, tema, ícones, scripts e estilos injetados e changelog.html
 
-app/src/test/java/dev/markus/dsh/UrlRulesTest.java
-app/src/test/java/dev/markus/dsh/TouchStyleTest.java
-app/src/test/java/dev/markus/dsh/SideBarOrderTest.java
-app/src/test/java/dev/markus/dsh/NotificationRulesTest.java
-app/src/test/java/dev/markus/dsh/LockRulesTest.java
-app/src/test/java/dev/markus/dsh/ModuleRulesTest.java
-app/src/test/java/dev/markus/dsh/ShortcutCatalogTest.java
-app/src/test/java/dev/markus/dsh/SettingsCatalogTest.java
-app/src/test/java/dev/markus/dsh/ProfileSettingsTest.java
-app/src/test/java/dev/markus/dsh/CustomProfileRulesTest.java
-app/src/test/java/dev/markus/dsh/CustomProfileCodecTest.java
-app/src/test/java/dev/markus/dsh/UpdateVersionTest.java
-app/src/test/java/dev/markus/dsh/UpdateAssetSelectorTest.java
-app/src/test/java/dev/markus/dsh/EdgeSwipeRulesTest.java
-app/src/test/java/dev/markus/dsh/CredentialsProbeTest.java
-app/src/test/java/dev/markus/dsh/SettingOptionsTest.java
-app/src/test/java/dev/markus/dsh/ServerRulesTest.java
-app/src/test/java/dev/markus/dsh/ReconnectRulesTest.java
-app/src/test/java/dev/markus/dsh/RecoveryRulesTest.java
-app/src/test/java/dev/markus/dsh/ServerAddressesTest.java
-app/src/test/java/dev/markus/dsh/DownloadRulesTest.java
-app/src/test/java/dev/markus/dsh/DiagnosticsRulesTest.java
-app/src/test/java/dev/markus/dsh/VoiceRulesTest.java
-app/src/test/java/dev/markus/dsh/MobileShellCssTest.java
-app/src/test/java/dev/markus/dsh/CompatScriptTest.java
-app/src/test/java/dev/markus/dsh/PanelScrollGuardTest.java
+app/src/test/java/dev/markus/dsh/  155 testes JVM das regras puras e dos recursos injetados
 docs/CHECKLIST.md
 ```
 
