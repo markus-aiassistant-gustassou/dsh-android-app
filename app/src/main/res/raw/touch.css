@@ -26,7 +26,7 @@
   min-width: 32px;
 }
 
-[data-sidebar-right-session] button {
+[data-sidebar-right-session] button:not([data-dockkit-tab-close]) {
   min-width: 36px;
   min-height: 36px;
 }

@@ -19,7 +19,8 @@ mostraria, com atalhos e avisos que faltam no navegador.
   volta ao estado inicial sem apagar endereço, usuário, senha, sessão ou
   perfis salvos.
 - No modo toque, os botões do cabeçalho ficam maiores e continuam alinhados
-  com o título do chat.
+  com o título do chat. No navegador embutido, o X de fechar a aba mantém o
+  tamanho original para não sair do lugar.
 - Para não abrir uma lista enorme de checkboxes, a tela começa com o perfil
   **Padrão** e os perfis salvos pelo usuário. Um perfil salvo guarda tema,
   barra, texto, avisos e comportamento, sem mexer em segurança, privacidade

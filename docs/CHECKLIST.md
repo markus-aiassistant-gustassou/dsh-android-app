@@ -128,6 +128,7 @@ Roteiro para conferir uma versão nova no aparelho. Marque cada item.
 - [ ] Com a barra visível, o botão **Abrir barra lateral direita** do DSH fica coberto; esconder a barra libera o botão.
 - [ ] **Modo toque** ligado aumenta os botões do cabeçalho (36 px), do composer (44 px), do campo de texto (48 px) e da barra direita (36 px); desligado volta ao tamanho padrão.
 - [ ] Com o modo toque ligado, o título do chat fica na mesma altura dos botões do cabeçalho, tanto o menu à esquerda quanto os ícones à direita.
+- [ ] Com o navegador embutido aberto e o modo toque ligado, o X de fechar a aba fica dentro da aba e alinhado ao título; os demais botões da barra direita continuam com 36 px.
 - [ ] **Tamanho do texto do DSH** em Normal, Grande e Muito grande muda o chat sem estourar o layout.
 - [ ] Com o teclado aberto e a barra visível, a barra cabe na altura restante e o composer fica acima do teclado.
 - [ ] Com a barra direita do DSH aberta, os botões de Dividir, Sair da tela cheia e Recolher ficam tocáveis e a barra abre em tela cheia.
