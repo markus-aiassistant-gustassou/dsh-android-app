@@ -59,7 +59,7 @@ public class ProfileSettingsTest {
         assertEquals("true", defaults.get(ModuleId.SHARE_TARGET.key()));
         assertEquals("true", defaults.get(ModuleId.WEB_COMPAT.key()));
         assertEquals("false", defaults.get(ModuleId.MOBILE_SHELL.key()));
-        assertEquals("false", defaults.get(ModuleId.ENTER_NEWLINE.key()));
+        assertEquals("true", defaults.get(ModuleId.ENTER_NEWLINE.key()));
         assertEquals("false", defaults.get(ModuleId.VOICE_INPUT.key()));
         assertEquals("false", defaults.get(ModuleId.NATIVE_DOWNLOAD.key()));
         assertEquals("false", defaults.get(ModuleId.SERVER_FAILOVER.key()));

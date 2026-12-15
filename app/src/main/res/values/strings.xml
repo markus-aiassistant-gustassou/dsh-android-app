@@ -117,7 +117,7 @@
     <string name="label_mobile_shell">Shell mobile: ajustes visuais para celular</string>
     <string name="summary_mobile_shell">Bloqueia zoom e repique da página, recolhe o compositor sem foco e compacta a barra do compositor.</string>
     <string name="label_enter_newline">Enter cria nova linha no celular</string>
-    <string name="summary_enter_newline">Com o teclado aberto, Enter quebra a linha em vez de enviar. O botão de enviar continua igual.</string>
+    <string name="summary_enter_newline">Enter quebra a linha em vez de enviar. O botão de enviar continua igual.</string>
     <string name="label_voice_input">Ditado por voz no campo de mensagem</string>
     <string name="summary_voice_input">Mostra um botão de microfone no compositor e usa o serviço de voz do aparelho.</string>
     <string name="label_notify_approval">Avisar sobre autorizações</string>

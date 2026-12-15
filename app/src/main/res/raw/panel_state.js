@@ -46,6 +46,56 @@
     }
   }
 
+  function isWideElement(node) {
+    if (!node || node.nodeType !== 1) {
+      return false;
+    }
+    var style = window.getComputedStyle(node);
+    var overflowX = style ? style.overflowX : '';
+    if ((overflowX === 'auto' || overflowX === 'scroll' || overflowX === 'overlay')
+        && node.scrollWidth > node.clientWidth + 2) {
+      return true;
+    }
+    var rect = node.getBoundingClientRect();
+    return rect.width > window.innerWidth + 2;
+  }
+
+  function hasHorizontalContent(target) {
+    var node = target;
+    while (node && node !== document.documentElement) {
+      if (isWideElement(node)) {
+        return true;
+      }
+      node = node.parentElement;
+    }
+    return false;
+  }
+
+  function reportHorizontal(horizontal) {
+    try {
+      if (window.DSHNotify
+          && typeof window.DSHNotify.horizontalScroll === 'function') {
+        window.DSHNotify.horizontalScroll(!!horizontal);
+      }
+    } catch (error) {
+      // A ponte pode não existir em uma página de erro.
+    }
+  }
+
+  document.addEventListener('touchstart', function (event) {
+    if (!event.touches || event.touches.length !== 1) {
+      reportHorizontal(false);
+      return;
+    }
+    reportHorizontal(hasHorizontalContent(event.target));
+  }, { capture: true, passive: true });
+  document.addEventListener('touchend', function () {
+    reportHorizontal(false);
+  }, { capture: true, passive: true });
+  document.addEventListener('touchcancel', function () {
+    reportHorizontal(false);
+  }, { capture: true, passive: true });
+
   var observer = new MutationObserver(function () {
     report(false);
   });
@@ -57,6 +107,9 @@
   window.addEventListener('pagehide', function () {
     try {
       window.DSHNotify.panelState(false, false);
+      if (typeof window.DSHNotify.horizontalScroll === 'function') {
+        window.DSHNotify.horizontalScroll(false);
+      }
     } catch (error) {
       // Nada a fazer ao sair da página.
     }

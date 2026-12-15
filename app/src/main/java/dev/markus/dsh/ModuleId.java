@@ -30,7 +30,7 @@ enum ModuleId {
     AUTO_RECONNECT("autoReconnect", false, null),
     WEBVIEW_RECOVERY("webViewRecovery", false, null),
     MOBILE_SHELL("mobileShell", false, null),
-    ENTER_NEWLINE("enterNewline", false, MOBILE_SHELL),
+    ENTER_NEWLINE("enterNewline", true, null),
     VOICE_INPUT("voiceInput", false, null),
     WEB_COMPAT("webCompat", true, null),
     NATIVE_DOWNLOAD("nativeDownload", false, null),

@@ -90,7 +90,7 @@ public class ModuleRulesTest {
     public void phaseTwoDefaultsAndParentDependency() {
         assertTrue(ModuleId.WEB_COMPAT.defaultEnabled());
         assertFalse(ModuleId.MOBILE_SHELL.defaultEnabled());
-        assertFalse(ModuleId.ENTER_NEWLINE.defaultEnabled());
+        assertTrue(ModuleId.ENTER_NEWLINE.defaultEnabled());
         assertFalse(ModuleId.VOICE_INPUT.defaultEnabled());
         assertFalse(ModuleId.NATIVE_DOWNLOAD.defaultEnabled());
         assertFalse(ModuleId.SERVER_FAILOVER.defaultEnabled());
@@ -98,9 +98,6 @@ public class ModuleRulesTest {
         Map<ModuleId, Boolean> raw = new EnumMap<>(ModuleId.class);
         raw.put(ModuleId.MOBILE_SHELL, false);
         raw.put(ModuleId.ENTER_NEWLINE, true);
-        assertFalse(ModuleRules.effective(ModuleId.ENTER_NEWLINE, raw));
-
-        raw.put(ModuleId.MOBILE_SHELL, true);
         assertTrue(ModuleRules.effective(ModuleId.ENTER_NEWLINE, raw));
     }
 }

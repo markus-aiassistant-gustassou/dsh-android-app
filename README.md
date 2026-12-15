@@ -22,18 +22,19 @@ mostraria, com atalhos e avisos que faltam no navegador.
   do DSH** (em Tela e gestos), **Reconectar sozinho** e **Recuperar o WebView
   sozinho** (em Conta e recuperação) e **Segundo plano só durante a tarefa**
   (em Avisos, dependente do aviso em segundo plano).
-- A versão 0.25.0 acrescenta seis módulos. Ficam desligados por padrão:
-  **Shell mobile** e **Enter cria nova linha no celular** (em Aparência e
-  toque), **Ditado por voz no campo de mensagem** (em Aparência e toque),
+- A versão 0.25.0 acrescentou seis módulos. Ficam desligados por padrão:
+  **Shell mobile** (em Aparência e toque), **Ditado por voz no campo de
+  mensagem** (em Aparência e toque),
   **Downloads nativos do DSH** (em Integrações) e **Trocar de endereço
   sozinho** (em Conta e recuperação). **Compatibilidade com WebView antiga**
-  (em Conta e recuperação) vem ligada por padrão, porque só completa funções
-  que faltam e pode ser desligada.
+  (em Conta e recuperação) e **Enter cria nova linha no celular** (em
+  Aparência e toque) vêm ligados por padrão e podem ser desligados.
 - Com **Shell mobile** ligado, a página bloqueia zoom e repique, recolhe o
   compositor quando ele perde o foco, compacta a linha de ações e esconde as
-  abas de conversa enquanto o teclado está aberto. Com **Enter cria nova
-  linha** ligado, o Enter do teclado abre uma linha em vez de enviar; o botão
-  de enviar continua igual.
+  abas de conversa enquanto o teclado está aberto.
+- Com **Enter cria nova linha** ligado, o Enter do teclado abre uma linha em
+  vez de enviar; o botão de enviar continua igual. Esse módulo não depende do
+  Shell mobile e vem ligado por padrão.
 - Com **Ditado por voz** ligado, aparece um botão de microfone no compositor.
   Ele abre o serviço de reconhecimento de voz do aparelho e insere o texto no
   campo de mensagem, sem enviar. Se o aparelho não tiver serviço de
@@ -55,8 +56,10 @@ mostraria, com atalhos e avisos que faltam no navegador.
 - Arrastar da borda esquerda para a direita abre o painel esquerdo do DSH;
   arrastar da direita para a esquerda abre o direito. Com um painel aberto,
   arrastar o painel de volta para a borda do lado fecha. A seta e a alça da
-  barra nativa continuam tendo prioridade. O gesto pode ser desligado no
-  cartão **Tela e gestos**.
+  barra nativa continuam tendo prioridade. Se o toque começar em uma tabela ou
+  em qualquer conteúdo que passe da largura da tela, o arrasto rola esse
+  conteúdo em vez de fechar o painel. O gesto pode ser desligado no cartão
+  **Tela e gestos**.
 - Para não abrir uma lista enorme de checkboxes, a tela começa com o perfil
   **Padrão** e os perfis salvos pelo usuário. Um perfil salvo guarda tema,
   barra, texto, avisos e comportamento, sem mexer em segurança, privacidade

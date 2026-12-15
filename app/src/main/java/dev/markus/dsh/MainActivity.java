@@ -317,6 +317,13 @@ public class MainActivity extends Activity {
                     pendingDownloadName = name;
                 }
             }
+
+            @Override
+            public void onHorizontalScroll(boolean horizontal) {
+                if (edgeSwipe != null) {
+                    edgeSwipe.setHorizontalContent(horizontal);
+                }
+            }
         }), "DSHNotify");
         web.setDownloadListener(new DownloadListener() {
             @Override

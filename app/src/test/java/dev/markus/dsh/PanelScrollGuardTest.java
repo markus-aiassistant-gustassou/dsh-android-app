@@ -1,0 +1,32 @@
+package dev.markus.dsh;
+
+import static org.junit.Assert.assertTrue;
+
+import java.io.IOException;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.Paths;
+
+import org.junit.Test;
+
+public class PanelScrollGuardTest {
+
+    private static String raw(String name) throws IOException {
+        Path path = Paths.get("src/main/res/raw/" + name);
+        if (!Files.exists(path)) {
+            path = Paths.get("app/src/main/res/raw/" + name);
+        }
+        return new String(Files.readAllBytes(path), StandardCharsets.UTF_8);
+    }
+
+    @Test
+    public void panelScriptReportsHorizontalContentOnTouch() throws IOException {
+        String js = raw("panel_state.js");
+        assertTrue(js.contains("horizontalScroll"));
+        assertTrue(js.contains("scrollWidth > node.clientWidth"));
+        assertTrue(js.contains("rect.width > window.innerWidth"));
+        assertTrue(js.contains("touchstart"));
+        assertTrue(js.contains("capture: true"));
+    }
+}

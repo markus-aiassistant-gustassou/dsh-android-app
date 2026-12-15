@@ -11,6 +11,7 @@
     keyboardOpen: false
   };
   var expandedClass = 'dsh-composer-expanded';
+  var syntheticEnter = false;
 
   function composerOf(target) {
     if (!target || typeof target.closest !== 'function') {
@@ -41,6 +42,10 @@
       return false;
     }
     if (composer.isContentEditable) {
+      if (syntheticEnter) {
+        return false;
+      }
+      syntheticEnter = true;
       try {
         // O compositor do DSH usa Lexical. Enter com Shift cria a nova linha
         // pelo próprio editor, sem enviar a mensagem.
@@ -57,6 +62,8 @@
         return true;
       } catch (error) {
         return false;
+      } finally {
+        syntheticEnter = false;
       }
     }
     if (composer.tagName === 'TEXTAREA' || composer.tagName === 'INPUT') {
@@ -79,14 +86,34 @@
   }
 
   function onKeyDown(event) {
-    if (!state.enabled || !state.enterNewline || !state.keyboardOpen) {
+    if (!state.enterNewline) {
       return;
     }
-    if (event.key !== 'Enter' || event.shiftKey || event.ctrlKey
+    var isEnter = event.key === 'Enter' || event.code === 'Enter'
+        || event.keyCode === 13;
+    if (!isEnter || event.shiftKey || event.ctrlKey
         || event.metaKey || event.altKey) {
       return;
     }
-    if (event.isComposing || event.keyCode === 229) {
+    if (event.isComposing) {
+      return;
+    }
+    var composer = composerOf(event.target);
+    if (!composer) {
+      return;
+    }
+    event.preventDefault();
+    event.stopPropagation();
+    event.stopImmediatePropagation();
+    insertNewline(composer);
+  }
+
+  function onBeforeInput(event) {
+    if (!state.enterNewline || syntheticEnter) {
+      return;
+    }
+    var type = event.inputType || '';
+    if (type !== 'insertParagraph' && type !== 'insertLineBreak') {
       return;
     }
     var composer = composerOf(event.target);
@@ -120,6 +147,7 @@
   }
 
   document.addEventListener('keydown', onKeyDown, true);
+  document.addEventListener('beforeinput', onBeforeInput, true);
   document.addEventListener('focusin', onFocusIn, true);
   document.addEventListener('focusout', onFocusOut, true);
 

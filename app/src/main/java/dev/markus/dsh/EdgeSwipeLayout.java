@@ -34,6 +34,7 @@ public final class EdgeSwipeLayout extends FrameLayout {
     private boolean closingMode;
     private boolean leftOpen;
     private boolean rightOpen;
+    private volatile boolean horizontalContent;
     private float startX;
     private float startY;
     private int activePointerId = -1;
@@ -63,11 +64,16 @@ public final class EdgeSwipeLayout extends FrameLayout {
         this.rightOpen = rightOpen;
     }
 
+    void setHorizontalContent(boolean horizontal) {
+        horizontalContent = horizontal;
+    }
+
     @Override
     public boolean onInterceptTouchEvent(MotionEvent event) {
         switch (event.getActionMasked()) {
             case MotionEvent.ACTION_DOWN: {
                 clearGesture();
+                horizontalContent = false;
                 if (!swipeEnabled || event.getPointerCount() != 1) {
                     return false;
                 }
@@ -97,6 +103,10 @@ public final class EdgeSwipeLayout extends FrameLayout {
                 float y = event.getY(index);
                 float dx = x - startX;
                 float dy = y - startY;
+                if (closingMode && horizontalContent) {
+                    tracking = false;
+                    return false;
+                }
                 if (Math.abs(dy) > touchSlopPx && Math.abs(dy) > Math.abs(dx)) {
                     tracking = false;
                     return false;

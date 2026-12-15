@@ -34,10 +34,11 @@ public class MobileShellCssTest {
     }
 
     @Test
-    public void scriptOnlyInterceptsEnterWithKeyboardOpen() throws IOException {
+    public void scriptInterceptsEnterAndHandlesBeforeInput() throws IOException {
         String js = raw("mobile_shell_script.js");
-        assertTrue(js.contains("event.key !== 'Enter'"));
-        assertTrue(js.contains("state.keyboardOpen"));
+        assertTrue(js.contains("event.key === 'Enter'"));
+        assertTrue(js.contains("state.enterNewline"));
+        assertTrue(js.contains("beforeinput"));
         assertTrue(js.contains("shiftKey: true"));
         assertTrue(js.contains("dispatchEvent(synthetic)"));
         assertTrue(js.contains("stopImmediatePropagation"));

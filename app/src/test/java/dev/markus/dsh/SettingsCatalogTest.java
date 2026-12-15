@@ -146,11 +146,11 @@ public class SettingsCatalogTest {
     }
 
     @Test
-    public void enterNewLineDependsOnMobileShell() {
+    public void enterNewLineIsIndependentFromMobileShell() {
         for (SettingsCatalog.Card card : SettingsCatalog.cards()) {
             for (SettingsCatalog.Row row : card.rows) {
                 if (row.module == ModuleId.ENTER_NEWLINE) {
-                    assertEquals(ModuleId.MOBILE_SHELL, row.parent);
+                    assertEquals(null, row.parent);
                 }
             }
         }

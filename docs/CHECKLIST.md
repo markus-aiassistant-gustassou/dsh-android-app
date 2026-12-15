@@ -58,11 +58,12 @@ Roteiro para conferir uma versão nova no aparelho. Marque cada item.
 
 ## Shell mobile, Enter e voz
 
-- [ ] Em **Configurar > Aparência e toque**, conferir **Shell mobile**, **Enter cria nova linha no celular** e **Ditado por voz** desligados por padrão; **Enter** fica desabilitado enquanto **Shell mobile** estiver desligado.
+- [ ] Em **Configurar > Aparência e toque**, conferir **Shell mobile** e **Ditado por voz** desligados por padrão; **Enter cria nova linha no celular** vem ligado por padrão e não fica desabilitado quando **Shell mobile** está desligado.
 - [ ] Ligar **Shell mobile** com Configurar aberto: pelo WebView, `document.documentElement.classList.contains('dsh-mobile-shell')` vira verdadeiro e `document.getElementById('dsh-mobile-shell-style')` existe, sem recarregar a página.
 - [ ] Com **Shell mobile** ligado, a página não faz repique ao puxar além do fim, o compositor vazio fica com altura de uma linha quando perde o foco e volta a crescer ao ser tocado; os botões do compositor continuam com os mesmos alvos de toque do modo toque.
 - [ ] Abrir o teclado tocando no compositor: a classe `dsh-keyboard-open` aparece no `html` e as abas de conversa somem; fechar o teclado devolve as abas.
-- [ ] Ligar **Enter cria nova linha**, abrir o teclado, digitar texto e pressionar Enter: o texto continua no compositor com uma nova linha e não é enviado; o botão de enviar continua enviando.
+- [ ] Com **Enter cria nova linha** ligado, abrir o teclado, digitar texto e pressionar Enter no teclado real: o texto continua no compositor com uma nova linha e não é enviado; o botão de enviar continua enviando.
+- [ ] Desligar **Shell mobile** e repetir o Enter: continua criando nova linha, sem os ajustes visuais do Shell.
 - [ ] Com o teclado físico ou Shift+Enter, o comportamento do DSH continua igual.
 - [ ] Ligar **Ditado por voz**: o botão de microfone aparece no compositor, com o rótulo **Ditar mensagem por voz**.
 - [ ] Tocar no microfone em aparelho com serviço de reconhecimento: abre o reconhecimento, o texto falado entra no compositor sem enviar e cancelar não altera o rascunho.
@@ -206,6 +207,7 @@ Roteiro para conferir uma versão nova no aparelho. Marque cada item.
 - [ ] O painel abre durante o arrasto, antes de soltar o dedo; soltar depois não fecha nem alterna o painel que já abriu.
 - [ ] Os dois gestos funcionam no alto, no meio e embaixo, não só nos botões do cabeçalho.
 - [ ] Com o painel esquerdo aberto, arrastar o painel em direção à borda esquerda fecha. Com o painel direito aberto, arrastar em direção à borda direita fecha.
+- [ ] Com um painel aberto e uma tabela ou bloco mais largo que a tela, arrastar horizontalmente sobre esse conteúdo, inclusive do centro até a borda, rola o conteúdo e não fecha o painel.
 - [ ] O fechamento também começa durante o arrasto para a borda, antes de soltar o dedo.
 - [ ] O painel aberto pelo botão do próprio DSH também fecha pelo arrasto.
 - [ ] Com um painel já aberto, o gesto de abrir não alterna nem fecha o painel; fechar é arrastando para a borda.

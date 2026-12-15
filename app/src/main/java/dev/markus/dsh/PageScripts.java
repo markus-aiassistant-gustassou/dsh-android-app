@@ -93,7 +93,7 @@ final class PageScripts {
                     .append("s.textContent=").append(JSONObject.quote(css))
                     .append(";document.head.appendChild(s);");
         }
-        if (enabled && !script.isEmpty()) {
+        if ((enabled || enterNewline) && !script.isEmpty()) {
             js.append("if(!window.__dshMobileShell){").append(script).append("}");
         }
         js.append("if(window.__dshMobileShell){window.__dshMobileShell.set(")

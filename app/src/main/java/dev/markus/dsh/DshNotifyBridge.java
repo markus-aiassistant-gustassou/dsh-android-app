@@ -20,6 +20,7 @@ final class DshNotifyBridge {
         void onDownloadCancel(String token);
         void onDownloadFailed(String token);
         void onDownloadName(String name);
+        void onHorizontalScroll(boolean horizontal);
     }
 
     private final Activity activity;
@@ -83,5 +84,10 @@ final class DshNotifyBridge {
     @JavascriptInterface
     public void downloadName(String name) {
         listener.onDownloadName(name);
+    }
+
+    @JavascriptInterface
+    public void horizontalScroll(boolean horizontal) {
+        listener.onHorizontalScroll(horizontal);
     }
 }
