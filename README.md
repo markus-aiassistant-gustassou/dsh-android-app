@@ -45,7 +45,7 @@ mostraria, com atalhos e avisos que faltam no navegador.
    e animação da barra, tela ligada, silêncio, visibilidade dos botões,
    credenciais, recuperação, a opção de puxar para atualizar e os avisos. No
    fim aparecem o botão **Notas de atualização**, com o histórico de versões, e
-   a versão do app. Não há botão de salvar: as opções são aplicadas ao voltar.
+   a versão do app. Não há botão de salvar: as opções são aplicadas na hora.
 - Puxar o topo da tela para baixo recarrega a página, como nos navegadores,
   mas só na faixa superior (a área das abas). No resto da tela, o chat rola
   normalmente. A opção **Puxar o topo da tela para baixo recarrega o DSH**
@@ -139,8 +139,10 @@ atualizar com as configurações atuais ou excluir. Tocar em **Padrão** ou num
 perfil salvo aplica o conjunto na hora. Se as configurações atuais não
 corresponderem a nenhum deles, a tela mostra **Perfil atual: Personalizado**.
 Os perfis ficam num arquivo de preferências separado e continuam guardados
-depois de **Restaurar padrões**. As opções são aplicadas ao voltar, a troca de
-tema não recarrega a página, e a versão do app aparece no fim da tela.
+depois de **Restaurar padrões**. As opções são aplicadas na hora: o tema
+escolhido muda a própria tela Configurar imediatamente e o DSH recebe as
+alterações por trás, sem recarregar a página, e a versão do app aparece no fim
+da tela.
 O cartão **Tela e gestos** tem o interruptor **Arrasto das bordas para abrir
 painéis do DSH**, ligado por padrão.
 

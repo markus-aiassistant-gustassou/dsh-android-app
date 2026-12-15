@@ -26,6 +26,7 @@ import android.widget.LinearLayout;
 import android.widget.PopupMenu;
 import android.widget.ProgressBar;
 import android.widget.RadioButton;
+import android.widget.ScrollView;
 import android.widget.Spinner;
 import android.widget.Switch;
 import android.widget.TextView;
@@ -49,6 +50,8 @@ public class SetupActivity extends Activity {
     private static final int PROFILE_MENU_RENAME = 1;
     private static final int PROFILE_MENU_UPDATE = 2;
     private static final int PROFILE_MENU_DELETE = 3;
+    private static final String STATE_EXPANDED_CARD = "expandedCardId";
+    private static final String STATE_SCROLL_Y = "scrollY";
     private static final int[] ANIMATION_DURATIONS = {120, 200, 350};
     private static final int[] LOCK_TIMEOUT_VALUES = {
             LockRules.LOCK_ONE_MINUTE,
@@ -122,13 +125,20 @@ public class SetupActivity extends Activity {
     private final List<CardHolder> cards = new ArrayList<>();
     private boolean binding;
     private String expandedCardId;
+    private ScrollView scrollView;
+    private boolean appliedDark;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         ThemeUtil.apply(this);
         super.onCreate(savedInstanceState);
         ThemeUtil.applySystemBars(this);
+        appliedDark = ThemeUtil.isDark(this);
         setContentView(R.layout.activity_setup);
+        scrollView = findViewById(R.id.setupScroll);
+        if (savedInstanceState != null) {
+            expandedCardId = savedInstanceState.getString(STATE_EXPANDED_CARD);
+        }
         container = findViewById(R.id.settingsContainer);
         profileStatus = findViewById(R.id.profileStatus);
         profileList = findViewById(R.id.profileList);
@@ -145,6 +155,10 @@ public class SetupActivity extends Activity {
         currentVersion = version;
         versionInfo.setText(getString(R.string.version_info, version));
         buildSettings();
+        if (savedInstanceState != null) {
+            int scrollY = savedInstanceState.getInt(STATE_SCROLL_Y, 0);
+            scrollView.post(() -> scrollView.scrollTo(0, scrollY));
+        }
     }
 
     private void buildSettings() {
@@ -365,10 +379,15 @@ public class SetupActivity extends Activity {
     private void applySettingsProfile(ProfileSettings settings, String name) {
         AppProfiles.apply(this, settings);
         syncAllModules();
+        MainActivity.applySettingsLive();
         Toast.makeText(this,
                 getString(R.string.toast_profile_applied, name),
                 Toast.LENGTH_SHORT).show();
-        buildSettings();
+        if (ThemeUtil.isDark(this) != appliedDark) {
+            recreate();
+        } else {
+            buildSettings();
+        }
     }
 
     private void showSaveProfileDialog() {
@@ -689,7 +708,12 @@ public class SetupActivity extends Activity {
             bindSpinner(spinner, R.array.theme_modes,
                     AppConfig.themeMode(this), index -> {
                         AppConfig.setThemeMode(this, index);
-                        onOptionChanged();
+                        if (ThemeUtil.isDark(this) != appliedDark) {
+                            MainActivity.applySettingsLive();
+                            recreate();
+                        } else {
+                            onOptionChanged();
+                        }
                     });
         } else if (SettingsCatalog.CHOICE_BAR_POSITION.equals(id)) {
             int selected = AppConfig.barPosition(this) == AppConfig.POSITION_LEFT ? 0 : 1;
@@ -740,6 +764,7 @@ public class SetupActivity extends Activity {
         }
         updateCardState();
         updateProfileUi();
+        MainActivity.applySettingsLive();
     }
 
     private void bindSpinner(Spinner spinner, int arrayRes, int selected,
@@ -779,6 +804,7 @@ public class SetupActivity extends Activity {
         } else if (id == ModuleId.SHORTCUT_RELOAD) {
             AppShortcuts.sync(this);
         }
+        MainActivity.applySettingsLive();
     }
 
     private void syncAllModules() {
@@ -814,6 +840,15 @@ public class SetupActivity extends Activity {
         updateCardState();
         updateProfileUi();
         updateNotifyUi();
+    }
+
+    @Override
+    protected void onSaveInstanceState(Bundle outState) {
+        outState.putString(STATE_EXPANDED_CARD, expandedCardId);
+        if (scrollView != null) {
+            outState.putInt(STATE_SCROLL_Y, scrollView.getScrollY());
+        }
+        super.onSaveInstanceState(outState);
     }
 
     @Override
@@ -1107,6 +1142,7 @@ public class SetupActivity extends Activity {
     private void restoreDefaults() {
         AppConfig.resetDefaults(this);
         syncAllModules();
+        MainActivity.applySettingsLive();
         Toast.makeText(this, R.string.toast_defaults_restored, Toast.LENGTH_SHORT).show();
         recreate();
     }

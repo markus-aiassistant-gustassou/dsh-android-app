@@ -50,7 +50,10 @@ Roteiro para conferir uma versão nova no aparelho. Marque cada item.
 - [ ] Desligar **Modo toque** no cartão **Aparência e toque** remove os botões maiores, desabilita o tamanho do texto e volta o texto ao normal. Religar restaura.
 - [ ] Desligar o interruptor mestre do cartão **Avisos** para o serviço em segundo plano, cancela avisos e desabilita os filhos com a explicação de ligar a opção principal. Religar preserva as escolhas anteriores.
 - [ ] Tocar em **Restaurar padrões** e confirmar: as configurações voltam ao padrão, endereço, usuário, senha, sessão e perfis salvos continuam iguais.
-- [ ] Não existe botão **Salvar** para os cartões; voltar aplica as opções. O diálogo de perfil tem seu próprio botão **Salvar**.
+- [ ] Não existe botão **Salvar** para os cartões; as opções são aplicadas na hora. O diálogo de perfil tem seu próprio botão **Salvar**.
+- [ ] Trocar o tema em Configurar muda a própria tela Configurar imediatamente, mantendo o cartão aberto e a posição da rolagem.
+- [ ] Com Configurar aberto, mudar texto, modo toque ou um interruptor e conferir pelo WebView que o DSH de trás já recebeu a alteração, sem esperar voltar.
+- [ ] Tocar em **Restaurar padrões** com Configurar aberto: a tela Configurar volta ao tema claro e o DSH de trás já volta ao texto normal.
 
 ## Atualizar puxando
 

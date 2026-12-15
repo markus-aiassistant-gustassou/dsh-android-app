@@ -526,66 +526,85 @@ public class MainActivity extends Activity {
             DshApp.clearBackgroundSince();
         }
         if (web != null) {
-            int pos = AppConfig.barPosition(this);
-            int slots = AppConfig.barSlots(this);
-            boolean newSidebarEnabled = AppModules.isEnabled(this, ModuleId.SIDEBAR);
-            boolean newShowMute = AppModules.isEnabled(this, ModuleId.SIDEBAR_SHOW_MUTE);
-            boolean newShowReload = AppModules.isEnabled(this, ModuleId.SIDEBAR_SHOW_RELOAD);
-            String newSideOrder = AppConfig.sideOrder(this);
-            boolean layoutChanged = pos != appliedPosition
-                    || slots != appliedBarSlots
-                    || !newSideOrder.equals(appliedSideOrder)
-                    || newShowMute != showMute
-                    || newShowReload != showReload
-                    || newSidebarEnabled != appliedSidebarEnabled;
-            position = pos;
-            appliedPosition = pos;
-            barSlots = slots;
-            appliedBarSlots = slots;
-            appliedSideOrder = newSideOrder;
-            sidebarEnabled = newSidebarEnabled;
-            appliedSidebarEnabled = newSidebarEnabled;
-            showMute = newShowMute;
-            showReload = newShowReload;
-            int theme = AppConfig.themeMode(this);
-            if (theme != appliedTheme) {
-                appliedTheme = theme;
-                applyThemeInPlace();
-            }
-            if (layoutChanged) {
-                buildLayout();
-                applyBarVisibility();
-            }
-            boolean newTouchMode = AppModules.isEnabled(this, ModuleId.TOUCH);
-            int newTextSize = AppConfig.textSize(this);
-            if (newTouchMode != appliedTouchMode) {
-                appliedTouchMode = newTouchMode;
-                applyTouchCss();
-                applyTextSize();
-            }
-            if (newTextSize != appliedTextSize) {
-                appliedTextSize = newTextSize;
-                applyTextSize();
-            }
-            if (edgeSwipe != null) {
-                edgeSwipe.setSwipeEnabled(
-                        AppModules.isEnabled(this, ModuleId.PANEL_SWIPE));
-            }
-            keepScreenOn = AppModules.isEnabled(this, ModuleId.KEEP_SCREEN);
-            applyKeepScreen();
-            muted = AppModules.isEnabled(this, ModuleId.MUTE_START);
-            pullRefresh = AppModules.isEnabled(this, ModuleId.PULL_REFRESH);
-            if (swipe != null) {
-                swipe.setEnabled(pullRefresh);
-            }
-            updateMuteUi();
-            updateMuteVisibility();
-            updateReloadVisibility();
-            applyMute();
+            refreshAppliedSettings();
             applyPendingShare();
             applyPendingShortcut();
             web.onResume();
         }
+    }
+
+    private void refreshAppliedSettings() {
+        if (web == null) {
+            return;
+        }
+        int pos = AppConfig.barPosition(this);
+        int slots = AppConfig.barSlots(this);
+        boolean newSidebarEnabled = AppModules.isEnabled(this, ModuleId.SIDEBAR);
+        boolean newShowMute = AppModules.isEnabled(this, ModuleId.SIDEBAR_SHOW_MUTE);
+        boolean newShowReload = AppModules.isEnabled(this, ModuleId.SIDEBAR_SHOW_RELOAD);
+        String newSideOrder = AppConfig.sideOrder(this);
+        boolean layoutChanged = pos != appliedPosition
+                || slots != appliedBarSlots
+                || !newSideOrder.equals(appliedSideOrder)
+                || newShowMute != showMute
+                || newShowReload != showReload
+                || newSidebarEnabled != appliedSidebarEnabled;
+        position = pos;
+        appliedPosition = pos;
+        barSlots = slots;
+        appliedBarSlots = slots;
+        appliedSideOrder = newSideOrder;
+        sidebarEnabled = newSidebarEnabled;
+        appliedSidebarEnabled = newSidebarEnabled;
+        showMute = newShowMute;
+        showReload = newShowReload;
+        int theme = AppConfig.themeMode(this);
+        if (theme != appliedTheme) {
+            appliedTheme = theme;
+            applyThemeInPlace();
+        }
+        if (layoutChanged) {
+            buildLayout();
+            applyBarVisibility();
+        }
+        boolean newTouchMode = AppModules.isEnabled(this, ModuleId.TOUCH);
+        int newTextSize = AppConfig.textSize(this);
+        if (newTouchMode != appliedTouchMode) {
+            appliedTouchMode = newTouchMode;
+            applyTouchCss();
+            applyTextSize();
+        }
+        if (newTextSize != appliedTextSize) {
+            appliedTextSize = newTextSize;
+            applyTextSize();
+        }
+        if (edgeSwipe != null) {
+            edgeSwipe.setSwipeEnabled(
+                    AppModules.isEnabled(this, ModuleId.PANEL_SWIPE));
+        }
+        keepScreenOn = AppModules.isEnabled(this, ModuleId.KEEP_SCREEN);
+        applyKeepScreen();
+        muted = AppModules.isEnabled(this, ModuleId.MUTE_START);
+        pullRefresh = AppModules.isEnabled(this, ModuleId.PULL_REFRESH);
+        if (swipe != null) {
+            swipe.setEnabled(pullRefresh);
+        }
+        updateMuteUi();
+        updateMuteVisibility();
+        updateReloadVisibility();
+        applyMute();
+    }
+
+    static void applySettingsLive() {
+        MainActivity activity = current.get();
+        if (activity == null) {
+            return;
+        }
+        activity.runOnUiThread(() -> {
+            if (activity.web != null && !activity.isFinishing() && !activity.isDestroyed()) {
+                activity.refreshAppliedSettings();
+            }
+        });
     }
 
     @Override

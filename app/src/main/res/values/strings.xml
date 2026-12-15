@@ -4,7 +4,7 @@
     <string name="setup_title">Configurar</string>
     <string name="open_settings">Abrir configurações</string>
     <string name="setup_intro">Ajustes de exibição e comportamento do app.</string>
-    <string name="setup_status">As opções são aplicadas ao voltar.</string>
+    <string name="setup_status">As opções são aplicadas automaticamente.</string>
     <string name="section_appearance">Aparência e toque</string>
     <string name="section_sidebar">Barra lateral</string>
     <string name="section_screen_gestures">Tela e gestos</string>
