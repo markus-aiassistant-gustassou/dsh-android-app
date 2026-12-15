@@ -26,7 +26,8 @@ enum ModuleId {
     SHARE_TARGET("moduleShare", true, null),
     SHORTCUT_RELOAD("moduleShortcutReload", true, null),
     BACK_CLOSES_PANELS("backClosesPanels", false, null),
-    AUTO_RECONNECT("autoReconnect", false, null);
+    AUTO_RECONNECT("autoReconnect", false, null),
+    WEBVIEW_RECOVERY("webViewRecovery", false, null);
 
     private final String key;
     private final boolean defaultEnabled;

@@ -195,6 +195,8 @@
     <string name="btn_credentials">Credenciais</string>
     <string name="label_auto_reconnect">Reconectar sozinho</string>
     <string name="summary_auto_reconnect">Recarrega a página quando a rede volta ou a conexão falha, com espera crescente entre tentativas.</string>
+    <string name="label_webview_recovery">Recuperar o WebView sozinho</string>
+    <string name="summary_webview_recovery">Recria a interface se o WebView travar, até 3 vezes em 60 segundos.</string>
     <string name="btn_check_update">Verificar atualização</string>
     <string name="update_checking">Verificando atualização…</string>
     <string name="update_progress_title">Atualizando o app</string>

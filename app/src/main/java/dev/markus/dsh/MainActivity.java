@@ -90,6 +90,18 @@ public class MainActivity extends Activity {
             retryNow();
         }
     };
+    private final Runnable recoveryRunnable = new Runnable() {
+        @Override
+        public void run() {
+            if (!rendererGone || isFinishing() || isDestroyed()) {
+                return;
+            }
+            if (!AppModules.isEnabled(MainActivity.this, ModuleId.WEBVIEW_RECOVERY)) {
+                return;
+            }
+            retryNow();
+        }
+    };
     private final ConnectivityManager.NetworkCallback networkCallback =
             new ConnectivityManager.NetworkCallback() {
                 @Override
@@ -439,6 +451,7 @@ public class MainActivity extends Activity {
     private void retry() {
         cancelReconnect();
         reconnectAttempt = 0;
+        DshApp.clearRendererCrashes();
         retryNow();
     }
 
@@ -703,6 +716,7 @@ public class MainActivity extends Activity {
         cancelReconnect();
         unregisterNetworkCallback();
         mainHandler.removeCallbacks(reconnectRunnable);
+        mainHandler.removeCallbacks(recoveryRunnable);
         MainActivity cur = current.get();
         if (cur == this) {
             current = new WeakReference<>(null);
@@ -1002,6 +1016,12 @@ public class MainActivity extends Activity {
     void onRendererGone() {
         rendererGone = true;
         showError(getString(R.string.error_interface), true);
+        if (AppModules.isEnabled(this, ModuleId.WEBVIEW_RECOVERY)
+                && DshApp.allowRendererRecovery()) {
+            cancelReconnect();
+            mainHandler.removeCallbacks(recoveryRunnable);
+            mainHandler.postDelayed(recoveryRunnable, 350L);
+        }
     }
 
     void onProgress(int newProgress) {

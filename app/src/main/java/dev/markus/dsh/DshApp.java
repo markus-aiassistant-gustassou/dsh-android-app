@@ -5,6 +5,9 @@ import android.app.Application;
 import android.os.Bundle;
 import android.os.SystemClock;
 
+import java.util.ArrayList;
+import java.util.List;
+
 /**
  * Acompanha o ciclo de vida das telas para saber quando o app inteiro foi para
  * segundo plano. Trocar de uma tela interna para outra não conta como sair.
@@ -14,6 +17,7 @@ public class DshApp extends Application {
     private static int started;
     private static long backgroundSince;
     private static boolean unlocked;
+    private static List<Long> rendererCrashes = new ArrayList<>();
 
     @Override
     public void onCreate() {
@@ -74,5 +78,19 @@ public class DshApp extends Application {
 
     static void clearBackgroundSince() {
         backgroundSince = 0L;
+    }
+
+    static boolean allowRendererRecovery() {
+        long now = SystemClock.elapsedRealtime();
+        rendererCrashes = RecoveryRules.prune(rendererCrashes, now);
+        if (!RecoveryRules.canAttempt(rendererCrashes.size())) {
+            return false;
+        }
+        rendererCrashes.add(now);
+        return true;
+    }
+
+    static void clearRendererCrashes() {
+        rendererCrashes.clear();
     }
 }

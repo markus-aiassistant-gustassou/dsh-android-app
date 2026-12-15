@@ -70,4 +70,9 @@ public class ModuleRulesTest {
     public void autoReconnectStartsOff() {
         assertFalse(ModuleId.AUTO_RECONNECT.defaultEnabled());
     }
+
+    @Test
+    public void webViewRecoveryStartsOff() {
+        assertFalse(ModuleId.WEBVIEW_RECOVERY.defaultEnabled());
+    }
 }
