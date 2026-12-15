@@ -82,6 +82,9 @@ Roteiro para conferir uma versão nova no aparelho. Marque cada item.
 - [ ] Desmarcar **Mostrar Permitir e Rejeitar na notificação** e confirmar que a notificação de autorização chega sem os botões.
 - [ ] Marcar **Esconder o texto dos avisos na tela bloqueada** e provocar uma autorização: `adb shell dumpsys notification --noredact` mostra a notificação pública com **DSH** e **Toque para abrir o DSH.**, sem o texto sensível.
 - [ ] Desmarcar **Continuar avisando com o app em segundo plano**: a notificação fixa some e o app deixa de avisar minimizado.
+- [ ] Com **Continuar avisando com o app em segundo plano** ligado e **Segundo plano só durante a tarefa** desligado, o serviço `NotifyService` fica ativo mesmo com o DSH parado.
+- [ ] Ligar **Segundo plano só durante a tarefa**: com o DSH parado, o serviço para; ao aparecer `[data-chat-running]` ou um cartão de autorização, pergunta ou plano, o serviço inicia; ao terminar sem pendência, o serviço para e o aviso de fim de turno já foi postado.
+- [ ] Desligar **Continuar avisando com o app em segundo plano**: a opção **Segundo plano só durante a tarefa** fica desabilitada e o serviço para.
 - [ ] Negar a permissão: a tela avisa que as notificações estão bloqueadas e nada é notificado.
 - [ ] `adb shell dumpsys notification --noredact | grep dev.markus.dsh` mostra os canais `dsh_atencao`, `dsh_mensagens` e `dsh_servico`.
 - [ ] `adb forward tcp:9222 localabstract:webview_devtools_remote_<pid>` e o console da página mostra `[DSHNotify] pronto`.
@@ -123,6 +126,9 @@ Roteiro para conferir uma versão nova no aparelho. Marque cada item.
 - [ ] Sem internet ou com erro do GitHub, aparece a mensagem de falha e a opção **Abrir no navegador**.
 - [ ] Cancelar o download remove o arquivo parcial.
 - [ ] Credenciais e configurações continuam iguais depois da atualização.
+- [ ] Em **Conta e recuperação**, conferir **Reconectar sozinho** e **Recuperar o WebView sozinho** desligados por padrão.
+- [ ] Ligar **Reconectar sozinho**: derrubar a conexão, abrir o painel de erro e devolver a conexão antes da próxima tentativa; a página volta a carregar sem toque, com espera crescente entre tentativas. Em segundo plano, o app não fica tentando; desligar o módulo cancela tentativas.
+- [ ] Ligar **Recuperar o WebView sozinho** e provocar um crash do renderer: a interface é recriada e a página volta a carregar sozinha; quatro crashes em 60 segundos param no painel de erro e **Tentar de novo** libera o limite. Desligado, o painel de erro continua sendo o comportamento padrão.
 
 ## Toque
 
@@ -166,6 +172,8 @@ Roteiro para conferir uma versão nova no aparelho. Marque cada item.
 - [ ] Começar perto das bordas e rolar para cima ou para baixo continua rolando o chat, sem abrir nem fechar painel.
 - [ ] Tocar em links e botões perto das bordas continua funcionando.
 - [ ] A seta da barra nativa e a alça que abre a barra continuam com o comportamento antigo. Tocar ou arrastar na área da alça que mostra a barra só mostra a barra, sem abrir nem fechar painel do DSH.
+- [ ] Ligar **Voltar fecha painéis do DSH** em **Tela e gestos**: com o painel esquerdo aberto, o botão voltar fecha o painel sem recarregar nem sair; o mesmo para o direito; com os painéis fechados, o voltar segue o fluxo antigo.
+- [ ] Desligar **Voltar fecha painéis do DSH**: o botão voltar mantém o comportamento anterior.
 - [ ] Com a barra nativa visível, arrastar em uma área vazia dela para dentro abre o painel do DSH daquele lado.
 - [ ] Desligar o interruptor em **Tela e gestos** impede abrir e fechar painéis pelas bordas; a seta e a alça continuam funcionando.
 - [ ] Religar o interruptor, sair de Configurar e abrir o app de novo: o gesto volta a funcionar e o valor fica salvo.

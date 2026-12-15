@@ -18,6 +18,10 @@ mostraria, com atalhos e avisos que faltam no navegador.
   ativa quando o módulo principal está ligado. O botão **Restaurar padrões**
   volta ao estado inicial sem apagar endereço, usuário, senha, sessão ou
   perfis salvos.
+- Quatro funções opcionais ficam desligadas por padrão: **Voltar fecha painéis
+  do DSH** (em Tela e gestos), **Reconectar sozinho** e **Recuperar o WebView
+  sozinho** (em Conta e recuperação) e **Segundo plano só durante a tarefa**
+  (em Avisos, dependente do aviso em segundo plano).
 - No modo toque, os botões do cabeçalho ficam maiores e continuam alinhados
   com o título do chat. No navegador embutido, o X de fechar a aba mantém o
   tamanho original para não sair do lugar.
@@ -57,6 +61,16 @@ mostraria, com atalhos e avisos que faltam no navegador.
   A tela **Configurar** reúne os controles de aviso, inclusive a opção de
   continuar avisando em segundo plano e a de manter a conexão com a tela
   desligada, que gasta mais bateria.
+- Com **Segundo plano só durante a tarefa** ligado, o serviço de avisos em
+  primeiro plano só fica ativo enquanto o DSH está trabalhando ou esperando uma
+  aprovação, pergunta ou plano, e para quando o turno termina sem pendência.
+- Com **Reconectar sozinho** ligado, o app tenta recarregar a página quando a
+  conexão falha e quando a rede volta, com espera crescente entre tentativas;
+  não tenta em segundo plano. Com **Recuperar o WebView sozinho** ligado, a
+  interface é recriada quando o WebView trava, até 3 vezes em 60 segundos.
+- Com **Voltar fecha painéis do DSH** ligado, o botão voltar fecha o painel
+  lateral aberto antes de navegar. A seta que mostra a barra nativa e a alça
+  continuam abrindo só a barra.
 - As notificações de autorização têm os botões **Permitir** e **Rejeitar**.
   A resposta é feita no cartão aberto do DSH, sem trazer o app para a frente
   quando ele ainda está vivo em segundo plano.
@@ -248,6 +262,8 @@ app/src/main/
 │   ├── PageScripts.java        scripts e estilos injetados no WebView
 │   ├── ProfileSettings.java    catálogo de campos e valores do perfil Padrão
 │   ├── ProfileSection.java     lista de perfis e diálogos de perfil
+│   ├── ReconnectRules.java     regra pura de espera da reconexão automática
+│   ├── RecoveryRules.java      regra pura do limite de recuperação do WebView
 │   ├── ServerRules.java        regra pura de mesmo servidor
 │   ├── SettingOptions.java     conversões das opções de Configurar
 │   ├── SettingsCatalog.java    cartões e linhas da tela Configurar
@@ -288,6 +304,8 @@ app/src/test/java/dev/markus/dsh/EdgeSwipeRulesTest.java
 app/src/test/java/dev/markus/dsh/CredentialsProbeTest.java
 app/src/test/java/dev/markus/dsh/SettingOptionsTest.java
 app/src/test/java/dev/markus/dsh/ServerRulesTest.java
+app/src/test/java/dev/markus/dsh/ReconnectRulesTest.java
+app/src/test/java/dev/markus/dsh/RecoveryRulesTest.java
 docs/CHECKLIST.md
 ```
 
