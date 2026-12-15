@@ -17,7 +17,7 @@ import android.widget.FrameLayout;
  */
 public final class EdgeSwipeLayout extends FrameLayout {
 
-    private static final int EDGE_WIDTH_DP = 24;
+    private static final int EDGE_WIDTH_DP = 48;
     private static final int OPEN_DISTANCE_DP = 28;
     private static final int CLOSE_DISTANCE_DP = 36;
 

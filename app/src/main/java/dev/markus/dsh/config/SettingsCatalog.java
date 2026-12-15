@@ -104,6 +104,8 @@ public final class SettingsCatalog {
         sidebar.add(choice(CHOICE_ANIMATION, R.string.label_animation, ModuleId.SIDEBAR));
         sidebar.add(toggle(ModuleId.SIDEBAR_SHOW_RELOAD, R.string.label_show_reload, 0));
         sidebar.add(toggle(ModuleId.SIDEBAR_SHOW_MUTE, R.string.label_show_mute, 0));
+        sidebar.add(toggle(ModuleId.SIDEBAR_SHOW_FULLSCREEN,
+                R.string.label_show_fullscreen, 0));
         cards.add(card(CARD_SIDEBAR, R.string.section_sidebar, ModuleId.SIDEBAR, sidebar));
 
         List<Row> notifications = new ArrayList<>();
@@ -135,6 +137,8 @@ public final class SettingsCatalog {
                 R.string.summary_mute));
         gestures.add(toggle(ModuleId.KEEP_SCREEN, R.string.menu_keep_screen,
                 R.string.summary_keep_screen));
+        gestures.add(toggle(ModuleId.FULLSCREEN, R.string.label_fullscreen,
+                R.string.summary_fullscreen));
         cards.add(card(CARD_SCREEN_GESTURES, R.string.section_screen_gestures,
                 null, gestures));
 

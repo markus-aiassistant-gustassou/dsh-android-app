@@ -53,13 +53,21 @@ mostraria, com atalhos e avisos que faltam no navegador.
 - No modo toque, os botões do cabeçalho ficam maiores e continuam alinhados
   com o título do chat. No navegador embutido, o X de fechar a aba mantém o
   tamanho original para não sair do lugar.
-- Arrastar da borda esquerda para a direita abre o painel esquerdo do DSH;
-  arrastar da direita para a esquerda abre o direito. Com um painel aberto,
-  arrastar o painel de volta para a borda do lado fecha. A seta e a alça da
-  barra nativa continuam tendo prioridade. Se o toque começar em uma tabela ou
-  em qualquer conteúdo que passe da largura da tela, o arrasto rola esse
-  conteúdo em vez de fechar o painel. O gesto pode ser desligado no cartão
-  **Tela e gestos**.
+- Arrastar a partir da borda esquerda para a direita abre o painel esquerdo do
+  DSH; da direita para a esquerda abre o direito. A faixa de início tem 48 dp
+  de cada lado, então não é preciso começar exatamente no limite da tela. Com
+  um painel aberto, arrastar o painel de volta para a borda do lado fecha. A
+  seta e a alça da barra nativa continuam tendo prioridade. Se o toque começar
+  em uma tabela ou em qualquer conteúdo que passe da largura da tela, o arrasto
+  rola esse conteúdo em vez de fechar o painel. O gesto pode ser desligado no
+  cartão **Tela e gestos**.
+- Em **Configurar > Tela e gestos**, o módulo opcional **Tela cheia** oculta a
+  barra de notificações e a barra de navegação enquanto o DSH está aberto.
+  Deslizar da borda superior mostra as barras por alguns instantes. Com o
+  teclado aberto, o Android mantém a barra de navegação visível. Em
+  **Configurar > Barra lateral**, a opção **Mostrar botão de tela cheia na
+  barra** adiciona um ícone ao lado dos de silenciar e recarregar; ele alterna a
+  tela cheia e pode ser arrastado para outro slot.
 - O painel lateral esquerdo usa uma rolagem única para a lista inteira de
   workspaces e conversas; com muitos itens, o app remove o limite de altura
   que escondia os últimos workspaces.
@@ -143,7 +151,9 @@ mostraria, com atalhos e avisos que faltam no navegador.
   ajusta quando o teclado do celular abre.
 - A página começa silenciada. O botão de silenciar alterna o som e pode ser
   escondido nas configurações; o controle de silenciar fica sempre na tela
-  **Configurar**.
+  **Configurar**. O botão de tela cheia, quando ligado em
+  **Configurar**, aparece na barra do mesmo jeito e alterna as barras do
+  sistema.
 - Arraste a barra para o lado, ou toque na seta, para escondê-la com animação.
   Deslize a alça para dentro, ou toque
   nela, para mostrar de novo. O botão voltar também restaura a barra.
@@ -352,7 +362,7 @@ app/src/main/
 │   ├── downloads/                  NativeDownload.java, DownloadRules.java
 │   ├── notifications/              NotificationCenter, NotificationRules, NotifyService e receptor
 │   ├── updates/                    fluxo, consulta, download e validação do APK
-│   └── ui/                         ChangelogActivity.java, ThemeUtil.java
+│   └── ui/                         ChangelogActivity.java, ThemeUtil.java, FullscreenController.java
 └── res/                            layouts, textos, tema, ícones, scripts e estilos injetados e changelog.html
 
 app/src/test/java/dev/markus/dsh/  155 testes JVM das regras puras e dos recursos injetados

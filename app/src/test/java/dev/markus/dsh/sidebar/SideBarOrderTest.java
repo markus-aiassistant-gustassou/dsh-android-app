@@ -36,7 +36,7 @@ public class SideBarOrderTest {
     public void filtraBotoesEscondidos() {
         List<String> slots = SideBarOrder.visibleSlots(
                 SideBarOrder.parse("reload,mute,empty,gear"), 4);
-        assertEquals(2, SideBarOrder.visibleButtonCount(slots, false, true));
+        assertEquals(2, SideBarOrder.visibleButtonCount(slots, false, true, false));
     }
 
     @Test
@@ -72,28 +72,43 @@ public class SideBarOrderTest {
 
     @Test
     public void encaixaDoisSlotsSemSumirComEngrenagem() {
-        String fitted = SideBarOrder.fitOrder("reload,mute,empty,gear", 2, true, true);
+        String fitted = SideBarOrder.fitOrder("reload,mute,empty,gear", 2, true, true, false);
         assertEquals(Arrays.asList("reload", "gear"),
                 SideBarOrder.visibleSlots(SideBarOrder.split(fitted), 2));
     }
 
     @Test
     public void preservaVazioQuandoTodosCabem() {
-        String fitted = SideBarOrder.fitOrder("reload,mute,empty,gear", 4, true, true);
+        String fitted = SideBarOrder.fitOrder("reload,mute,empty,gear", 4, true, true, false);
         assertEquals(Arrays.asList("reload", "mute", "empty", "gear"),
                 SideBarOrder.visibleSlots(SideBarOrder.split(fitted), 4));
     }
 
     @Test
     public void encaixaDoisSlotsComBotaoEscondido() {
-        String fitted = SideBarOrder.fitOrder("reload,gear,mute,empty", 2, true, false);
+        String fitted = SideBarOrder.fitOrder("reload,gear,mute,empty", 2, true, false, false);
         assertEquals(Arrays.asList("gear", "mute"),
                 SideBarOrder.visibleSlots(SideBarOrder.split(fitted), 2));
     }
 
     @Test
+    public void botaoDeTelaCheiaSoApareceQuandoLigado() {
+        String raw = "reload,mute,gear,empty,empty,empty,empty,empty";
+        String hidden = SideBarOrder.fitOrder(raw, 4, true, true, false);
+        assertEquals(Arrays.asList("reload", "mute", "gear", "empty"),
+                SideBarOrder.visibleSlots(SideBarOrder.split(hidden), 4));
+        String shown = SideBarOrder.fitOrder(raw, 4, true, true, true);
+        assertEquals(Arrays.asList("reload", "mute", "gear", "fullscreen"),
+                SideBarOrder.visibleSlots(SideBarOrder.split(shown), 4));
+        List<String> slots = SideBarOrder.visibleSlots(
+                SideBarOrder.parse("reload,mute,gear,fullscreen"), 4);
+        assertEquals(3, SideBarOrder.visibleButtonCount(slots, true, true, false));
+        assertEquals(4, SideBarOrder.visibleButtonCount(slots, true, true, true));
+    }
+
+    @Test
     public void mantemEngrenagemComOsOutrosBotoesEscondidos() {
-        String fitted = SideBarOrder.fitOrder("reload,mute,empty,gear", 2, false, false);
+        String fitted = SideBarOrder.fitOrder("reload,mute,empty,gear", 2, false, false, false);
         List<String> slots = SideBarOrder.visibleSlots(SideBarOrder.split(fitted), 2);
         assertEquals(Arrays.asList("empty", "gear"), slots);
     }

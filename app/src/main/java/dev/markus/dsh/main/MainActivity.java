@@ -58,6 +58,7 @@ import dev.markus.dsh.notifications.NotificationRules;
 import dev.markus.dsh.notifications.NotifyService;
 import dev.markus.dsh.settings.SetupActivity;
 import dev.markus.dsh.sidebar.SideBarController;
+import dev.markus.dsh.ui.FullscreenController;
 import dev.markus.dsh.ui.ThemeUtil;
 import dev.markus.dsh.web.DshChromeClient;
 import dev.markus.dsh.web.DshNotifyBridge;
@@ -99,6 +100,7 @@ public class MainActivity extends Activity {
     private boolean pullRefresh;
     private boolean notifyServiceStarted;
     private int appliedTheme;
+    private boolean appliedFullscreen;
     private String baseUrl;
     private volatile String primaryUrl;
     private volatile List<String> alternativeUrls = new ArrayList<>();
@@ -172,6 +174,7 @@ public class MainActivity extends Activity {
         installMainButtonsAndKeyboard();
         pageScripts.setCompatEnabled(
                 AppModules.isEnabled(this, ModuleId.WEB_COMPAT));
+        applySystemBarsAndFullscreen();
         loadPath("");
     }
 
@@ -217,6 +220,11 @@ public class MainActivity extends Activity {
             }
 
             @Override
+            public void toggleFullscreen() {
+                MainActivity.this.toggleFullscreen();
+            }
+
+            @Override
             public void openDshPanel(EdgeSwipeRules.Side side) {
                 MainActivity.this.openDshPanel(side);
             }
@@ -227,8 +235,10 @@ public class MainActivity extends Activity {
     private void applyInitialSettings() {
         muted = AppModules.isEnabled(this, ModuleId.MUTE_START);
         sideBarController.setMuted(muted);
+        sideBarController.setFullscreen(appliedFullscreen);
         pullRefresh = AppModules.isEnabled(this, ModuleId.PULL_REFRESH);
         appliedTheme = AppConfig.themeMode(this);
+        appliedFullscreen = AppModules.isEnabled(this, ModuleId.FULLSCREEN);
         keepScreenOn = AppModules.isEnabled(this, ModuleId.KEEP_SCREEN);
         swipe.setEnabled(pullRefresh);
         swipe.setOnRefreshListener(() -> web.reload());
@@ -390,6 +400,9 @@ public class MainActivity extends Activity {
                         public void onKeyboardChanged(boolean open) {
                             if (pageScripts != null) {
                                 pageScripts.setKeyboardOpen(open);
+                            }
+                            if (open) {
+                                reapplyFullscreenIfEnabled();
                             }
                         }
 
@@ -689,10 +702,21 @@ public class MainActivity extends Activity {
         }
     }
 
+    private void applySystemBarsAndFullscreen() {
+        ThemeUtil.applySystemBars(this);
+        FullscreenController.apply(this, AppModules.isEnabled(this, ModuleId.FULLSCREEN));
+    }
+
+    private void reapplyFullscreenIfEnabled() {
+        if (AppModules.isEnabled(this, ModuleId.FULLSCREEN)) {
+            FullscreenController.apply(this, true);
+        }
+    }
+
     @Override
     protected void onResume() {
         super.onResume();
-        ThemeUtil.applySystemBars(this);
+        applySystemBarsAndFullscreen();
         if (lockRequested) {
             return;
         }
@@ -765,6 +789,12 @@ public class MainActivity extends Activity {
                 pendingDownloadName = null;
             }
         }
+        boolean fullscreen = AppModules.isEnabled(this, ModuleId.FULLSCREEN);
+        if (fullscreen != appliedFullscreen) {
+            appliedFullscreen = fullscreen;
+            applySystemBarsAndFullscreen();
+            sideBarController.setFullscreen(fullscreen);
+        }
         reconnectController.setEnabled(
                 AppModules.isEnabled(this, ModuleId.AUTO_RECONNECT));
     }
@@ -792,6 +822,15 @@ public class MainActivity extends Activity {
         }
         if (sideBarController != null) {
             sideBarController.relayout();
+        }
+        reapplyFullscreenIfEnabled();
+    }
+
+    @Override
+    public void onWindowFocusChanged(boolean hasFocus) {
+        super.onWindowFocusChanged(hasFocus);
+        if (hasFocus) {
+            reapplyFullscreenIfEnabled();
         }
     }
 
@@ -954,6 +993,16 @@ public class MainActivity extends Activity {
         startActivityForResult(new Intent(this, SetupActivity.class), REQ_SETUP);
     }
 
+    private void toggleFullscreen() {
+        boolean enabled = !AppModules.isEnabled(this, ModuleId.FULLSCREEN);
+        AppModules.setEnabled(this, ModuleId.FULLSCREEN, enabled);
+        appliedFullscreen = enabled;
+        applySystemBarsAndFullscreen();
+        if (sideBarController != null) {
+            sideBarController.setFullscreen(enabled);
+        }
+    }
+
     private void toggleMute() {
         muted = !muted;
         AppModules.setEnabled(this, ModuleId.MUTE_START, muted);
@@ -979,7 +1028,7 @@ public class MainActivity extends Activity {
         boolean dark = ThemeUtil.isDark(this);
         sideBarController.applyTheme();
         views.applyThemeColors();
-        ThemeUtil.applySystemBars(this);
+        applySystemBarsAndFullscreen();
     }
 
     private void openDshPanel(EdgeSwipeRules.Side side) {

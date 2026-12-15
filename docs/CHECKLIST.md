@@ -251,6 +251,17 @@ Roteiro para conferir uma versão nova no aparelho. Marque cada item.
 - [ ] Com failover ligado, remover o endereço alternativo em uso: o app deve voltar ao primário.
 - [ ] Pedir confirmação no Xiaomi 14T sobre o teclado, a barra lateral e o arrasto dos ícones.
 
+## Tela cheia e botão na barra
+
+- [ ] Em **Configurar > Tela e gestos**, ligar **Tela cheia**: a barra de notificações e a barra de navegação somem e o DSH ocupa a tela inteira.
+- [ ] Na primeira vez, o Android mostra o aviso **Visualização em tela cheia** com **Entendi**; depois disso as barras ficam ocultas.
+- [ ] Deslizar da borda de cima para baixo mostra as barras por alguns instantes e elas somem de novo.
+- [ ] Abrir o teclado em tela cheia: o composer fica acima do teclado e o Android mostra a barra de navegação enquanto o teclado está aberto; ao fechar o teclado, a tela cheia volta.
+- [ ] Em **Configurar > Barra lateral**, ligar **Mostrar botão de tela cheia na barra**: o ícone aparece na barra lateral e pode ser arrastado para outro slot.
+- [ ] Tocar no ícone alterna entre tela cheia e normal, troca o desenho do ícone e mostra a descrição certa.
+- [ ] Desligar o módulo **Tela cheia** em Tela e gestos: as barras voltam e o ícone da barra passa a mostrar o desenho de entrar em tela cheia.
+- [ ] Arrastar da borda esquerda começando a uns 100 px do limite: o painel esquerdo abre (a faixa agora tem 48 dp).
+
 ## Release
 
 - [ ] Baixar o APK da release e conferir o status 200 e o sha256.

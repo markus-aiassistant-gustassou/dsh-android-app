@@ -114,6 +114,8 @@
     <string name="summary_back_closes_panels">Com um painel lateral aberto, o botão voltar fecha o painel antes de navegar.</string>
     <string name="summary_mute">A página começa sem som; o botão da barra alterna.</string>
     <string name="summary_keep_screen">Mantém a tela ligada enquanto o app está aberto.</string>
+    <string name="label_fullscreen">Tela cheia: ocultar as barras do sistema</string>
+    <string name="summary_fullscreen">Oculta a barra de notificações e a barra de navegação enquanto o DSH está aberto. Deslize da borda para mostrar as barras por alguns instantes.</string>
     <string name="label_mobile_shell">Shell mobile: ajustes visuais para celular</string>
     <string name="summary_mobile_shell">Bloqueia zoom e repique da página, recolhe o compositor sem foco e compacta a barra do compositor.</string>
     <string name="label_enter_newline">Enter cria nova linha no celular</string>
@@ -143,6 +145,9 @@
     <string name="reset_defaults_message">As configurações voltam ao padrão. Endereço, usuário, senha, sessão do DSH e perfis salvos são mantidos.</string>
     <string name="toast_defaults_restored">Configurações restauradas.</string>
     <string name="label_show_mute">Mostrar botão de silenciar na barra</string>
+    <string name="label_show_fullscreen">Mostrar botão de tela cheia na barra</string>
+    <string name="action_fullscreen">Tela cheia</string>
+    <string name="action_exit_fullscreen">Sair da tela cheia</string>
     <string name="label_show_reload">Mostrar botão de recarregar na barra</string>
     <string name="label_pull_refresh">Puxar o topo da tela para baixo recarrega o DSH</string>
     <string name="label_touch_mode">Modo toque: botões maiores e layout adaptado</string>
