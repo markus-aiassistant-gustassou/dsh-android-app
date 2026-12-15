@@ -34,6 +34,7 @@ Roteiro para conferir uma versão nova no aparelho. Marque cada item.
 - [ ] A versão aparece no fim da tela.
 - [ ] As seções **Aparência**, **Barra lateral**, **Toque**, **Tela e gestos**, **Avisos**, **Segurança**, **Integrações** e **Conta e recuperação** aparecem na tela.
 - [ ] Desligar **Barra lateral flutuante** esconde a barra e a alça; posição, altura, velocidade e botões somem, e Configurar continua acessível pelo atalho fixo do ícone. Religar devolve a barra sem recarregar o DSH.
+- [ ] Com a barra lateral desligada, o botão discreto de engrenagem no canto superior direito abre Configurar; religar a barra faz o botão sumir.
 - [ ] Desligar **Modo toque** remove os botões maiores, esconde o tamanho do texto e volta o texto ao normal. Religar restaura.
 - [ ] Desligar **Avisos no celular** para o serviço em segundo plano, cancela avisos e desabilita os filhos com a explicação de ligar a opção principal. Religar preserva as escolhas anteriores.
 - [ ] Tocar em **Restaurar padrões** e confirmar: os módulos voltam ao padrão, endereço, usuário, senha e sessão continuam iguais.

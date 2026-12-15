@@ -2,6 +2,7 @@
 <resources>
     <string name="app_name">DSH</string>
     <string name="setup_title">Configurar</string>
+    <string name="open_settings">Abrir configurações</string>
     <string name="setup_intro">Ajustes de exibição e comportamento do app.</string>
     <string name="setup_status">As opções são aplicadas ao voltar.</string>
     <string name="section_appearance">Aparência</string>

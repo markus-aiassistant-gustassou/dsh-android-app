@@ -17,6 +17,9 @@ mostraria, com atalhos e avisos que faltam no navegador.
   atalho de recarregar têm interruptor mestre. Cada opção dependente só fica
   ativa quando o módulo principal está ligado. O botão **Restaurar padrões**
   volta ao estado inicial sem apagar endereço, usuário, senha ou sessão.
+- Se a barra lateral for desligada, um botão discreto de engrenagem no canto
+  superior direito continua abrindo **Configurar**, para religar a barra sem
+  perder o acesso às configurações.
 - Avisa quando o Tailscale está desligado e oferece um botão para abrir o app do
   Tailscale.
 - A engrenagem da barra abre **Configurar**, que reúne tema, posição, altura

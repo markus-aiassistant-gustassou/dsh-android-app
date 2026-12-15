@@ -90,6 +90,7 @@ public class MainActivity extends Activity {
     private int dragTouchOffsetX;
     private int dragTouchOffsetY;
     private ImageButton restoreBar;
+    private ImageButton settingsFallback;
     private ValueCallback<Uri[]> fileCallback;
     private int authFailures;
     private long lastAuthMs;
@@ -161,6 +162,8 @@ public class MainActivity extends Activity {
         sideReload = findViewById(R.id.sideReload);
         content = findViewById(android.R.id.content);
         restoreBar = findViewById(R.id.restoreBar);
+        settingsFallback = findViewById(R.id.settingsFallback);
+        settingsFallback.setOnClickListener(v -> openSettings());
         position = AppConfig.barPosition(this);
         appliedPosition = position;
         barSlots = AppConfig.barSlots(this);
@@ -1108,6 +1111,7 @@ public class MainActivity extends Activity {
         content.setTranslationY(0f);
         restoreBar.setVisibility(sidebarEnabled && barHidden ? View.VISIBLE : View.GONE);
         restoreBar.setAlpha(1f);
+        settingsFallback.setVisibility(sidebarEnabled ? View.GONE : View.VISIBLE);
     }
 
     private void toggleMute() {
