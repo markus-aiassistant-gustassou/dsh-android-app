@@ -47,6 +47,19 @@ public class NotifyService extends Service {
         }
     }
 
+    static boolean sync(Context context) {
+        boolean active = NotificationCenter.shouldKeepService(context);
+        if (active) {
+            start(context);
+        } else {
+            stop(context);
+            if (!AppModules.isEnabled(context, ModuleId.NOTIFICATIONS)) {
+                NotificationCenter.cancelAll(context);
+            }
+        }
+        return active;
+    }
+
     @Override
     public void onCreate() {
         super.onCreate();
