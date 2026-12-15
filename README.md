@@ -102,8 +102,9 @@ mostraria, com atalhos e avisos que faltam no navegador.
   não tenta em segundo plano. Com **Recuperar o WebView sozinho** ligado, a
   interface é recriada quando o WebView trava, até 3 vezes em 60 segundos.
 - Com **Voltar fecha painéis do DSH** ligado, o botão voltar fecha o painel
-  lateral aberto antes de navegar. A seta que mostra a barra nativa e a alça
-  continuam abrindo só a barra.
+  lateral aberto antes de qualquer outra ação, inclusive antes de mostrar a
+  barra nativa do app quando ela está oculta. A seta que mostra a barra nativa
+  e a alça continuam abrindo só a barra.
 - As notificações de autorização têm os botões **Permitir** e **Rejeitar**.
   A resposta é feita no cartão aberto do DSH, sem trazer o app para a frente
   quando ele ainda está vivo em segundo plano.

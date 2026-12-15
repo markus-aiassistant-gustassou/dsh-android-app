@@ -1072,9 +1072,6 @@ public class MainActivity extends Activity {
 
     @Override
     public void onBackPressed() {
-        if (sideBarController != null && sideBarController.handleBackPressed()) {
-            return;
-        }
         if (AppModules.isEnabled(this, ModuleId.BACK_CLOSES_PANELS)) {
             if (leftPanelOpen) {
                 closeDshPanelForBack(EdgeSwipeRules.Side.LEFT);
@@ -1084,6 +1081,9 @@ public class MainActivity extends Activity {
                 closeDshPanelForBack(EdgeSwipeRules.Side.RIGHT);
                 return;
             }
+        }
+        if (sideBarController != null && sideBarController.handleBackPressed()) {
+            return;
         }
         if (web != null && web.canGoBack()) {
             web.goBack();

@@ -215,6 +215,7 @@ Roteiro para conferir uma versão nova no aparelho. Marque cada item.
 - [ ] Tocar em links e botões perto das bordas continua funcionando.
 - [ ] A seta da barra nativa e a alça que abre a barra continuam com o comportamento antigo. Tocar ou arrastar na área da alça que mostra a barra só mostra a barra, sem abrir nem fechar painel do DSH.
 - [ ] Ligar **Voltar fecha painéis do DSH** em **Tela e gestos**: com o painel esquerdo aberto, o botão voltar fecha o painel sem recarregar nem sair; o mesmo para o direito; com os painéis fechados, o voltar segue o fluxo antigo.
+- [ ] Com **Voltar fecha painéis do DSH** ligado e a barra nativa oculta, abrir o painel esquerdo e voltar: o painel fecha e a barra continua oculta; voltar de novo mostra a barra nativa. Repetir com o painel direito.
 - [ ] Desligar **Voltar fecha painéis do DSH**: o botão voltar mantém o comportamento anterior.
 - [ ] Com a barra nativa visível, arrastar em uma área vazia dela para dentro abre o painel do DSH daquele lado.
 - [ ] Desligar o interruptor em **Tela e gestos** impede abrir e fechar painéis pelas bordas; a seta e a alça continuam funcionando.
