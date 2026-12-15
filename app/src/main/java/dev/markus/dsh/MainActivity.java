@@ -108,6 +108,7 @@ public class MainActivity extends Activity {
     private int appliedPosition;
     private int barSlots;
     private int appliedBarSlots;
+    private String appliedSideOrder;
     private int appliedTheme;
     private boolean appliedTouchMode;
     private int appliedTextSize;
@@ -169,6 +170,7 @@ public class MainActivity extends Activity {
         appliedPosition = position;
         barSlots = AppConfig.barSlots(this);
         appliedBarSlots = barSlots;
+        appliedSideOrder = AppConfig.sideOrder(this);
         barHidden = AppConfig.isBarHidden(this);
         sidebarEnabled = AppModules.isEnabled(this, ModuleId.SIDEBAR);
         appliedSidebarEnabled = sidebarEnabled;
@@ -519,8 +521,10 @@ public class MainActivity extends Activity {
             boolean newSidebarEnabled = AppModules.isEnabled(this, ModuleId.SIDEBAR);
             boolean newShowMute = AppModules.isEnabled(this, ModuleId.SIDEBAR_SHOW_MUTE);
             boolean newShowReload = AppModules.isEnabled(this, ModuleId.SIDEBAR_SHOW_RELOAD);
+            String newSideOrder = AppConfig.sideOrder(this);
             boolean layoutChanged = pos != appliedPosition
                     || slots != appliedBarSlots
+                    || !newSideOrder.equals(appliedSideOrder)
                     || newShowMute != showMute
                     || newShowReload != showReload
                     || newSidebarEnabled != appliedSidebarEnabled;
@@ -528,6 +532,7 @@ public class MainActivity extends Activity {
             appliedPosition = pos;
             barSlots = slots;
             appliedBarSlots = slots;
+            appliedSideOrder = newSideOrder;
             sidebarEnabled = newSidebarEnabled;
             appliedSidebarEnabled = newSidebarEnabled;
             showMute = newShowMute;

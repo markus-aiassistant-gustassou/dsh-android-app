@@ -35,18 +35,22 @@ Roteiro para conferir uma versão nova no aparelho. Marque cada item.
 - [ ] **Notas de atualização** abre o histórico de versões, com a versão atual no topo.
 - [ ] **Puxar o topo da tela para baixo recarrega o DSH** está marcada e o gesto funciona.
 - [ ] A versão aparece no fim da tela.
-- [ ] A tela começa com os perfis **Completo**, **Enxuto** e **Silencioso** e com os sete cartões fechados: **Aparência e toque**, **Barra lateral**, **Avisos**, **Tela e gestos**, **Segurança**, **Integrações** e **Conta e recuperação**.
+- [ ] A tela começa com o perfil **Padrão**, a lista de perfis salvos e os sete cartões fechados: **Aparência e toque**, **Barra lateral**, **Avisos**, **Tela e gestos**, **Segurança**, **Integrações** e **Conta e recuperação**. Os perfis **Completo**, **Enxuto** e **Silencioso** não aparecem mais.
 - [ ] Cada cartão mostra um resumo do estado atual; tocar no cartão abre os detalhes e tocar em outro fecha o anterior.
-- [ ] Trocar para **Enxuto** desliga compartilhamento, atalho Recarregar e avisos em segundo plano; o resumo dos cartões muda.
-- [ ] Trocar para **Silencioso** desliga o interruptor mestre de Avisos; tocar novamente em **Completo** religa os recursos de comportamento.
-- [ ] Alterar qualquer módulo de comportamento mostra **Personalizado** e desmarca os três perfis.
-- [ ] Os perfis não mudam tema, posição ou altura da barra, tamanho do texto, bloqueio do app nem privacidade na tela bloqueada.
+- [ ] Salvar com tema, posição ou ordem da barra, tamanho do texto e avisos diferentes do padrão e aplicar **Padrão**: tema, barra, texto, avisos e comportamento voltam ao padrão. Bloqueio do app, privacidade na tela bloqueada e credenciais não mudam.
+- [ ] Salvar as configurações atuais com um nome: o perfil aparece marcado e o texto mostra **Perfil atual: nome**. Mudar qualquer configuração salva tira a marca e mostra outro perfil ou **Personalizado**.
+- [ ] Tentar salvar nome vazio, com mais de 30 caracteres, repetido ou igual ao **Padrão**: a mensagem aparece dentro do diálogo e ele continua aberto.
+- [ ] Salvar dois perfis, aplicar um, mudar uma configuração e usar **Opções > Atualizar com configurações atuais**: reaplicar o perfil restaura a mudança nova.
+- [ ] **Opções > Renomear** troca o nome mantendo o perfil selecionado.
+- [ ] **Opções > Excluir** pede confirmação, remove o perfil e não altera as configurações atuais.
+- [ ] Aplicar um perfil salvo que muda o tema ou a ordem da barra não recarrega o DSH e a barra nativa fica na ordem salva ao voltar.
+- [ ] Fechar e abrir o app: os perfis salvos continuam guardados.
 - [ ] Desligar o cartão **Barra lateral** pelo interruptor esconde a barra e a alça; posição, altura, velocidade e botões ficam desabilitados, e Configurar continua acessível pelo atalho fixo do ícone. Religar devolve a barra sem recarregar o DSH.
 - [ ] Com a barra lateral desligada, o botão discreto de engrenagem no canto superior direito abre Configurar; religar a barra faz o botão sumir.
 - [ ] Desligar **Modo toque** no cartão **Aparência e toque** remove os botões maiores, desabilita o tamanho do texto e volta o texto ao normal. Religar restaura.
 - [ ] Desligar o interruptor mestre do cartão **Avisos** para o serviço em segundo plano, cancela avisos e desabilita os filhos com a explicação de ligar a opção principal. Religar preserva as escolhas anteriores.
-- [ ] Tocar em **Restaurar padrões** e confirmar: os módulos voltam ao padrão, endereço, usuário, senha e sessão continuam iguais.
-- [ ] Não existe botão **Salvar**; voltar aplica as opções.
+- [ ] Tocar em **Restaurar padrões** e confirmar: as configurações voltam ao padrão, endereço, usuário, senha, sessão e perfis salvos continuam iguais.
+- [ ] Não existe botão **Salvar** para os cartões; voltar aplica as opções. O diálogo de perfil tem seu próprio botão **Salvar**.
 
 ## Atualizar puxando
 

@@ -1,0 +1,79 @@
+package dev.markus.dsh;
+
+import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertNull;
+
+import java.util.HashMap;
+import java.util.Map;
+
+import org.junit.Test;
+
+public class CustomProfileCodecTest {
+
+    private static CustomProfile profile(String name, Map<String, String> values) {
+        return new CustomProfile(7, name, ProfileSettings.from(values));
+    }
+
+    @Test
+    public void roundTripPreservesNameAndSettings() {
+        Map<String, String> values = new HashMap<>();
+        values.put("theme", "2");
+        values.put("moduleSidebar", "true");
+        values.put("sideOrder", "reload,mute,gear,empty,empty,empty,empty,empty");
+        CustomProfile original = profile("Trabalho (noite) & café", values);
+
+        CustomProfile decoded = CustomProfileCodec.decode(7,
+                CustomProfileCodec.encode(original));
+
+        assertEquals("Trabalho (noite) & café", decoded.name());
+        assertEquals(original.settings(), decoded.settings());
+        assertEquals(7, decoded.id());
+    }
+
+    @Test
+    public void sparseSettingsSurviveRoundTrip() {
+        Map<String, String> values = new HashMap<>();
+        values.put(ProfileSettings.KEY_THEME, "1");
+        values.put("notAProfileKey", "ignored");
+        CustomProfile original = profile("Claro", values);
+
+        CustomProfile decoded = CustomProfileCodec.decode(1,
+                CustomProfileCodec.encode(original));
+
+        assertEquals(1, decoded.settings().values().size());
+        assertEquals("1", decoded.settings().get(ProfileSettings.KEY_THEME));
+    }
+
+    @Test
+    public void unknownSettingKeyIsIgnoredOnDecode() {
+        String encoded = "version=1\n"
+                + "name=Antigo\n"
+                + "setting.theme=2\n"
+                + "setting.campoDoFuturo=abc\n";
+
+        CustomProfile decoded = CustomProfileCodec.decode(3, encoded);
+
+        assertEquals("Antigo", decoded.name());
+        assertEquals(1, decoded.settings().values().size());
+        assertNull(decoded.settings().get("campoDoFuturo"));
+    }
+
+    @Test
+    public void rejectsUnknownVersionMissingNameAndEmptySettings() {
+        String valid = "version=1\nname=Noite\nsetting.theme=2\n";
+        assertNull(CustomProfileCodec.decode(1, "version=2\nname=Noite\nsetting.theme=2\n"));
+        assertNull(CustomProfileCodec.decode(1, "version=1\nsetting.theme=2\n"));
+        assertNull(CustomProfileCodec.decode(1, "version=1\nname=Noite\n"));
+        assertNull(CustomProfileCodec.decode(1, "version=1\nname=   \nsetting.theme=2\n"));
+        assertNull(CustomProfileCodec.decode(1, "versao\\u00"));
+        assertNull(CustomProfileCodec.decode(1, ""));
+        assertEquals("Noite", CustomProfileCodec.decode(1, valid).name());
+    }
+
+    @Test
+    public void rejectsTooLongName() {
+        String name = "1234567890123456789012345678901";
+        String encoded = "version=1\nname=" + name + "\nsetting.theme=2\n";
+        assertNull(CustomProfileCodec.decode(1, encoded));
+    }
+}

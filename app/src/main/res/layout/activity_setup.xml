@@ -33,41 +33,6 @@
             android:textColor="?android:attr/textColorPrimary"
             android:textSize="14sp" />
 
-        <HorizontalScrollView
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:scrollbars="none">
-
-            <RadioGroup
-                android:id="@+id/profileGroup"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:orientation="horizontal"
-                android:saveEnabled="false">
-
-                <RadioButton
-                    android:id="@+id/profileFull"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:saveEnabled="false"
-                    android:text="@string/profile_full" />
-
-                <RadioButton
-                    android:id="@+id/profileCompact"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:saveEnabled="false"
-                    android:text="@string/profile_compact" />
-
-                <RadioButton
-                    android:id="@+id/profileSilent"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:saveEnabled="false"
-                    android:text="@string/profile_silent" />
-            </RadioGroup>
-        </HorizontalScrollView>
-
         <TextView
             android:id="@+id/profileStatus"
             android:layout_width="match_parent"
@@ -82,6 +47,31 @@
             android:text="@string/profile_hint"
             android:textColor="?android:attr/textColorSecondary"
             android:textSize="12sp" />
+
+        <LinearLayout
+            android:id="@+id/profileList"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:orientation="vertical" />
+
+        <TextView
+            android:id="@+id/profileEmpty"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="4dp"
+            android:layout_marginBottom="4dp"
+            android:text="@string/profile_saved_empty"
+            android:textColor="?android:attr/textColorSecondary"
+            android:textSize="12sp" />
+
+        <Button
+            android:id="@+id/btnSaveProfile"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="4dp"
+            android:saveEnabled="false"
+            android:text="@string/btn_save_profile" />
 
         <LinearLayout
             android:id="@+id/settingsContainer"

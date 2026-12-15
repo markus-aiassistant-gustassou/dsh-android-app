@@ -17,10 +17,12 @@ mostraria, com atalhos e avisos que faltam no navegador.
   atalho de recarregar têm interruptor mestre. Cada opção dependente só fica
   ativa quando o módulo principal está ligado. O botão **Restaurar padrões**
   volta ao estado inicial sem apagar endereço, usuário, senha ou sessão.
-- Para não abrir uma lista enorme de checkboxes, a tela começa com os perfis
-  **Completo**, **Enxuto** e **Silencioso**. Os módulos ficam em sete cartões
-  fechados, com um resumo do estado atual. Ao tocar em um cartão, só os
-  detalhes dele aparecem; abrir outro fecha o anterior.
+- Para não abrir uma lista enorme de checkboxes, a tela começa com o perfil
+  **Padrão** e os perfis salvos pelo usuário. Um perfil salvo guarda tema,
+  barra, texto, avisos e comportamento, sem mexer em segurança, privacidade
+  nem credenciais. Os módulos ficam em sete cartões fechados, com um resumo do
+  estado atual. Ao tocar em um cartão, só os detalhes dele aparecem; abrir
+  outro fecha o anterior.
 - Se a barra lateral for desligada, um botão discreto de engrenagem no canto
   superior direito continua abrindo **Configurar**, para religar a barra sem
   perder o acesso às configurações.
@@ -115,14 +117,21 @@ Na primeira abertura, a tela **Credenciais** pede:
 
 Toque em **Testar conexão** para conferir antes de salvar. O endereço pode ser
 trocado a qualquer momento pela tela **Credenciais**. A tela **Configurar**
-começa com os perfis **Completo**, **Enxuto** e **Silencioso** e mostra sete
-cartões fechados: **Aparência e toque**, **Barra lateral**, **Avisos**,
-**Tela e gestos**, **Segurança**, **Integrações** e **Conta e recuperação**.
-Cada cartão tem um resumo do estado atual e só abre os detalhes quando tocado.
-Os módulos vêm da lista central `ModuleRegistry`; as opções dependentes ficam
-desabilitadas com uma explicação. Mudar qualquer módulo coloca o perfil em
-**Personalizado**. As opções são aplicadas ao voltar, a troca de tema não
-recarrega a página, e a versão do app aparece no fim da tela.
+mostra o perfil **Padrão**, os perfis salvos e sete cartões fechados:
+**Aparência e toque**, **Barra lateral**, **Avisos**, **Tela e gestos**,
+**Segurança**, **Integrações** e **Conta e recuperação**. Cada cartão tem um
+resumo do estado atual e só abre os detalhes quando tocado. Os módulos vêm da
+lista central `ModuleRegistry`; as opções dependentes ficam desabilitadas com
+uma explicação.
+
+O botão **Salvar configurações atuais como perfil** pede um nome e guarda as
+configurações de uso. O botão **Opções** de cada perfil permite renomear,
+atualizar com as configurações atuais ou excluir. Tocar em **Padrão** ou num
+perfil salvo aplica o conjunto na hora. Se as configurações atuais não
+corresponderem a nenhum deles, a tela mostra **Perfil atual: Personalizado**.
+Os perfis ficam num arquivo de preferências separado e continuam guardados
+depois de **Restaurar padrões**. As opções são aplicadas ao voltar, a troca de
+tema não recarrega a página, e a versão do app aparece no fim da tela.
 
 O teste consulta `/__dsh-status` quando o servidor oferece esse diagnóstico. Se
 receber 404, ele testa a página principal e mostra conectado quando ela abre
@@ -199,11 +208,16 @@ app/src/main/
 ├── java/dev/markus/dsh/
 │   ├── AppConfig.java          preferências e configuração
 │   ├── AppModules.java         leitura e gravação dos módulos
+│   ├── AppProfiles.java        lê e aplica as configurações de um perfil
 │   ├── AppShareTarget.java     liga e desliga o componente de compartilhamento
 │   ├── AppShortcuts.java       publica os atalhos dinâmicos do ícone
 │   ├── ApkUpdateVerifier.java  confere pacote, versão e assinatura do APK baixado
 │   ├── ChangelogActivity.java  histórico de versões
 │   ├── CredentialsActivity.java endereço, usuário e senha
+│   ├── CustomProfile.java      identidade, nome e configurações de um perfil
+│   ├── CustomProfileCodec.java texto versionado de um perfil
+│   ├── CustomProfileRules.java validação de nome e quantidade de perfis
+│   ├── CustomProfileStore.java arquivo separado dos perfis salvos
 │   ├── DshApp.java             ciclo de vida do app e bloqueio
 │   ├── LockActivity.java       tela de desbloqueio
 │   ├── LockRules.java          regra de tempo do bloqueio
@@ -211,10 +225,9 @@ app/src/main/
 │   ├── ModuleId.java           identificadores e dependências dos módulos
 │   ├── ModuleRegistry.java     catálogo de módulos
 │   ├── ModuleRules.java        regras puras de ativação dos módulos
+│   ├── ProfileSettings.java    catálogo de campos e valores do perfil Padrão
 │   ├── SetupActivity.java      renderiza Configurar a partir do catálogo
 │   ├── SettingsCatalog.java    cartões e linhas da tela Configurar
-│   ├── SettingsProfileId.java  perfis Completo, Enxuto, Silencioso e Personalizado
-│   ├── SettingsProfiles.java   valores puros de cada perfil
 │   ├── UpdateAsset.java        dados do APK da release
 │   ├── UpdateAssetSelector.java escolhe o APK oficial e valida a URL
 │   ├── UpdateChecker.java      consulta a release mais nova no GitHub
@@ -239,7 +252,9 @@ app/src/test/java/dev/markus/dsh/LockRulesTest.java
 app/src/test/java/dev/markus/dsh/ModuleRulesTest.java
 app/src/test/java/dev/markus/dsh/ShortcutCatalogTest.java
 app/src/test/java/dev/markus/dsh/SettingsCatalogTest.java
-app/src/test/java/dev/markus/dsh/SettingsProfilesTest.java
+app/src/test/java/dev/markus/dsh/ProfileSettingsTest.java
+app/src/test/java/dev/markus/dsh/CustomProfileRulesTest.java
+app/src/test/java/dev/markus/dsh/CustomProfileCodecTest.java
 app/src/test/java/dev/markus/dsh/UpdateVersionTest.java
 app/src/test/java/dev/markus/dsh/UpdateAssetSelectorTest.java
 docs/CHECKLIST.md

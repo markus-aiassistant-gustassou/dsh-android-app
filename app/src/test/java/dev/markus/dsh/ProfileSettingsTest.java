@@ -1,0 +1,98 @@
+package dev.markus.dsh;
+
+import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertNotNull;
+import static org.junit.Assert.assertNull;
+import static org.junit.Assert.assertTrue;
+
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.Map;
+import java.util.Set;
+
+import org.junit.Test;
+
+public class ProfileSettingsTest {
+
+    @Test
+    public void catalogHasAllAllowedModulesAndOptions() {
+        Set<String> keys = new HashSet<>();
+        int modules = 0;
+        for (ProfileSettings.Field field : ProfileSettings.fields()) {
+            assertTrue("chave repetida: " + field.key, keys.add(field.key));
+            if (field.module != null) {
+                modules++;
+            }
+        }
+        assertEquals(ModuleId.values().length - 2, modules);
+        assertNotNull(ProfileSettings.field(ModuleId.SIDEBAR.key()));
+        assertNotNull(ProfileSettings.field(ModuleId.SIDEBAR_SHOW_RELOAD.key()));
+        assertNotNull(ProfileSettings.field(ModuleId.NOTIFY_BACKGROUND.key()));
+        assertNotNull(ProfileSettings.field(ProfileSettings.KEY_THEME));
+        assertNotNull(ProfileSettings.field(ProfileSettings.KEY_BAR_POSITION));
+        assertNotNull(ProfileSettings.field(ProfileSettings.KEY_BAR_SLOTS));
+        assertNotNull(ProfileSettings.field(ProfileSettings.KEY_ANIMATION));
+        assertNotNull(ProfileSettings.field(ProfileSettings.KEY_TEXT_SIZE));
+        assertNotNull(ProfileSettings.field(ProfileSettings.KEY_SIDE_ORDER));
+        assertEquals(23, keys.size());
+    }
+
+    @Test
+    public void securityPrivacyAndCredentialsStayOut() {
+        for (String key : new String[]{
+                "appLock", "lockTimeout", "notifyPrivate", "url", "user", "pass",
+                "barHidden", "notifyAsked", "notifyAttention"}) {
+            assertNull("campo proibido: " + key, ProfileSettings.field(key));
+        }
+    }
+
+    @Test
+    public void defaultProfileFollowsModuleAndOptionDefaults() {
+        ProfileSettings defaults = ProfileSettings.defaults();
+        assertEquals(ProfileSettings.fields().size(), defaults.values().size());
+        assertEquals("true", defaults.get(ModuleId.SIDEBAR.key()));
+        assertEquals("true", defaults.get(ModuleId.NOTIFICATIONS.key()));
+        assertEquals("true", defaults.get(ModuleId.NOTIFY_BACKGROUND.key()));
+        assertEquals("false", defaults.get(ModuleId.KEEP_SCREEN.key()));
+        assertEquals("false", defaults.get(ModuleId.NOTIFY_SCREEN_OFF.key()));
+        assertEquals("true", defaults.get(ModuleId.SHARE_TARGET.key()));
+        assertEquals("0", defaults.get(ProfileSettings.KEY_THEME));
+        assertEquals("2", defaults.get(ProfileSettings.KEY_BAR_POSITION));
+        assertEquals("6", defaults.get(ProfileSettings.KEY_BAR_SLOTS));
+        assertEquals("200", defaults.get(ProfileSettings.KEY_ANIMATION));
+        assertEquals("0", defaults.get(ProfileSettings.KEY_TEXT_SIZE));
+        assertEquals(SideBarOrder.DEFAULT_ORDER,
+                defaults.get(ProfileSettings.KEY_SIDE_ORDER));
+    }
+
+    @Test
+    public void fromKeepsOnlyKnownKeys() {
+        Map<String, String> raw = new HashMap<>();
+        raw.put("theme", "2");
+        raw.put("moduleSidebar", "true");
+        raw.put("unknown", "value");
+        raw.put("pass", "segredo");
+        ProfileSettings settings = ProfileSettings.from(raw);
+
+        assertEquals(2, settings.values().size());
+        assertEquals("2", settings.get("theme"));
+        assertEquals("true", settings.get("moduleSidebar"));
+        assertNull(settings.get("unknown"));
+        assertNull(settings.get("pass"));
+    }
+
+    @Test
+    public void equalityUsesTheStoredValues() {
+        Map<String, String> first = new HashMap<>();
+        first.put("theme", "2");
+        Map<String, String> second = new HashMap<>();
+        second.put("theme", "2");
+        Map<String, String> third = new HashMap<>();
+        third.put("theme", "1");
+
+        assertEquals(ProfileSettings.from(first), ProfileSettings.from(second));
+        assertEquals(ProfileSettings.from(first).hashCode(),
+                ProfileSettings.from(second).hashCode());
+        assertTrue(!ProfileSettings.from(first).equals(ProfileSettings.from(third)));
+    }
+}
