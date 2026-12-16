@@ -36,6 +36,23 @@ public class MobileShellCssTest {
     }
 
     @Test
+    public void cssKeepsTriggerMenuReadable() throws IOException {
+        String css = raw("mobile_shell.css");
+        int composerRule = css.indexOf("[data-composer-seat] button {");
+        int menuOverride = css.indexOf("[data-composer-seat] [data-trigger-menu] button {");
+        assertTrue(composerRule >= 0);
+        assertTrue(menuOverride > composerRule);
+        assertTrue(css.substring(composerRule, menuOverride).contains("max-width: 42vw;"));
+        String menuCss = css.substring(menuOverride);
+        assertTrue(menuCss.contains("max-width: none;"));
+        assertTrue(menuCss.contains("flex-shrink: 0;"));
+        assertTrue(css.contains("[data-trigger-menu] button[role=\"option\"] {"));
+        assertTrue(css.contains("flex-shrink: 1;"));
+        assertTrue(css.contains("white-space: normal;"));
+        assertTrue(css.contains("overflow-wrap: anywhere;"));
+    }
+
+    @Test
     public void scriptInterceptsEnterAndHandlesBeforeInput() throws IOException {
         String js = raw("mobile_shell_script.js");
         assertTrue(js.contains("event.key === 'Enter'"));

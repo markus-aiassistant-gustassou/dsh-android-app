@@ -31,8 +31,10 @@ mostraria, com atalhos e avisos que faltam no navegador.
   (em Conta e recuperação) e **Enter cria nova linha no celular** (em
   Aparência e toque) vêm ligados por padrão e podem ser desligados.
 - Com **Shell mobile** ligado, a página bloqueia zoom e repique, recolhe o
-  compositor quando ele perde o foco, compacta a linha de ações e esconde as
-  abas de conversa enquanto o teclado está aberto.
+  compositor quando ele perde o foco, compacta a linha de ações, esconde as
+  abas de conversa enquanto o teclado está aberto e deixa os menus de gatilho
+  do compositor, como o de habilidades, com o texto completo e quebrando em
+  várias linhas quando precisa.
 - Com **Enter cria nova linha** ligado, o Enter do teclado abre uma linha em
   vez de enviar; o botão de enviar continua igual. Esse módulo não depende do
   Shell mobile e vem ligado por padrão.

@@ -25,6 +25,30 @@ html.dsh-mobile-shell [data-composer-seat] button {
   white-space: nowrap;
 }
 
+/* O menu de gatilhos fica dentro do compositor, mas suas opções precisam
+   ocupar o card inteiro e quebrar linha. O limite de 42vw vale só para os
+   controles do compositor. */
+html.dsh-mobile-shell [data-composer-seat] [data-trigger-menu] button {
+  max-width: none;
+}
+
+html.dsh-mobile-shell [data-trigger-menu] button[role="option"] {
+  flex-shrink: 0;
+  align-items: flex-start;
+  overflow: visible;
+  text-overflow: clip;
+  white-space: normal;
+}
+
+html.dsh-mobile-shell [data-trigger-menu] button[role="option"] > span {
+  flex-shrink: 1;
+  max-width: none;
+  overflow: visible;
+  text-overflow: clip;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
 html.dsh-mobile-shell [data-composer-input] {
   max-height: 48px !important;
   overflow-y: hidden !important;
