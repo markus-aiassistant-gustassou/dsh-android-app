@@ -172,7 +172,7 @@
     <string name="label_transparent_handle">Hidden bar arrow with transparent background</string>
     <string name="summary_transparent_handle">When the bar is hidden, the arrow has just the icon, without the rounded background.</string>
     <string name="label_bar_drag">Drag on the bar to open and close</string>
-    <string name="summary_bar_drag">Swap the bar, its buttons, or the arrow sideways to open and hide the bar or the DSH panel. Off by default: the bar only reacts to taps.</string>
+    <string name="summary_bar_drag">When on, drag the hidden-bar arrow to show the bar and swipe the bar, its buttons or the arrow sideways to hide it. Off by default: the bar only opens and closes with a tap.</string>
     <string name="side_servers_desc">Choose server. Hold and drag to change position.</string>
     <string name="action_fullscreen">Full screen</string>
     <string name="action_exit_fullscreen">Exit full screen</string>

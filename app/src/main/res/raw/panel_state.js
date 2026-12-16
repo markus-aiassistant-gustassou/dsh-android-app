@@ -170,8 +170,7 @@
       reportHorizontal(false);
       return;
     }
-    reportHorizontal(window.__dshSidebarDragEnabled !== true
-        && hasHorizontalContent(event.target));
+    reportHorizontal(hasHorizontalContent(event.target));
   }, { capture: true, passive: true });
   document.addEventListener('touchend', function () {
     reportHorizontal(false);

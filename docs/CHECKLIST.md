@@ -211,9 +211,10 @@ Roteiro para conferir uma versão nova no aparelho. Marque cada item.
 
 - [ ] A barra fica centrada, com o comprimento da largura da tela.
 - [ ] A seta esconde; a alça mostra.
-- [ ] Em **Configurar > Barra lateral**, **Arrastar a barra para abrir e fechar** vem desligado por padrão. Deslizar a barra, um botão ou a seta para o lado não esconde a barra nem abre painel do DSH; toques continuam funcionando.
-- [ ] Ligar **Arrastar a barra para abrir e fechar**: deslizar a barra, um botão ou a seta para o lado esconde a barra; deslizar para dentro numa área vazia da barra abre o painel do DSH daquele lado. Desligar de novo volta a ignorar os deslizes.
-- [ ] Com a barra nativa visível e o arrasto dela desligado, arrastar a partir da barra ainda abre o painel do DSH pela borda quando **Arrasto das bordas para abrir painéis do DSH** está ligado e o começo do gesto cai na faixa de 48 dp da borda.
+- [ ] Em **Configurar > Barra lateral**, **Arrastar a barra para abrir e fechar** vem desligado por padrão. Com ele desligado, tocar na seta esconde a barra e tocar na alça mostra; deslizar a barra, um botão, a seta ou a alça para o lado não esconde nem mostra a barra nem abre o painel direito do DSH.
+- [ ] Ligar **Arrastar a barra para abrir e fechar**: deslizar a barra, um botão ou a seta para o lado esconde a barra; com a barra oculta, arrastar a alça mostra a barra. Deslizar para dentro na barra ou na seta não abre o painel do DSH.
+- [ ] Desligar de novo sem reiniciar o app: tocar continua abrindo e fechando, e arrastar volta a ser ignorado.
+- [ ] Segurar um ícone por meio segundo e arrastar continua reordenando os ícones com a opção desligada e com a opção ligada.
 - [ ] A alça de abrir, com a barra oculta, tem fundo transparente.
 - [ ] Segurar o recarregar, o silenciar e a engrenagem por meio segundo e arrastar muda a ordem.
 - [ ] A ordem continua igual depois de fechar e abrir o app.
@@ -245,7 +246,7 @@ Roteiro para conferir uma versão nova no aparelho. Marque cada item.
 - [ ] Ligar **Voltar fecha painéis do DSH** em **Tela e gestos**: com o painel esquerdo aberto, o botão voltar fecha o painel sem recarregar nem sair; o mesmo para o direito; com os painéis fechados, o voltar volta no WebView e, sem histórico, sai do app.
 - [ ] Com **Voltar fecha painéis do DSH** ligado e a barra nativa oculta, abrir o painel esquerdo e voltar: o painel fecha e a barra continua oculta; voltar de novo navega no WebView ou sai, sem mostrar a barra nativa. Repetir com o painel direito.
 - [ ] Desligar **Voltar fecha painéis do DSH**: o botão voltar mantém o comportamento anterior.
-- [ ] Com a barra nativa visível e **Arrastar a barra para abrir e fechar** ligado, arrastar em uma área vazia dela para dentro abre o painel do DSH daquele lado.
+- [ ] A barra e a seta nativas não abrem o painel do DSH pelo arrasto; os painéis abrem e fecham pelas bordas da tela fora da barra ou pelos botões do próprio DSH.
 - [ ] Desligar o interruptor em **Tela e gestos** impede abrir e fechar painéis pelas bordas; a seta e a alça continuam funcionando.
 - [ ] Religar o interruptor, sair de Configurar e abrir o app de novo: o gesto volta a funcionar e o valor fica salvo.
 - [ ] Pedir para conferir no Xiaomi 14T se a faixa é confortável e se a navegação por gestos do sistema não atrapalha.

@@ -19,4 +19,13 @@ public final class SideBarDragRules {
     public static boolean isTap(float dx, float dy, int threshold) {
         return Math.abs(dx) < threshold && Math.abs(dy) < threshold;
     }
+
+    /**
+     * A alça que mostra a barra nativa abre no toque curto; o arrasto só abre
+     * quando o deslize da barra está ligado.
+     */
+    public static boolean shouldOpenHandle(boolean dragEnabled, float dx, float dy,
+                                            int threshold) {
+        return dragEnabled || isTap(dx, dy, threshold);
+    }
 }

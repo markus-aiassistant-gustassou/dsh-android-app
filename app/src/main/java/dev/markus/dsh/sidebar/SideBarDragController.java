@@ -59,7 +59,6 @@ final class SideBarDragController {
     private int dragTouchOffsetX;
     private int dragTouchOffsetY;
     private boolean tapOnly;
-    private View.OnTouchListener touchOverride;
 
     SideBarDragController(Activity activity, Host host, View sideBar, View content) {
         this.activity = activity;
@@ -69,14 +68,9 @@ final class SideBarDragController {
     }
 
     /**
-     * Quando o deslize da barra está desligado, os ícones recebem este
-     * ouvinte só de toque em vez do gesto de arrasto; o clique continua no
-     * OnClickListener de cada botão.
+     * Com o deslize da barra desligado, os ícones aceitam só toque curto e o
+     * gesto de arrasto fica inativo; os ouvintes continuam instalados.
      */
-    void setTouchListener(View.OnTouchListener listener) {
-        touchOverride = listener;
-    }
-
     void setTapOnly(boolean tapOnly) {
         this.tapOnly = tapOnly;
     }
@@ -129,9 +123,9 @@ final class SideBarDragController {
                     downY[0] = event.getY();
                     dragging[0] = false;
                     view.setPressed(true);
-                    if (!tapOnly) {
-                        view.postDelayed(longPress, 400);
-                    }
+                    // O toque longo para reordenar ícones é independente do
+                    // deslize lateral que abre e fecha a barra.
+                    view.postDelayed(longPress, 400);
                     return true;
                 case MotionEvent.ACTION_MOVE: {
                     float dx = event.getX() - downX[0];
@@ -157,7 +151,7 @@ final class SideBarDragController {
                     float uy = event.getY() - downY[0];
                     if (!tapOnly && host.isHideSwipe(ux, uy, threshold)) {
                         host.setBarHidden(true);
-                    } else if (Math.abs(ux) < threshold && Math.abs(uy) < threshold) {
+                    } else if (SideBarDragRules.isTap(ux, uy, threshold)) {
                         view.performClick();
                     }
                     return true;
@@ -166,12 +160,7 @@ final class SideBarDragController {
                     return true;
             }
         };
-        button.setOnTouchListener((view, event) -> {
-            if (touchOverride != null) {
-                return touchOverride.onTouch(view, event);
-            }
-            return gesture[0].onTouch(view, event);
-        });
+        button.setOnTouchListener(gesture[0]);
     }
 
     private void beginSideDrag(View button, String key, float localX, float localY) {

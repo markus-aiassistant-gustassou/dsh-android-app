@@ -23,7 +23,7 @@ public final class PageFeatures {
         PageState state = PageState.read(context, keyboardOpen);
         scripts.applyMute(state.muted);
         scripts.applyNotify(state.haptic);
-        scripts.applyPanelState(state.sidebarDrag);
+        scripts.applyPanelState();
         scripts.applyPanelScrollCss();
         scripts.applyTouchCss(state.touchMode);
         scripts.applyTextSize(state.touchMode, state.textSize);
@@ -44,9 +44,6 @@ public final class PageFeatures {
         scripts.setCompatEnabled(state.compat);
         if (last == null || state.haptic != last.haptic) {
             scripts.applyNotify(state.haptic);
-        }
-        if (last == null || state.sidebarDrag != last.sidebarDrag) {
-            scripts.applyPanelState(state.sidebarDrag);
         }
         if (last == null || state.touchMode != last.touchMode
                 || state.textSize != last.textSize) {

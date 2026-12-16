@@ -25,4 +25,13 @@ public class SideBarDragRulesTest {
         assertFalse(SideBarDragRules.isTap(30f, 0f, 24));
         assertFalse(SideBarDragRules.isTap(0f, 30f, 24));
     }
+
+    @Test
+    public void handleOpensOnTapAlwaysAndOnDragOnlyWhenDragIsOn() {
+        assertTrue(SideBarDragRules.shouldOpenHandle(true, 200f, 0f, 24));
+        assertTrue(SideBarDragRules.shouldOpenHandle(true, 5f, 0f, 24));
+        assertTrue(SideBarDragRules.shouldOpenHandle(false, 5f, 0f, 24));
+        assertFalse(SideBarDragRules.shouldOpenHandle(false, 80f, 0f, 24));
+        assertFalse(SideBarDragRules.shouldOpenHandle(false, 0f, 80f, 24));
+    }
 }

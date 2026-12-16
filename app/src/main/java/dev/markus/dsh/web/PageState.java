@@ -19,13 +19,11 @@ public final class PageState {
     public final boolean voice;
     public final boolean nativeDownload;
     public final boolean haptic;
-    public final boolean sidebarDrag;
     public final boolean keyboardOpen;
 
     private PageState(boolean muted, boolean touchMode, int textSize, boolean compat,
                       boolean mobileShell, boolean enterNewline, boolean voice,
-                      boolean nativeDownload, boolean haptic, boolean keyboardOpen,
-                      boolean sidebarDrag) {
+                      boolean nativeDownload, boolean haptic, boolean keyboardOpen) {
         this.muted = muted;
         this.touchMode = touchMode;
         this.textSize = textSize;
@@ -36,7 +34,6 @@ public final class PageState {
         this.nativeDownload = nativeDownload;
         this.haptic = haptic;
         this.keyboardOpen = keyboardOpen;
-        this.sidebarDrag = sidebarDrag;
     }
 
     public static PageState read(Context context, boolean keyboardOpen) {
@@ -50,7 +47,6 @@ public final class PageState {
                 AppModules.isEnabled(context, ModuleId.VOICE_INPUT),
                 AppModules.isEnabled(context, ModuleId.NATIVE_DOWNLOAD),
                 AppModules.isEnabled(context, ModuleId.HAPTIC_FEEDBACK),
-                keyboardOpen,
-                AppModules.isEnabled(context, ModuleId.SIDEBAR_BAR_DRAG));
+                keyboardOpen);
     }
 }

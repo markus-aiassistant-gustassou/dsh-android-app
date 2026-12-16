@@ -20,7 +20,6 @@ import dev.markus.dsh.config.AppConfig;
 import dev.markus.dsh.config.AppModules;
 import dev.markus.dsh.config.ModuleId;
 import dev.markus.dsh.ui.ThemeUtil;
-import dev.markus.dsh.web.EdgeSwipeRules;
 
 
 
@@ -36,7 +35,6 @@ public final class SideBarController {
         void reloadPage();
         void toggleMute();
         void toggleFullscreen();
-        void openDshPanel(EdgeSwipeRules.Side side);
         void openServerSelector();
     }
 
@@ -649,12 +647,6 @@ public final class SideBarController {
                         }
                         if (isHideSwipe(dx, dy, threshold)) {
                             setBarHidden(true);
-                        } else if (event.getActionMasked() == MotionEvent.ACTION_UP) {
-                            EdgeSwipeRules.Side side = position == AppConfig.POSITION_RIGHT
-                                    ? EdgeSwipeRules.Side.RIGHT : EdgeSwipeRules.Side.LEFT;
-                            if (EdgeSwipeRules.isInward(side, dx, dy, dp(40))) {
-                                SideBarController.this.listener.openDshPanel(side);
-                            }
                         }
                         return true;
                     }
@@ -708,13 +700,10 @@ public final class SideBarController {
     @SuppressLint("ClickableViewAccessibility")
     private void applyBarTouch() {
         barDragEnabled = AppModules.isEnabled(activity, ModuleId.SIDEBAR_BAR_DRAG);
-        boolean tapOnly = !barDragEnabled;
-        VarTouchListener tapListener = tapOnly ? new VarTouchListener() : null;
-        sideBar.setOnTouchListener(tapListener);
-        sideHide.setOnTouchListener(tapListener);
-        restoreBar.setOnTouchListener(tapListener);
-        dragController.setTouchListener(tapListener);
-        dragController.setTapOnly(tapOnly);
+        // Os ouvintes da barra, da seta, da alça e dos ícones continuam
+        // instalados; eles leem o módulo na hora do toque. Trocar o ouvinte
+        // por null aqui fazia o toque cair no WebView e abrir o painel do DSH.
+        dragController.setTapOnly(!barDragEnabled);
         // Com o deslize desligado, a barra só responde a toques; sem a dica de
         // arrasto na descrição acessível.
         String suffix = barDragEnabled ? ". " + activity.getString(R.string.drag_hint) : "";
@@ -725,37 +714,36 @@ public final class SideBarController {
                 ? R.string.action_exit_fullscreen : R.string.action_fullscreen) + suffix);
     }
 
-    /**
-     * Ouvinte de toque que só dispara o clique do botão ao soltar o dedo.
-     * Vale quando o deslize da barra está desligado; quem usa garante que o
-     * view tem OnClickListener próprio com o performClick dentro.
-     */
-    private static final class VarTouchListener implements View.OnTouchListener {
-        @Override
-        public boolean onTouch(View view, MotionEvent event) {
-            if (event.getActionMasked() == MotionEvent.ACTION_UP) {
-                view.performClick();
-            }
-            return true;
-        }
-    }
-
     private boolean isHideSwipe(float dx, float dy, int threshold) {
         return SideBarDragRules.isHideSwipe(position == AppConfig.POSITION_LEFT, dx, dy, threshold);
     }
 
     @SuppressLint("ClickableViewAccessibility")
     private void installRestoreGesture() {
-        // O ImageButton padrão já implementa performClick; o toque só
-        // antecipa o clique no ACTION_UP.
+        final int threshold = gestureThreshold();
         restoreBar.setOnClickListener(v -> setBarHidden(false));
         restoreBar.setOnTouchListener(new View.OnTouchListener() {
+            private float downX;
+            private float downY;
+
             @Override
             public boolean onTouch(View view, MotionEvent event) {
-                if (event.getActionMasked() == MotionEvent.ACTION_UP) {
-                    view.performClick();
+                switch (event.getActionMasked()) {
+                    case MotionEvent.ACTION_DOWN:
+                        downX = event.getX();
+                        downY = event.getY();
+                        return true;
+                    case MotionEvent.ACTION_UP: {
+                        float dx = event.getX() - downX;
+                        float dy = event.getY() - downY;
+                        if (SideBarDragRules.shouldOpenHandle(barDragEnabled, dx, dy, threshold)) {
+                            view.performClick();
+                        }
+                        return true;
+                    }
+                    default:
+                        return true;
                 }
-                return true;
             }
         });
     }

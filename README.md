@@ -199,10 +199,11 @@ mostraria, com atalhos e avisos que faltam no navegador.
   abrir, quando a barra está oculta, tem fundo transparente por padrão e ícone
   na cor contrastante com o tema. Desligue **Seta da barra oculta com fundo
   transparente** em **Configurar > Barra lateral** para usar o fundo
-  semitransparente. O deslize na barra, nos botões e na seta fica desligado por
-  padrão: a barra só responde a toques. Ligue **Arrastar a barra para abrir e
-  fechar** em **Configurar > Barra lateral** para voltar a deslizar de lado e
-  abrir ou esconder a barra e o painel do DSH. Segure e arraste um ícone
+  semitransparente. O deslize lateral da barra, dos botões e das setas fica
+  desligado por padrão: a barra só abre e fecha com toque. Ligue **Arrastar a
+  barra para abrir e fechar** em **Configurar > Barra lateral** para arrastar a
+  seta da barra oculta e mostrar a barra, e deslizar a barra, os botões ou a
+  seta para o lado para escondê-la. Segure e arraste um ícone
   para mudar a ordem; a ordem fica salva. O arrasto troca o ícone de posição
   com o slot de destino, então dá para deixar um espaço vazio entre os botões.
   Com 2 atalhos, a barra mostra exatamente duas posições; os botões que não
@@ -217,8 +218,8 @@ mostraria, com atalhos e avisos que faltam no navegador.
   **Configurar**, aparece na barra do mesmo jeito e alterna as barras do
   sistema.
 - Toque na seta para esconder a barra com animação. Com **Arrastar a barra para
-  abrir e fechar** ligado, arrastar a barra para o lado também a esconde.
-  Toque na alça
+  abrir e fechar** ligado, arrastar a barra ou a seta para o lado também a
+  esconde, e arrastar a alça mostra a barra. Toque na alça
   para mostrar de novo. O botão voltar não reabre a barra.
 - Permite escolher a velocidade da animação da barra na tela **Configurar**:
   Rápida, Normal ou Lenta.

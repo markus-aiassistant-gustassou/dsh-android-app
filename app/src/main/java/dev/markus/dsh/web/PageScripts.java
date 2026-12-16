@@ -51,14 +51,7 @@ public final class PageScripts {
     }
 
     public void applyPanelState() {
-        applyPanelState(false);
-    }
-
-    public void applyPanelState(boolean sidebarDrag) {
-        String js = "(function(){window.__dshSidebarDragEnabled="
-                + (sidebarDrag ? "true" : "false") + ";if(!window.__dshPanelStateReady){"
-                + readRaw(R.raw.panel_state) + "}})();";
-        web.evaluateJavascript(js, null);
+        web.evaluateJavascript(readRaw(R.raw.panel_state), null);
     }
 
     public void clickPageBack() {

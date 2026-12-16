@@ -304,11 +304,6 @@ public class MainActivity extends Activity {
             }
 
             @Override
-            public void openDshPanel(EdgeSwipeRules.Side side) {
-                MainActivity.this.openDshPanel(side);
-            }
-
-            @Override
             public void openServerSelector() {
                 MainActivity.this.showServerSelector();
             }

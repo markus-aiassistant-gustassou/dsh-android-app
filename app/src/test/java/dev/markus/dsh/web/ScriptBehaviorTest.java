@@ -21,15 +21,6 @@ public class ScriptBehaviorTest {
     }
 
     @Test
-    public void sidebarDragFlagIsSharedAsAPageVariable() throws IOException {
-        String java = new String(Files.readAllBytes(Paths.get(
-                "src/main/java/dev/markus/dsh/web/PageScripts.java")), StandardCharsets.UTF_8);
-        String script = raw("panel_state.js");
-        assertTrue(java.contains("__dshSidebarDragEnabled"));
-        assertTrue(script.contains("__dshSidebarDragEnabled"));
-    }
-
-    @Test
     public void notifyDebouncesMutationBurstsWithoutDroppingTheTail() throws IOException {
         String js = raw("notify.js");
         assertTrue(js.contains("function scheduleScan"));
