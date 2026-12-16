@@ -155,6 +155,7 @@ public class SetupActivity extends AppCompatActivity {
         profileSection.refresh();
         settingsPanel.updateNotifyUi();
         refreshUpdateBanner();
+        UpdateNoticeManager.syncUpdateNotification(this);
     }
 
     private void applySettingsProfile(ProfileSettings settings, String name) {
@@ -180,8 +181,11 @@ public class SetupActivity extends AppCompatActivity {
                 UpdateNoticeManager.cancelPendingCheck();
                 refreshUpdateBanner();
             }
+            UpdateNoticeManager.syncUpdateNotification(this);
         } else if (id == ModuleId.UPDATE_BANNER) {
             refreshUpdateBanner();
+        } else if (id == ModuleId.UPDATE_NOTIFY_ANDROID) {
+            UpdateNoticeManager.syncUpdateNotification(this);
         }
         if (id == ModuleId.NOTIFICATIONS) {
             if (!AppModules.isEnabled(this, ModuleId.NOTIFICATIONS)) {

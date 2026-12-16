@@ -222,6 +222,7 @@ public class SettingsCatalogTest {
     public void updateTogglesAreInTheAccountCardBeforeCheckUpdate() {
         int notifyIndex = -1;
         int bannerIndex = -1;
+        int androidIndex = -1;
         int actionIndex = -1;
         for (SettingsCatalog.Card card : SettingsCatalog.cards()) {
             if (!SettingsCatalog.CARD_ACCOUNT.equals(card.id)) {
@@ -236,6 +237,10 @@ public class SettingsCatalogTest {
                     bannerIndex = index;
                     assertEquals(SettingsCatalog.Type.MODULE_TOGGLE, row.type);
                     assertEquals(ModuleId.UPDATE_NOTIFY, row.parent);
+                } else if (row.module == ModuleId.UPDATE_NOTIFY_ANDROID) {
+                    androidIndex = index;
+                    assertEquals(SettingsCatalog.Type.MODULE_TOGGLE, row.type);
+                    assertEquals(ModuleId.UPDATE_NOTIFY, row.parent);
                 } else if (SettingsCatalog.ACTION_UPDATE.equals(row.id)) {
                     actionIndex = index;
                 }
@@ -243,7 +248,8 @@ public class SettingsCatalogTest {
         }
         assertEquals(true, notifyIndex >= 0);
         assertEquals(true, bannerIndex > notifyIndex);
-        assertEquals(true, actionIndex > bannerIndex);
+        assertEquals(true, androidIndex > bannerIndex);
+        assertEquals(true, actionIndex > androidIndex);
     }
 
     private static boolean hasRow(String cardId, ModuleId module) {

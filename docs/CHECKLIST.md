@@ -190,6 +190,15 @@ Roteiro para conferir uma versão nova no aparelho. Marque cada item.
 - [ ] Sem internet ou com erro do GitHub, aparece a mensagem de falha e a opção **Abrir no navegador**.
 - [ ] Cancelar o download remove o arquivo parcial.
 - [ ] Credenciais e configurações continuam iguais depois da atualização.
+- [ ] Em **Configurar > Conta e recuperação**, conferir o novo interruptor **Avisar no Android quando houver atualização** ligado por padrão, abaixo de **Banner de atualização nas configurações** e acima de **Verificar atualização**.
+- [ ] Com uma versão instalada antiga e uma release mais nova publicada, abrir o app: a notificação do Android **Atualização disponível** aparece com a versão nova; tocar nela abre **Configurar** com o banner de atualização.
+- [ ] Fechar a notificação e reabrir o app com a mesma versão pendente: a notificação não volta. Quando surgir outra versão, ela aparece de novo.
+- [ ] Desligar **Avisar no Android quando houver atualização**: a notificação some e não volta ao abrir; a bolinha e o banner continuam. Religar com a atualização ainda pendente faz a notificação aparecer de novo.
+- [ ] Desligar **Notificações de atualização**: a notificação some, o interruptor de aviso no Android fica desabilitado e a verificação para; religar preserva o valor do filho.
+- [ ] Deixar o app aberto por 12 horas ou reabri-lo depois de mais de 12 horas: a verificação automática roda de novo. Com o app recém-aberto, a conferência também roda mesmo antes das 12 horas.
+- [ ] Com as notificações do app bloqueadas nas configurações do Android, a notificação de atualização não aparece; a bolinha e o banner continuam.
+- [ ] Instalar um APK de versão igual ou superior à pendente e abrir o app: notificação, bolinha e banner somem sem nova checagem.
+- [ ] Salvar um perfil com **Avisar no Android quando houver atualização** desligado, mudar o interruptor e aplicar o perfil: o valor volta. **Restaurar padrões** religa o interruptor.
 - [ ] Em **Conta e recuperação**, conferir **Reconectar sozinho** e **Recuperar o WebView sozinho** desligados por padrão.
 - [ ] Ligar **Reconectar sozinho**: derrubar a conexão, abrir o painel de erro e devolver a conexão antes da próxima tentativa; a página volta a carregar sem toque, com espera crescente entre tentativas. Em segundo plano, o app não fica tentando; desligar o módulo cancela tentativas.
 - [ ] Ligar **Recuperar o WebView sozinho** e provocar um crash do renderer: a interface é recriada e a página volta a carregar sozinha; quatro crashes em 60 segundos param no painel de erro e **Tentar de novo** libera o limite. Desligado, o painel de erro continua sendo o comportamento padrão.

@@ -79,7 +79,14 @@ public final class NotificationCenter {
         service.setDescription(context.getString(R.string.notify_channel_service_desc));
         service.setShowBadge(false);
 
-        manager.createNotificationChannels(Arrays.asList(attention, messages, service));
+        NotificationChannel update = new NotificationChannel(
+                NotificationRules.CHANNEL_UPDATE,
+                context.getString(R.string.update_notification_channel),
+                NotificationManager.IMPORTANCE_DEFAULT);
+        update.setDescription(context.getString(
+                R.string.update_notification_channel_desc));
+
+        manager.createNotificationChannels(Arrays.asList(attention, messages, service, update));
     }
 
     public static boolean canPost(Context context) {
@@ -322,6 +329,46 @@ public final class NotificationCenter {
         NotificationManager manager = manager(context);
         if (manager != null) {
             manager.notify(NotificationRules.ID_SERVICE_TIMEOUT, notification);
+        }
+    }
+
+    public static boolean notifyUpdateAvailable(Context context, String version) {
+        if (!canPost(context)) {
+            return false;
+        }
+        ensureChannels(context);
+        String safeVersion = NotificationRules.compact(version, 40);
+        String body = context.getString(R.string.update_notification_body, safeVersion);
+        PendingIntent settings = PendingIntent.getActivity(
+                context,
+                3,
+                new Intent(context, SetupActivity.class)
+                        .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
+                PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
+        Notification notification = new Notification.Builder(context,
+                NotificationRules.CHANNEL_UPDATE)
+                .setSmallIcon(R.drawable.ic_notification)
+                .setContentTitle(context.getString(R.string.update_notification_title))
+                .setContentText(body)
+                .setStyle(new Notification.BigTextStyle().bigText(body))
+                .setContentIntent(settings)
+                .setAutoCancel(true)
+                .setCategory(Notification.CATEGORY_STATUS)
+                .setColor(context.getColor(R.color.accent))
+                .setLocalOnly(true)
+                .build();
+        NotificationManager manager = manager(context);
+        if (manager == null) {
+            return false;
+        }
+        manager.notify(NotificationRules.ID_UPDATE, notification);
+        return true;
+    }
+
+    public static void cancelUpdateAvailable(Context context) {
+        NotificationManager manager = manager(context);
+        if (manager != null) {
+            manager.cancel(NotificationRules.ID_UPDATE);
         }
     }
 

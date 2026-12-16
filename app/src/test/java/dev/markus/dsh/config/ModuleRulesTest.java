@@ -130,11 +130,15 @@ public class ModuleRulesTest {
     public void updateNoticeModulesDefaultOnAndBannerDependsOnNotify() {
         assertTrue(ModuleId.UPDATE_NOTIFY.defaultEnabled());
         assertTrue(ModuleId.UPDATE_BANNER.defaultEnabled());
+        assertTrue(ModuleId.UPDATE_NOTIFY_ANDROID.defaultEnabled());
         Map<ModuleId, Boolean> raw = new EnumMap<>(ModuleId.class);
         raw.put(ModuleId.UPDATE_NOTIFY, false);
         raw.put(ModuleId.UPDATE_BANNER, true);
+        raw.put(ModuleId.UPDATE_NOTIFY_ANDROID, true);
         assertFalse(ModuleRules.effective(ModuleId.UPDATE_BANNER, raw));
+        assertFalse(ModuleRules.effective(ModuleId.UPDATE_NOTIFY_ANDROID, raw));
         raw.put(ModuleId.UPDATE_NOTIFY, true);
         assertTrue(ModuleRules.effective(ModuleId.UPDATE_BANNER, raw));
+        assertTrue(ModuleRules.effective(ModuleId.UPDATE_NOTIFY_ANDROID, raw));
     }
 }

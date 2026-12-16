@@ -189,6 +189,9 @@ public final class SettingsCatalog {
                 R.string.label_update_notify, R.string.summary_update_notify));
         account.add(toggle(ModuleId.UPDATE_BANNER,
                 R.string.label_update_banner, R.string.summary_update_banner));
+        account.add(toggle(ModuleId.UPDATE_NOTIFY_ANDROID,
+                R.string.label_update_notify_android,
+                R.string.summary_update_notify_android));
         account.add(action(ACTION_UPDATE, R.string.btn_check_update));
         account.add(action(ACTION_CHANGELOG, R.string.btn_changelog));
         account.add(reset());

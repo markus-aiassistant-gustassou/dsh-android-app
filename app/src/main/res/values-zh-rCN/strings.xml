@@ -316,6 +316,12 @@
     <string name="summary_update_notify">自动检查更新并在齿轮上显示蓝色指示器。</string>
     <string name="label_update_banner">更新设置中的横幅</string>
     <string name="summary_update_banner">当有新版本时，在配置屏幕顶部显示警告框。</string>
+    <string name="label_update_notify_android">有更新时在 Android 上通知</string>
+    <string name="summary_update_notify_android">发现新版应用时显示 Android 通知。关闭后，检查、蓝点和横幅仍会继续。</string>
+    <string name="update_notification_channel">应用更新</string>
+    <string name="update_notification_channel_desc">有新版本应用可用时提醒。</string>
+    <string name="update_notification_title">有可用更新</string>
+    <string name="update_notification_body">版本 %1$s 已可用。点按打开设置并更新。</string>
     <string name="update_banner_version">%1$s 版本现已可供下载。</string>
     <string name="update_banner_action">更新</string>
     <string name="update_banner_close">关闭更新通知</string>

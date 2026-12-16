@@ -13,6 +13,7 @@ final class UpdateNoticeStore {
     private static final String KEY_LAST_CHECK = "lastUpdateCheckMs";
     private static final String KEY_AVAILABLE = "availableUpdateVersion";
     private static final String KEY_DISMISSED = "dismissedBannerVersion";
+    private static final String KEY_LAST_NOTIFIED = "lastNotifiedVersion";
 
     private UpdateNoticeStore() {
     }
@@ -62,5 +63,24 @@ final class UpdateNoticeStore {
             editor.putString(KEY_DISMISSED, version);
         }
         editor.apply();
+    }
+
+    static String lastNotifiedVersion(Context context) {
+        String value = prefs(context).getString(KEY_LAST_NOTIFIED, "");
+        return value == null ? "" : value;
+    }
+
+    static void setLastNotifiedVersion(Context context, String version) {
+        SharedPreferences.Editor editor = prefs(context).edit();
+        if (version == null || version.isEmpty()) {
+            editor.remove(KEY_LAST_NOTIFIED);
+        } else {
+            editor.putString(KEY_LAST_NOTIFIED, version);
+        }
+        editor.apply();
+    }
+
+    static void clearLastNotifiedVersion(Context context) {
+        prefs(context).edit().remove(KEY_LAST_NOTIFIED).apply();
     }
 }

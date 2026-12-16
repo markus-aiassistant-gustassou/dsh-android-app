@@ -124,11 +124,16 @@ mostraria, com atalhos e avisos que faltam no navegador.
 - Quando houver atualização disponível, uma bolinha azul aparece no canto
   superior direito da engrenagem, na barra lateral ou no botão de configurações
   com a barra desligada, e uma caixa azul no topo de **Configurar** oferece os
-  botões **Atualizar** e fechar. Fechar esconde o banner só para aquela versão.
+  botões **Atualizar** e fechar. O app também mostra uma notificação do Android
+  com a versão nova; tocar nela abre **Configurar**. A notificação aparece uma
+  vez para cada versão e, fechada, não volta até sair outra versão. Fechar o
+  banner esconde só a caixa para aquela versão.
   Em **Conta e recuperação**, **Notificações de atualização** controla a
   verificação automática, a bolinha e o banner; **Banner de atualização nas
-  configurações** desliga apenas a caixa. A verificação automática é silenciosa,
-  respeita o intervalo de 12 horas e não ocupa o intervalo quando a rede falha.
+  configurações** desliga apenas a caixa; **Avisar no Android quando houver
+  atualização** desliga apenas a notificação do Android. A verificação
+  automática acontece sempre que o app abre e a cada 12 horas enquanto o app
+  está em execução; falha de rede não ocupa o intervalo nem gera aviso.
 - Avisa quando o Tailscale está desligado e oferece um botão para abrir o app do
   Tailscale.
 - A engrenagem da barra abre **Configurar**, que reúne tema, posição, altura

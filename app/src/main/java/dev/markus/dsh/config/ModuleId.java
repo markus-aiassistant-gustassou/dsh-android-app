@@ -46,7 +46,8 @@ public enum ModuleId {
     NATIVE_DOWNLOAD("nativeDownload", false, null),
     SERVER_FAILOVER("serverFailover", false, null),
     UPDATE_NOTIFY("updateNotify", true, null),
-    UPDATE_BANNER("updateBanner", true, UPDATE_NOTIFY);
+    UPDATE_BANNER("updateBanner", true, UPDATE_NOTIFY),
+    UPDATE_NOTIFY_ANDROID("updateNotifyAndroid", true, UPDATE_NOTIFY);
 
     private final String key;
     private final boolean defaultEnabled;

@@ -99,6 +99,40 @@ public class UpdateNoticeRulesTest {
     }
 
     @Test
+    public void androidNotificationRequiresModulesAndPendingUpdate() {
+        assertTrue(UpdateNoticeRules.shouldShowAndroidNotification(
+                true, true, "0.32.0", "0.31.0", ""));
+        assertFalse(UpdateNoticeRules.shouldShowAndroidNotification(
+                false, true, "0.32.0", "0.31.0", ""));
+        assertFalse(UpdateNoticeRules.shouldShowAndroidNotification(
+                true, false, "0.32.0", "0.31.0", ""));
+        assertFalse(UpdateNoticeRules.shouldShowAndroidNotification(
+                true, true, "0.31.0", "0.31.0", ""));
+        assertFalse(UpdateNoticeRules.shouldShowAndroidNotification(
+                true, true, "", "0.31.0", ""));
+    }
+
+    @Test
+    public void androidNotificationIsSentOncePerVersion() {
+        assertFalse(UpdateNoticeRules.shouldShowAndroidNotification(
+                true, true, "0.32.0", "0.31.0", "0.32.0"));
+        assertFalse(UpdateNoticeRules.shouldShowAndroidNotification(
+                true, true, "v0.32.0", "0.31.0", "0.32"));
+        assertFalse(UpdateNoticeRules.shouldShowAndroidNotification(
+                true, true, "0.32.0", "0.31.0", "v0.32.0"));
+        assertTrue(UpdateNoticeRules.shouldShowAndroidNotification(
+                true, true, "0.32.0", "0.31.0", "0.31.0"));
+        assertTrue(UpdateNoticeRules.shouldShowAndroidNotification(
+                true, true, "0.33.0", "0.31.0", "0.32.0"));
+        assertTrue(UpdateNoticeRules.shouldShowAndroidNotification(
+                true, true, "0.32.0", "0.31.0", null));
+        assertTrue(UpdateNoticeRules.shouldShowAndroidNotification(
+                true, true, "0.32.0", "0.31.0", ""));
+        assertTrue(UpdateNoticeRules.shouldShowAndroidNotification(
+                true, true, "0.32.0", "0.31.0", "avisada-invalida"));
+    }
+
+    @Test
     public void obsoletePendingStateIsClearedWhenInstalledCatchesUp() {
         assertTrue(UpdateNoticeRules.shouldClearPending("0.32.0", "0.32.0"));
         assertTrue(UpdateNoticeRules.shouldClearPending("v0.32.0", "0.33.0"));

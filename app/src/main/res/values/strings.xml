@@ -318,6 +318,12 @@
     <string name="summary_update_notify">Automatically checks for updates and shows the blue indicator on the gear.</string>
     <string name="label_update_banner">Update banner in settings</string>
     <string name="summary_update_banner">Displays the warning box at the top of the Configure screen when there is a new version.</string>
+    <string name="label_update_notify_android">Notify on Android when an update is available</string>
+    <string name="summary_update_notify_android">Shows an Android notification when a new app version is found. When off, checking, the badge and the banner still work.</string>
+    <string name="update_notification_channel">App updates</string>
+    <string name="update_notification_channel_desc">Alerts when a new app version is available.</string>
+    <string name="update_notification_title">Update available</string>
+    <string name="update_notification_body">Version %1$s is available. Tap to open settings and update.</string>
     <string name="update_banner_version">Version %1$s is now available for download.</string>
     <string name="update_banner_action">To update</string>
     <string name="update_banner_close">Close update notice</string>

@@ -217,7 +217,7 @@ public class MainActivity extends Activity {
         createMainParts(savedBaseUrl);
         applyInitialSettings();
         refreshUpdateBadge();
-        UpdateNoticeManager.checkIfDue(this, updateNoticeCallback);
+        UpdateNoticeManager.checkOnOpen(this, updateNoticeCallback);
         configureWebView();
         installNotifyBridge();
         installDownloadListener();
@@ -860,7 +860,7 @@ public class MainActivity extends Activity {
                 return;
             }
             refreshUpdateBadge();
-            UpdateNoticeManager.checkIfDue(this, updateNoticeCallback);
+            UpdateNoticeManager.checkOnOpen(this, updateNoticeCallback);
             externalIntents.applyPendingShare();
             externalIntents.applyPendingShortcut();
             applyPendingReplyFromQueue();

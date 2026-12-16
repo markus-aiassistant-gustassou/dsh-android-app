@@ -4,6 +4,7 @@ import android.content.Context;
 import android.os.Handler;
 import android.os.Looper;
 
+import java.lang.ref.WeakReference;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -22,24 +23,53 @@ public final class UpdateNoticeManager {
     private static final List<Runnable> CALLBACKS = new ArrayList<>();
     private static UpdateRelease cachedRelease;
     private static UpdateChecker.Task inFlight;
+    private static WeakReference<Context> scheduledContext = new WeakReference<>(null);
+    private static final Runnable PERIODIC_CHECK = () -> {
+        Context app = scheduledContext.get();
+        if (app == null) {
+            return;
+        }
+        if (!AppModules.isEnabled(app, ModuleId.UPDATE_NOTIFY)) {
+            scheduledContext = new WeakReference<>(null);
+            return;
+        }
+        check(app, null, true);
+        schedulePeriodicCheck(app);
+    };
 
     private UpdateNoticeManager() {
     }
 
     public static void checkIfDue(Context context, Runnable onStateChanged) {
+        check(context, onStateChanged, false);
+    }
+
+    /**
+     * Confere a atualização ao abrir o app e agenda a próxima conferência
+     * automática para daqui a 12 horas.
+     */
+    public static void checkOnOpen(Context context, Runnable onStateChanged) {
+        check(context, onStateChanged, true);
+        schedulePeriodicCheck(context);
+    }
+
+    private static void check(Context context, Runnable onStateChanged, boolean force) {
         if (Looper.myLooper() != Looper.getMainLooper()) {
-            MAIN.post(() -> checkIfDue(context, onStateChanged));
+            MAIN.post(() -> check(context, onStateChanged, force));
             return;
         }
         Context app = context.getApplicationContext();
         clearObsolete(app);
         if (!AppModules.isEnabled(app, ModuleId.UPDATE_NOTIFY)) {
+            UpdateNotifier.cancelAndReset(app);
             return;
         }
-        long last = UpdateNoticeStore.lastCheckMs(app);
-        long now = System.currentTimeMillis();
-        if (!UpdateNoticeRules.shouldCheckAutomatically(true, last, now)) {
-            return;
+        if (!force) {
+            long last = UpdateNoticeStore.lastCheckMs(app);
+            long now = System.currentTimeMillis();
+            if (!UpdateNoticeRules.shouldCheckAutomatically(true, last, now)) {
+                return;
+            }
         }
         final UpdateChecker.Task[] holder = new UpdateChecker.Task[1];
         synchronized (LOCK) {
@@ -58,6 +88,7 @@ public final class UpdateNoticeManager {
                 public void onUpdate(UpdateRelease release) {
                     finish(holder[0], false);
                     recordUpdateAvailable(app, release);
+                    UpdateNotifier.notifyIfNeeded(app, release.version);
                     runCallbacks();
                 }
 
@@ -78,6 +109,7 @@ public final class UpdateNoticeManager {
     }
 
     public static void cancelPendingCheck() {
+        cancelScheduledCheck();
         UpdateChecker.Task task;
         synchronized (LOCK) {
             task = inFlight;
@@ -87,6 +119,43 @@ public final class UpdateNoticeManager {
         if (task != null) {
             task.cancel();
         }
+    }
+
+    public static void cancelScheduledCheck() {
+        MAIN.removeCallbacks(PERIODIC_CHECK);
+        scheduledContext = new WeakReference<>(null);
+    }
+
+    private static void schedulePeriodicCheck(Context context) {
+        Context app = context.getApplicationContext();
+        MAIN.removeCallbacks(PERIODIC_CHECK);
+        scheduledContext = new WeakReference<>(app);
+        MAIN.postDelayed(PERIODIC_CHECK, UpdateNoticeRules.CHECK_COOLDOWN_MS);
+    }
+
+    /**
+     * Sincroniza o aviso do Android com o estado salvo e com os módulos.
+     * Também é chamado ao ligar ou desligar os interruptores nas configurações.
+     */
+    public static void syncUpdateNotification(Context context) {
+        if (Looper.myLooper() != Looper.getMainLooper()) {
+            MAIN.post(() -> syncUpdateNotification(context));
+            return;
+        }
+        Context app = context.getApplicationContext();
+        clearObsolete(app);
+        boolean updateNotify = AppModules.isEnabled(app, ModuleId.UPDATE_NOTIFY);
+        boolean androidNotify = AppModules.isEnabled(
+                app, ModuleId.UPDATE_NOTIFY_ANDROID);
+        if (!updateNotify || !androidNotify) {
+            UpdateNotifier.cancelAndReset(app);
+            return;
+        }
+        String available = UpdateNoticeStore.availableVersion(app);
+        if (available.isEmpty()) {
+            return;
+        }
+        UpdateNotifier.notifyIfNeeded(app, available);
     }
 
     public static boolean shouldShowBadge(Context context) {
@@ -178,6 +247,7 @@ public final class UpdateNoticeManager {
         Context app = context.getApplicationContext();
         UpdateNoticeStore.clearAvailableVersion(app);
         UpdateNoticeStore.setLastCheckMs(app, System.currentTimeMillis());
+        UpdateNotifier.cancelAndReset(app);
         synchronized (LOCK) {
             cachedRelease = null;
         }
@@ -193,6 +263,7 @@ public final class UpdateNoticeManager {
             return;
         }
         UpdateNoticeStore.clearAvailableVersion(app);
+        UpdateNotifier.cancelAndReset(app);
         synchronized (LOCK) {
             cachedRelease = null;
         }

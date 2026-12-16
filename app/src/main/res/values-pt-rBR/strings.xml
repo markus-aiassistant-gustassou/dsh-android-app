@@ -320,6 +320,12 @@
     <string name="summary_update_notify">Verifica atualizações automaticamente e mostra o indicador azul na engrenagem.</string>
     <string name="label_update_banner">Banner de atualização nas configurações</string>
     <string name="summary_update_banner">Exibe a caixa de aviso no topo da tela Configurar quando há uma versão nova.</string>
+    <string name="label_update_notify_android">Avisar no Android quando houver atualização</string>
+    <string name="summary_update_notify_android">Mostra uma notificação do Android quando uma versão nova do app é encontrada. Desligado, a verificação, a bolinha e o banner continuam.</string>
+    <string name="update_notification_channel">Atualizações do app</string>
+    <string name="update_notification_channel_desc">Avisos quando houver uma versão nova do app.</string>
+    <string name="update_notification_title">Atualização disponível</string>
+    <string name="update_notification_body">Versão %1$s disponível. Toque para abrir as configurações e atualizar.</string>
     <string name="update_banner_version">A versão %1$s já está disponível para download.</string>
     <string name="update_banner_action">Atualizar</string>
     <string name="update_banner_close">Fechar aviso de atualização</string>

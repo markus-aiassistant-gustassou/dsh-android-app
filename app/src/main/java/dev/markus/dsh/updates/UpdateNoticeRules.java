@@ -68,6 +68,31 @@ public final class UpdateNoticeRules {
     }
 
     /**
+     * O aviso do Android aparece uma vez para cada versão nova encontrada.
+     * Fechar a notificação não a reabre até surgir outra versão.
+     */
+    public static boolean shouldShowAndroidNotification(
+            boolean notifyEnabled, boolean androidNotifyEnabled,
+            String availableVersion, String installedVersion,
+            String lastNotifiedVersion) {
+        if (!notifyEnabled || !androidNotifyEnabled
+                || !hasPendingUpdate(availableVersion, installedVersion)) {
+            return false;
+        }
+        if (lastNotifiedVersion == null || lastNotifiedVersion.trim().isEmpty()) {
+            return true;
+        }
+        try {
+            String available = UpdateVersion.normalize(availableVersion);
+            String notified = UpdateVersion.normalize(lastNotifiedVersion);
+            return UpdateVersion.compare(available, notified) != 0;
+        } catch (RuntimeException error) {
+            // Um valor salvo inválido não pode esconder um aviso válido.
+            return true;
+        }
+    }
+
+    /**
      * Indica se o estado pendente já ficou para trás. Uma versão instalada
      * igual ou superior limpa o aviso; um valor pendente inválido também é
      * descartado. Sem versão pendente, ou com a instalada ilegível, nada é
