@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
-<merge xmlns:android="http://schemas.android.com/apk/res/android">
+<merge xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
 
     <dev.markus.dsh.web.EdgeSwipeLayout
         android:id="@+id/edgeSwipe"
@@ -95,6 +96,7 @@
         android:contentDescription="@string/open_settings"
         android:padding="10dp"
         android:src="@drawable/ic_gear"
+        tools:ignore="UseAppTint"
         android:tint="#FFFFFF"
         android:visibility="gone" />
 
@@ -123,6 +125,7 @@
             android:background="?android:attr/selectableItemBackgroundBorderless"
             android:contentDescription="@string/hide_bar"
             android:src="@drawable/ic_chevron_left"
+            tools:ignore="UseAppTint"
             android:tint="?android:attr/textColorPrimary" />
 
         <ImageButton
@@ -134,6 +137,7 @@
             android:background="?android:attr/selectableItemBackgroundBorderless"
             android:contentDescription="@string/action_mute"
             android:src="@drawable/ic_volume_off"
+            tools:ignore="UseAppTint"
             android:tint="?android:attr/textColorPrimary" />
 
         <ImageButton
@@ -145,6 +149,7 @@
             android:background="?android:attr/selectableItemBackgroundBorderless"
             android:contentDescription="@string/action_fullscreen"
             android:src="@drawable/ic_fullscreen"
+            tools:ignore="UseAppTint"
             android:tint="?android:attr/textColorPrimary" />
 
         <ImageButton
@@ -156,6 +161,7 @@
             android:background="?android:attr/selectableItemBackgroundBorderless"
             android:contentDescription="@string/side_reload_desc"
             android:src="@drawable/ic_refresh"
+            tools:ignore="UseAppTint"
             android:tint="?android:attr/textColorPrimary" />
 
         <ImageButton
@@ -167,6 +173,7 @@
             android:background="?android:attr/selectableItemBackgroundBorderless"
             android:contentDescription="@string/side_servers_desc"
             android:src="@drawable/ic_servers"
+            tools:ignore="UseAppTint"
             android:tint="?android:attr/textColorPrimary" />
 
         <ImageButton
@@ -178,6 +185,7 @@
             android:background="?android:attr/selectableItemBackgroundBorderless"
             android:contentDescription="@string/side_gear_desc"
             android:src="@drawable/ic_gear"
+            tools:ignore="UseAppTint"
             android:tint="?android:attr/textColorPrimary" />
 
         <View

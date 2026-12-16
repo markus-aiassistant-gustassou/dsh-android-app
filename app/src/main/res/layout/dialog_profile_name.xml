@@ -16,14 +16,16 @@
         android:importantForAutofill="no"
         android:inputType="text"
         android:saveEnabled="false"
-        android:singleLine="true" />
+        android:singleLine="true"
+        android:textColor="?attr/colorOnSurface"
+        android:textColorHint="?attr/colorOnSurfaceVariant" />
 
     <TextView
         android:id="@+id/profileNameError"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginTop="8dp"
-        android:textColor="?android:attr/colorError"
-        android:textSize="13sp"
+        android:textAppearance="?attr/textAppearanceBodySmall"
+        android:textColor="?attr/colorError"
         android:visibility="gone" />
 </LinearLayout>

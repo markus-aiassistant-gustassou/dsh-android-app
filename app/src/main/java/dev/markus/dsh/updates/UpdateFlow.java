@@ -3,7 +3,6 @@ package dev.markus.dsh.updates;
 import dev.markus.dsh.R;
 
 import android.app.Activity;
-import android.app.AlertDialog;
 import android.content.Intent;
 import android.net.Uri;
 import android.provider.Settings;
@@ -11,7 +10,9 @@ import android.view.View;
 import android.widget.ProgressBar;
 import android.widget.TextView;
 import android.widget.Toast;
+import androidx.appcompat.app.AlertDialog;
 import androidx.core.content.FileProvider;
+import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import java.io.File;
 
 
@@ -152,7 +153,7 @@ public final class UpdateFlow {
         String message = notes.isEmpty()
                 ? activity.getString(R.string.update_available_message_no_notes, release.version)
                 : activity.getString(R.string.update_available_message, release.version, notes);
-        new AlertDialog.Builder(activity)
+        new MaterialAlertDialogBuilder(activity)
                 .setTitle(R.string.update_available_title)
                 .setMessage(message)
                 .setPositiveButton(R.string.btn_download_install,
@@ -226,7 +227,7 @@ public final class UpdateFlow {
         updateProgressText.setText(message);
         updateProgressBar.setIndeterminate(indeterminate);
         updateProgressBar.setProgress(0);
-        updateDialog = new AlertDialog.Builder(activity)
+        updateDialog = new MaterialAlertDialogBuilder(activity)
                 .setTitle(R.string.update_progress_title)
                 .setView(view)
                 .setCancelable(cancelable)
@@ -247,7 +248,7 @@ public final class UpdateFlow {
     }
 
     private void showUpdateError(int messageRes) {
-        new AlertDialog.Builder(activity)
+        new MaterialAlertDialogBuilder(activity)
                 .setTitle(R.string.update_error_title)
                 .setMessage(messageRes)
                 .setPositiveButton(R.string.btn_open_release,

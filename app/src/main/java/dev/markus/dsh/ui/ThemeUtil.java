@@ -34,6 +34,11 @@ public final class ThemeUtil {
         activity.setTheme(isDark(activity) ? R.style.AppTheme_Dark : R.style.AppTheme);
     }
 
+    public static void applySettings(Activity activity) {
+        activity.setTheme(isDark(activity)
+                ? R.style.AppTheme_Settings_Dark : R.style.AppTheme_Settings);
+    }
+
     public static boolean isDark(Activity activity) {
         int mode = AppConfig.themeMode(activity);
         boolean systemDark = (activity.getResources().getConfiguration().uiMode

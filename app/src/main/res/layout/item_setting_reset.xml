@@ -1,7 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
-<Button xmlns:android="http://schemas.android.com/apk/res/android"
+<com.google.android.material.button.MaterialButton xmlns:android="http://schemas.android.com/apk/res/android"
     android:id="@+id/btnResetDefaults"
+    style="@style/Widget.Material3.Button.OutlinedButton"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:layout_marginTop="24dp"
-    android:text="@string/btn_reset_defaults" />
+    android:text="@string/btn_reset_defaults"
+    android:textColor="?attr/colorError" />

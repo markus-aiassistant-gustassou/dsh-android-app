@@ -3,7 +3,6 @@ package dev.markus.dsh.settings;
 import dev.markus.dsh.R;
 
 import android.app.Activity;
-import android.app.AlertDialog;
 import android.content.DialogInterface;
 import android.content.Intent;
 import android.net.Uri;
@@ -13,10 +12,12 @@ import android.view.View;
 import android.widget.Button;
 import android.widget.EditText;
 import android.widget.LinearLayout;
-import android.widget.PopupMenu;
 import android.widget.RadioButton;
 import android.widget.TextView;
 import android.widget.Toast;
+import androidx.appcompat.app.AlertDialog;
+import androidx.appcompat.widget.PopupMenu;
+import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import java.io.ByteArrayOutputStream;
 import java.io.InputStream;
 import java.io.OutputStream;
@@ -299,7 +300,7 @@ public final class ProfileSection {
                 new InputFilter.LengthFilter(CustomProfileRules.MAX_NAME_LENGTH)});
         input.setText(initial);
         input.setSelection(input.getText().length());
-        AlertDialog dialog = new AlertDialog.Builder(activity)
+        AlertDialog dialog = new MaterialAlertDialogBuilder(activity)
                 .setTitle(titleRes)
                 .setView(content)
                 .setPositiveButton(positiveRes, null)
@@ -357,7 +358,7 @@ public final class ProfileSection {
     }
 
     private void confirmUpdateProfile(CustomProfile profile) {
-        new AlertDialog.Builder(activity)
+        new MaterialAlertDialogBuilder(activity)
                 .setTitle(R.string.profile_update_title)
                 .setMessage(activity.getString(R.string.profile_update_message, profile.name()))
                 .setPositiveButton(R.string.profile_btn_update,
@@ -398,7 +399,7 @@ public final class ProfileSection {
     }
 
     private void confirmDeleteProfile(CustomProfile profile) {
-        new AlertDialog.Builder(activity)
+        new MaterialAlertDialogBuilder(activity)
                 .setTitle(R.string.profile_delete_title)
                 .setMessage(activity.getString(R.string.profile_delete_message, profile.name()))
                 .setPositiveButton(R.string.profile_btn_delete,

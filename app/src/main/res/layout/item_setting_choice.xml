@@ -9,13 +9,13 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginTop="12dp"
-        android:textColor="?android:attr/textColorPrimary"
-        android:textSize="14sp" />
+        android:textAppearance="?attr/textAppearanceBodyLarge"
+        android:textColor="?attr/colorOnSurface" />
 
     <Spinner
         android:id="@+id/settingSpinner"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:minHeight="48dp"
+        android:minHeight="@dimen/settings_touch_min"
         android:saveEnabled="false" />
 </LinearLayout>

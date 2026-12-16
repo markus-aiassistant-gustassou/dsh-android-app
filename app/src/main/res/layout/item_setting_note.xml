@@ -5,6 +5,6 @@
     android:layout_height="wrap_content"
     android:layout_marginBottom="8dp"
     android:text="@string/option_requires_parent"
-    android:textColor="?android:attr/textColorSecondary"
-    android:textSize="12sp"
+    android:textAppearance="?attr/textAppearanceBodySmall"
+    android:textColor="?attr/colorOnSurfaceVariant"
     android:visibility="gone" />

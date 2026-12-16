@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <dimen name="settings_page_padding_horizontal">16dp</dimen>
+    <dimen name="settings_page_padding_top">20dp</dimen>
+    <dimen name="settings_page_padding_bottom">24dp</dimen>
+    <dimen name="settings_card_padding">16dp</dimen>
+    <dimen name="settings_card_gap">12dp</dimen>
+    <dimen name="settings_touch_min">48dp</dimen>
+</resources>

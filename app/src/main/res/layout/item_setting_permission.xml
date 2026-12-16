@@ -10,13 +10,15 @@
         android:layout_height="wrap_content"
         android:layout_marginTop="12dp"
         android:text="@string/notify_permission_ok"
-        android:textColor="?android:attr/textColorSecondary"
-        android:textSize="14sp" />
+        android:textAppearance="?attr/textAppearanceBodyMedium"
+        android:textColor="?attr/colorOnSurfaceVariant" />
 
-    <Button
+    <com.google.android.material.button.MaterialButton
         android:id="@+id/btnNotifyPermission"
+        style="@style/Widget.Material3.Button"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
+        android:layout_marginTop="8dp"
         android:text="@string/btn_notify_permission"
         android:visibility="gone" />
 </LinearLayout>

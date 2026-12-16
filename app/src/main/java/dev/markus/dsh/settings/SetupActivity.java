@@ -3,12 +3,9 @@ package dev.markus.dsh.settings;
 import dev.markus.dsh.R;
 
 import android.Manifest;
-import android.app.Activity;
-import android.app.AlertDialog;
 import android.content.DialogInterface;
 import android.content.Intent;
 import android.content.pm.PackageManager;
-import android.graphics.drawable.GradientDrawable;
 import android.net.Uri;
 import android.os.Bundle;
 import android.provider.Settings;
@@ -20,6 +17,9 @@ import android.widget.LinearLayout;
 import android.widget.ScrollView;
 import android.widget.TextView;
 import android.widget.Toast;
+import androidx.appcompat.app.AlertDialog;
+import androidx.appcompat.app.AppCompatActivity;
+import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import dev.markus.dsh.config.AppConfig;
 import dev.markus.dsh.config.AppModules;
 import dev.markus.dsh.config.AppProfiles;
@@ -47,7 +47,7 @@ import dev.markus.dsh.updates.UpdateRelease;
  * Tela de configuração: coordena perfis, cartões, permissões, ações e
  * atualização do app.
  */
-public class SetupActivity extends Activity {
+public class SetupActivity extends AppCompatActivity {
 
     private static final int REQ_CREDENTIALS = 2001;
     private static final int REQ_NOTIF = 2002;
@@ -64,7 +64,7 @@ public class SetupActivity extends Activity {
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
-        ThemeUtil.apply(this);
+        ThemeUtil.applySettings(this);
         super.onCreate(savedInstanceState);
         ThemeUtil.applySystemBars(this);
         appliedDark = ThemeUtil.isDark(this);
@@ -72,7 +72,6 @@ public class SetupActivity extends Activity {
         scrollView = findViewById(R.id.setupScroll);
         updateBanner = findViewById(R.id.updateBanner);
         updateBannerText = findViewById(R.id.updateBannerText);
-        styleUpdateBanner();
         findViewById(R.id.btnUpdateBannerClose)
                 .setOnClickListener(v -> closeUpdateBanner());
         findViewById(R.id.btnUpdateBannerUpdate)
@@ -260,27 +259,6 @@ public class SetupActivity extends Activity {
         super.onDestroy();
     }
 
-    private void styleUpdateBanner() {
-        if (updateBanner == null) {
-            return;
-        }
-        boolean dark = ThemeUtil.isDark(this);
-        GradientDrawable background = new GradientDrawable();
-        background.setColor(getColor(dark
-                ? R.color.update_banner_dark : R.color.update_banner_light));
-        background.setCornerRadius(dp(12));
-        background.setStroke(dp(1), getColor(R.color.accent));
-        updateBanner.setBackground(background);
-
-        Button action = findViewById(R.id.btnUpdateBannerUpdate);
-        GradientDrawable actionBackground = new GradientDrawable();
-        actionBackground.setColor(getColor(R.color.accent));
-        actionBackground.setCornerRadius(dp(8));
-        action.setBackgroundTintList(null);
-        action.setBackground(actionBackground);
-        action.setTextColor(getColor(R.color.update_banner_action_text));
-    }
-
     private void refreshUpdateBanner() {
         if (updateBanner == null || updateBannerText == null || isDestroyed()) {
             return;
@@ -318,10 +296,6 @@ public class SetupActivity extends Activity {
             refreshUpdateBanner();
         }
         MainActivityRef.applySettingsLive();
-    }
-
-    private int dp(int value) {
-        return Math.round(value * getResources().getDisplayMetrics().density);
     }
 
     private void requestNotifyPermission() {
@@ -380,7 +354,7 @@ public class SetupActivity extends Activity {
         TextView error = view.findViewById(R.id.addressesError);
         primary.setText(getString(R.string.addresses_primary, AppConfig.url(this)));
         input.setText(TextUtils.join("\n", AppConfig.alternativeUrls(this)));
-        final AlertDialog dialog = new AlertDialog.Builder(this)
+        final AlertDialog dialog = new MaterialAlertDialogBuilder(this)
                 .setTitle(R.string.addresses_title)
                 .setView(view)
                 .setPositiveButton(android.R.string.ok, null)
@@ -425,7 +399,7 @@ public class SetupActivity extends Activity {
     }
 
     private void confirmReset() {
-        new AlertDialog.Builder(this)
+        new MaterialAlertDialogBuilder(this)
                 .setTitle(R.string.reset_defaults_title)
                 .setMessage(R.string.reset_defaults_message)
                 .setPositiveButton(android.R.string.yes, (dialog, which) -> restoreDefaults())

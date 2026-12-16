@@ -5,8 +5,21 @@
     <color name="accent">#4D6BFE</color>
     <color name="background_light">#FFFFFF</color>
     <color name="background_dark">#121212</color>
-    <color name="update_banner_light">#E8EDFF</color>
-    <color name="update_banner_dark">#1B2653</color>
-    <color name="update_banner_action_text">#FFFFFF</color>
+    <color name="settings_primary_light">#3F5AE0</color>
+    <color name="settings_on_primary_light">#FFFFFF</color>
+    <color name="settings_primary_container_light">#DCE3FF</color>
+    <color name="settings_on_primary_container_light">#0D1B72</color>
+    <color name="settings_primary_dark">#A9BAFF</color>
+    <color name="settings_on_primary_dark">#0D1B55</color>
+    <color name="settings_primary_container_dark">#263A8F</color>
+    <color name="settings_on_primary_container_dark">#DCE3FF</color>
+    <color name="settings_surface_container_light">#F5F6FA</color>
+    <color name="settings_surface_container_dark">#1E1E1E</color>
+    <color name="settings_on_surface_light">#1A1C1E</color>
+    <color name="settings_on_surface_dark">#E3E3E6</color>
+    <color name="settings_on_surface_variant_light">#565A62</color>
+    <color name="settings_on_surface_variant_dark">#C0C3CC</color>
+    <color name="settings_outline_light">#D5D9E2</color>
+    <color name="settings_outline_dark">#3A3D45</color>
     <color name="ic_launcher_background">#FFFFFF</color>
 </resources>

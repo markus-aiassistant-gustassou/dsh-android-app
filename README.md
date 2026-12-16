@@ -136,6 +136,10 @@ mostraria, com atalhos e avisos que faltam no navegador.
    credenciais, recuperação, a opção de puxar para atualizar e os avisos. No
    fim aparecem o botão **Notas de atualização**, com o histórico de versões, e
    a versão do app. Não há botão de salvar: as opções são aplicadas na hora.
+- A tela **Configurar** usa os componentes Material 3 oficiais: cartões
+  tonais, botões, diálogos e campos seguem o tema claro e escuro, e os cartões
+  abrem e fecham com animação. Os interruptores, os seletores e a barra
+  lateral nativa continuam com o comportamento de sempre.
 - Puxar o topo da tela para baixo recarrega a página, como nos navegadores,
   mas só na faixa superior (a área das abas). No resto da tela, o chat rola
   normalmente. A opção **Puxar o topo da tela para baixo recarrega o DSH**

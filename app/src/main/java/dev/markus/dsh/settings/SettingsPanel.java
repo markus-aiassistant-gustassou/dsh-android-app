@@ -2,11 +2,13 @@ package dev.markus.dsh.settings;
 
 import dev.markus.dsh.R;
 
+import android.annotation.SuppressLint;
 import android.app.Activity;
 import android.app.KeyguardManager;
 import android.content.Context;
-import android.graphics.drawable.Drawable;
-import android.graphics.drawable.GradientDrawable;
+import android.animation.ValueAnimator;
+import android.transition.AutoTransition;
+import android.transition.TransitionManager;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.widget.AdapterView;
@@ -25,7 +27,6 @@ import dev.markus.dsh.config.ModuleId;
 import dev.markus.dsh.config.SettingOptions;
 import dev.markus.dsh.config.SettingsCatalog;
 import dev.markus.dsh.notifications.NotificationCenter;
-import dev.markus.dsh.ui.ThemeUtil;
 
 
 
@@ -33,6 +34,7 @@ import dev.markus.dsh.ui.ThemeUtil;
 /**
  * Cartões, linhas, resumos e opções da tela Configurar.
  */
+@SuppressLint("UseSwitchCompatOrMaterialCode")
 public final class SettingsPanel {
 
     interface Listener {
@@ -128,11 +130,11 @@ public final class SettingsPanel {
 
     private void addCard(LayoutInflater inflater, SettingsCatalog.Card card) {
         View view = inflater.inflate(R.layout.item_setting_card, container, false);
-        view.setBackground(cardBackground());
         LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.MATCH_PARENT,
                 LinearLayout.LayoutParams.WRAP_CONTENT);
-        params.bottomMargin = dp(12);
+        params.bottomMargin = activity.getResources()
+                .getDimensionPixelSize(R.dimen.settings_card_gap);
         view.setLayoutParams(params);
         TextView title = view.findViewById(R.id.cardTitle);
         TextView summary = view.findViewById(R.id.cardSummary);
@@ -255,10 +257,24 @@ public final class SettingsPanel {
 
     private void toggleCard(String cardId) {
         expandedCardId = cardId.equals(expandedCardId) ? null : cardId;
+        boolean animate = container.isLaidOut() && ValueAnimator.areAnimatorsEnabled();
+        if (animate) {
+            AutoTransition transition = new AutoTransition();
+            transition.setDuration(180L);
+            TransitionManager.beginDelayedTransition(container, transition);
+        }
         for (CardHolder holder : cards) {
             boolean open = holder.card.id.equals(expandedCardId);
             holder.detail.setVisibility(open ? View.VISIBLE : View.GONE);
-            holder.chevron.setRotation(open ? 180f : 0f);
+            holder.chevron.animate().cancel();
+            if (animate) {
+                holder.chevron.animate()
+                        .rotation(open ? 180f : 0f)
+                        .setDuration(180L)
+                        .start();
+            } else {
+                holder.chevron.setRotation(open ? 180f : 0f);
+            }
         }
     }
 
@@ -490,14 +506,4 @@ public final class SettingsPanel {
         return manager != null && manager.isDeviceSecure();
     }
 
-    private Drawable cardBackground() {
-        GradientDrawable background = new GradientDrawable();
-        background.setColor(ThemeUtil.isDark(activity) ? 0xFF1E1E1E : 0xFFF5F6FA);
-        background.setCornerRadius(dp(12));
-        return background;
-    }
-
-    private int dp(int value) {
-        return Math.round(value * activity.getResources().getDisplayMetrics().density);
-    }
 }

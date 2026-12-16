@@ -9,8 +9,8 @@
         android:id="@+id/updateProgressText"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:textColor="?android:attr/textColorPrimary"
-        android:textSize="16sp" />
+        android:textAppearance="?attr/textAppearanceBodyLarge"
+        android:textColor="?attr/colorOnSurface" />
 
     <ProgressBar
         android:id="@+id/updateProgressBar"

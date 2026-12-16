@@ -328,7 +328,7 @@ Roteiro para conferir uma versão nova no aparelho. Marque cada item.
 - [ ] Com uma atualização pendente e a barra lateral ligada, a bolinha azul aparece no canto superior direito da engrenagem no slot atual; arrastar a engrenagem para outro slot mantém a bolinha escondida durante o arrasto e a recoloca no destino.
 - [ ] Ocultar a barra lateral esconde a bolinha; com o módulo **Barra lateral** desligado, a bolinha aparece no canto superior direito do botão flutuante de configurações.
 - [ ] Tema claro e escuro: a bolinha mantém preenchimento azul e borda contrastante; o banner de Configurar fica azul claro com texto escuro no claro e azul escuro com texto claro no escuro.
-- [ ] O banner aparece no topo de Configurar acima do título e dos perfis, com título, versão, **Atualizar** e o botão de fechar de 40 dp.
+- [ ] O banner aparece no topo de Configurar acima do título e dos perfis, com título, versão, **Atualizar** e o botão de fechar de 48 dp.
 - [ ] Tocar em fechar esconde o banner na hora e mantém a bolinha; reabrir Configurar não mostra o mesmo banner. Quando surgir uma versão mais nova que a descartada, o banner volta.
 - [ ] Com o banner aberto, tocar em **Atualizar** abre o diálogo de atualização sem buscar o GitHub de novo quando o release ainda está em memória; depois de matar e reabrir o app, o mesmo toque cai na verificação manual.
 - [ ] Desligar **Banner de atualização nas configurações** esconde só o banner e mantém a bolinha; desligar **Notificações de atualização** esconde bolinha e banner, desabilita o interruptor filho e cancela a checagem silenciosa pendente. Religar preserva o valor do filho.
@@ -359,6 +359,18 @@ Roteiro para conferir uma versão nova no aparelho. Marque cada item.
 - [ ] Em **Plug-ins**, abrir a página de configuração de um plugin (por exemplo, **Subagente** ou **Flashcards**) e pressionar o voltar do Android: o app continua aberto e volta para a lista de plugins.
 - [ ] Com **Voltar fecha painéis do DSH** ligado e um painel lateral aberto dentro de um subagente ou página de plugin, o primeiro voltar fecha o painel e o seguinte usa o voltar interno do DSH.
 - [ ] No tema claro e escuro, os botões de voltar do DSH continuam visíveis e tocáveis depois da correção.
+
+## Revisão 0.35.0
+
+- [ ] A tela **Configurar** usa Material 3, mantendo `Switch` e `Spinner` nativos.
+- [ ] Tema claro e escuro: contraste bom, barras corretas e alvos de 48 dp.
+- [ ] O acordeão anima, mantém um cartão aberto e preserva estado ao recriar.
+- [ ] Tema forçado vence o modo noturno do sistema nos dois sentidos.
+- [ ] Diálogos de perfil, endereços e restaurar padrões usam o tema Material.
+- [ ] Banner de atualização no topo, com fechar de 48 dp, em claro e escuro.
+- [ ] Inglês, português, espanhol e chinês sem textos cortados.
+- [ ] Barra lateral, MainActivity e WebView iguais; engrenagem abre Configurar.
+- [ ] Conferir no Moto G52 e pedir conferência visual no Xiaomi 14T.
 
 ## Release
 

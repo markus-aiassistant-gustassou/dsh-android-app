@@ -3,6 +3,7 @@
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:gravity="center_vertical"
+    android:minHeight="@dimen/settings_touch_min"
     android:orientation="horizontal">
 
     <RadioButton
@@ -11,14 +12,16 @@
         android:layout_height="wrap_content"
         android:layout_weight="1"
         android:saveEnabled="false"
-        android:textColor="?android:attr/textColorPrimary" />
+        android:textAppearance="?attr/textAppearanceBodyLarge"
+        android:textColor="?attr/colorOnSurface" />
 
-    <Button
+    <com.google.android.material.button.MaterialButton
         android:id="@+id/profileOptions"
+        style="@style/Widget.Material3.Button.TextButton"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
+        android:layout_marginStart="8dp"
         android:minWidth="0dp"
         android:saveEnabled="false"
-        android:text="@string/btn_profile_options"
-        android:textSize="12sp" />
+        android:text="@string/btn_profile_options" />
 </LinearLayout>
