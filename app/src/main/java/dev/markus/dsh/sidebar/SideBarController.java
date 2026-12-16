@@ -295,14 +295,6 @@ public final class SideBarController {
         }
     }
 
-    public boolean handleBackPressed() {
-        if (sidebarEnabled && barHidden) {
-            setBarHidden(false);
-            return true;
-        }
-        return false;
-    }
-
     private void setBarHidden(boolean hidden) {
         if (barHidden == hidden) {
             return;

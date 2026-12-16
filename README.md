@@ -146,9 +146,10 @@ mostraria, com atalhos e avisos que faltam no navegador.
   não tenta em segundo plano. Com **Recuperar o WebView sozinho** ligado, a
   interface é recriada quando o WebView trava, até 3 vezes em 60 segundos.
 - Com **Voltar fecha painéis do DSH** ligado, o botão voltar fecha o painel
-  lateral aberto antes de qualquer outra ação, inclusive antes de mostrar a
-  barra nativa do app quando ela está oculta. A seta que mostra a barra nativa
-  e a alça continuam abrindo só a barra.
+  lateral aberto antes de qualquer outra ação. O botão voltar nunca restaura a
+  barra nativa oculta: depois dos painéis, ele navega no WebView e, sem
+  histórico, sai do app. A seta, a alça e os gestos continuam controlando a
+  barra.
 - As notificações de autorização têm os botões **Permitir** e **Rejeitar**.
   A resposta é feita no cartão aberto do DSH, sem trazer o app para a frente
   quando ele ainda está vivo em segundo plano.
@@ -197,7 +198,7 @@ mostraria, com atalhos e avisos que faltam no navegador.
   sistema.
 - Arraste a barra para o lado, ou toque na seta, para escondê-la com animação.
   Deslize a alça para dentro, ou toque
-  nela, para mostrar de novo. O botão voltar também restaura a barra.
+  nela, para mostrar de novo. O botão voltar não reabre a barra.
 - Permite escolher a velocidade da animação da barra na tela **Configurar**:
   Rápida, Normal ou Lenta.
 - Abre links de outros domínios no navegador, aceita anexos pelo seletor do
@@ -399,6 +400,7 @@ app/src/main/
 │   │   └── UserAgent.java          User-Agent do WebView
 │   ├── main/                       tela principal e colaboradores
 │   │   ├── MainActivity.java       ciclo de vida, eventos e ligação entre partes
+│   │   ├── BackNavigationRules.java regra pura do botão voltar
 │   │   ├── ServerSessionRouter.java endereço ativo, failover e reconexão
 │   │   ├── ExternalIntentsCoordinator.java compartilhamento rico, atalhos, aprovação, resposta rápida, voz e arquivo
 │   │   ├── MainViews.java          progresso, erro e cores do tema
@@ -425,7 +427,7 @@ app/src/main/
 │   └── ui/                         ChangelogActivity.java, ThemeUtil.java, FullscreenController.java
 └── res/                            layouts, textos, tema, ícones, scripts e estilos injetados e changelog.html
 
-app/src/test/java/dev/markus/dsh/  202 testes JVM das regras puras e dos recursos injetados
+app/src/test/java/dev/markus/dsh/  208 testes JVM das regras puras e dos recursos injetados
 docs/CHECKLIST.md
 ```
 

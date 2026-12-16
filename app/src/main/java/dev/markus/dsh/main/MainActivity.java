@@ -1124,24 +1124,26 @@ public class MainActivity extends Activity {
     }
 
     private void handleBack() {
-        if (AppModules.isEnabled(this, ModuleId.BACK_CLOSES_PANELS)) {
-            if (leftPanelOpen) {
+        BackNavigationRules.Action action = BackNavigationRules.decide(
+                AppModules.isEnabled(this, ModuleId.BACK_CLOSES_PANELS),
+                leftPanelOpen,
+                rightPanelOpen,
+                web != null && web.canGoBack());
+        switch (action) {
+            case CLOSE_LEFT_PANEL:
                 closeDshPanelForBack(EdgeSwipeRules.Side.LEFT);
                 return;
-            }
-            if (rightPanelOpen) {
+            case CLOSE_RIGHT_PANEL:
                 closeDshPanelForBack(EdgeSwipeRules.Side.RIGHT);
                 return;
-            }
+            case WEB_BACK:
+                if (web != null) {
+                    web.goBack();
+                }
+                return;
+            default:
+                finish();
         }
-        if (sideBarController != null && sideBarController.handleBackPressed()) {
-            return;
-        }
-        if (web != null && web.canGoBack()) {
-            web.goBack();
-            return;
-        }
-        finish();
     }
 
     private void openSettings() {

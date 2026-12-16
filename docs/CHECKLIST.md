@@ -63,7 +63,7 @@ Roteiro para conferir uma versão nova no aparelho. Marque cada item.
 - [ ] Em aparelho Android 15 ou 16, abrir **Credenciais**, **Configurar**, **Diagnóstico**, **Notas de atualização** e o bloqueio do app: o conteúdo não fica sob a barra de status, o recorte de câmera ou a barra de navegação.
 - [ ] Em **Configurar**, tocar em um campo de texto: o teclado não cobre o campo e a rolagem continua alcançando os cartões.
 - [ ] Em aparelho Android 13 ou 14, as barras continuam com a cor do tema e o conteúdo respeita as bordas.
-- [ ] Com **Voltar fecha painéis do DSH** ligado, o gesto de voltar fecha o painel aberto; sem painel, restaura a barra nativa oculta, volta no WebView e, sem histórico, sai do app.
+- [ ] Com **Voltar fecha painéis do DSH** ligado, o gesto de voltar fecha o painel aberto; sem painel, volta no WebView e, sem histórico, sai do app. A barra nativa oculta não é reaberta pelo voltar; para mostrá-la use a alça ou a seta.
 - [ ] No bloqueio do app, voltar cancela o bloqueio e devolve o app sem desbloquear.
 
 ## Shell mobile, Enter e voz
@@ -230,8 +230,8 @@ Roteiro para conferir uma versão nova no aparelho. Marque cada item.
 - [ ] Começar perto das bordas e rolar para cima ou para baixo continua rolando o chat, sem abrir nem fechar painel.
 - [ ] Tocar em links e botões perto das bordas continua funcionando.
 - [ ] A seta da barra nativa e a alça que abre a barra continuam com o comportamento antigo. Tocar ou arrastar na área da alça que mostra a barra só mostra a barra, sem abrir nem fechar painel do DSH.
-- [ ] Ligar **Voltar fecha painéis do DSH** em **Tela e gestos**: com o painel esquerdo aberto, o botão voltar fecha o painel sem recarregar nem sair; o mesmo para o direito; com os painéis fechados, o voltar segue o fluxo antigo.
-- [ ] Com **Voltar fecha painéis do DSH** ligado e a barra nativa oculta, abrir o painel esquerdo e voltar: o painel fecha e a barra continua oculta; voltar de novo mostra a barra nativa. Repetir com o painel direito.
+- [ ] Ligar **Voltar fecha painéis do DSH** em **Tela e gestos**: com o painel esquerdo aberto, o botão voltar fecha o painel sem recarregar nem sair; o mesmo para o direito; com os painéis fechados, o voltar volta no WebView e, sem histórico, sai do app.
+- [ ] Com **Voltar fecha painéis do DSH** ligado e a barra nativa oculta, abrir o painel esquerdo e voltar: o painel fecha e a barra continua oculta; voltar de novo navega no WebView ou sai, sem mostrar a barra nativa. Repetir com o painel direito.
 - [ ] Desligar **Voltar fecha painéis do DSH**: o botão voltar mantém o comportamento anterior.
 - [ ] Com a barra nativa visível, arrastar em uma área vazia dela para dentro abre o painel do DSH daquele lado.
 - [ ] Desligar o interruptor em **Tela e gestos** impede abrir e fechar painéis pelas bordas; a seta e a alça continuam funcionando.
@@ -326,6 +326,14 @@ Roteiro para conferir uma versão nova no aparelho. Marque cada item.
 - [ ] Com a verificação manual ou silenciosa encontrando versão nova, bolinha e banner atualizam juntos. Em falha de rede, a verificação silenciosa não mostra erro nem avança o horário da última checagem.
 - [ ] Salvar um perfil com os dois módulos desligados, mudar os interruptores e aplicar o perfil: os dois valores voltam. **Restaurar padrões** religa os dois e preserva o estado de atualização próprio.
 - [ ] Instalar um APK de versão igual ou superior à pendente e reabrir: bolinha e banner somem sem nova checagem.
+
+## Revisão 0.32.1
+
+- [ ] Esconder a barra lateral nativa pela seta ou pelo gesto e, com o DSH aberto, pressionar o botão voltar: o app não reabre a barra. Ele volta no histórico do WebView ou, sem histórico, sai.
+- [ ] Abrir o app com a barra nativa já oculta e pressionar voltar: a barra continua oculta.
+- [ ] Com **Voltar fecha painéis do DSH** ligado, abrir um painel do DSH, ocultar a barra nativa e voltar: o painel do DSH fecha primeiro e a barra nativa continua oculta; o voltar seguinte navega no WebView ou sai.
+- [ ] Mostrar a barra nativa somente pela seta, pela alça ou pelo gesto de deslizar a alça.
+- [ ] Com a barra nativa visível e pressionar voltar: a barra não é afetada e o voltar segue o histórico do WebView ou sai.
 
 ## Release
 

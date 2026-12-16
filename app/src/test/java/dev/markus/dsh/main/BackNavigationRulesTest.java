@@ -1,0 +1,46 @@
+package dev.markus.dsh.main;
+
+import org.junit.Test;
+
+import static org.junit.Assert.assertEquals;
+
+public class BackNavigationRulesTest {
+
+    @Test
+    public void closesOpenLeftPanelWhenOptionEnabled() {
+        assertEquals(BackNavigationRules.Action.CLOSE_LEFT_PANEL,
+                BackNavigationRules.decide(true, true, false, true));
+    }
+
+    @Test
+    public void closesOpenRightPanelWhenLeftIsClosed() {
+        assertEquals(BackNavigationRules.Action.CLOSE_RIGHT_PANEL,
+                BackNavigationRules.decide(true, false, true, true));
+    }
+
+    @Test
+    public void doesNotClosePanelWhenOptionDisabled() {
+        assertEquals(BackNavigationRules.Action.WEB_BACK,
+                BackNavigationRules.decide(false, true, true, true));
+    }
+
+    @Test
+    public void webBackTakesPriorityOverFinish() {
+        assertEquals(BackNavigationRules.Action.WEB_BACK,
+                BackNavigationRules.decide(true, false, false, true));
+    }
+
+    @Test
+    public void finishesWhenThereIsNoPanelAndNoWebHistory() {
+        assertEquals(BackNavigationRules.Action.FINISH,
+                BackNavigationRules.decide(true, false, false, false));
+    }
+
+    @Test
+    public void hiddenSidebarNeverConsumesBack() {
+        assertEquals(BackNavigationRules.Action.WEB_BACK,
+                BackNavigationRules.decide(true, false, false, true));
+        assertEquals(BackNavigationRules.Action.FINISH,
+                BackNavigationRules.decide(true, false, false, false));
+    }
+}
