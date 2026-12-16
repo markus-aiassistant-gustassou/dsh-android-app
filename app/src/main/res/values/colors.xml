@@ -5,5 +5,8 @@
     <color name="accent">#4D6BFE</color>
     <color name="background_light">#FFFFFF</color>
     <color name="background_dark">#121212</color>
+    <color name="update_banner_light">#E8EDFF</color>
+    <color name="update_banner_dark">#1B2653</color>
+    <color name="update_banner_action_text">#FFFFFF</color>
     <color name="ic_launcher_background">#FFFFFF</color>
 </resources>

@@ -71,7 +71,7 @@
     <string name="summary_card_security_on">Ligado · %1$s</string>
     <string name="summary_card_security_off">Desligado</string>
     <string name="summary_card_integrations">Compartilhar: %1$s · Atalho: %2$s · Downloads: %3$s · Novos atalhos: %4$s</string>
-    <string name="summary_card_account">Credenciais, recuperação, notas e padrões</string>
+    <string name="summary_card_account">Credenciais, atualizações, recuperação, notas e padrões</string>
     <string name="btn_changelog">Notas de atualização</string>
     <string name="changelog_title">Notas de atualização</string>
     <string name="changelog_intro">Histórico de versões do app. As mais novas aparecem primeiro.</string>
@@ -311,6 +311,13 @@
     <string name="context_menu_download_image">Baixar imagem</string>
     <string name="toast_link_copied">Link copiado.</string>
     <string name="btn_check_update">Verificar atualização</string>
+    <string name="label_update_notify">Notificações de atualização</string>
+    <string name="summary_update_notify">Verifica atualizações automaticamente e mostra o indicador azul na engrenagem.</string>
+    <string name="label_update_banner">Banner de atualização nas configurações</string>
+    <string name="summary_update_banner">Exibe a caixa de aviso no topo da tela Configurar quando há uma versão nova.</string>
+    <string name="update_banner_version">A versão %1$s já está disponível para download.</string>
+    <string name="update_banner_action">Atualizar</string>
+    <string name="update_banner_close">Fechar aviso de atualização</string>
     <string name="update_checking">Verificando atualização…</string>
     <string name="update_progress_title">Atualizando o app</string>
     <string name="update_error_title">Não foi possível atualizar</string>

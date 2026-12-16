@@ -102,4 +102,16 @@ public class ModuleRulesTest {
         raw.put(ModuleId.ENTER_NEWLINE, true);
         assertTrue(ModuleRules.effective(ModuleId.ENTER_NEWLINE, raw));
     }
+
+    @Test
+    public void updateNoticeModulesDefaultOnAndBannerDependsOnNotify() {
+        assertTrue(ModuleId.UPDATE_NOTIFY.defaultEnabled());
+        assertTrue(ModuleId.UPDATE_BANNER.defaultEnabled());
+        Map<ModuleId, Boolean> raw = new EnumMap<>(ModuleId.class);
+        raw.put(ModuleId.UPDATE_NOTIFY, false);
+        raw.put(ModuleId.UPDATE_BANNER, true);
+        assertFalse(ModuleRules.effective(ModuleId.UPDATE_BANNER, raw));
+        raw.put(ModuleId.UPDATE_NOTIFY, true);
+        assertTrue(ModuleRules.effective(ModuleId.UPDATE_BANNER, raw));
+    }
 }

@@ -27,6 +27,7 @@ public final class UpdateFlow {
 
     private final Activity activity;
     private final String currentVersion;
+    private final Runnable onNoticeChanged;
     private AlertDialog updateDialog;
     private TextView updateProgressText;
     private ProgressBar updateProgressBar;
@@ -37,14 +38,20 @@ public final class UpdateFlow {
     private boolean updateCancelled;
 
     public UpdateFlow(Activity activity, String currentVersion) {
+        this(activity, currentVersion, null);
+    }
+
+    public UpdateFlow(Activity activity, String currentVersion, Runnable onNoticeChanged) {
         this.activity = activity;
         this.currentVersion = currentVersion;
+        this.onNoticeChanged = onNoticeChanged;
     }
 
     public void checkForUpdates() {
         if (updateChecking || updateTask != null) {
             return;
         }
+        UpdateNoticeManager.cancelPendingCheck();
         updateChecking = true;
         showUpdateProgress(activity.getString(R.string.update_checking), true, false);
         checkTask = UpdateChecker.check(activity, new UpdateChecker.Callback() {
@@ -52,6 +59,8 @@ public final class UpdateFlow {
             public void onUpdate(UpdateRelease release) {
                 checkTask = null;
                 updateChecking = false;
+                UpdateNoticeManager.recordUpdateAvailable(activity, release);
+                notifyNoticeChanged();
                 if (activity.isFinishing() || activity.isDestroyed()) {
                     return;
                 }
@@ -63,6 +72,8 @@ public final class UpdateFlow {
             public void onUpToDate(String version) {
                 checkTask = null;
                 updateChecking = false;
+                UpdateNoticeManager.recordUpToDate(activity);
+                notifyNoticeChanged();
                 if (activity.isFinishing() || activity.isDestroyed()) {
                     return;
                 }
@@ -84,6 +95,23 @@ public final class UpdateFlow {
                 showUpdateError(messageRes);
             }
         });
+    }
+
+    public void showAvailableUpdate(UpdateRelease release) {
+        if (release == null || activity.isFinishing() || activity.isDestroyed()) {
+            return;
+        }
+        if (updateChecking || updateTask != null) {
+            return;
+        }
+        dismissUpdateDialog();
+        showUpdateAvailable(release);
+    }
+
+    private void notifyNoticeChanged() {
+        if (onNoticeChanged != null) {
+            onNoticeChanged.run();
+        }
     }
 
     public void onDestroy() {

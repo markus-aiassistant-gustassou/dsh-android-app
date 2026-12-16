@@ -112,6 +112,14 @@ mostraria, com atalhos e avisos que faltam no navegador.
   a release mais nova no GitHub, baixa o APK com progresso, valida o arquivo e
   abre o instalador do Android. O Android sempre pede a confirmação final e a
   permissão de instalar apps desconhecidos.
+- Quando houver atualização disponível, uma bolinha azul aparece no canto
+  superior direito da engrenagem, na barra lateral ou no botão de configurações
+  com a barra desligada, e uma caixa azul no topo de **Configurar** oferece os
+  botões **Atualizar** e fechar. Fechar esconde o banner só para aquela versão.
+  Em **Conta e recuperação**, **Notificações de atualização** controla a
+  verificação automática, a bolinha e o banner; **Banner de atualização nas
+  configurações** desliga apenas a caixa. A verificação automática é silenciosa,
+  respeita o intervalo de 12 horas e não ocupa o intervalo quando a rede falha.
 - Avisa quando o Tailscale está desligado e oferece um botão para abrir o app do
   Tailscale.
 - A engrenagem da barra abre **Configurar**, que reúne tema, posição, altura
@@ -413,11 +421,11 @@ app/src/main/
 │   ├── integrations/               compartilhamento, atalhos, voz, bloco rápido e ShareRules/TileRules
 │   ├── downloads/                  NativeDownload.java, DownloadRules.java
 │   ├── notifications/              NotificationCenter, NotificationRules, NotifyService e receptor
-│   ├── updates/                    fluxo, consulta, download e validação do APK
+│   ├── updates/                    fluxo, consulta, download, validação e aviso de atualização
 │   └── ui/                         ChangelogActivity.java, ThemeUtil.java, FullscreenController.java
 └── res/                            layouts, textos, tema, ícones, scripts e estilos injetados e changelog.html
 
-app/src/test/java/dev/markus/dsh/  190 testes JVM das regras puras e dos recursos injetados
+app/src/test/java/dev/markus/dsh/  202 testes JVM das regras puras e dos recursos injetados
 docs/CHECKLIST.md
 ```
 

@@ -46,6 +46,7 @@ import dev.markus.dsh.settings.SetupActivity;
 import dev.markus.dsh.sidebar.SideBarController;
 import dev.markus.dsh.ui.FullscreenController;
 import dev.markus.dsh.ui.ThemeUtil;
+import dev.markus.dsh.updates.UpdateNoticeManager;
 import dev.markus.dsh.web.DshChromeClient;
 import dev.markus.dsh.web.DshNotifyBridge;
 import dev.markus.dsh.web.DshWebViewClient;
@@ -100,6 +101,7 @@ public class MainActivity extends Activity {
     private final Object downloadNameLock = new Object();
     private String pendingDownloadName;
     private final Handler mainHandler = new Handler(Looper.getMainLooper());
+    private final Runnable updateNoticeCallback = () -> refreshUpdateBadge();
     private final OnBackInvokedCallback backCallback = () -> handleBack();
     private final Runnable recoveryRunnable = new Runnable() {
         @Override
@@ -213,6 +215,8 @@ public class MainActivity extends Activity {
         setContentView(R.layout.activity_main);
         createMainParts(savedBaseUrl);
         applyInitialSettings();
+        refreshUpdateBadge();
+        UpdateNoticeManager.checkIfDue(this, updateNoticeCallback);
         configureWebView();
         installNotifyBridge();
         installDownloadListener();
@@ -859,6 +863,8 @@ public class MainActivity extends Activity {
             if (refreshAppliedSettings()) {
                 return;
             }
+            refreshUpdateBadge();
+            UpdateNoticeManager.checkIfDue(this, updateNoticeCallback);
             externalIntents.applyPendingShare();
             externalIntents.applyPendingShortcut();
             applyPendingReplyFromQueue();
@@ -890,6 +896,7 @@ public class MainActivity extends Activity {
         }
         sideBarController.refresh();
         sideBarController.applyTheme();
+        refreshUpdateBadge();
         views.applyThemeColors();
         if (edgeSwipe != null) {
             edgeSwipe.setSwipeEnabled(
@@ -924,6 +931,14 @@ public class MainActivity extends Activity {
 
     void applySettingsNow() {
         refreshAppliedSettings();
+    }
+
+    private void refreshUpdateBadge() {
+        if (sideBarController == null || isFinishing() || isDestroyed()) {
+            return;
+        }
+        sideBarController.setUpdateBadgeVisible(
+                UpdateNoticeManager.shouldShowBadge(this));
     }
 
     WebView webView() {
@@ -1006,6 +1021,7 @@ public class MainActivity extends Activity {
             externalIntents.shutdown();
         }
         MainActivityRef.detach(this);
+        UpdateNoticeManager.cancelPendingCheck();
         if (!changingConfigurations) {
             NotifyService.stop(this);
         }

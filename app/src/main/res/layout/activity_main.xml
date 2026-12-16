@@ -98,6 +98,16 @@
         android:tint="#FFFFFF"
         android:visibility="gone" />
 
+    <View
+        android:id="@+id/settingsFallbackBadge"
+        android:layout_width="10dp"
+        android:layout_height="10dp"
+        android:layout_gravity="top|end"
+        android:layout_marginTop="12dp"
+        android:layout_marginEnd="12dp"
+        android:importantForAccessibility="no"
+        android:visibility="gone" />
+
     <FrameLayout
         android:id="@+id/sideBar"
         android:layout_width="56dp"
@@ -169,6 +179,13 @@
             android:contentDescription="@string/side_gear_desc"
             android:src="@drawable/ic_gear"
             android:tint="?android:attr/textColorPrimary" />
+
+        <View
+            android:id="@+id/sideOverflowBadge"
+            android:layout_width="10dp"
+            android:layout_height="10dp"
+            android:importantForAccessibility="no"
+            android:visibility="gone" />
     </FrameLayout>
 
 </merge>

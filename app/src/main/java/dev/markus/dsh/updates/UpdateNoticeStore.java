@@ -1,0 +1,66 @@
+package dev.markus.dsh.updates;
+
+import android.content.Context;
+import android.content.SharedPreferences;
+
+/**
+ * Armazena o estado leve do aviso de atualizacao em um arquivo proprio, fora
+ * das preferencias de configuracao limpas por Restaurar padroes.
+ */
+final class UpdateNoticeStore {
+
+    private static final String FILE = "dsh_update_notice";
+    private static final String KEY_LAST_CHECK = "lastUpdateCheckMs";
+    private static final String KEY_AVAILABLE = "availableUpdateVersion";
+    private static final String KEY_DISMISSED = "dismissedBannerVersion";
+
+    private UpdateNoticeStore() {
+    }
+
+    private static SharedPreferences prefs(Context context) {
+        return context.getApplicationContext()
+                .getSharedPreferences(FILE, Context.MODE_PRIVATE);
+    }
+
+    static long lastCheckMs(Context context) {
+        return prefs(context).getLong(KEY_LAST_CHECK, 0L);
+    }
+
+    static void setLastCheckMs(Context context, long value) {
+        prefs(context).edit().putLong(KEY_LAST_CHECK, value).apply();
+    }
+
+    static String availableVersion(Context context) {
+        String value = prefs(context).getString(KEY_AVAILABLE, "");
+        return value == null ? "" : value;
+    }
+
+    static void setAvailableVersion(Context context, String version) {
+        SharedPreferences.Editor editor = prefs(context).edit();
+        if (version == null || version.isEmpty()) {
+            editor.remove(KEY_AVAILABLE);
+        } else {
+            editor.putString(KEY_AVAILABLE, version);
+        }
+        editor.apply();
+    }
+
+    static void clearAvailableVersion(Context context) {
+        prefs(context).edit().remove(KEY_AVAILABLE).apply();
+    }
+
+    static String dismissedVersion(Context context) {
+        String value = prefs(context).getString(KEY_DISMISSED, "");
+        return value == null ? "" : value;
+    }
+
+    static void setDismissedVersion(Context context, String version) {
+        SharedPreferences.Editor editor = prefs(context).edit();
+        if (version == null || version.isEmpty()) {
+            editor.remove(KEY_DISMISSED);
+        } else {
+            editor.putString(KEY_DISMISSED, version);
+        }
+        editor.apply();
+    }
+}

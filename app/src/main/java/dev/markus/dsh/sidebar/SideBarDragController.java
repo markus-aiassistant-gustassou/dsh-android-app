@@ -41,6 +41,10 @@ final class SideBarDragController {
         boolean isHideSwipe(float dx, float dy, int threshold);
 
         void applyDrop(String draggedKey, int targetIndex);
+
+        void onDragStarted(String key);
+
+        void onDragEnded();
     }
 
     private final Activity activity;
@@ -153,6 +157,7 @@ final class SideBarDragController {
         dragActive = true;
         draggedKey = key;
         dragButton = button;
+        host.onDragStarted(key);
         button.performHapticFeedback(HapticFeedbackConstants.LONG_PRESS);
         button.setAlpha(0.25f);
 
@@ -230,6 +235,7 @@ final class SideBarDragController {
         }
         dragActive = false;
         draggedKey = null;
+        host.onDragEnded();
     }
 
     private void showDropLine(float y) {

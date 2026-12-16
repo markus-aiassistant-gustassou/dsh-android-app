@@ -313,6 +313,20 @@ Roteiro para conferir uma versão nova no aparelho. Marque cada item.
 - [ ] **Importar perfis** com nomes e configurações repetidos, nomes longos e mais perfis que o limite: o toast mostra quantos entraram e quantos foram ignorados, conflitos de nome são renomeados e os perfis válidos aparecem na lista.
 - [ ] Importar perfis em um aparelho com 20 perfis salvos: nenhum novo entra e o resumo mostra todos como ignorados.
 
+## Revisão 0.32.0
+
+- [ ] Em **Configurar > Conta e recuperação**, conferir **Notificações de atualização** e **Banner de atualização nas configurações** ligados por padrão, logo acima de **Verificar atualização**.
+- [ ] Com uma atualização pendente e a barra lateral ligada, a bolinha azul aparece no canto superior direito da engrenagem no slot atual; arrastar a engrenagem para outro slot mantém a bolinha escondida durante o arrasto e a recoloca no destino.
+- [ ] Ocultar a barra lateral esconde a bolinha; com o módulo **Barra lateral** desligado, a bolinha aparece no canto superior direito do botão flutuante de configurações.
+- [ ] Tema claro e escuro: a bolinha mantém preenchimento azul e borda contrastante; o banner de Configurar fica azul claro com texto escuro no claro e azul escuro com texto claro no escuro.
+- [ ] O banner aparece no topo de Configurar acima do título e dos perfis, com título, versão, **Atualizar** e o botão de fechar de 40 dp.
+- [ ] Tocar em fechar esconde o banner na hora e mantém a bolinha; reabrir Configurar não mostra o mesmo banner. Quando surgir uma versão mais nova que a descartada, o banner volta.
+- [ ] Com o banner aberto, tocar em **Atualizar** abre o diálogo de atualização sem buscar o GitHub de novo quando o release ainda está em memória; depois de matar e reabrir o app, o mesmo toque cai na verificação manual.
+- [ ] Desligar **Banner de atualização nas configurações** esconde só o banner e mantém a bolinha; desligar **Notificações de atualização** esconde bolinha e banner, desabilita o interruptor filho e cancela a checagem silenciosa pendente. Religar preserva o valor do filho.
+- [ ] Com a verificação manual ou silenciosa encontrando versão nova, bolinha e banner atualizam juntos. Em falha de rede, a verificação silenciosa não mostra erro nem avança o horário da última checagem.
+- [ ] Salvar um perfil com os dois módulos desligados, mudar os interruptores e aplicar o perfil: os dois valores voltam. **Restaurar padrões** religa os dois e preserva o estado de atualização próprio.
+- [ ] Instalar um APK de versão igual ou superior à pendente e reabrir: bolinha e banner somem sem nova checagem.
+
 ## Release
 
 - [ ] Baixar o APK da release e conferir o status 200 e o sha256.

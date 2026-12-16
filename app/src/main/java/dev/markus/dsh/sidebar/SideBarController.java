@@ -49,9 +49,11 @@ public final class SideBarController {
     private final ImageButton sideFullscreen;
     private final ImageButton sideReload;
     private final ImageButton sideServers;
+    private final View sideOverflowBadge;
     private final View content;
     private final ImageButton restoreBar;
     private final ImageButton settingsFallback;
+    private final View settingsFallbackBadge;
     private final SideBarDragController dragController;
     private boolean barHidden;
     private boolean showMute;
@@ -60,6 +62,8 @@ public final class SideBarController {
     private boolean showServers;
     private boolean sidebarEnabled;
     private boolean appliedSidebarEnabled;
+    private boolean updateBadgeVisible;
+    private boolean draggingGear;
     private int position;
     private int appliedPosition;
     private int barSlots;
@@ -76,9 +80,11 @@ public final class SideBarController {
         sideFullscreen = activity.findViewById(R.id.sideFullscreen);
         sideReload = activity.findViewById(R.id.sideReload);
         sideServers = activity.findViewById(R.id.sideServers);
+        sideOverflowBadge = activity.findViewById(R.id.sideOverflowBadge);
         content = activity.findViewById(android.R.id.content);
         restoreBar = activity.findViewById(R.id.restoreBar);
         settingsFallback = activity.findViewById(R.id.settingsFallback);
+        settingsFallbackBadge = activity.findViewById(R.id.settingsFallbackBadge);
         dragController = new SideBarDragController(activity, new SideBarDragController.Host() {
             @Override
             public List<String> visibleSlots() {
@@ -123,6 +129,16 @@ public final class SideBarController {
             @Override
             public void applyDrop(String draggedKey, int targetIndex) {
                 SideBarController.this.applyDrop(draggedKey, targetIndex);
+            }
+
+            @Override
+            public void onDragStarted(String key) {
+                SideBarController.this.onDragStarted(key);
+            }
+
+            @Override
+            public void onDragEnded() {
+                SideBarController.this.onDragEnded();
             }
         }, sideBar, content);
     }
@@ -200,6 +216,7 @@ public final class SideBarController {
         updateReloadVisibility();
         updateFullscreenVisibility();
         updateServersVisibility();
+        updateBadgeVisibility();
     }
 
     public void relayout() {
@@ -225,6 +242,9 @@ public final class SideBarController {
                 : Color.argb(190, 255, 255, 255));
         handleBackground.setCornerRadius(dp(18));
         restoreBar.setBackground(handleBackground);
+        applyUpdateBadgeTheme();
+        positionSideOverflowBadge();
+        updateBadgeVisibility();
     }
 
     public void setFullscreen(boolean fullscreen) {
@@ -256,6 +276,25 @@ public final class SideBarController {
                 + ". " + activity.getString(R.string.drag_hint));
     }
 
+    public void setUpdateBadgeVisible(boolean visible) {
+        updateBadgeVisible = visible;
+        updateBadgeVisibility();
+    }
+
+    private void onDragStarted(String key) {
+        if (SideBarOrder.GEAR.equals(key)) {
+            draggingGear = true;
+            updateBadgeVisibility();
+        }
+    }
+
+    private void onDragEnded() {
+        if (draggingGear) {
+            draggingGear = false;
+            updateBadgeVisibility();
+        }
+    }
+
     public boolean handleBackPressed() {
         if (sidebarEnabled && barHidden) {
             setBarHidden(false);
@@ -270,6 +309,7 @@ public final class SideBarController {
         }
         barHidden = hidden;
         AppConfig.setBarHidden(activity, hidden);
+        updateBadgeVisibility();
         animateSideBar(hidden);
     }
 
@@ -324,6 +364,8 @@ public final class SideBarController {
             int centerY = SideBarLayout.slotCenter(i, barHeight, slots, aboveCount, density());
             placeSideButton(button, centerY);
         }
+        positionSideOverflowBadge();
+        updateBadgeVisibility();
     }
 
     private View buttonFor(String key) {
@@ -432,6 +474,8 @@ public final class SideBarController {
         restoreBar.setVisibility(sidebarEnabled && barHidden ? View.VISIBLE : View.GONE);
         restoreBar.setAlpha(1f);
         settingsFallback.setVisibility(sidebarEnabled ? View.GONE : View.VISIBLE);
+        positionSideOverflowBadge();
+        updateBadgeVisibility();
     }
 
     private void updateMuteVisibility() {
@@ -456,6 +500,68 @@ public final class SideBarController {
         if (sideServers != null && !showServers) {
             sideServers.setVisibility(View.GONE);
         }
+    }
+
+    private void applyUpdateBadgeTheme() {
+        if (sideOverflowBadge == null && settingsFallbackBadge == null) {
+            return;
+        }
+        TypedValue value = new TypedValue();
+        activity.getTheme().resolveAttribute(android.R.attr.colorPrimary, value, true);
+        int accent = activity.getColor(R.color.accent);
+        int border = value.data;
+        if (sideOverflowBadge != null) {
+            sideOverflowBadge.setBackground(badgeDrawable(accent, border));
+        }
+        if (settingsFallbackBadge != null) {
+            settingsFallbackBadge.setBackground(badgeDrawable(accent, border));
+        }
+    }
+
+    private GradientDrawable badgeDrawable(int accent, int border) {
+        GradientDrawable badge = new GradientDrawable();
+        badge.setShape(GradientDrawable.OVAL);
+        badge.setColor(accent);
+        badge.setStroke(Math.max(1, Math.round(1.5f * density())), border);
+        return badge;
+    }
+
+    private void positionSideOverflowBadge() {
+        if (sideOverflowBadge == null || sideOverflow == null) {
+            return;
+        }
+        if (!(sideOverflow.getLayoutParams() instanceof FrameLayout.LayoutParams)) {
+            return;
+        }
+        FrameLayout.LayoutParams gear =
+                (FrameLayout.LayoutParams) sideOverflow.getLayoutParams();
+        if (!(sideOverflowBadge.getLayoutParams() instanceof FrameLayout.LayoutParams)) {
+            return;
+        }
+        FrameLayout.LayoutParams badge =
+                (FrameLayout.LayoutParams) sideOverflowBadge.getLayoutParams();
+        int gearWidth = gear.width > 0 ? gear.width : dp(48);
+        int barWidth = dp(SideBarLayout.BAR_WIDTH_DP);
+        badge.gravity = Gravity.TOP | Gravity.END;
+        badge.topMargin = gear.topMargin + dp(6);
+        badge.rightMargin = Math.max(0, (barWidth - gearWidth) / 2) + dp(4);
+        badge.leftMargin = 0;
+        badge.bottomMargin = 0;
+        sideOverflowBadge.setLayoutParams(badge);
+    }
+
+    private void updateBadgeVisibility() {
+        if (sideOverflowBadge == null || settingsFallbackBadge == null) {
+            return;
+        }
+        boolean showSide = updateBadgeVisible
+                && sidebarEnabled
+                && !barHidden
+                && !draggingGear
+                && sideOverflow.getVisibility() == View.VISIBLE;
+        sideOverflowBadge.setVisibility(showSide ? View.VISIBLE : View.GONE);
+        boolean showFallback = updateBadgeVisible && !sidebarEnabled;
+        settingsFallbackBadge.setVisibility(showFallback ? View.VISIBLE : View.GONE);
     }
 
     private void animateSideBar(final boolean hidden) {

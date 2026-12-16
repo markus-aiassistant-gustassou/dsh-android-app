@@ -1,0 +1,239 @@
+package dev.markus.dsh.updates;
+
+import android.content.Context;
+import android.os.Handler;
+import android.os.Looper;
+
+import java.util.ArrayList;
+import java.util.List;
+
+import dev.markus.dsh.config.AppModules;
+import dev.markus.dsh.config.ModuleId;
+
+/**
+ * Coordena o estado do aviso de atualizacao: verificacao automatica com
+ * cooldown, verificacao manual, cache do release em memoria e limpeza quando
+ * a versao instalada alcanca a disponivel.
+ */
+public final class UpdateNoticeManager {
+
+    private static final Object LOCK = new Object();
+    private static final Handler MAIN = new Handler(Looper.getMainLooper());
+    private static final List<Runnable> CALLBACKS = new ArrayList<>();
+    private static UpdateRelease cachedRelease;
+    private static UpdateChecker.Task inFlight;
+
+    private UpdateNoticeManager() {
+    }
+
+    public static void checkIfDue(Context context, Runnable onStateChanged) {
+        if (Looper.myLooper() != Looper.getMainLooper()) {
+            MAIN.post(() -> checkIfDue(context, onStateChanged));
+            return;
+        }
+        Context app = context.getApplicationContext();
+        clearObsolete(app);
+        if (!AppModules.isEnabled(app, ModuleId.UPDATE_NOTIFY)) {
+            return;
+        }
+        long last = UpdateNoticeStore.lastCheckMs(app);
+        long now = System.currentTimeMillis();
+        if (!UpdateNoticeRules.shouldCheckAutomatically(true, last, now)) {
+            return;
+        }
+        final UpdateChecker.Task[] holder = new UpdateChecker.Task[1];
+        synchronized (LOCK) {
+            if (inFlight != null && inFlight.isCancelled()) {
+                inFlight = null;
+                CALLBACKS.clear();
+            }
+            if (inFlight != null) {
+                addCallbackLocked(onStateChanged);
+                return;
+            }
+            CALLBACKS.clear();
+            addCallbackLocked(onStateChanged);
+            inFlight = UpdateChecker.check(app, new UpdateChecker.Callback() {
+                @Override
+                public void onUpdate(UpdateRelease release) {
+                    finish(holder[0], false);
+                    recordUpdateAvailable(app, release);
+                    runCallbacks();
+                }
+
+                @Override
+                public void onUpToDate(String currentVersion) {
+                    finish(holder[0], false);
+                    recordUpToDate(app);
+                    runCallbacks();
+                }
+
+                @Override
+                public void onError(int messageRes) {
+                    finish(holder[0], true);
+                }
+            });
+            holder[0] = inFlight;
+        }
+    }
+
+    public static void cancelPendingCheck() {
+        UpdateChecker.Task task;
+        synchronized (LOCK) {
+            task = inFlight;
+            inFlight = null;
+            CALLBACKS.clear();
+        }
+        if (task != null) {
+            task.cancel();
+        }
+    }
+
+    public static boolean shouldShowBadge(Context context) {
+        Context app = context.getApplicationContext();
+        clearObsolete(app);
+        boolean notify = AppModules.isEnabled(app, ModuleId.UPDATE_NOTIFY);
+        return UpdateNoticeRules.shouldShowGearBadge(
+                notify,
+                UpdateNoticeStore.availableVersion(app),
+                UpdateChecker.installedVersion(app));
+    }
+
+    public static boolean shouldShowBanner(Context context) {
+        Context app = context.getApplicationContext();
+        clearObsolete(app);
+        boolean notify = AppModules.isEnabled(app, ModuleId.UPDATE_NOTIFY);
+        boolean banner = AppModules.isEnabled(app, ModuleId.UPDATE_BANNER);
+        return UpdateNoticeRules.shouldShowSettingsBanner(
+                notify,
+                banner,
+                UpdateNoticeStore.availableVersion(app),
+                UpdateChecker.installedVersion(app),
+                UpdateNoticeStore.dismissedVersion(app));
+    }
+
+    public static String availableVersion(Context context) {
+        Context app = context.getApplicationContext();
+        clearObsolete(app);
+        return UpdateNoticeStore.availableVersion(app);
+    }
+
+    public static UpdateRelease cachedReleaseFor(Context context) {
+        Context app = context.getApplicationContext();
+        clearObsolete(app);
+        String available = UpdateNoticeStore.availableVersion(app);
+        if (available.isEmpty()) {
+            return null;
+        }
+        UpdateRelease release;
+        synchronized (LOCK) {
+            release = cachedRelease;
+        }
+        if (release == null) {
+            return null;
+        }
+        try {
+            if (UpdateVersion.compare(release.version, available) == 0) {
+                return release;
+            }
+        } catch (RuntimeException ignored) {
+            // Versao salva incompativel: nao reaproveita o release em memoria.
+        }
+        synchronized (LOCK) {
+            if (cachedRelease == release) {
+                cachedRelease = null;
+            }
+        }
+        return null;
+    }
+
+    public static void dismissBanner(Context context) {
+        Context app = context.getApplicationContext();
+        clearObsolete(app);
+        String available = UpdateNoticeStore.availableVersion(app);
+        if (available.isEmpty()) {
+            return;
+        }
+        try {
+            available = UpdateVersion.normalize(available);
+        } catch (RuntimeException ignored) {
+            // Mantem o valor salvo quando nao for possivel normalizar.
+        }
+        UpdateNoticeStore.setDismissedVersion(app, available);
+    }
+
+    static void recordUpdateAvailable(Context context, UpdateRelease release) {
+        if (release == null || release.version == null) {
+            return;
+        }
+        Context app = context.getApplicationContext();
+        UpdateNoticeStore.setAvailableVersion(app, release.version);
+        UpdateNoticeStore.setLastCheckMs(app, System.currentTimeMillis());
+        synchronized (LOCK) {
+            cachedRelease = release;
+        }
+    }
+
+    static void recordUpToDate(Context context) {
+        Context app = context.getApplicationContext();
+        UpdateNoticeStore.clearAvailableVersion(app);
+        UpdateNoticeStore.setLastCheckMs(app, System.currentTimeMillis());
+        synchronized (LOCK) {
+            cachedRelease = null;
+        }
+    }
+
+    private static void clearObsolete(Context app) {
+        String available = UpdateNoticeStore.availableVersion(app);
+        if (available.isEmpty()) {
+            return;
+        }
+        String installed = UpdateChecker.installedVersion(app);
+        if (!UpdateNoticeRules.shouldClearPending(available, installed)) {
+            return;
+        }
+        UpdateNoticeStore.clearAvailableVersion(app);
+        synchronized (LOCK) {
+            cachedRelease = null;
+        }
+    }
+
+    private static void finish(UpdateChecker.Task task, boolean clearCallbacks) {
+        synchronized (LOCK) {
+            if (inFlight == task) {
+                inFlight = null;
+            }
+            if (clearCallbacks) {
+                CALLBACKS.clear();
+            }
+        }
+    }
+
+    private static void addCallbackLocked(Runnable callback) {
+        if (callback != null && !CALLBACKS.contains(callback)) {
+            CALLBACKS.add(callback);
+        }
+    }
+
+    private static void runCallbacks() {
+        final List<Runnable> snapshot;
+        synchronized (LOCK) {
+            snapshot = new ArrayList<>(CALLBACKS);
+            CALLBACKS.clear();
+        }
+        Runnable runner = () -> {
+            for (Runnable callback : snapshot) {
+                try {
+                    callback.run();
+                } catch (RuntimeException ignored) {
+                    // Um listener de interface nao impede os demais.
+                }
+            }
+        };
+        if (Looper.myLooper() == Looper.getMainLooper()) {
+            runner.run();
+        } else {
+            MAIN.post(runner);
+        }
+    }
+}

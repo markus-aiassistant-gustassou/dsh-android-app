@@ -197,7 +197,7 @@ public final class UpdateChecker {
         }
     }
 
-    private static String installedVersion(Context context) {
+    static String installedVersion(Context context) {
         try {
             PackageInfo info = context.getPackageManager()
                     .getPackageInfo(context.getPackageName(), 0);

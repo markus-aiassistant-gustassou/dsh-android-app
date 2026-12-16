@@ -179,6 +179,34 @@ public class SettingsCatalogTest {
         assertEquals(true, diagnostics);
     }
 
+    @Test
+    public void updateTogglesAreInTheAccountCardBeforeCheckUpdate() {
+        int notifyIndex = -1;
+        int bannerIndex = -1;
+        int actionIndex = -1;
+        for (SettingsCatalog.Card card : SettingsCatalog.cards()) {
+            if (!SettingsCatalog.CARD_ACCOUNT.equals(card.id)) {
+                continue;
+            }
+            for (int index = 0; index < card.rows.size(); index++) {
+                SettingsCatalog.Row row = card.rows.get(index);
+                if (row.module == ModuleId.UPDATE_NOTIFY) {
+                    notifyIndex = index;
+                    assertEquals(SettingsCatalog.Type.MODULE_TOGGLE, row.type);
+                } else if (row.module == ModuleId.UPDATE_BANNER) {
+                    bannerIndex = index;
+                    assertEquals(SettingsCatalog.Type.MODULE_TOGGLE, row.type);
+                    assertEquals(ModuleId.UPDATE_NOTIFY, row.parent);
+                } else if (SettingsCatalog.ACTION_UPDATE.equals(row.id)) {
+                    actionIndex = index;
+                }
+            }
+        }
+        assertEquals(true, notifyIndex >= 0);
+        assertEquals(true, bannerIndex > notifyIndex);
+        assertEquals(true, actionIndex > bannerIndex);
+    }
+
     private static boolean hasRow(String cardId, ModuleId module) {
         for (SettingsCatalog.Card card : SettingsCatalog.cards()) {
             if (!cardId.equals(card.id)) {

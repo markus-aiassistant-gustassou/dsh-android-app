@@ -181,6 +181,10 @@ public final class SettingsCatalog {
         account.add(action(ACTION_DIAGNOSTICS, R.string.btn_diagnostics));
         account.add(action(ACTION_CREDENTIALS, R.string.btn_credentials));
         account.add(action(ACTION_RECOVERY, R.string.btn_recovery));
+        account.add(toggle(ModuleId.UPDATE_NOTIFY,
+                R.string.label_update_notify, R.string.summary_update_notify));
+        account.add(toggle(ModuleId.UPDATE_BANNER,
+                R.string.label_update_banner, R.string.summary_update_banner));
         account.add(action(ACTION_UPDATE, R.string.btn_check_update));
         account.add(action(ACTION_CHANGELOG, R.string.btn_changelog));
         account.add(reset());

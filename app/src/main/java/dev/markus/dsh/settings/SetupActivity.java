@@ -8,6 +8,7 @@ import android.app.AlertDialog;
 import android.content.DialogInterface;
 import android.content.Intent;
 import android.content.pm.PackageManager;
+import android.graphics.drawable.GradientDrawable;
 import android.net.Uri;
 import android.os.Bundle;
 import android.provider.Settings;
@@ -37,6 +38,8 @@ import dev.markus.dsh.notifications.NotifyService;
 import dev.markus.dsh.ui.ChangelogActivity;
 import dev.markus.dsh.ui.ThemeUtil;
 import dev.markus.dsh.updates.UpdateFlow;
+import dev.markus.dsh.updates.UpdateNoticeManager;
+import dev.markus.dsh.updates.UpdateRelease;
 
 
 
@@ -55,6 +58,8 @@ public class SetupActivity extends Activity {
     private SettingsPanel settingsPanel;
     private UpdateFlow updateFlow;
     private ScrollView scrollView;
+    private View updateBanner;
+    private TextView updateBannerText;
     private boolean appliedDark;
 
     @Override
@@ -65,6 +70,14 @@ public class SetupActivity extends Activity {
         appliedDark = ThemeUtil.isDark(this);
         setContentView(R.layout.activity_setup);
         scrollView = findViewById(R.id.setupScroll);
+        updateBanner = findViewById(R.id.updateBanner);
+        updateBannerText = findViewById(R.id.updateBannerText);
+        styleUpdateBanner();
+        findViewById(R.id.btnUpdateBannerClose)
+                .setOnClickListener(v -> closeUpdateBanner());
+        findViewById(R.id.btnUpdateBannerUpdate)
+                .setOnClickListener(v -> openUpdateFromBanner());
+        updateBanner.setOnClickListener(v -> openUpdateFromBanner());
         LinearLayout container = findViewById(R.id.settingsContainer);
         settingsPanel = new SettingsPanel(this, container, new SettingsPanel.Listener() {
             @Override
@@ -130,7 +143,7 @@ public class SetupActivity extends Activity {
             // sem versão: o texto fica só "Versão"
         }
         versionInfo.setText(getString(R.string.version_info, version));
-        updateFlow = new UpdateFlow(this, version);
+        updateFlow = new UpdateFlow(this, version, this::onUpdateNoticeChanged);
         rebuildUi();
         if (savedInstanceState != null) {
             int scrollY = savedInstanceState.getInt(STATE_SCROLL_Y, 0);
@@ -142,6 +155,7 @@ public class SetupActivity extends Activity {
         settingsPanel.rebuild();
         profileSection.refresh();
         settingsPanel.updateNotifyUi();
+        refreshUpdateBanner();
     }
 
     private void applySettingsProfile(ProfileSettings settings, String name) {
@@ -159,6 +173,17 @@ public class SetupActivity extends Activity {
     }
 
     private void onModuleChanged(ModuleId id) {
+        if (id == ModuleId.UPDATE_NOTIFY) {
+            if (AppModules.isEnabled(this, ModuleId.UPDATE_NOTIFY)) {
+                refreshUpdateBanner();
+                UpdateNoticeManager.checkIfDue(this, this::onUpdateNoticeChanged);
+            } else {
+                UpdateNoticeManager.cancelPendingCheck();
+                refreshUpdateBanner();
+            }
+        } else if (id == ModuleId.UPDATE_BANNER) {
+            refreshUpdateBanner();
+        }
         if (id == ModuleId.NOTIFICATIONS) {
             if (!AppModules.isEnabled(this, ModuleId.NOTIFICATIONS)) {
                 NotificationCenter.cancelAll(this);
@@ -180,6 +205,7 @@ public class SetupActivity extends Activity {
         settingsPanel.refreshCardState();
         profileSection.refresh();
         settingsPanel.updateNotifyUi();
+        refreshUpdateBanner();
     }
 
     private void onOptionChanged() {
@@ -214,6 +240,7 @@ public class SetupActivity extends Activity {
         settingsPanel.refreshCardState();
         profileSection.refresh();
         settingsPanel.updateNotifyUi();
+        refreshUpdateBanner();
     }
 
     @Override
@@ -231,6 +258,70 @@ public class SetupActivity extends Activity {
             updateFlow.onDestroy();
         }
         super.onDestroy();
+    }
+
+    private void styleUpdateBanner() {
+        if (updateBanner == null) {
+            return;
+        }
+        boolean dark = ThemeUtil.isDark(this);
+        GradientDrawable background = new GradientDrawable();
+        background.setColor(getColor(dark
+                ? R.color.update_banner_dark : R.color.update_banner_light));
+        background.setCornerRadius(dp(12));
+        background.setStroke(dp(1), getColor(R.color.accent));
+        updateBanner.setBackground(background);
+
+        Button action = findViewById(R.id.btnUpdateBannerUpdate);
+        GradientDrawable actionBackground = new GradientDrawable();
+        actionBackground.setColor(getColor(R.color.accent));
+        actionBackground.setCornerRadius(dp(8));
+        action.setBackgroundTintList(null);
+        action.setBackground(actionBackground);
+        action.setTextColor(getColor(R.color.update_banner_action_text));
+    }
+
+    private void refreshUpdateBanner() {
+        if (updateBanner == null || updateBannerText == null || isDestroyed()) {
+            return;
+        }
+        if (!UpdateNoticeManager.shouldShowBanner(this)) {
+            updateBanner.setVisibility(View.GONE);
+            return;
+        }
+        String version = UpdateNoticeManager.availableVersion(this);
+        updateBannerText.setText(getString(R.string.update_banner_version, version));
+        updateBanner.setVisibility(View.VISIBLE);
+    }
+
+    private void closeUpdateBanner() {
+        UpdateNoticeManager.dismissBanner(this);
+        if (updateBanner != null) {
+            updateBanner.setVisibility(View.GONE);
+        }
+    }
+
+    private void openUpdateFromBanner() {
+        if (updateFlow == null) {
+            return;
+        }
+        UpdateRelease release = UpdateNoticeManager.cachedReleaseFor(this);
+        if (release != null) {
+            updateFlow.showAvailableUpdate(release);
+        } else {
+            updateFlow.checkForUpdates();
+        }
+    }
+
+    private void onUpdateNoticeChanged() {
+        if (!isFinishing() && !isDestroyed()) {
+            refreshUpdateBanner();
+        }
+        MainActivityRef.applySettingsLive();
+    }
+
+    private int dp(int value) {
+        return Math.round(value * getResources().getDisplayMetrics().density);
     }
 
     private void requestNotifyPermission() {
