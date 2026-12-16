@@ -4,6 +4,7 @@
   }
   window.__dshPanelStateReady = true;
   var last = '';
+  var lastBack = null;
 
   function leftOpen() {
     var buttons = document.querySelectorAll('[data-sidebar-toggle]');
@@ -45,6 +46,88 @@
       // A ponte pode não existir em uma página de erro.
     }
   }
+
+  function conversationBackButton() {
+    var headers = document.querySelectorAll('header[data-window-drag]');
+    for (var h = 0; h < headers.length; h++) {
+      var header = headers[h];
+      if (!header.querySelector('[data-conversation-header-corner]')) {
+        continue;
+      }
+      var headerRect = header.getBoundingClientRect();
+      if (headerRect.width <= 0 || headerRect.height <= 0) {
+        continue;
+      }
+      var buttons = header.querySelectorAll('nav button');
+      var parent = null;
+      for (var i = 0; i < buttons.length; i++) {
+        var button = buttons[i];
+        if (button.disabled
+            || button.getAttribute('aria-haspopup') === 'dialog') {
+          continue;
+        }
+        parent = button;
+      }
+      if (parent) {
+        return parent;
+      }
+    }
+    return null;
+  }
+
+  function pluginBackButton() {
+    var panels = document.querySelectorAll('[data-plugin-panel]');
+    for (var p = 0; p < panels.length; p++) {
+      var panel = panels[p];
+      var panelRect = panel.getBoundingClientRect();
+      if (panelRect.width <= 0 || panelRect.height <= 0) {
+        continue;
+      }
+      var rows = panel.querySelectorAll('[data-window-drag]');
+      for (var r = 0; r < rows.length; r++) {
+        var first = rows[r].firstElementChild;
+        if (!first || first.tagName !== 'BUTTON' || first.disabled) {
+          continue;
+        }
+        return first;
+      }
+    }
+    return null;
+  }
+
+  function backButton() {
+    return conversationBackButton() || pluginBackButton();
+  }
+
+  function notifyBack(available) {
+    try {
+      if (window.DSHNotify
+          && typeof window.DSHNotify.pageBackAvailable === 'function') {
+        window.DSHNotify.pageBackAvailable(!!available);
+      }
+    } catch (error) {
+      // A ponte pode não existir em uma página de erro.
+    }
+  }
+
+  function reportBack(force) {
+    var available = backButton() !== null;
+    if (!force && available === lastBack) {
+      return;
+    }
+    lastBack = available;
+    notifyBack(available);
+  }
+
+  window.__dshBack = function () {
+    var button = backButton();
+    if (!button) {
+      reportBack(true);
+      return false;
+    }
+    button.click();
+    return true;
+  };
 
   function isWideElement(node) {
     if (!node || node.nodeType !== 1) {
@@ -98,13 +181,23 @@
 
   var observer = new MutationObserver(function () {
     report(false);
+    reportBack(false);
   });
   observer.observe(document.documentElement, {
     subtree: true,
+    childList: true,
     attributes: true,
-    attributeFilter: ['aria-modal', 'data-sidebar-right-open', 'hidden']
+    attributeFilter: [
+      'aria-modal',
+      'data-sidebar-right-open',
+      'hidden',
+      'data-conversation-session',
+      'aria-haspopup'
+    ]
   });
   window.addEventListener('pagehide', function () {
+    lastBack = false;
+    notifyBack(false);
     try {
       window.DSHNotify.panelState(false, false);
       if (typeof window.DSHNotify.horizontalScroll === 'function') {
@@ -115,4 +208,5 @@
     }
   });
   report(true);
+  reportBack(true);
 })();

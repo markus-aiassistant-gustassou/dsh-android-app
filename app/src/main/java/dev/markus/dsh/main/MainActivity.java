@@ -96,6 +96,7 @@ public class MainActivity extends Activity {
     private boolean pageLoaded;
     private boolean leftPanelOpen;
     private boolean rightPanelOpen;
+    private boolean pageBackAvailable;
     private KeyboardWatcher keyboardWatcher;
     private NativeDownload nativeDownload;
     private final Object downloadNameLock = new Object();
@@ -1128,6 +1129,7 @@ public class MainActivity extends Activity {
                 AppModules.isEnabled(this, ModuleId.BACK_CLOSES_PANELS),
                 leftPanelOpen,
                 rightPanelOpen,
+                pageBackAvailable,
                 web != null && web.canGoBack());
         switch (action) {
             case CLOSE_LEFT_PANEL:
@@ -1135,6 +1137,11 @@ public class MainActivity extends Activity {
                 return;
             case CLOSE_RIGHT_PANEL:
                 closeDshPanelForBack(EdgeSwipeRules.Side.RIGHT);
+                return;
+            case PAGE_BACK:
+                if (pageScripts != null) {
+                    pageScripts.clickPageBack();
+                }
                 return;
             case WEB_BACK:
                 if (web != null) {
@@ -1223,7 +1230,12 @@ public class MainActivity extends Activity {
         }
     }
 
+    void notifyPageBackAvailable(boolean available) {
+        pageBackAvailable = isCurrentPageConfigured() && available;
+    }
+
     public void onPageStarted(String url) {
+        pageBackAvailable = false;
         resetHorizontalContent();
         pageUrl = url;
         pageLoaded = false;
@@ -1298,6 +1310,7 @@ public class MainActivity extends Activity {
             swipe.setRefreshing(false);
         }
         if (mainFrame) {
+            pageBackAvailable = false;
             pageUrl = null;
             views.showOfflineError(ConnectivityInspector.read(this));
             sessionRouter.scheduleReconnect();
@@ -1313,6 +1326,7 @@ public class MainActivity extends Activity {
             swipe.setRefreshing(false);
         }
         if (mainFrame && statusCode >= 500) {
+            pageBackAvailable = false;
             pageUrl = null;
             showError(getString(R.string.error_server), false);
             sessionRouter.scheduleReconnect();
@@ -1332,6 +1346,7 @@ public class MainActivity extends Activity {
     }
 
     public void onRendererGone() {
+        pageBackAvailable = false;
         rendererGone = true;
         showError(getString(R.string.error_interface), true);
         if (AppModules.isEnabled(this, ModuleId.WEBVIEW_RECOVERY)

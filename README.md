@@ -149,7 +149,9 @@ mostraria, com atalhos e avisos que faltam no navegador.
   interface é recriada quando o WebView trava, até 3 vezes em 60 segundos.
 - Com **Voltar fecha painéis do DSH** ligado, o botão voltar fecha o painel
   lateral aberto antes de qualquer outra ação. O botão voltar nunca restaura a
-  barra nativa oculta: depois dos painéis, ele navega no WebView e, sem
+  barra nativa oculta. Dentro de um subagente, o voltar retorna à conversa mãe;
+  nas páginas de configuração de plugins, retorna à lista do gerenciador de
+  plugins. Só depois disso ele navega no histórico do WebView e, sem
   histórico, sai do app. A seta, a alça e os gestos continuam controlando a
   barra.
 - As notificações de autorização têm os botões **Permitir** e **Rejeitar**.

@@ -343,6 +343,14 @@ Roteiro para conferir uma versão nova no aparelho. Marque cada item.
 - [ ] Salvar um perfil com a opção desligada, ligar a opção e aplicar o perfil: o valor desligado volta. **Restaurar padrões** religa a opção.
 - [ ] Com a barra visível, a alça não aparece; a seta de ocultar continua na barra e os toques e gestos da alça continuam funcionando.
 
+## Revisão 0.33.1
+
+- [ ] Em **Painel da sessão**, abrir um subagente e pressionar o voltar do Android: o app continua aberto e mostra a conversa mãe.
+- [ ] Na conversa mãe, sem histórico do WebView nem painel aberto, pressionar o voltar segue o comportamento anterior e fecha o app.
+- [ ] Em **Plug-ins**, abrir a página de configuração de um plugin (por exemplo, **Subagente** ou **Flashcards**) e pressionar o voltar do Android: o app continua aberto e volta para a lista de plugins.
+- [ ] Com **Voltar fecha painéis do DSH** ligado e um painel lateral aberto dentro de um subagente ou página de plugin, o primeiro voltar fecha o painel e o seguinte usa o voltar interno do DSH.
+- [ ] No tema claro e escuro, os botões de voltar do DSH continuam visíveis e tocáveis depois da correção.
+
 ## Release
 
 - [ ] Baixar o APK da release e conferir o status 200 e o sha256.

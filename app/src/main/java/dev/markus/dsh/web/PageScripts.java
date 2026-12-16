@@ -54,6 +54,12 @@ public final class PageScripts {
         web.evaluateJavascript(readRaw(R.raw.panel_state), null);
     }
 
+    public void clickPageBack() {
+        String js = "(function(){return window.__dshBack"
+                + "&&window.__dshBack()===true;})()";
+        web.evaluateJavascript(js, null);
+    }
+
     public void applyPanelScrollCss() {
         String css = readRaw(R.raw.panel_scroll);
         String js = "(function(){"

@@ -14,6 +14,7 @@ public final class DshNotifyBridge {
         void onPost(String kind, String id, String title, String body);
         void onDismiss(String kind);
         void onPanelState(boolean leftOpen, boolean rightOpen);
+        void onPageBackAvailable(boolean available);
         void onSessionState(boolean active);
         void onStartVoice();
         boolean onDownloadStart(String token, String name, String mime, long size);
@@ -47,6 +48,11 @@ public final class DshNotifyBridge {
     @JavascriptInterface
     public void panelState(boolean leftOpen, boolean rightOpen) {
         activity.runOnUiThread(() -> listener.onPanelState(leftOpen, rightOpen));
+    }
+
+    @JavascriptInterface
+    public void pageBackAvailable(boolean available) {
+        activity.runOnUiThread(() -> listener.onPageBackAvailable(available));
     }
 
     @JavascriptInterface

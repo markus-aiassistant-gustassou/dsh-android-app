@@ -10,6 +10,7 @@ public final class BackNavigationRules {
     public enum Action {
         CLOSE_LEFT_PANEL,
         CLOSE_RIGHT_PANEL,
+        PAGE_BACK,
         WEB_BACK,
         FINISH
     }
@@ -20,6 +21,7 @@ public final class BackNavigationRules {
     public static Action decide(boolean backClosesPanels,
                                 boolean leftPanelOpen,
                                 boolean rightPanelOpen,
+                                boolean pageBackAvailable,
                                 boolean canGoBack) {
         if (backClosesPanels) {
             if (leftPanelOpen) {
@@ -28,6 +30,9 @@ public final class BackNavigationRules {
             if (rightPanelOpen) {
                 return Action.CLOSE_RIGHT_PANEL;
             }
+        }
+        if (pageBackAvailable) {
+            return Action.PAGE_BACK;
         }
         return canGoBack ? Action.WEB_BACK : Action.FINISH;
     }

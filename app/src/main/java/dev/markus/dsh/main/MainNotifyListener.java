@@ -29,6 +29,11 @@ final class MainNotifyListener implements DshNotifyBridge.Listener {
     }
 
     @Override
+    public void onPageBackAvailable(boolean available) {
+        activity.notifyPageBackAvailable(available);
+    }
+
+    @Override
     public void onSessionState(boolean active) {
         activity.bridgeSessionState(active);
     }
