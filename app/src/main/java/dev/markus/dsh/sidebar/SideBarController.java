@@ -60,6 +60,9 @@ public final class SideBarController {
     private boolean showReload;
     private boolean showFullscreen;
     private boolean showServers;
+    private boolean barDragEnabled;
+    private boolean isFullscreen;
+    private boolean muted;
     private boolean sidebarEnabled;
     private boolean appliedSidebarEnabled;
     private boolean updateBadgeVisible;
@@ -161,6 +164,7 @@ public final class SideBarController {
         installHideGesture(sideHide);
         installBarGesture();
         installRestoreGesture();
+        applyBarTouch();
         dragController.installSideDrag(sideMute, SideBarOrder.MUTE, listener::toggleMute);
         dragController.installSideDrag(sideFullscreen, SideBarOrder.FULLSCREEN,
                 listener::toggleFullscreen);
@@ -212,6 +216,7 @@ public final class SideBarController {
             applyBarVisibility();
             applyTheme();
         }
+        applyBarTouch();
         updateMuteVisibility();
         updateReloadVisibility();
         updateFullscreenVisibility();
@@ -255,11 +260,12 @@ public final class SideBarController {
         if (sideFullscreen == null) {
             return;
         }
+        isFullscreen = fullscreen;
         sideFullscreen.setImageResource(fullscreen
                 ? R.drawable.ic_fullscreen_exit : R.drawable.ic_fullscreen);
         sideFullscreen.setContentDescription(activity.getString(fullscreen
                 ? R.string.action_exit_fullscreen : R.string.action_fullscreen)
-                + ". " + activity.getString(R.string.drag_hint));
+                + (barDragEnabled ? ". " + activity.getString(R.string.drag_hint) : ""));
         sideFullscreen.setAlpha(0.35f);
         sideFullscreen.setTranslationY(dp(4));
         sideFullscreen.animate()
@@ -273,11 +279,12 @@ public final class SideBarController {
         if (sideMute == null) {
             return;
         }
+        this.muted = muted;
         sideMute.setImageResource(muted
                 ? R.drawable.ic_volume_off : R.drawable.ic_volume_up);
         sideMute.setContentDescription(activity.getString(muted
                 ? R.string.action_unmute : R.string.action_mute)
-                + ". " + activity.getString(R.string.drag_hint));
+                + (barDragEnabled ? ". " + activity.getString(R.string.drag_hint) : ""));
     }
 
     public void setUpdateBadgeVisible(boolean visible) {
@@ -637,6 +644,9 @@ public final class SideBarController {
                     case MotionEvent.ACTION_CANCEL: {
                         float dx = event.getX() - downX;
                         float dy = event.getY() - downY;
+                        if (!barDragEnabled) {
+                            return true;
+                        }
                         if (isHideSwipe(dx, dy, threshold)) {
                             setBarHidden(true);
                         } else if (event.getActionMasked() == MotionEvent.ACTION_UP) {
@@ -680,10 +690,10 @@ public final class SideBarController {
                     case MotionEvent.ACTION_CANCEL: {
                         float dx = event.getX() - downX;
                         float dy = event.getY() - downY;
-                        boolean tap = Math.abs(dx) < threshold && Math.abs(dy) < threshold;
+                        boolean tap = SideBarDragRules.isTap(dx, dy, threshold);
                         if (tap) {
                             view.performClick();
-                        } else if (isHideSwipe(dx, dy, threshold)) {
+                        } else if (barDragEnabled && isHideSwipe(dx, dy, threshold)) {
                             setBarHidden(true);
                         }
                         return true;
@@ -695,11 +705,43 @@ public final class SideBarController {
         });
     }
 
-    private boolean isHideSwipe(float dx, float dy, int threshold) {
-        if (position == AppConfig.POSITION_LEFT) {
-            return Math.abs(dx) > Math.abs(dy) && dx < -threshold;
+    @SuppressLint("ClickableViewAccessibility")
+    private void applyBarTouch() {
+        barDragEnabled = AppModules.isEnabled(activity, ModuleId.SIDEBAR_BAR_DRAG);
+        boolean tapOnly = !barDragEnabled;
+        VarTouchListener tapListener = tapOnly ? new VarTouchListener() : null;
+        sideBar.setOnTouchListener(tapListener);
+        sideHide.setOnTouchListener(tapListener);
+        restoreBar.setOnTouchListener(tapListener);
+        dragController.setTouchListener(tapListener);
+        dragController.setTapOnly(tapOnly);
+        // Com o deslize desligado, a barra só responde a toques; sem a dica de
+        // arrasto na descrição acessível.
+        String suffix = barDragEnabled ? ". " + activity.getString(R.string.drag_hint) : "";
+        sideHide.setContentDescription(activity.getString(R.string.hide_bar) + suffix);
+        sideMute.setContentDescription(activity.getString(muted
+                ? R.string.action_unmute : R.string.action_mute) + suffix);
+        sideFullscreen.setContentDescription(activity.getString(isFullscreen
+                ? R.string.action_exit_fullscreen : R.string.action_fullscreen) + suffix);
+    }
+
+    /**
+     * Ouvinte de toque que só dispara o clique do botão ao soltar o dedo.
+     * Vale quando o deslize da barra está desligado; quem usa garante que o
+     * view tem OnClickListener próprio com o performClick dentro.
+     */
+    private static final class VarTouchListener implements View.OnTouchListener {
+        @Override
+        public boolean onTouch(View view, MotionEvent event) {
+            if (event.getActionMasked() == MotionEvent.ACTION_UP) {
+                view.performClick();
+            }
+            return true;
         }
-        return Math.abs(dx) > Math.abs(dy) && dx > threshold;
+    }
+
+    private boolean isHideSwipe(float dx, float dy, int threshold) {
+        return SideBarDragRules.isHideSwipe(position == AppConfig.POSITION_LEFT, dx, dy, threshold);
     }
 
     @SuppressLint("ClickableViewAccessibility")

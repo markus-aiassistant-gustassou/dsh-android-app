@@ -167,6 +167,26 @@ public class SettingsCatalogTest {
     }
 
     @Test
+    public void sidebarBarDragIsInTheSidebarCard() {
+        boolean found = false;
+        for (SettingsCatalog.Card card : SettingsCatalog.cards()) {
+            if (!SettingsCatalog.CARD_SIDEBAR.equals(card.id)) {
+                continue;
+            }
+            for (SettingsCatalog.Row row : card.rows) {
+                if (row.module == ModuleId.SIDEBAR_BAR_DRAG) {
+                    found = true;
+                    assertEquals(SettingsCatalog.Type.MODULE_TOGGLE, row.type);
+                    assertEquals(ModuleId.SIDEBAR, row.parent);
+                    assertEquals(true, row.titleRes != 0);
+                    assertEquals(true, row.summaryRes != 0);
+                }
+            }
+        }
+        assertEquals(true, found);
+    }
+
+    @Test
     public void enterNewLineIsIndependentFromMobileShell() {
         for (SettingsCatalog.Card card : SettingsCatalog.cards()) {
             for (SettingsCatalog.Row row : card.rows) {

@@ -58,6 +58,18 @@ public class ModuleRulesTest {
     }
 
     @Test
+    public void sidebarBarDragStartsOffAndDependsOnSidebar() {
+        assertFalse(ModuleId.SIDEBAR_BAR_DRAG.defaultEnabled());
+        assertEquals(ModuleId.SIDEBAR, ModuleId.SIDEBAR_BAR_DRAG.parent());
+        Map<ModuleId, Boolean> raw = new EnumMap<>(ModuleId.class);
+        raw.put(ModuleId.SIDEBAR, true);
+        raw.put(ModuleId.SIDEBAR_BAR_DRAG, true);
+        assertTrue(ModuleRules.effective(ModuleId.SIDEBAR_BAR_DRAG, raw));
+        raw.put(ModuleId.SIDEBAR, false);
+        assertFalse(ModuleRules.effective(ModuleId.SIDEBAR_BAR_DRAG, raw));
+    }
+
+    @Test
     public void transparentSidebarHandleStartsOnAndDependsOnSidebar() {
         assertTrue(ModuleId.SIDEBAR_TRANSPARENT_HANDLE.defaultEnabled());
         assertEquals(ModuleId.SIDEBAR, ModuleId.SIDEBAR_TRANSPARENT_HANDLE.parent());

@@ -169,6 +169,8 @@
     <string name="summary_show_servers">点击可在主地址和配置的备用地址之间进行选择。</string>
     <string name="label_transparent_handle">透明背景隐藏条形箭头</string>
     <string name="summary_transparent_handle">当该栏隐藏时，箭头只有图标，没有圆形背景。</string>
+    <string name="label_bar_drag">滑动手势打开和关闭栏</string>
+    <string name="summary_bar_drag">向一侧滑动栏、其按钮或箭头，可打开和隐藏栏或 DSH 面板。默认关闭：该栏只响应点按。</string>
     <string name="side_servers_desc">选择服务器。按住并拖动以更改位置。</string>
     <string name="action_fullscreen">全屏</string>
     <string name="action_exit_fullscreen">退出全屏</string>

@@ -173,6 +173,8 @@
     <string name="summary_show_servers">Toque para escolher entre o endereço primário e os alternativos configurados.</string>
     <string name="label_transparent_handle">Seta da barra oculta com fundo transparente</string>
     <string name="summary_transparent_handle">Quando a barra está oculta, a seta fica só com o ícone, sem o fundo arredondado.</string>
+    <string name="label_bar_drag">Arrastar a barra para abrir e fechar</string>
+    <string name="summary_bar_drag">Deslize a barra, os botões dela ou a seta para o lado para abrir e fechar a barra ou o painel do DSH. Desligado por padrão: a barra só responde a toques.</string>
     <string name="side_servers_desc">Escolher servidor. Segure e arraste para mudar de posição.</string>
     <string name="action_fullscreen">Tela cheia</string>
     <string name="action_exit_fullscreen">Sair da tela cheia</string>

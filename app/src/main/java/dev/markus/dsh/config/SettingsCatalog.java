@@ -112,6 +112,8 @@ public final class SettingsCatalog {
                 R.string.label_show_servers, R.string.summary_show_servers));
         sidebar.add(toggle(ModuleId.SIDEBAR_TRANSPARENT_HANDLE,
                 R.string.label_transparent_handle, R.string.summary_transparent_handle));
+        sidebar.add(toggle(ModuleId.SIDEBAR_BAR_DRAG,
+                R.string.label_bar_drag, R.string.summary_bar_drag));
         cards.add(card(CARD_SIDEBAR, R.string.section_sidebar, ModuleId.SIDEBAR, sidebar));
 
         List<Row> notifications = new ArrayList<>();

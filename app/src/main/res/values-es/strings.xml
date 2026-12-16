@@ -173,6 +173,8 @@
     <string name="summary_show_servers">Toque para elegir entre la dirección principal y las alternativas configuradas.</string>
     <string name="label_transparent_handle">Flecha de barra oculta con fondo transparente</string>
     <string name="summary_transparent_handle">Cuando la barra está oculta, la flecha tiene solo el icono, sin el fondo redondeado.</string>
+    <string name="label_bar_drag">Arrastrar la barra para abrir y cerrar</string>
+    <string name="summary_bar_drag">Desliza la barra, sus botones o la flecha hacia un lado para abrir y ocultar la barra o el panel DSH. Desactivado de forma predeterminada: la barra solo responde a toques.</string>
     <string name="side_servers_desc">Elija servidor. Mantenga presionado y arrastre para cambiar de posición.</string>
     <string name="action_fullscreen">Pantalla completa</string>
     <string name="action_exit_fullscreen">Salir de pantalla completa</string>
