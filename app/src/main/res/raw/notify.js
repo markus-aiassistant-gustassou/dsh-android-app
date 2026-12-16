@@ -72,8 +72,7 @@
       if (key !== lastApproval) {
         lastApproval = key;
         var body = textOf(document.querySelector('[data-approval-scroll]') || card, 180);
-        post('approval', key, 'O DSH pede autorização',
-            body || 'Abra o DSH para responder.');
+        post('approval', key, '', body);
       }
       return;
     }
@@ -90,8 +89,7 @@
       if (key !== lastQuestion) {
         lastQuestion = key;
         var body = textOf(document.querySelector('[data-question-scroll]') || card, 180);
-        post('question', key, 'O DSH tem uma pergunta',
-            body || 'Abra o DSH para responder.');
+        post('question', key, '', body);
       }
       return;
     }
@@ -107,8 +105,7 @@
       var key = card.getAttribute('data-plan-review-key') || 'plan';
       if (key !== lastPlan) {
         lastPlan = key;
-        post('plan', key, 'O DSH quer revisar um plano',
-            textOf(card, 180) || 'Abra o DSH para revisar.');
+        post('plan', key, '', textOf(card, 180));
       }
       return;
     }
@@ -143,8 +140,7 @@
       return;
     }
     running = false;
-    post('turn', String(Date.now()), 'O DSH terminou',
-        lastAnswerText() || 'Abra o DSH para ver a resposta.');
+    post('turn', String(Date.now()), '', lastAnswerText());
     haptic(1);
   }
 

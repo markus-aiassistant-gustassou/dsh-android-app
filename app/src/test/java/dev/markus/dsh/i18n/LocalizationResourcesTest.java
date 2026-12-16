@@ -1,0 +1,215 @@
+package dev.markus.dsh.i18n;
+
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.Paths;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
+import javax.xml.parsers.DocumentBuilder;
+import javax.xml.parsers.DocumentBuilderFactory;
+import org.junit.Test;
+import org.w3c.dom.Document;
+import org.w3c.dom.Element;
+import org.w3c.dom.Node;
+import org.w3c.dom.NodeList;
+
+import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertTrue;
+
+public class LocalizationResourcesTest {
+
+    private static final String[] LOCALES = {
+        "values", "values-pt-rBR", "values-es", "values-zh-rCN"
+    };
+    private static final Pattern PLACEHOLDER =
+            Pattern.compile("%(?:\\d+\\$)?[sd]");
+
+    private static Path resRoot() {
+        Path path = Paths.get("src/main/res");
+        if (!Files.exists(path)) {
+            path = Paths.get("app/src/main/res");
+        }
+        return path;
+    }
+
+    private static Element parse(Path file) throws Exception {
+        DocumentBuilderFactory factory = DocumentBuilderFactory.newInstance();
+        DocumentBuilder builder = factory.newDocumentBuilder();
+        Document document = builder.parse(file.toFile());
+        return document.getDocumentElement();
+    }
+
+    private static List<Element> elements(Element parent, String tag) {
+        List<Element> result = new ArrayList<>();
+        NodeList nodes = parent.getElementsByTagName(tag);
+        for (int index = 0; index < nodes.getLength(); index++) {
+            Node node = nodes.item(index);
+            if (node instanceof Element) {
+                result.add((Element) node);
+            }
+        }
+        return result;
+    }
+
+    private static Set<String> placeholders(String text) {
+        Set<String> result = new HashSet<>();
+        Matcher matcher = PLACEHOLDER.matcher(text);
+        while (matcher.find()) {
+            result.add(matcher.group());
+        }
+        return result;
+    }
+
+    private static final class Resources {
+        final Map<String, String> strings = new HashMap<>();
+        final Map<String, List<String>> arrays = new HashMap<>();
+        final Map<String, Map<String, String>> plurals = new HashMap<>();
+    }
+
+    private static Resources readStrings(Path file) throws Exception {
+        Element root = parse(file);
+        Resources resources = new Resources();
+        for (Element element : elements(root, "string")) {
+            if ("false".equals(element.getAttribute("translatable"))) {
+                continue;
+            }
+            resources.strings.put(element.getAttribute("name"), element.getTextContent());
+        }
+        for (Element element : elements(root, "string-array")) {
+            List<String> items = new ArrayList<>();
+            for (Element item : elements(element, "item")) {
+                items.add(item.getTextContent());
+            }
+            resources.arrays.put(element.getAttribute("name"), items);
+        }
+        for (Element element : elements(root, "plurals")) {
+            Map<String, String> quantities = new HashMap<>();
+            for (Element item : elements(element, "item")) {
+                quantities.put(item.getAttribute("quantity"), item.getTextContent());
+            }
+            resources.plurals.put(element.getAttribute("name"), quantities);
+        }
+        return resources;
+    }
+
+    @Test
+    public void everyLocaleKeepsKeysPlaceholdersAndArrayShape() throws Exception {
+        Path res = resRoot();
+        Resources base = readStrings(res.resolve(LOCALES[0]).resolve("strings.xml"));
+        for (int index = 1; index < LOCALES.length; index++) {
+            String locale = LOCALES[index];
+            Path file = res.resolve(locale).resolve("strings.xml");
+            assertTrue("falta " + file, Files.exists(file));
+            Resources current = readStrings(file);
+
+            assertEquals(locale + ": chaves de string", base.strings.keySet(),
+                    current.strings.keySet());
+            for (Map.Entry<String, String> entry : base.strings.entrySet()) {
+                String key = entry.getKey();
+                String translated = current.strings.get(key);
+                assertFalse(locale + ": string vazia " + key,
+                        translated == null || translated.trim().isEmpty());
+                assertEquals(locale + ": marcadores em " + key,
+                        placeholders(entry.getValue()), placeholders(translated));
+            }
+
+            assertEquals(locale + ": arrays", base.arrays.keySet(),
+                    current.arrays.keySet());
+            for (String key : base.arrays.keySet()) {
+                List<String> expected = base.arrays.get(key);
+                List<String> actual = current.arrays.get(key);
+                assertEquals(locale + ": quantidade em " + key,
+                        expected.size(), actual.size());
+                for (int item = 0; item < expected.size(); item++) {
+                    String source = expected.get(item);
+                    String translated = actual.get(item);
+                    if (source.startsWith("@")) {
+                        assertEquals(locale + ": referência em " + key,
+                                source, translated);
+                    } else {
+                        assertEquals(locale + ": marcadores em " + key,
+                                placeholders(source), placeholders(translated));
+                    }
+                }
+            }
+
+            assertEquals(locale + ": plurais", base.plurals.keySet(),
+                    current.plurals.keySet());
+            for (String key : base.plurals.keySet()) {
+                Map<String, String> expected = base.plurals.get(key);
+                Map<String, String> actual = current.plurals.get(key);
+                Set<String> expectedMarkers = new HashSet<>();
+                for (String value : expected.values()) {
+                    expectedMarkers.addAll(placeholders(value));
+                }
+                Set<String> actualMarkers = new HashSet<>();
+                for (String value : actual.values()) {
+                    actualMarkers.addAll(placeholders(value));
+                }
+                assertEquals(locale + ": marcadores no plural " + key,
+                        expectedMarkers, actualMarkers);
+                if (locale.equals("values-zh-rCN")) {
+                    assertEquals("plural " + key, 1, actual.size());
+                    assertTrue(actual.containsKey("other"));
+                } else {
+                    assertTrue(locale + ": plural " + key + " sem other",
+                            actual.containsKey("other"));
+                    assertTrue(locale + ": plural " + key + " sem one",
+                            actual.containsKey("one"));
+                }
+            }
+        }
+    }
+
+    @Test
+    public void changelogAndLocaleConfigCoverAllLocales() throws Exception {
+        Path res = resRoot();
+        String[] rawDirs = {"raw", "raw-pt-rBR", "raw-es", "raw-zh-rCN"};
+        for (String dir : rawDirs) {
+            Path file = res.resolve(dir).resolve("changelog.html");
+            assertTrue("falta " + file, Files.exists(file));
+            assertTrue("changelog vazio " + file,
+                    Files.readAllBytes(file).length > 100);
+        }
+        Path config = res.resolve("xml").resolve("locales_config.xml");
+        assertTrue("falta locales_config.xml", Files.exists(config));
+        String configText = new String(Files.readAllBytes(config), StandardCharsets.UTF_8);
+        for (String locale : new String[]{"en", "pt-BR", "es", "zh-CN"}) {
+            assertTrue("locale ausente no config " + locale,
+                    configText.contains("android:name=\"" + locale + "\""));
+        }
+        Path manifest = res.getParent().resolve("AndroidManifest.xml");
+        String manifestText = new String(Files.readAllBytes(manifest), StandardCharsets.UTF_8);
+        assertTrue(manifestText.contains("android:localeConfig=\"@xml/locales_config\""));
+    }
+
+    @Test
+    public void layoutsDoNotHardcodeVisibleText() throws Exception {
+        Path layoutDir = resRoot().resolve("layout");
+        Pattern hardcoded = Pattern.compile(
+                "android:(?:text|hint|contentDescription)=\"([^\"]*)\"");
+        if (!Files.isDirectory(layoutDir)) {
+            return;
+        }
+        for (Path layout : Files.newDirectoryStream(layoutDir, "*.xml")) {
+            String text = new String(Files.readAllBytes(layout), StandardCharsets.UTF_8);
+            Matcher matcher = hardcoded.matcher(text);
+            while (matcher.find()) {
+                String value = matcher.group(1).trim();
+                if (value.isEmpty() || value.startsWith("@") || value.startsWith("?")) {
+                    continue;
+                }
+                throw new AssertionError("texto fixo em " + layout.getFileName()
+                        + ": " + value);
+            }
+        }
+    }
+}

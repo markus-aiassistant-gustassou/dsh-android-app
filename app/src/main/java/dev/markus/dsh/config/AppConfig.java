@@ -230,9 +230,9 @@ public final class AppConfig {
     }
 
     /**
-     * Devolve a mensagem de erro, ou null quando o endereço serve.
+     * Devolve o erro, ou null quando o endereço serve.
      */
-    public static String validate(String raw) {
+    public static UrlRules.Error validate(String raw) {
         return UrlRules.validate(raw);
     }
 }

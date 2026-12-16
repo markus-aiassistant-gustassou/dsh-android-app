@@ -12,7 +12,6 @@ import android.view.View;
 import android.widget.AdapterView;
 import android.widget.ArrayAdapter;
 import android.widget.Button;
-import android.widget.CheckBox;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.Spinner;
@@ -51,12 +50,12 @@ public final class SettingsPanel {
     private static final class RowHolder {
         final SettingsCatalog.Row row;
         final View view;
-        final CheckBox toggle;
+        final Switch toggle;
         final TextView summary;
         final Spinner spinner;
         final TextView label;
 
-        RowHolder(SettingsCatalog.Row row, View view, CheckBox toggle,
+        RowHolder(SettingsCatalog.Row row, View view, Switch toggle,
                   TextView summary, Spinner spinner, TextView label) {
             this.row = row;
             this.view = view;
@@ -198,11 +197,13 @@ public final class SettingsPanel {
     private void addToggle(LayoutInflater inflater, LinearLayout parent,
                            SettingsCatalog.Row row) {
         View view = inflater.inflate(R.layout.item_setting_toggle, parent, false);
-        CheckBox toggle = view.findViewById(R.id.settingToggle);
+        Switch toggle = view.findViewById(R.id.settingToggle);
+        TextView label = view.findViewById(R.id.settingToggleLabel);
         TextView summary = view.findViewById(R.id.settingSummary);
         view.setSaveFromParentEnabled(false);
         toggle.setSaveEnabled(false);
-        toggle.setText(row.titleRes);
+        label.setText(row.titleRes);
+        label.setLabelFor(toggle.getId());
         toggle.setChecked(AppModules.rawEnabled(activity, row.module));
         toggle.setOnCheckedChangeListener((buttonView, isChecked) -> {
             if (binding) {

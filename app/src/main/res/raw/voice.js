@@ -6,6 +6,7 @@
   }
 
   var enabled = false;
+  var label = '';
   var buttonId = 'dsh-voice-button';
   var styleId = 'dsh-voice-style';
   var ensureTimer = null;
@@ -45,8 +46,8 @@
     button.id = buttonId;
     button.type = 'button';
     button.setAttribute('data-dsh-voice', 'true');
-    button.setAttribute('aria-label', 'Ditar mensagem por voz');
-    button.title = 'Ditar mensagem por voz';
+    button.setAttribute('aria-label', label);
+    button.title = label;
     button.innerHTML = '<svg width="20" height="20" viewBox="0 0 24 24"'
         + ' fill="none" stroke="currentColor" stroke-width="2"'
         + ' stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'
@@ -87,15 +88,27 @@
     subtree: true
   });
 
+  function updateButtonLabel() {
+    var button = document.getElementById(buttonId);
+    if (button) {
+      button.setAttribute('aria-label', label);
+      button.title = label;
+    }
+  }
+
   window.__dshVoice = {
-    setEnabled: function (value) {
+    setEnabled: function (value, nextLabel) {
       enabled = !!value;
+      if (typeof nextLabel === 'string' && nextLabel.length > 0) {
+        label = nextLabel;
+      }
       if (ensureTimer !== null) {
         clearTimeout(ensureTimer);
         ensureTimer = null;
       }
       if (enabled) {
         ensureButton();
+        updateButtonLabel();
       } else {
         removeButton();
         var style = document.getElementById(styleId);

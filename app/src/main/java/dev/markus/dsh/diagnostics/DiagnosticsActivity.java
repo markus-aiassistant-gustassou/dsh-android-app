@@ -83,15 +83,16 @@ public class DiagnosticsActivity extends Activity {
 
     private String buildReport() {
         StringBuilder builder = new StringBuilder();
-        builder.append("DSH Android: ").append(versionName()).append('\n');
-        builder.append("Android: ").append(Build.VERSION.RELEASE)
-                .append(" (SDK ").append(Build.VERSION.SDK_INT).append(")\n");
+        builder.append(getString(R.string.diagnostics_report_app, versionName())).append('\n');
+        builder.append(getString(R.string.diagnostics_report_android,
+                Build.VERSION.RELEASE, Build.VERSION.SDK_INT)).append('\n');
 
         String userAgent = UserAgent.defaultUserAgent(this);
         String chrome = DiagnosticsRules.chromeVersion(userAgent);
         int major = DiagnosticsRules.major(chrome);
-        builder.append("WebView: ")
-                .append(chrome.isEmpty() ? "desconhecida" : "Chrome " + chrome)
+        builder.append(chrome.isEmpty()
+                ? getString(R.string.diagnostics_report_webview_unknown)
+                : getString(R.string.diagnostics_report_webview_chrome, chrome))
                 .append('\n');
         if (major == 0) {
             builder.append(getString(R.string.diagnostics_webview_unknown));
@@ -104,9 +105,11 @@ public class DiagnosticsActivity extends Activity {
 
         String primary = AppConfig.url(this);
         List<String> alternatives = AppConfig.alternativeUrls(this);
-        builder.append("Endereço primário: ").append(primary).append('\n');
-        builder.append("Endereços alternativos: ")
-                .append(alternatives.isEmpty() ? "nenhum" : String.join(", ", alternatives))
+        builder.append(getString(R.string.diagnostics_report_primary, primary)).append('\n');
+        String alternateList = alternatives.isEmpty()
+                ? getString(R.string.diagnostics_report_none)
+                : String.join(", ", alternatives);
+        builder.append(getString(R.string.diagnostics_report_alternatives, alternateList))
                 .append('\n');
         MainActivity current = MainActivityRef.current();
         String active = current == null ? primary : current.activeBaseUrl();
@@ -118,15 +121,12 @@ public class DiagnosticsActivity extends Activity {
                 : getString(R.string.diagnostics_active_alternative, active));
         builder.append('\n');
 
-        builder.append("Troca de endereço: ")
-                .append(onOff(AppModules.isEnabled(this, ModuleId.SERVER_FAILOVER)))
-                .append('\n');
-        builder.append("Compatibilidade do WebView: ")
-                .append(onOff(AppModules.isEnabled(this, ModuleId.WEB_COMPAT)))
-                .append('\n');
-        builder.append("Download nativo: ")
-                .append(onOff(AppModules.isEnabled(this, ModuleId.NATIVE_DOWNLOAD)))
-                .append('\n');
+        builder.append(getString(R.string.diagnostics_report_failover,
+                onOff(AppModules.isEnabled(this, ModuleId.SERVER_FAILOVER)))).append('\n');
+        builder.append(getString(R.string.diagnostics_report_compat,
+                onOff(AppModules.isEnabled(this, ModuleId.WEB_COMPAT)))).append('\n');
+        builder.append(getString(R.string.diagnostics_report_native_download,
+                onOff(AppModules.isEnabled(this, ModuleId.NATIVE_DOWNLOAD)))).append('\n');
         ConnectivityRules.State connectivity = ConnectivityInspector.read(this);
         builder.append(connectivity != ConnectivityRules.State.OFFLINE
                 ? getString(R.string.diagnostics_network_on)

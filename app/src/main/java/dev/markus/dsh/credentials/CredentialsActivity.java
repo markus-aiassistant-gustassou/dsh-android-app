@@ -21,6 +21,7 @@ import dev.markus.dsh.connection.ConnectionMessages;
 import dev.markus.dsh.connection.CredentialsProbe;
 import dev.markus.dsh.connection.ServerRules;
 import dev.markus.dsh.connection.UserAgent;
+import dev.markus.dsh.connection.UrlRules;
 import dev.markus.dsh.ui.ThemeUtil;
 
 
@@ -79,9 +80,9 @@ public class CredentialsActivity extends Activity {
 
     private void test() {
         String url = AppConfig.normalize(urlField.getText().toString());
-        String error = AppConfig.validate(url);
+        UrlRules.Error error = AppConfig.validate(url);
         if (error != null) {
-            status.setText(error);
+            status.setText(errorMessage(error));
             return;
         }
         final String user = userField.getText().toString().trim();
@@ -120,9 +121,9 @@ public class CredentialsActivity extends Activity {
 
     private void save() {
         String url = AppConfig.normalize(urlField.getText().toString());
-        String error = AppConfig.validate(url);
+        UrlRules.Error error = AppConfig.validate(url);
         if (error != null) {
-            status.setText(error);
+            status.setText(errorMessage(error));
             return;
         }
         String previous = AppConfig.url(this);
@@ -134,6 +135,20 @@ public class CredentialsActivity extends Activity {
         CookieManager.getInstance().flush();
         setResult(RESULT_OK, new Intent());
         finish();
+    }
+
+    private int errorMessage(UrlRules.Error error) {
+        switch (error) {
+            case EMPTY:
+                return R.string.address_error_empty;
+            case INVALID:
+                return R.string.address_error_invalid;
+            case SCHEME:
+                return R.string.address_error_scheme;
+            case HOST:
+            default:
+                return R.string.address_error_host;
+        }
     }
 
 }

@@ -35,6 +35,11 @@ mostraria, com atalhos e avisos que faltam no navegador.
   abas de conversa enquanto o teclado está aberto e deixa os menus de gatilho
   do compositor, como o de habilidades, com o texto completo e quebrando em
   várias linhas quando precisa.
+- O app fala inglês, português do Brasil, espanhol e chinês simplificado. O
+  idioma vem do Android, inclusive do idioma por app nas configurações do
+  sistema; o app não tem seletor próprio. Telas, opções, avisos, diagnóstico,
+  notas de atualização e o rótulo injetado no compositor seguem o idioma
+  escolhido, e os textos técnicos preservam os mesmos marcadores de formato.
 - Com **Enter cria nova linha** ligado, o Enter do teclado abre uma linha em
   vez de enviar; o botão de enviar continua igual. Esse módulo não depende do
   Shell mobile e vem ligado por padrão.

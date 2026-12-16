@@ -26,27 +26,34 @@ public final class UrlRules {
         return url;
     }
 
+    public enum Error {
+        EMPTY,
+        INVALID,
+        SCHEME,
+        HOST
+    }
+
     /**
-     * Devolve a mensagem de erro, ou null quando o endereço serve.
+     * Devolve o erro, ou null quando o endereço serve.
      */
-    public static String validate(String raw) {
+    public static Error validate(String raw) {
         String url = normalize(raw);
         if (url.isEmpty()) {
-            return "Informe o endereço do DSH.";
+            return Error.EMPTY;
         }
         URI uri;
         try {
             uri = new URI(url);
         } catch (URISyntaxException e) {
-            return "Endereço inválido.";
+            return Error.INVALID;
         }
         String scheme = uri.getScheme();
         if (scheme == null || (!"http".equals(scheme) && !"https".equals(scheme))) {
-            return "O endereço precisa começar com http:// ou https://.";
+            return Error.SCHEME;
         }
         String host = uri.getHost();
         if (host == null || host.isEmpty()) {
-            return "Endereço sem host válido.";
+            return Error.HOST;
         }
         return null;
     }

@@ -42,6 +42,15 @@ public class ScriptBehaviorTest {
     }
 
     @Test
+    public void injectedUiCopyComesFromResources() throws IOException {
+        String notifyJs = raw("notify.js");
+        assertFalse(notifyJs.contains("O DSH pede"));
+        assertFalse(notifyJs.contains("Abra o DSH"));
+        String voiceJs = raw("voice.js");
+        assertFalse(voiceJs.contains("Ditar mensagem"));
+    }
+
+    @Test
     public void downloadSendsBlobInThreeByteAlignedChunks() throws IOException {
         String js = raw("download.js");
         assertTrue(js.contains("MAX_BYTES = 100 * 1024 * 1024"));

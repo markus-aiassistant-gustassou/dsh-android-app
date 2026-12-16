@@ -1,186 +1,189 @@
-<h2>Versão 0.33.2</h2>
-<p>Correção no <b>Shell mobile</b>. O menu de habilidades e os outros menus do compositor apareciam com o texto cortado e numa linha estreita, porque o limite de largura dos botões do compositor também valia para os itens do menu. Agora cada item ocupa a largura toda do card e as descrições longas quebram em várias linhas. Os botões do próprio compositor continuam iguais.</p>
+<h2>Version 0.34.0</h2>
+<p>The app now speaks English, Brazilian Portuguese, Spanish and simplified Chinese, following the Android language. Switched options now use Android's native Switch. The menus, warnings, diagnostics, update notes and voice dictation label follow the chosen language.</p>
 
-<h2>Versão 0.33.1</h2>
-<p>Correção do botão voltar em subagentes e nas páginas de configuração de plugins. O DSH troca essas telas sem criar histórico no navegador; antes, o voltar do Android fechava o app. Agora ele usa o próprio botão de voltar do DSH: de um subagente volta para a conversa mãe e de uma página de plugin volta para a lista. Na conversa raiz, sem histórico nem painel para fechar, o voltar continua fechando o app.</p>
+<h2>Version 0.33.2</h2>
+<p>Correction in <b>Shell mobile</b>. The skills menu and other composer menus appeared with the text cut off and in a narrow line, because the width limit for composer buttons also applied to menu items. Now each item occupies the entire width of the card and long descriptions break across multiple lines. The composer's own buttons remain the same.</p>
 
-<h2>Versão 0.33.0</h2>
-<p>Nova opção em <b>Configurar &gt; Barra lateral</b>: <b>Seta da barra oculta com fundo transparente</b>. Ela vem ligada por padrão e deixa a seta que aparece quando a barra lateral está oculta só com o ícone, sem o fundo arredondado. Desligue o interruptor para voltar ao fundo semitransparente.</p>
+<h2>Version 0.33.1</h2>
+<p>Correction of the back button on subagents and plugin configuration pages. DSH switches these screens without creating browser history; Before, restarting Android closed the app. Now it uses DSH's own back button: from a subagent it goes back to the mother conversation and from a plugin page it goes back to the list. In the root conversation, with no history or panel to close, going back continues to close the app.</p>
 
-<h2>Versão 0.32.1</h2>
-<p>Correção do botão voltar. Quando a barra lateral nativa estava oculta, o voltar a reabria em vez de navegar no DSH ou fechar o app. Agora o voltar fecha os painéis do DSH quando a opção está ligada, depois volta no histórico do WebView e, sem histórico, sai do app. A barra nativa continua sendo controlada pela seta, pela alça e pelos gestos.</p>
+<h2>Version 0.33.0</h2>
+<p>New option in <b>Configure &gt; Sidebar</b>: <b>Hidden bar arrow with transparent background</b>. It is turned on by default and leaves the arrow that appears when the sidebar is hidden with just the icon, without the rounded background. Turn off the switch to return to the semi-transparent background.</p>
 
-<h2>Versão 0.32.0</h2>
-<p>Aviso discreto de atualização disponível. Quando o app encontra uma versão mais nova, uma bolinha azul aparece no canto superior direito da engrenagem na barra lateral ou no botão de configurações com a barra desligada. A tela <b>Configurar</b> ganha uma caixa azul no topo com a versão disponível, o botão <b>Atualizar</b> e um botão para fechar.</p>
-<p>Em <b>Conta e recuperação</b>, dois controles independentes permitem desligar o banner de atualização e desligar a verificação automática e a bolinha. A verificação automática respeita um intervalo de 12 horas para poupar a API do GitHub e não avança o intervalo quando a rede falha. Fechar o banner esconde apenas aquela versão; quando sair uma versão mais nova, o aviso volta. Após instalar o APK, o aviso pendente é limpo sozinho.</p>
+<h2>Version 0.32.1</h2>
+<p>Back button correction. When the native sidebar was hidden, going back reopened it instead of navigating to DSH or closing the app. Now going back closes the DSH panels when the option is on, then returns to the WebView history and, without history, exits the app. The native bar continues to be controlled by the arrow, handle and gestures.</p>
 
-<h2>Versão 0.31.0</h2>
-<p>Confiabilidade e desempenho: o diagnóstico agora identifica a VPN/Tailscale ativa, a reconexão volta na hora quando a VPN sobe e o painel de erro diferencia a falta de internet de um Tailscale possivelmente desligado. Os observadores de avisos e de voz trabalham com debounce, e os downloads de <code>blob:</code> e <code>data:</code> são enviados em blocos alinhados, sem converter o arquivo inteiro de uma vez.</p>
-<p>Android 13 a 16 e segurança: as bordas da tela protegem os gestos da barra e dos painéis dentro do limite de 200 dp, o serviço de avisos avisa quando o sistema encerra o monitoramento em segundo plano, a alça de restaurar a barra segue o tema e a senha do proxy passa a ser cifrada com AES/GCM no AndroidKeyStore, migrando o valor antigo sem pedir nada.</p>
-<p>Mais recursos: notificações de perguntas, planos e fim de resposta aceitam resposta rápida; o compartilhamento aceita imagens, PDFs, documentos comuns e vários arquivos, com cópia temporária segura e envio em blocos ao DSH. Há seletor manual de servidor na barra, aviso do host ativo no failover, menu de contexto nativo para links e imagens, retorno háptico leve, bloco nas Configurações Rápidas, atalhos de ditado e nova conversa no ícone, além de exportar e importar perfis por arquivo texto.</p>
+<h2>Version 0.32.0</h2>
+<p>Discreet notice of update available. When the app finds a newer version, a blue dot appears in the upper right corner of the gear in the sidebar or in the settings button with the bar turned off. The screen <b>Configure</b> gets a blue box at the top with the available version, the button <b>To update</b> and a close button.</p>
+<p>In <b>Account and recovery</b>, two independent controls allow you to turn off the update banner and turn off automatic checking and the bubble. The automatic check respects a 12-hour interval to save the GitHub API and does not advance the interval when the network fails. Closing the banner hides only that version; When a newer version comes out, the warning returns. After installing the APK, the pending warning is cleared by itself.</p>
 
-<h2>Versão 0.30.0</h2>
-<p>O app agora compila e mira o Android 16 (API 36), mantendo compatibilidade a partir do Android 13 (API 33). As telas secundárias passaram a usar edge-to-edge com padding para as barras do sistema, o recorte de câmera e o teclado, evitando conteúdo sob as barras.</p>
-<p>Os gestos de voltar usam a API moderna de previsão do Android, o serviço de avisos informa o tipo dataSync e encerra sozinho quando o sistema pede timeout. Também foram removidos caminhos antigos de permissões, downloads e assinatura de APK que não são mais alcançáveis com o Android 13 como mínimo.</p>
+<h2>Version 0.31.0</h2>
+<p>Reliability and performance: the diagnostics now identifies the active VPN/Tailscale, the reconnection returns immediately when the VPN goes up and the error panel differentiates the lack of internet from a possibly disconnected Tailscale. Warning and voice watchers work with debounce, and message downloads <code>blob:</code> and <code>date:</code> are sent in aligned blocks, without converting the entire file at once.</p>
+<p>Android 13 to 16 and security: the edges of the screen protect the gestures of the bar and panels within the 200 dp limit, the warning service notifies you when the system ends background monitoring, the restore bar handle follows the theme and the proxy password is now encrypted with AES/GCM in the AndroidKeyStore, migrating the old value without asking for anything.</p>
+<p>More features: question, plan and end-of-answer notifications support quick response; sharing accepts images, PDFs, common documents and multiple files, with secure temporary copying and sending in chunks to DSH. There is a manual server selector on the bar, active host warning on failover, native context menu for links and images, light haptic feedback, block in Quick Settings, dictation shortcuts and new conversation on the icon, in addition to exporting and importing profiles via text file.</p>
 
-<h2>Versão 0.29.0</h2>
-<p>Correções de robustez e limpeza interna. O arrasto horizontal de tabelas e blocos largos deixou de competir com o gesto de fechar painéis, evitando fechamentos acidentais. A autenticação do proxy não é mais cancelada no primeiro carregamento quando o WebView ainda não tem endereço registrado. Downloads de arquivos <code>blob:</code> e <code>data:</code> agora são copiados para Downloads em segundo plano, sem prender a página, e falhas mostram o aviso próprio.</p>
-<p>Trocar o tema passou a recriar a tela principal mantendo o endereço ativo, inclusive o servidor alternativo escolhido pelo failover. O botão da barra lateral voltou a mostrar o efeito de toque nativo, o teste de diagnóstico cancela a thread ao fechar a tela e as ações de notificação retomam o WebView pausado apenas durante a resposta.</p>
+<h2>Version 0.30.0</h2>
+<p>The app now compiles and targets Android 16 (API 36), maintaining compatibility from Android 13 (API 33). The secondary screens now use edge-to-edge with padding for the system bars, camera cutout and keyboard, avoiding content under the bars.</p>
+<p>The back gestures use Android's modern prediction API, the warning service reports the dataSync type and terminates itself when the system requests timeout. Also removed are old permissions, downloads, and APK signing paths that are no longer achievable with Android 13 at a minimum.</p>
 
-<h2>Versão 0.28.0</h2>
-<p>Revisão do modo tela cheia para deixar as transições mais fluidas. A janela agora usa edge-to-edge com insets modernos, o conteúdo ocupa o recorte da câmera e as barras do sistema são controladas pelo controlador de insets do Android. Mostrar as barras por um instante com o gesto da borda não redimensiona mais a página nem provoca salto visual.</p>
-<p>O teclado continua subindo o compositor acima dele tanto em tela cheia quanto no modo normal, e o ícone de tela cheia na barra lateral faz uma transição suave ao alternar.</p>
+<h2>Version 0.29.0</h2>
+<p>Robustness fixes and internal cleaning. Horizontal dragging of tables and wide blocks no longer competes with the gesture of closing panels, preventing accidental closures. Proxy authentication is no longer canceled on first load when the WebView has no registered address yet. File downloads <code>blob:</code> and <code>date:</code> are now copied to Downloads in the background, without holding the page, and failures show their own warning.</p>
+<p>Changing the theme started recreating the main screen while maintaining the active address, including the alternative server chosen for failover. The sidebar button returns to showing the native touch effect, the diagnostic test cancels the thread when closing the screen and the notification actions resume the paused WebView only during the response.</p>
 
-<h2>Versão 0.27.1</h2>
-<p>Correção da tela cheia. A borda preta que aparecia no topo, no lugar da barra de notificações, foi removida: agora o DSH ocupa também a área do recorte da câmera e das barras escondidas. O teclado continua redimensionando a página, com o compositor acima dele, e a tela cheia volta ao fechar o teclado.</p>
-<p>O ícone de tela cheia na barra lateral agora já aparece como <b>Sair da tela cheia</b> quando o app abre com a tela cheia ligada.</p>
+<h2>Version 0.28.0</h2>
+<p>Review of full screen mode to make transitions more fluid. The window now uses edge-to-edge with modern insets, content occupies the camera cutout, and system bars are controlled by the Android inset controller. Showing the bars for a moment with the edge gesture no longer resizes the page or causes a visual jump.</p>
+<p>The keyboard continues to raise the composer above it in both full screen and normal mode, and the full screen icon in the sidebar transitions smoothly when switching.</p>
 
-<h2>Versão 0.27.0</h2>
-<p>Novo módulo <b>Tela cheia</b>, em <b>Configurar &gt; Tela e gestos</b>, desligado por padrão. Com ele ligado, o DSH ocupa a tela inteira e as barras de notificações e de navegação ficam ocultas. Deslizar da borda de cima para baixo mostra as barras por alguns instantes; enquanto o teclado está aberto, o Android mantém a barra de navegação visível.</p>
-<p>A barra lateral ganhou a opção <b>Mostrar botão de tela cheia na barra</b>, em <b>Configurar &gt; Barra lateral</b>, também desligada por padrão. O ícone funciona como o de silenciar: alterna a tela cheia na hora, muda de aparência quando está ativa e pode ser arrastado para outro slot.</p>
-<p>O arrasto para abrir os painéis laterais do DSH agora começa numa faixa maior perto das bordas, 48 dp em vez de 24 dp. Não é mais preciso começar exatamente no limite da tela.</p>
+<h2>Version 0.27.1</h2>
+<p>Full screen fix. The black border that appeared at the top, in place of the notification bar, has been removed: now the DSH also occupies the area of ​​the camera cutout and hidden bars. The keyboard continues resizing the page, with the composer above it, and the full screen returns when closing the keyboard.</p>
+<p>The full screen icon in the sidebar now appears as <b>Exit full screen</b> when the app opens with full screen on.</p>
 
-<h2>Versão 0.26.0</h2>
-<p>Revisão interna do código para facilitar a manutenção, sem mudar o uso do app, as configurações salvas, os perfis nem os gestos. As telas e os controles foram separados em pacotes por funcionalidade, e a tela principal ficou só com o ciclo de vida e a ligação entre as partes.</p>
-<p>Correções que vieram junto: testes de conexão, verificação de atualização e troca de endereço agora são cancelados ao fechar a tela; a cópia de downloads grandes não bloqueia mais o fechamento do app; a ponte JavaScript só aceita ações da página do servidor configurado; o atalho Recarregar não se perde durante a abertura; e, se um endereço alternativo em uso for removido, o app volta ao primário.</p>
+<h2>Version 0.27.0</h2>
+<p>New module <b>Full screen</b>, in <b>Configure &gt; Screen and gestures</b>, turned off by default. With it turned on, DSH occupies the entire screen and the notification and navigation bars are hidden. Swiping from the top edge to the bottom shows the bars for a few moments; While the keyboard is open, Android keeps the navigation bar visible.</p>
+<p>The sidebar gained the option <b>Show full screen button on bar</b>, in <b>Configure &gt; Sidebar</b>, also turned off by default. The icon works like the mute icon: it switches to full screen on the fly, changes appearance when it is active and can be dragged to another slot.</p>
+<p>Drag to open DSH side panels now starts at a larger range near the edges, 48 ​​dp instead of 24 dp. You no longer need to start exactly at the edge of the screen.</p>
 
-<h2>Versão 0.25.3</h2>
-<p>Correção no botão voltar. Com <b>Voltar fecha painéis do DSH</b> ligado e a barra nativa oculta, o voltar agora fecha primeiro o painel esquerdo ou direito do DSH. A barra do app só aparece no voltar seguinte, quando não há painel aberto do DSH.</p>
+<h2>Version 0.26.0</h2>
+<p>Internal code review to facilitate maintenance, without changing the use of the app, saved settings, profiles or gestures. The screens and controls were separated into packages by functionality, and the main screen only had the life cycle and the connection between the parts.</p>
+<p>Corrections that came with it: connection tests, update checks and address changes are now canceled when closing the screen; copying large downloads no longer blocks the app from closing; the JavaScript bridge only accepts page actions from the configured server; the Reload shortcut is not lost during opening; and, if an alternative address in use is removed, the app returns to the primary one.</p>
 
-<h2>Versão 0.25.2</h2>
-<p>Correção na rolagem do painel lateral esquerdo. Com muitos workspaces, a lista interna tinha altura máxima e uma rolagem própria que escondia os últimos itens. O app agora injeta um ajuste no WebView que remove essa altura máxima e deixa o painel inteiro rolar continuamente até o último workspace e a última conversa.</p>
+<h2>Version 0.25.3</h2>
+<p>Correction on the back button. With <b>Back closes DSH panels</b> On and the native bar is hidden, back now closes the left or right panel of DSH first. The app bar only appears the next time, when there is no DSH panel open.</p>
 
-<h2>Versão 0.25.1</h2>
-<p>Correções no Enter e no gesto dos painéis. <b>Enter cria nova linha no celular</b> agora vem ligado por padrão, não depende mais do <b>Shell mobile</b> e reconhece melhor o Enter de teclados diferentes. O botão de enviar continua enviando. Se você já tiver desligado o módulo manualmente, ele continua desligado.</p>
-<p>O fechamento dos painéis laterais agora dá prioridade ao scroll horizontal. Ao arrastar uma tabela ou qualquer conteúdo que passe da largura da tela, o conteúdo rola em vez de fechar o painel; arrastar em uma área normal continua fechando o painel como antes.</p>
+<h2>Version 0.25.2</h2>
+<p>Correction of scrolling in the left side panel. With many workspaces, the internal list had a maximum height and a scrolling feature that hid the last items. The app now injects a tweak into the WebView that removes this maximum height and lets the entire panel scroll continuously until the last workspace and the last conversation.</p>
 
-<h2>Versão 0.25.0</h2>
-<p>Seis módulos novos em Configurar. Ficam desligados por padrão: <b>Shell mobile</b> e <b>Enter cria nova linha no celular</b> (em Aparência e toque), <b>Ditado por voz no campo de mensagem</b> (em Aparência e toque), <b>Downloads nativos do DSH</b> (em Integrações) e <b>Trocar de endereço sozinho</b> (em Conta e recuperação). <b>Compatibilidade com WebView antiga</b> (em Conta e recuperação) vem ligada por padrão e só completa funções que faltam, como <code>crypto.randomUUID</code> e <code>AbortSignal.any</code>.</p>
-<p>O <b>Shell mobile</b> bloqueia zoom e repique, recolhe o compositor sem foco, compacta a linha de ações e esconde as abas quando o teclado abre. O <b>Enter como nova linha</b> evita envio acidental no celular; o botão de enviar continua igual. O <b>Ditado por voz</b> acrescenta um botão de microfone que usa o serviço de reconhecimento do aparelho e insere o texto no campo sem enviar.</p>
-<p>Os <b>Downloads nativos</b> usam o gerenciador do Android e salvam em <code>Downloads/DSH</code>, incluindo links <code>blob:</code> e <code>data:</code> com limite de 100 MB. <b>Trocar de endereço sozinho</b> guarda até cinco endereços alternativos com o mesmo usuário e senha e usa o primeiro que responder quando o primário falha. A tela <b>Conta e recuperação</b> ganhou os botões <b>Endereços alternativos</b> e <b>Diagnóstico da conexão</b>, que mostra versão do WebView, endereços, rede e testa a conexão sem exibir senha nem cookie.</p>
+<h2>Version 0.25.1</h2>
+<p>Corrections to Enter and panel gestures. <b>Enter creates new line on mobile</b> Now it is on by default, it no longer depends on the <b>Shell mobile</b> and better recognizes Enter from different keyboards. The send button continues sending. If you have already turned off the module manually, it remains turned off.</p>
+<p>Closing the side panels now gives priority to horizontal scrolling. When dragging a table or any content beyond the width of the screen, the content scrolls instead of closing the panel; Dragging in a normal area continues to close the panel as before.</p>
 
-<h2>Versão 0.24.0</h2>
-<p>Quatro funções opcionais novas, todas desligadas por padrão e com interruptor em Configurar: <b>Voltar fecha painéis do DSH</b> (em Tela e gestos), <b>Reconectar sozinho</b> e <b>Recuperar o WebView sozinho</b> (em Conta e recuperação) e <b>Segundo plano só durante a tarefa</b> (em Avisos, como filho do aviso em segundo plano). Quem não ligar nada continua com o comportamento anterior.</p>
+<h2>Version 0.25.0</h2>
+<p>Six new modules in Configure. They are turned off by default: <b>Shell mobile</b> and <b>Enter creates new line on mobile</b> (under Appearance and touch), <b>Voice dictation in the message field</b> (under Appearance and touch), <b>DSH native downloads</b> (under Integrations) and <b>Change address alone</b> (under Account and recovery). <b>Compatibility with old WebView</b> (in Account and recovery) is turned on by default and only completes missing functions, such as <code>crypto.randomUUID</code> and <code>AbortSignal.any</code>.</p>
+<p>THE <b>Shell mobile</b> locks zoom and repeat, collapses the composer without focus, compresses the action row and hides the tabs when the keyboard opens. THE <b>Enter as new line</b> prevents accidental sending on cell phone; the send button remains the same. THE <b>Voice dictation</b> adds a microphone button that uses the device's recognition service and inserts text into the field without sending.</p>
+<p>You <b>Native downloads</b> use the Android manager and save in <code>Downloads/DSH</code>, including links <code>blob:</code> and <code>date:</code> with a limit of 100 MB. <b>Change address alone</b> stores up to five alternative addresses with the same username and password and uses the first one to respond when the primary one fails. The screen <b>Account and recovery</b> won the buttons <b>Alternative addresses</b> and <b>Connection diagnostics</b>, which shows the WebView version, addresses, network and tests the connection without displaying a password or cookie.</p>
 
-<h2>Versão 0.23.4</h2>
-<p>Os painéis laterais do DSH agora respondem durante o arrasto. Eles abrem e fecham assim que o limite do gesto é cruzado, sem esperar você soltar o dedo, e a distância necessária para abrir ficou menor. A seta que mostra a barra nativa continua abrindo só a barra, sem disparar o gesto dos painéis.</p>
+<h2>Version 0.24.0</h2>
+<p>Four new optional functions, all turned off by default and toggled in Configure: <b>Back closes DSH panels</b> (under Screen and gestures), <b>Reconnect alone</b> and <b>Recover WebView by yourself</b> (under Account and recovery) and <b>Background only during task</b> (under Notices, as a child of the background notice). Anyone who doesn't care about anything continues with their previous behavior.</p>
 
-<h2>Versão 0.23.3</h2>
-<p>Revisão interna do código: as telas principais e os controles foram divididos em partes menores para facilitar a manutenção. Nada muda no uso do app, nas configurações salvas, nos perfis nem nos gestos.</p>
+<h2>Version 0.23.4</h2>
+<p>DSH side panels now respond while dragging. They open and close as soon as the gesture limit is crossed, without waiting for you to release your finger, and the distance needed to open has become smaller. The arrow that shows the native bar continues to open just the bar, without triggering the panel gesture.</p>
 
-<h2>Versão 0.23.2</h2>
-<p>Correção no <b>Testar conexão</b>. Quando o servidor não tem o diagnóstico <code>/__dsh-status</code>, o teste agora confere a mesma página que o app abre, com os cookies e a identificação de navegador do WebView. Servidores que recusam o cliente HTTP padrão deixam de acusar 404 no teste mesmo com a página funcionando. A versão do servidor continua aparecendo quando o diagnóstico existe.</p>
+<h2>Version 0.23.3</h2>
+<p>Internal code review: Main screens and controls have been broken down into smaller parts for easier maintenance. Nothing changes in the use of the app, saved settings, profiles or gestures.</p>
 
-<h2>Versão 0.23.1</h2>
-<p>As configurações agora são aplicadas na hora. O tema escolhido em Configurar muda a própria tela de configurações imediatamente, e o DSH recebe as alterações sem esperar você voltar. Quando o tema muda, o cartão aberto e a posição da rolagem continuam no lugar.</p>
+<h2>Version 0.23.2</h2>
+<p>Correction in <b>Test connection</b>. When the server does not have the diagnosis <code>/__dsh-status</code>, the test now checks the same page that the app opens, with the WebView's cookies and browser identification. Servers that refuse the standard HTTP client stop reporting 404 in the test even with the page working. The server version continues to appear when the diagnosis exists.</p>
 
-<h2>Versão 0.23.0</h2>
-<p>Os painéis laterais do DSH agora abrem e fecham pelo arrasto. Deslize da borda esquerda para a direita ou da borda direita para a esquerda para abrir o painel do lado. Com um painel aberto, arraste o painel de volta para a borda para fechar. A seta e a alça da barra nativa continuam com prioridade. O gesto pode ser desligado em <b>Configurar > Tela e gestos</b>.</p>
+<h2>Version 0.23.1</h2>
+<p>Settings are now applied instantly. The theme chosen in Configure changes the settings screen itself immediately, and DSH receives the changes without waiting for you to return. When the theme changes, the open card and scroll position remain in place.</p>
 
-<h2>Versão 0.22.2</h2>
-<p>Correção no navegador embutido com o modo toque ligado: o X de fechar a aba voltou a ficar no canto da própria aba, alinhado ao título. Os outros botões da barra direita continuam maiores para facilitar o toque.</p>
+<h2>Version 0.23.0</h2>
+<p>DSH side panels now open and close by drag. Swipe from the left edge to the right or from the right edge to the left to open the side panel. With a panel open, drag the panel back to the edge to close. The native bar arrow and handle continue to take priority. The gesture can be turned off in <b>Settings > Display and gestures</b>.</p>
 
-<h2>Versão 0.22.1</h2>
-<p>Correção no modo toque: o título do chat voltou a ficar na mesma altura dos ícones do cabeçalho. Os botões continuam maiores para facilitar o toque.</p>
+<h2>Version 0.22.2</h2>
+<p>Correction in the built-in browser with touch mode on: the X to close the tab is now in the corner of the tab itself, aligned with the title. The other buttons on the right bar remain larger to make them easier to touch.</p>
 
-<h2>Versão 0.22.0</h2>
-<p>Perfis personalizados: salve as configurações atuais com um nome e aplique, atualize, renomeie ou exclua quando quiser. O perfil <b>Padrão</b> volta às configurações padrão de aparência, barra, texto, avisos e comportamento, e os perfis <b>Completo</b>, <b>Enxuto</b> e <b>Silencioso</b> saíram. Os perfis não mexem em segurança, privacidade, credenciais nem sessão. Eles continuam salvos depois de <b>Restaurar padrões</b>.</p>
+<h2>Version 0.22.1</h2>
+<p>Correction in touch mode: the chat title is now at the same height as the header icons. The buttons remain larger to make them easier to touch.</p>
 
-<h2>Versão 0.21.2</h2>
-<p>Correção da barra de navegação no Xiaomi e em outros aparelhos: a cor agora segue o tema do app em todas as telas. No tema escuro fica preta, no claro fica branca, com os ícones na cor certa. A aplicação é repetida ao abrir o app e ao voltar do segundo plano.</p>
+<h2>Version 0.22.0</h2>
+<p>Custom profiles: Save your current settings with a name and apply, update, rename or delete them whenever you want. The profile <b>Standard</b> returns to the default settings for appearance, bar, text, warnings and behavior, and profiles <b>Full</b>, <b>Lean</b> and <b>Silent</b> they left. Profiles do not affect security, privacy, credentials or session. They are still saved after <b>Restore defaults</b>.</p>
 
-<h2>Versão 0.21.1</h2>
-<p>Correção no <b>Testar conexão</b>: se o servidor não tiver o diagnóstico <code>/__dsh-status</code> e responder 404, o app testa a página principal e mostra conectado quando ela abre normalmente. O teste deixou de acusar erro em servidores DSH que não usam o proxy do app.</p>
+<h2>Version 0.21.2</h2>
+<p>Correction of the navigation bar on Xiaomi and other devices: the color now follows the app's theme on all screens. In the dark theme it is black, in the light it is white, with the icons in the right color. The application is repeated when opening the app and returning from the background.</p>
 
-<h2>Versão 0.21.0</h2>
-<p>O app agora tem o botão <b>Verificar atualização</b> no cartão Conta e recuperação. Ele consulta a release mais nova no GitHub, baixa o APK com barra de progresso, valida o arquivo e abre o instalador do Android. O sistema continua pedindo a confirmação final e a permissão de instalar apps desconhecidos. Se não houver versão nova, o app avisa que você já está atualizado.</p>
+<h2>Version 0.21.1</h2>
+<p>Correction in <b>Test connection</b>: if the server does not have the diagnosis <code>/__dsh-status</code> and respond 404, the app tests the main page and shows connected when it opens normally. The test no longer reports errors on DSH servers that do not use the app's proxy.</p>
 
-<h2>Versão 0.20.0</h2>
-<p>Configurações mais leves: a tela agora começa com os perfis <b>Completo</b>, <b>Enxuto</b> e <b>Silencioso</b>, e os módulos ficam em sete cartões fechados. Tocar em um cartão abre só os detalhes dele; tocar em outro fecha o anterior. O estado atual aparece no resumo do cartão, como "Ligada · Direita · atalhos: 6". Qualquer mudança em um módulo vira <b>Personalizado</b>. Os perfis não mexem no tema, na barra, no bloqueio nem na privacidade.</p>
+<h2>Version 0.21.0</h2>
+<p>The app now has the button <b>Check update</b> on the Account and recovery card. It checks the newest release on GitHub, downloads the APK with progress bar, validates the file and opens the Android installer. The system continues to ask for final confirmation and permission to install unknown apps. If there is no new version, the app notifies you that you are already updated.</p>
 
-<h2>Versão 0.19.1</h2>
-<p>Correção de acesso: quando a barra lateral está desligada, aparece um botão discreto de engrenagem no canto superior direito para abrir Configurar. Assim dá para religar a barra sem desinstalar, limpar os dados ou perder as credenciais.</p>
+<h2>Version 0.20.0</h2>
+<p>Lighter settings: screen now starts with profiles <b>Full</b>, <b>Lean</b> and <b>Silent</b>, and the modules are on seven closed cards. Tapping a card only opens its details; Tapping another closes the previous one. The current state appears in the card summary, as "On · Right · shortcuts: 6". Any change to a module becomes <b>Custom</b>. Profiles do not change the theme, bar, blocking or privacy.</p>
 
-<h2>Versão 0.19.0</h2>
-<p>Configurações modulares: cada recurso virou um módulo com interruptor mestre. A tela Configurar agora é montada a partir dos módulos, com Aparência, Barra lateral, Toque, Tela e gestos, Avisos, Segurança, Integrações e Conta. Avisos podem ser ligados ou desligados por tipo, com ações, privacidade e segundo plano separados. O bloqueio do app ganhou tempo configurável. O compartilhamento pode ser desligado e o DSH some da lista de compartilhamento do Android. O atalho Recarregar pode sair do ícone, enquanto Configurar continua fixo. Tem também a opção de restaurar os padrões sem apagar as credenciais.</p>
+<h2>Version 0.19.1</h2>
+<p>Access fix: When the sidebar is turned off, a discreet gear button appears in the top right corner to open Setup. This way you can reconnect the bar without uninstalling, clearing data or losing credentials.</p>
 
-<h2>Versão 0.18.0</h2>
-<p>Novidades: as notificações de autorização agora têm os botões <b>Permitir</b> e <b>Rejeitar</b>, e você pode esconder o texto dos avisos na tela bloqueada. Compartilhar texto de outro app preenche o campo de mensagem do DSH. O app pode pedir biometria ou senha do aparelho ao abrir e depois de um tempo em segundo plano. O toque longo no ícone ganhou os atalhos <b>Recarregar</b> e <b>Configurar</b>. A tela Configurar foi organizada em seções.</p>
+<h2>Version 0.19.0</h2>
+<p>Modular configurations: each resource became a module with a master switch. The Configure screen is now assembled from the modules, with Appearance, Sidebar, Touch, Screen and gestures, Notices, Security, Integrations and Account. Warnings can be turned on or off by type, with separate actions, privacy, and background. App blocking has a configurable time. Sharing can be turned off and DSH disappears from the Android sharing list. The Reload shortcut may disappear from the icon, while Configure remains fixed. You also have the option to restore defaults without deleting credentials.</p>
 
-<h2>Versão 0.17.1</h2>
-<p>Correção: a barra lateral voltou a flutuar sobre o navegador, sem empurrá-lo. O modo toque ficou mais visível e agora vale em qualquer largura de tela.</p>
+<h2>Version 0.18.0</h2>
+<p>New: Authorization notifications now have buttons <b>Allow</b> and <b>Reject</b>, and you can hide the text of warnings on the locked screen. Sharing text from another app populates the DSH message field. The app may ask for the device's biometrics or password when opening and after a while in the background. Long press on the icon won the shortcuts <b>Recharge</b> and <b>Configure</b>. The Configure screen has been organized into sections.</p>
 
-<h2>Versão 0.17.0</h2>
-<p>Modo toque: a barra lateral nativa não cobre mais o DSH, os botões do cabeçalho, do composer e da barra direita ficaram maiores, o texto do DSH ganhou três tamanhos e a barra se ajusta quando o teclado abre.</p>
+<h2>Version 0.17.1</h2>
+<p>Fix: The sidebar is now floating over the browser again, without pushing it down. Touch mode has become more visible and is now valid on any screen width.</p>
 
-<h2>Versão 0.16.2</h2>
-<p>Ajuste na opção de 2 atalhos: a barra agora tem exatamente duas posições. Os botões que não cabem deixam de aparecer, e a engrenagem continua sempre visível.</p>
+<h2>Version 0.17.0</h2>
+<p>Touch mode: the native sidebar no longer covers the DSH, the header, composer and right bar buttons have become larger, the DSH text has gained three sizes and the bar adjusts when the keyboard opens.</p>
 
-<h2>Versão 0.16.1</h2>
-<p>Ajuste no arrasto da barra lateral: o destino agora é o slot mais próximo do ícone, com o slot de destino destacado. Ficou igual de fácil mover para cima e para baixo.</p>
+<h2>Version 0.16.2</h2>
+<p>Adjustment of the 2 shortcuts option: the bar now has exactly two positions. Buttons that don't fit no longer appear, and the gear remains always visible.</p>
 
-<h2>Versão 0.16.0</h2>
-<p>Reordenamento da barra lateral por posições fixas. Agora dá para deixar um espaço vazio entre os botões, inclusive com 4 atalhos: Recarregar, Mudo, vazio e Configurações.</p>
+<h2>Version 0.16.1</h2>
+<p>Sidebar drag tweak: target is now the slot closest to the icon, with the target slot highlighted. It was just as easy to move up and down.</p>
 
-<h2>Versão 0.15.1</h2>
-<p>Botão <b>Notas de atualização</b> em Configurar, com o histórico completo das versões e das melhorias.</p>
+<h2>Version 0.16.0</h2>
+<p>Sidebar reordering by fixed positions. Now you can leave an empty space between the buttons, including 4 shortcuts: Reload, Mute, empty and Settings.</p>
 
-<h2>Versão 0.15.0</h2>
-<p>Avisos no celular quando o DSH pede autorização, faz uma pergunta, pede revisão de plano ou termina uma resposta. A tela Configurar ganhou a seção Avisos, com permissão de notificação, aviso em segundo plano e opção para manter os avisos com a tela desligada.</p>
+<h2>Version 0.15.1</h2>
+<p>Button <b>Update Notes</b> in Configure, with the complete history of versions and improvements.</p>
 
-<h2>Versão 0.14.3</h2>
-<p>Ícone corrigido: a baleia do DeepSeek aparece no launcher. A camada monochrome que virava uma bolinha foi removida.</p>
+<h2>Version 0.15.0</h2>
+<p>Notifications on the cell phone when DSH requests authorization, asks a question, requests a plan review or finishes a response. The Configure screen gained the Warnings section, with notification permission, background warning and the option to keep warnings with the screen off.</p>
 
-<h2>Versão 0.14.2</h2>
-<p>O puxar para atualizar agora para na base das abas Chat e Trajetória; o chat rola normalmente.</p>
+<h2>Version 0.14.3</h2>
+<p>Fixed icon: DeepSeek whale appears in the launcher. The monochrome layer that turned into a ball was removed.</p>
 
-<h2>Versão 0.14.1</h2>
-<p>Correção do arrasto dos ícones: o ícone acompanha o dedo e a linha de encaixe aparece no encaixe, não na seta.</p>
+<h2>Version 0.14.2</h2>
+<p>The pull to update now stops at the base of the Chat and Trajectory tabs; the chat runs normally.</p>
 
-<h2>Versão 0.14.0</h2>
-<p>Ícones da barra lateral arrastáveis para mudar a ordem, com a ordem salva. A faixa do puxar para atualizar foi reduzida para o chat rolar normalmente.</p>
+<h2>Version 0.14.1</h2>
+<p>Fixed icon dragging: the icon follows the finger and the dock line appears in the dock, not the arrow.</p>
 
-<h2>Versão 0.13.0</h2>
-<p>Altura da barra por 2, 4, 6 ou 8 atalhos, com os botões acima e abaixo da seta. Alça de abrir transparente. Puxar para atualizar só na faixa superior. Ícones corrigidos na troca de tema.</p>
+<h2>Version 0.14.0</h2>
+<p>Draggable sidebar icons to change order, with saved order. The pull-to-refresh range has been reduced so that the chat can run normally.</p>
 
-<h2>Versão 0.12.0</h2>
-<p>Puxar o topo da tela para baixo recarrega o DSH, com opção para desligar. A troca de tema não recarrega mais a página. O botão Recarregar saiu de Configurar.</p>
+<h2>Version 0.13.0</h2>
+<p>Bar height by 2, 4, 6 or 8 shortcuts, with the buttons above and below the arrow. Transparent opening handle. Pull to update only on the upper band. Fixed icons when changing themes.</p>
 
-<h2>Versão 0.11.0</h2>
-<p>Revisão do código: barra sem topo, rotação corrigida, WebView mais seguro, testes do endereço e documentação atualizada.</p>
+<h2>Version 0.12.0</h2>
+<p>Pulling the top of the screen down reloads the DSH, with an option to turn it off. Changing the theme no longer reloads the page. The Reload button has left Configure.</p>
 
-<h2>Versão 0.10.1</h2>
-<p>Barra só à esquerda ou à direita; a opção de topo foi removida.</p>
+<h2>Version 0.11.0</h2>
+<p>Code review: bar without top, corrected rotation, safer WebView, address tests and updated documentation.</p>
 
-<h2>Versão 0.10.0</h2>
-<p>Botão de recarregar na barra com opção de esconder, versão do app no fim de Configurar e botão de salvar removido.</p>
+<h2>Version 0.10.1</h2>
+<p>Bar only on the left or right; the top option has been removed.</p>
 
-<h2>Versão 0.9.0</h2>
-<p>A engrenagem abre Configurar direto, com tema, posição, animação, tela ligada, silêncio, credenciais, recuperação e recarregar. Tela cheia removida.</p>
+<h2>Version 0.10.0</h2>
+<p>Reload button on the bar with the option to hide, app version at the end of Configure and save button removed.</p>
 
-<h2>Versão 0.8.0</h2>
-<p>Tela Credenciais separada: endereço, usuário, senha e teste. A tela Configurar fica só com posição, animação, silêncio e visibilidade dos botões.</p>
+<h2>Version 0.9.0</h2>
+<p>Gear opens Direct Setup, with theme, position, animation, screen on, mute, credentials, recovery and reload. Full screen removed.</p>
 
-<h2>Versão 0.7.1</h2>
-<p>Botão de tela cheia na barra lateral, acima do silenciar, com opção de escondê-lo nas configurações.</p>
+<h2>Version 0.8.0</h2>
+<p>Separate Credentials screen: address, user, password and test. The Configure screen only has the position, animation, silence and visibility of the buttons.</p>
 
-<h2>Versão 0.7.0</h2>
-<p>Silenciar a página (padrão ligado), botão acima da engrenagem, engrenagem no lugar dos três pontos, DSH removido da lateral e opções nas configurações.</p>
+<h2>Version 0.7.1</h2>
+<p>Full screen button in the sidebar, above mute, with the option to hide it in settings.</p>
 
-<h2>Versão 0.6.2</h2>
-<p>Barra lateral em overlay centralizado, com o comprimento da largura da tela, cantos internos arredondados e DSH na horizontal. Barra à direita como padrão.</p>
+<h2>Version 0.7.0</h2>
+<p>Mute the page (default on), button above the gear, gear in place of the three dots, DSH removed from the side and options in settings.</p>
 
-<h2>Versão 0.6.1</h2>
-<p>Correção: o deslize para esconder a barra agora funciona também quando começa em cima da seta e dos três pontos.</p>
+<h2>Version 0.6.2</h2>
+<p>Sidebar in centralized overlay, with the length of the screen width, rounded internal corners and horizontal DSH. Trailing slash as default.</p>
 
-<h2>Versão 0.5.0</h2>
-<p>Animação ao abrir e fechar a barra, seta para cima na barra aberta e escolha da velocidade da animação (Rápida, Normal ou Lenta) na tela Configurar.</p>
+<h2>Version 0.6.1</h2>
+<p>Correction: the swipe to hide the bar now also works when it starts above the arrow and the three dots.</p>
 
-<h2>Versão 0.3.0</h2>
-<p>Barra superior arrastável: deslize para cima para esconder e para baixo na alça para mostrar. Inclui a correção da marcação do tema no menu.</p>
+<h2>Version 0.5.0</h2>
+<p>Animation when opening and closing the bar, arrow up on the open bar and choose the animation speed (Fast, Normal or Slow) on the Configure screen.</p>
 
-<h2>Versão 0.2.0</h2>
-<p>Ícone do DeepSeek, barra superior preta ou branca seguindo o tema do sistema (com escolha manual) e modo tela cheia com alça para restaurar a barra.</p>
+<h2>Version 0.3.0</h2>
+<p>Draggable top bar: Swipe up to hide and down on the handle to show. Includes correction of theme marking in the menu.</p>
 
-<h2>Versão 0.1.0</h2>
-<p>Primeiro protótipo do app DSH para Android 8 ou superior. Requer o Tailscale conectado e as credenciais do proxy.</p>
+<h2>Version 0.2.0</h2>
+<p>DeepSeek icon, black or white top bar following the system theme (with manual choice) and full screen mode with handle to restore the bar.</p>
+
+<h2>Version 0.1.0</h2>
+<p>First prototype of the DSH app for Android 8 or higher. Requires connected Tailscale and proxy credentials.</p>

@@ -1,0 +1,189 @@
+<h2>Versión 0.34.0</h2>
+<p>La aplicación ahora habla inglés, portugués brasileño, español y chino simplificado, siguiendo el idioma de Android. Las opciones cambiadas ahora usan el Switch nativo de Android. Los menús, advertencias, diagnósticos, notas de actualización y etiqueta de dictado de voz siguen el idioma elegido.</p>
+
+<h2>Versión 0.33.2</h2>
+<p>Corrección en <b>Móvil de concha</b>. El menú de habilidades y otros menús del compositor aparecían con el texto cortado y en una línea estrecha, porque el límite de ancho para los botones del compositor también se aplicaba a los elementos del menú. Ahora cada elemento ocupa todo el ancho de la tarjeta y las descripciones largas se dividen en varias líneas. Los propios botones del compositor siguen siendo los mismos.</p>
+
+<h2>Versión 0.33.1</h2>
+<p>Corrección del botón Atrás en subagentes y páginas de configuración de complementos. DSH cambia estas pantallas sin crear un historial del navegador; Antes, al reiniciar Android se cerraba la aplicación. Ahora usa el propio botón Atrás de DSH: desde un subagente vuelve a la conversación madre y desde una página de complemento vuelve a la lista. En la conversación raíz, sin historial ni panel que cerrar, retroceder continúa cerrando la aplicación.</p>
+
+<h2>Versión 0.33.0</h2>
+<p>Nueva opción en <b>Configurar &gt; Barra lateral</b>: <b>Flecha de barra oculta con fondo transparente</b>. Está activado por defecto y deja la flecha que aparece cuando se oculta la barra lateral con solo el icono, sin el fondo redondeado. Apague el interruptor para volver al fondo semitransparente.</p>
+
+<h2>Versión 0.32.1</h2>
+<p>Corrección del botón Atrás. Cuando la barra lateral nativa estaba oculta, volver a abrirla en lugar de navegar a DSH o cerrar la aplicación. Ahora, regresar cierra los paneles DSH cuando la opción está activada, luego regresa al historial de WebView y, sin historial, sale de la aplicación. La barra nativa sigue estando controlada por la flecha, el mango y los gestos.</p>
+
+<h2>Versión 0.32.0</h2>
+<p>Aviso discreto de actualización disponible. Cuando la aplicación encuentra una versión más nueva, aparece un punto azul en la esquina superior derecha del engranaje en la barra lateral o en el botón de configuración con la barra apagada. la pantalla <b>Configurar</b> obtiene un cuadro azul en la parte superior con la versión disponible, el botón <b>Para actualizar</b> y un botón de cierre.</p>
+<p>En <b>Cuenta y recuperación</b>, dos controles independientes le permiten desactivar el banner de actualización y desactivar la verificación automática y la burbuja. La verificación automática respeta un intervalo de 12 horas para guardar la API de GitHub y no avanza el intervalo cuando falla la red. Al cerrar el banner se oculta sólo esa versión; Cuando sale una versión más nueva, vuelve la advertencia. Después de instalar el APK, la advertencia pendiente se borra sola.</p>
+
+<h2>Versión 0.31.0</h2>
+<p>Fiabilidad y rendimiento: el diagnóstico ahora identifica la VPN/Tailscale activa, la reconexión regresa inmediatamente cuando la VPN se activa y el panel de error diferencia la falta de Internet de un Tailscale posiblemente desconectado. Los observadores de voz y advertencia funcionan con descargas de mensajes y antirrebote <code>gota:</code> y <code>fecha:</code> se envían en bloques alineados, sin convertir todo el archivo a la vez.</p>
+<p>Android 13 a 16 y seguridad: los bordes de la pantalla protegen los gestos de la barra y los paneles dentro del límite de 200 dp, el servicio de advertencia le notifica cuando el sistema finaliza el monitoreo en segundo plano, el identificador de la barra de restauración sigue el tema y la contraseña del proxy ahora está cifrada con AES/GCM en AndroidKeyStore, migrando el valor anterior sin pedir nada.</p>
+<p>Más funciones: las notificaciones de preguntas, planes y fin de respuesta admiten una respuesta rápida; El uso compartido acepta imágenes, archivos PDF, documentos comunes y múltiples archivos, con copia temporal segura y envío en fragmentos a DSH. Hay un selector de servidor manual en la barra, advertencia de host activo en caso de conmutación por error, menú contextual nativo para enlaces e imágenes, retroalimentación háptica ligera, bloqueo en Configuración rápida, atajos de dictado y nueva conversación en el ícono, además de exportar e importar perfiles a través de un archivo de texto.</p>
+
+<h2>Versión 0.30.0</h2>
+<p>La aplicación ahora compila y apunta a Android 16 (API 36), manteniendo la compatibilidad con Android 13 (API 33). Las pantallas secundarias ahora usan borde a borde con relleno para las barras del sistema, el recorte de la cámara y el teclado, evitando el contenido debajo de las barras.</p>
+<p>Los gestos de retroceso utilizan la API de predicción moderna de Android, el servicio de advertencia informa el tipo de sincronización de datos y finaliza cuando el sistema solicita un tiempo de espera. También se eliminan los permisos, las descargas y las rutas de firma de APK antiguos que ya no se pueden lograr con Android 13 como mínimo.</p>
+
+<h2>Versión 0.29.0</h2>
+<p>Correcciones de robustez y limpieza interna. El arrastre horizontal de mesas y bloques anchos ya no compite con el gesto de cerrar paneles, evitando cierres accidentales. La autenticación de proxy ya no se cancela en la primera carga cuando WebView aún no tiene una dirección registrada. Descargas de archivos <code>gota:</code> y <code>fecha:</code> ahora se copian en Descargas en segundo plano, sin mantener la página, y las fallas muestran su propia advertencia.</p>
+<p>Al cambiar el tema, se comenzó a recrear la pantalla principal manteniendo la dirección activa, incluido el servidor alternativo elegido para la conmutación por error. El botón de la barra lateral vuelve a mostrar el efecto táctil nativo, la prueba de diagnóstico cancela el hilo al cerrar la pantalla y las acciones de notificación reanudan el WebView pausado solo durante la respuesta.</p>
+
+<h2>Versión 0.28.0</h2>
+<p>Revisión del modo pantalla completa para hacer las transiciones más fluidas. La ventana ahora se usa de borde a borde con inserciones modernas, el contenido ocupa el recorte de la cámara y las barras del sistema están controladas por el controlador de inserción de Android. Mostrar las barras por un momento con el gesto de borde ya no cambia el tamaño de la página ni provoca un salto visual.</p>
+<p>El teclado continúa elevando al compositor por encima de él tanto en pantalla completa como en modo normal, y el ícono de pantalla completa en la barra lateral cambia suavemente al cambiar.</p>
+
+<h2>Versión 0.27.1</h2>
+<p>Corrección de pantalla completa. Se ha eliminado el borde negro que aparecía en la parte superior, en lugar de la barra de notificaciones: ahora el DSH también ocupa la zona del recorte de la cámara y las barras ocultas. El teclado continúa cambiando el tamaño de la página, con el compositor encima, y ​​la pantalla completa regresa al cerrar el teclado.</p>
+<p>El ícono de pantalla completa en la barra lateral ahora aparece como <b>Salir de pantalla completa</b> cuando la aplicación se abre con la pantalla completa encendida.</p>
+
+<h2>Versión 0.27.0</h2>
+<p>Nuevo módulo <b>Pantalla completa</b>, en <b>Configurar &gt; Pantalla y gestos</b>, desactivado de forma predeterminada. Con él activado, DSH ocupa toda la pantalla y las barras de notificaciones y navegación quedan ocultas. Al deslizar el dedo desde el borde superior hacia abajo se muestran las barras por unos momentos; Mientras el teclado está abierto, Android mantiene visible la barra de navegación.</p>
+<p>La barra lateral ganó la opción. <b>Mostrar botón de pantalla completa en la barra</b>, en <b>Configurar &gt; Barra lateral</b>, también desactivado de forma predeterminada. El ícono funciona como el ícono de silencio: cambia a pantalla completa sobre la marcha, cambia de apariencia cuando está activo y se puede arrastrar a otra ranura.</p>
+<p>Arrastrar para abrir los paneles laterales DSH ahora comienza en un rango mayor cerca de los bordes, 48 ​​​​dp en lugar de 24 dp. Ya no es necesario comenzar exactamente en el borde de la pantalla.</p>
+
+<h2>Versión 0.26.0</h2>
+<p>Revisión de código interno para facilitar el mantenimiento, sin cambiar el uso de la aplicación, configuraciones guardadas, perfiles o gestos. Las pantallas y controles estaban separados en paquetes por funcionalidad, y la pantalla principal solo tenía el ciclo de vida y la conexión entre las partes.</p>
+<p>Correcciones que vinieron con él: las pruebas de conexión, comprobaciones de actualización y cambios de dirección ahora se cancelan al cerrar la pantalla; copiar descargas grandes ya no bloquea el cierre de la aplicación; el puente JavaScript solo acepta acciones de página del servidor configurado; el acceso directo Recargar no se pierde durante la apertura; y, si se elimina una dirección alternativa en uso, la aplicación vuelve a la principal.</p>
+
+<h2>Versión 0.25.3</h2>
+<p>Corrección en el botón Atrás. Con <b>La parte trasera cierra los paneles DSH.</b> Activado y la barra nativa está oculta, atrás ahora cierra primero el panel izquierdo o derecho de DSH. La barra de aplicaciones solo aparece la próxima vez, cuando no hay ningún panel DSH abierto.</p>
+
+<h2>Versión 0.25.2</h2>
+<p>Corrección del desplazamiento en el panel lateral izquierdo. En muchos espacios de trabajo, la lista interna tenía una altura máxima y una función de desplazamiento que ocultaba los últimos elementos. La aplicación ahora inyecta un ajuste en WebView que elimina esta altura máxima y permite que todo el panel se desplace continuamente hasta el último espacio de trabajo y la última conversación.</p>
+
+<h2>Versión 0.25.1</h2>
+<p>Correcciones a Enter y gestos del panel. <b>Enter crea una nueva línea en el móvil</b> Ahora está activado por defecto, ya no depende del <b>Móvil de concha</b> y reconoce mejor Enter desde diferentes teclados. El botón enviar continúa enviando. Si ya apagó el módulo manualmente, permanecerá apagado.</p>
+<p>Al cerrar los paneles laterales ahora se da prioridad al desplazamiento horizontal. Al arrastrar una tabla o cualquier contenido más allá del ancho de la pantalla, el contenido se desplaza en lugar de cerrar el panel; Arrastrar en un área normal continúa cerrando el panel como antes.</p>
+
+<h2>Versión 0.25.0</h2>
+<p>Seis nuevos módulos en Configure. Están desactivados por defecto: <b>Móvil de concha</b> y <b>Enter crea una nueva línea en el móvil</b> (en Apariencia y tacto), <b>Dictado de voz en el campo de mensaje.</b> (en Apariencia y tacto), <b>Descargas nativas DSH</b> (bajo Integraciones) y <b>Cambiar dirección solo</b> (en Cuenta y recuperación). <b>Compatibilidad con el antiguo WebView</b> (en Cuenta y recuperación) está activado de forma predeterminada y solo completa las funciones que faltan, como <code>cripto.UUID aleatorio</code> y <code>Abortar señal.cualquiera</code>.</p>
+<p>EL <b>Móvil de concha</b> bloquea el zoom y la repetición, contrae el compositor sin foco, comprime la fila de acción y oculta las pestañas cuando se abre el teclado. EL <b>Ingresar como nueva línea</b> previene el envío accidental al celular; El botón de enviar sigue siendo el mismo. EL <b>Dictado de voz</b> Agrega un botón de micrófono que utiliza el servicio de reconocimiento del dispositivo e inserta texto en el campo sin enviar.</p>
+<p>Tú <b>Descargas nativas</b> use el administrador de Android y guarde en <code>Descargas/DSH</code>, incluidos enlaces <code>gota:</code> y <code>fecha:</code> con un límite de 100 MB. <b>Cambiar dirección solo</b> almacena hasta cinco direcciones alternativas con el mismo nombre de usuario y contraseña y utiliza la primera para responder cuando falla la principal. la pantalla <b>Cuenta y recuperación</b> ganó los botones <b>Direcciones alternativas</b> y <b>Diagnóstico de conexión</b>, que muestra la versión de WebView, las direcciones, la red y prueba la conexión sin mostrar una contraseña o cookie.</p>
+
+<h2>Versión 0.24.0</h2>
+<p>Cuatro nuevas funciones opcionales, todas desactivadas de forma predeterminada y activadas en Configurar: <b>La parte trasera cierra los paneles DSH.</b> (en Pantalla y gestos), <b>Reconectarse solo</b> y <b>Recupere WebView usted mismo</b> (en Cuenta y recuperación) y <b>Fondo solo durante la tarea</b> (bajo Avisos, como hijo del aviso de antecedentes). Cualquiera que no le importe nada continúa con su comportamiento anterior.</p>
+
+<h2>Versión 0.23.4</h2>
+<p>Los paneles laterales de DSH ahora responden al arrastrarlos. Se abren y cierran en cuanto se cruza el límite de gestos, sin esperar a que sueltes el dedo, y la distancia necesaria para abrirse se ha reducido. La flecha que muestra la barra nativa continúa abriendo solo la barra, sin activar el gesto del panel.</p>
+
+<h2>Versión 0.23.3</h2>
+<p>Revisión del código interno: las pantallas y controles principales se han dividido en partes más pequeñas para facilitar el mantenimiento. Nada cambia en el uso de la aplicación, configuraciones guardadas, perfiles o gestos.</p>
+
+<h2>Versión 0.23.2</h2>
+<p>Corrección en <b>Conexión de prueba</b>. Cuando el servidor no tiene el diagnóstico <code>/__dsh-estado</code>, la prueba ahora verifica la misma página que abre la aplicación, con las cookies de WebView y la identificación del navegador. Los servidores que rechazan el cliente HTTP estándar dejan de informar 404 en la prueba incluso con la página funcionando. La versión del servidor sigue apareciendo cuando existe el diagnóstico.</p>
+
+<h2>Versión 0.23.1</h2>
+<p>La configuración ahora se aplica instantáneamente. El tema elegido en Configurar cambia la pantalla de configuración inmediatamente y DSH recibe los cambios sin esperar a que usted regrese. Cuando el tema cambia, la tarjeta abierta y la posición de desplazamiento permanecen en su lugar.</p>
+
+<h2>Versión 0.23.0</h2>
+<p>Los paneles laterales DSH ahora se abren y cierran arrastrándolos. Desliza el dedo desde el borde izquierdo hacia la derecha o desde el borde derecho hacia la izquierda para abrir el panel lateral. Con un panel abierto, arrástrelo hacia el borde para cerrarlo. La flecha de la barra nativa y el identificador siguen teniendo prioridad. El gesto se puede desactivar en <b>Ajustes > Pantalla y gestos</b>.</p>
+
+<h2>Versión 0.22.2</h2>
+<p>Corrección en el navegador integrado con el modo táctil activado: la X para cerrar la pestaña ahora está en la esquina de la pestaña, alineada con el título. Los otros botones de la barra derecha siguen siendo más grandes para que sean más fáciles de tocar.</p>
+
+<h2>Versión 0.22.1</h2>
+<p>Corrección en modo táctil: el título del chat ahora está a la misma altura que los iconos del encabezado. Los botones siguen siendo más grandes para que sean más fáciles de tocar.</p>
+
+<h2>Versión 0.22.0</h2>
+<p>Perfiles personalizados: guarde su configuración actual con un nombre y aplíquela, actualícela, cámbiele el nombre o elimínela cuando lo desee. el perfil <b>Estándar</b> vuelve a la configuración predeterminada de apariencia, barra, texto, advertencias y comportamiento, y perfiles <b>Lleno</b>, <b>Inclinarse</b> y <b>Silencioso</b> se fueron. Los perfiles no afectan la seguridad, la privacidad, las credenciales o la sesión. Todavía se salvan después <b>Restaurar valores predeterminados</b>.</p>
+
+<h2>Versión 0.21.2</h2>
+<p>Corrección de la barra de navegación en Xiaomi y otros dispositivos: el color ahora sigue el tema de la aplicación en todas las pantallas. En el tema oscuro es negro, en el claro es blanco, con los iconos en el color correcto. La aplicación se repite al abrir la app y regresar del fondo.</p>
+
+<h2>Versión 0.21.1</h2>
+<p>Corrección en <b>Conexión de prueba</b>: si el servidor no tiene el diagnostico <code>/__dsh-estado</code> y responde 404, la aplicación prueba la página principal y muestra conectada cuando se abre normalmente. La prueba ya no informa errores en servidores DSH que no utilizan el proxy de la aplicación.</p>
+
+<h2>Versión 0.21.0</h2>
+<p>La aplicación ahora tiene el botón <b>comprobar actualización</b> en la Cuenta y tarjeta de recuperación. Comprueba la versión más reciente en GitHub, descarga el APK con la barra de progreso, valida el archivo y abre el instalador de Android. El sistema continúa solicitando confirmación final y permiso para instalar aplicaciones desconocidas. Si no hay una nueva versión, la aplicación te notifica que ya estás actualizado.</p>
+
+<h2>Versión 0.20.0</h2>
+<p>Configuraciones más claras: la pantalla ahora comienza con perfiles <b>Lleno</b>, <b>Inclinarse</b> y <b>Silencioso</b>, y los módulos están en siete tarjetas cerradas. Al tocar una tarjeta solo se abren sus detalles; Al tocar otro se cierra el anterior. El estado actual aparece en el resumen de la tarjeta, como "Activado · Derecha · accesos directos: 6". Cualquier cambio en un módulo se convierte <b>Costumbre</b>. Los perfiles no cambian el tema, la barra, el bloqueo o la privacidad.</p>
+
+<h2>Versión 0.19.1</h2>
+<p>Solución de acceso: cuando la barra lateral está apagada, aparece un botón de engranaje discreto en la esquina superior derecha para abrir la Configuración. De esta manera podrás volver a conectar la barra sin desinstalarla, borrar datos o perder credenciales.</p>
+
+<h2>Versión 0.19.0</h2>
+<p>Configuraciones modulares: cada recurso se convirtió en un módulo con un interruptor maestro. La pantalla Configurar ahora está ensamblada a partir de los módulos, con Apariencia, Barra lateral, Táctil, Pantalla y gestos, Avisos, Seguridad, Integraciones y Cuenta. Las advertencias se pueden activar o desactivar por tipo, con acciones, privacidad y antecedentes separados. El bloqueo de aplicaciones tiene un tiempo configurable. Se puede desactivar el uso compartido y DSH desaparece de la lista de uso compartido de Android. El acceso directo Recargar puede desaparecer del icono, mientras que Configurar permanece fijo. También tiene la opción de restaurar los valores predeterminados sin eliminar las credenciales.</p>
+
+<h2>Versión 0.18.0</h2>
+<p>Nuevo: las notificaciones de autorización ahora tienen botones <b>Permitir</b> y <b>Rechazar</b>y puedes ocultar el texto de las advertencias en la pantalla bloqueada. Compartir texto desde otra aplicación completa el campo de mensaje DSH. La aplicación puede solicitar los datos biométricos o la contraseña del dispositivo al abrirla y después de un tiempo en segundo plano. Al presionar prolongadamente el ícono, se obtienen los accesos directos. <b>Recargar</b> y <b>Configurar</b>. La pantalla Configurar se ha organizado en secciones.</p>
+
+<h2>Versión 0.17.1</h2>
+<p>Solución: la barra lateral ahora vuelve a flotar sobre el navegador, sin presionarla hacia abajo. El modo táctil se ha vuelto más visible y ahora es válido en cualquier ancho de pantalla.</p>
+
+<h2>Versión 0.17.0</h2>
+<p>Modo táctil: la barra lateral nativa ya no cubre el DSH, los botones del encabezado, del compositor y de la barra derecha se han hecho más grandes, el texto DSH ha ganado tres tamaños y la barra se ajusta cuando se abre el teclado.</p>
+
+<h2>Versión 0.16.2</h2>
+<p>Ajuste de la opción 2 atajos: la barra ahora tiene exactamente dos posiciones. Los botones que no encajan ya no aparecen y el engranaje permanece siempre visible.</p>
+
+<h2>Versión 0.16.1</h2>
+<p>Ajuste de arrastre de la barra lateral: el objetivo ahora es la ranura más cercana al icono, con la ranura de destino resaltada. Era igual de fácil moverse hacia arriba y hacia abajo.</p>
+
+<h2>Versión 0.16.0</h2>
+<p>Reordenación de la barra lateral por posiciones fijas. Ahora puedes dejar un espacio vacío entre los botones, incluidos 4 atajos: Recargar, Silenciar, Vaciar y Configuración.</p>
+
+<h2>Versión 0.15.1</h2>
+<p>Botón <b>Notas de actualización</b> en Configurar, con el historial completo de versiones y mejoras.</p>
+
+<h2>Versión 0.15.0</h2>
+<p>Notificaciones al celular cuando DSH solicita autorización, hace una pregunta, solicita revisión del plan o finaliza una respuesta. La pantalla Configurar ganó la sección Advertencias, con permiso de notificación, advertencia en segundo plano y la opción de mantener las advertencias con la pantalla apagada.</p>
+
+<h2>Versión 0.14.3</h2>
+<p>Ícono fijo: la ballena DeepSeek aparece en el iniciador. Se eliminó la capa monocromática que se convirtió en una bola.</p>
+
+<h2>Versión 0.14.2</h2>
+<p>El proceso de actualización ahora se detiene en la base de las pestañas Chat y Trayectoria; el chat funciona normalmente.</p>
+
+<h2>Versión 0.14.1</h2>
+<p>Arrastre de ícono fijo: el ícono sigue el dedo y la línea del muelle aparece en el muelle, no la flecha.</p>
+
+<h2>Versión 0.14.0</h2>
+<p>Iconos de la barra lateral que se pueden arrastrar para cambiar el orden, con el orden guardado. El rango de extracción para actualizar se ha reducido para que el chat pueda ejecutarse normalmente.</p>
+
+<h2>Versión 0.13.0</h2>
+<p>Altura de la barra mediante 2, 4, 6 u 8 atajos, con los botones encima y debajo de la flecha. Asa de apertura transparente. Tira para actualizar solo en la banda superior. Iconos fijos al cambiar de tema.</p>
+
+<h2>Versión 0.12.0</h2>
+<p>Al bajar la parte superior de la pantalla se recarga el DSH, con la opción de apagarlo. Cambiar el tema ya no recarga la página. El botón Recargar ha salido de Configurar.</p>
+
+<h2>Versión 0.11.0</h2>
+<p>Revisión de código: barra sin tapa, rotación corregida, WebView más seguro, pruebas de direcciones y documentación actualizada.</p>
+
+<h2>Versión 0.10.1</h2>
+<p>Barra sólo a la izquierda o a la derecha; la opción superior ha sido eliminada.</p>
+
+<h2>Versión 0.10.0</h2>
+<p>Botón Recargar en la barra con la opción de ocultar, versión de la aplicación al final del botón Configurar y guardar eliminada.</p>
+
+<h2>Versión 0.9.0</h2>
+<p>Gear abre Configuración directa, con tema, posición, animación, pantalla encendida, silencio, credenciales, recuperación y recarga. Se eliminó la pantalla completa.</p>
+
+<h2>Versión 0.8.0</h2>
+<p>Pantalla de Credenciales separada: dirección, usuario, contraseña y prueba. La pantalla Configurar solo tiene la posición, animación, silencio y visibilidad de los botones.</p>
+
+<h2>Versión 0.7.1</h2>
+<p>Botón de pantalla completa en la barra lateral, encima de silencio, con la opción de ocultarlo en configuración.</p>
+
+<h2>Versión 0.7.0</h2>
+<p>Silenciar la página (activado de forma predeterminada), botón sobre el engranaje, engranaje en lugar de los tres puntos, DSH eliminado del costado y opciones en la configuración.</p>
+
+<h2>Versión 0.6.2</h2>
+<p>Barra lateral en superposición centralizada, con el largo del ancho de la pantalla, esquinas internas redondeadas y DSH horizontal. Barra diagonal por defecto.</p>
+
+<h2>Versión 0.6.1</h2>
+<p>Corrección: deslizar el dedo para ocultar la barra ahora también funciona cuando comienza encima de la flecha y los tres puntos.</p>
+
+<h2>Versión 0.5.0</h2>
+<p>Animación al abrir y cerrar la barra, flecha hacia arriba en la barra abierta y elige la velocidad de la animación (Rápida, Normal o Lenta) en la pantalla Configurar.</p>
+
+<h2>Versión 0.3.0</h2>
+<p>Barra superior arrastrable: deslice hacia arriba para ocultar y hacia abajo en el controlador para mostrar. Incluye corrección de marcado de tema en el menú.</p>
+
+<h2>Versión 0.2.0</h2>
+<p>Ícono de DeepSeek, barra superior blanca o negra siguiendo el tema del sistema (con elección manual) y modo de pantalla completa con manija para restaurar la barra.</p>
+
+<h2>Versión 0.1.0</h2>
+<p>Primer prototipo de la aplicación DSH para Android 8 o superior. Requiere credenciales de proxy y Tailscale conectadas.</p>

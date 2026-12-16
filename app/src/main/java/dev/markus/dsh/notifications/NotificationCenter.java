@@ -133,11 +133,11 @@ public final class NotificationCenter {
 
         String safeTitle = NotificationRules.compact(title, 80);
         if (safeTitle.isEmpty()) {
-            safeTitle = context.getString(R.string.app_name);
+            safeTitle = titleFor(context, kind);
         }
         String safeBody = NotificationRules.compact(body, 180);
         if (safeBody.isEmpty()) {
-            safeBody = context.getString(R.string.notify_open_hint);
+            safeBody = fallbackFor(context, kind);
         }
 
         Notification.Builder builder = new Notification.Builder(
@@ -223,6 +223,32 @@ public final class NotificationCenter {
         if (manager != null) {
             manager.notify(NotificationRules.ID_ACTION_FAILED, notification);
         }
+    }
+
+    private static String titleFor(Context context, String kind) {
+        if (NotificationRules.KIND_APPROVAL.equals(kind)) {
+            return context.getString(R.string.notify_title_approval);
+        }
+        if (NotificationRules.KIND_QUESTION.equals(kind)) {
+            return context.getString(R.string.notify_title_question);
+        }
+        if (NotificationRules.KIND_PLAN.equals(kind)) {
+            return context.getString(R.string.notify_title_plan);
+        }
+        return context.getString(R.string.notify_title_turn);
+    }
+
+    private static String fallbackFor(Context context, String kind) {
+        if (NotificationRules.KIND_APPROVAL.equals(kind)) {
+            return context.getString(R.string.notify_fallback_approval);
+        }
+        if (NotificationRules.KIND_QUESTION.equals(kind)) {
+            return context.getString(R.string.notify_fallback_question);
+        }
+        if (NotificationRules.KIND_PLAN.equals(kind)) {
+            return context.getString(R.string.notify_fallback_plan);
+        }
+        return context.getString(R.string.notify_fallback_turn);
     }
 
     public static void dismiss(Context context, String kind) {

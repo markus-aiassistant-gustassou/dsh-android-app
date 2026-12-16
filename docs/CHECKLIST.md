@@ -81,6 +81,14 @@ Roteiro para conferir uma versão nova no aparelho. Marque cada item.
 - [ ] Tocar no microfone em aparelho sem serviço de reconhecimento disponível: aparece o aviso de indisponibilidade, sem quebrar a página. No Moto G52 de desenvolvimento o aviso foi observado; confirmar o ditado no Xiaomi 14T.
 - [ ] Desligar o módulo de voz: o botão de microfone e o estilo são removidos na hora.
 
+## Idiomas e controles
+
+- [ ] Em **Configurar > Aparência e toque**, ligar e desligar uma opção individual: o controle é o `Switch` nativo, com o rótulo à esquerda e o resumo abaixo, sem `CheckBox`; o resumo continua mudando ao alternar o cartão.
+- [ ] Trocar o idioma do sistema ou o idioma do app no Android para inglês, português do Brasil, espanhol e chinês simplificado: Configurar, Credenciais, Diagnóstico, Notas de atualização, ações de notificação e rótulo do botão de voz acompanham o idioma sem precisar recarregar o app.
+- [ ] Em cada idioma, conferir que os botões e rótulos não ficam cortados, que o changelog mostra a versão mais nova e que a integração com notificações continua igual.
+- [ ] Desligar o modo toque e o Shell mobile: os textos continuam no idioma do sistema; o app não oferece seletor de idioma próprio.
+- [ ] No Android, abrir **Configurações do sistema > Apps > DSH > Idioma** e conferir os quatro idiomas; trocar o idioma por ali muda o app na hora.
+
 ## Atualizar puxando
 
 - [ ] Com a página no topo, puxar de cima para baixo mostra o indicador e recarrega o DSH.

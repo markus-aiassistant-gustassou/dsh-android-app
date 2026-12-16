@@ -138,12 +138,14 @@ public final class PageScripts {
 
     public void applyVoice(boolean enabled) {
         String script = readRaw(R.raw.voice);
+        String label = context.getString(R.string.voice_button_label);
         StringBuilder js = new StringBuilder("(function(){");
         if (enabled && !script.isEmpty()) {
             js.append("if(!window.__dshVoice){").append(script).append("}");
         }
         js.append("if(window.__dshVoice){window.__dshVoice.setEnabled(")
-                .append(enabled ? "true" : "false").append(");}})();");
+                .append(enabled ? "true" : "false").append(",")
+                .append(JSONObject.quote(label)).append(");}})();");
         web.evaluateJavascript(js.toString(), null);
     }
 
