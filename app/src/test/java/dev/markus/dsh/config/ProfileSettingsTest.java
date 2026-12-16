@@ -68,6 +68,7 @@ public class ProfileSettingsTest {
         assertEquals("false", defaults.get(ModuleId.SERVER_FAILOVER.key()));
         assertEquals("true", defaults.get(ModuleId.UPDATE_NOTIFY.key()));
         assertEquals("true", defaults.get(ModuleId.UPDATE_BANNER.key()));
+        assertEquals("true", defaults.get(ModuleId.SIDEBAR_TRANSPARENT_HANDLE.key()));
         assertEquals("0", defaults.get(ProfileSettings.KEY_THEME));
         assertEquals("2", defaults.get(ProfileSettings.KEY_BAR_POSITION));
         assertEquals("6", defaults.get(ProfileSettings.KEY_BAR_SLOTS));

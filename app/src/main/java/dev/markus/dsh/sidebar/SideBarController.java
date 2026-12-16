@@ -236,12 +236,16 @@ public final class SideBarController {
         sideServers.setImageTintList(tint);
         sideOverflow.setImageTintList(tint);
         restoreBar.setImageTintList(tint);
-        GradientDrawable handleBackground = new GradientDrawable();
-        handleBackground.setColor(ThemeUtil.isDark(activity)
-                ? Color.argb(170, 0, 0, 0)
-                : Color.argb(190, 255, 255, 255));
-        handleBackground.setCornerRadius(dp(18));
-        restoreBar.setBackground(handleBackground);
+        if (AppModules.isEnabled(activity, ModuleId.SIDEBAR_TRANSPARENT_HANDLE)) {
+            restoreBar.setBackground(null);
+        } else {
+            GradientDrawable handleBackground = new GradientDrawable();
+            handleBackground.setColor(ThemeUtil.isDark(activity)
+                    ? Color.argb(170, 0, 0, 0)
+                    : Color.argb(190, 255, 255, 255));
+            handleBackground.setCornerRadius(dp(18));
+            restoreBar.setBackground(handleBackground);
+        }
         applyUpdateBadgeTheme();
         positionSideOverflowBadge();
         updateBadgeVisibility();

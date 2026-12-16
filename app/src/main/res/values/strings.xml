@@ -169,6 +169,8 @@
     <string name="label_show_fullscreen">Mostrar botão de tela cheia na barra</string>
     <string name="label_show_servers">Mostrar seletor de servidores na barra</string>
     <string name="summary_show_servers">Toque para escolher entre o endereço primário e os alternativos configurados.</string>
+    <string name="label_transparent_handle">Seta da barra oculta com fundo transparente</string>
+    <string name="summary_transparent_handle">Quando a barra está oculta, a seta fica só com o ícone, sem o fundo arredondado.</string>
     <string name="side_servers_desc">Escolher servidor. Segure e arraste para mudar de posição.</string>
     <string name="action_fullscreen">Tela cheia</string>
     <string name="action_exit_fullscreen">Sair da tela cheia</string>

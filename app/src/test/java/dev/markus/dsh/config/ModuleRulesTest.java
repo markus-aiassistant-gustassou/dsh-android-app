@@ -3,6 +3,7 @@ package dev.markus.dsh.config;
 import java.util.EnumMap;
 import java.util.Map;
 import org.junit.Test;
+import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
 
@@ -54,6 +55,16 @@ public class ModuleRulesTest {
         raw.put(ModuleId.SIDEBAR_SHOW_MUTE, true);
 
         assertFalse(ModuleRules.effective(ModuleId.SIDEBAR_SHOW_MUTE, raw));
+    }
+
+    @Test
+    public void transparentSidebarHandleStartsOnAndDependsOnSidebar() {
+        assertTrue(ModuleId.SIDEBAR_TRANSPARENT_HANDLE.defaultEnabled());
+        assertEquals(ModuleId.SIDEBAR, ModuleId.SIDEBAR_TRANSPARENT_HANDLE.parent());
+        Map<ModuleId, Boolean> raw = new EnumMap<>(ModuleId.class);
+        raw.put(ModuleId.SIDEBAR, false);
+        raw.put(ModuleId.SIDEBAR_TRANSPARENT_HANDLE, true);
+        assertFalse(ModuleRules.effective(ModuleId.SIDEBAR_TRANSPARENT_HANDLE, raw));
     }
 
     @Test

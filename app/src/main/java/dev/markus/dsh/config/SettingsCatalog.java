@@ -110,6 +110,8 @@ public final class SettingsCatalog {
                 R.string.label_show_fullscreen, 0));
         sidebar.add(toggle(ModuleId.SIDEBAR_SHOW_SERVERS,
                 R.string.label_show_servers, R.string.summary_show_servers));
+        sidebar.add(toggle(ModuleId.SIDEBAR_TRANSPARENT_HANDLE,
+                R.string.label_transparent_handle, R.string.summary_transparent_handle));
         cards.add(card(CARD_SIDEBAR, R.string.section_sidebar, ModuleId.SIDEBAR, sidebar));
 
         List<Row> notifications = new ArrayList<>();

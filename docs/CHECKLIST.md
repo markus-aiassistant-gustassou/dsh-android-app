@@ -335,6 +335,14 @@ Roteiro para conferir uma versão nova no aparelho. Marque cada item.
 - [ ] Mostrar a barra nativa somente pela seta, pela alça ou pelo gesto de deslizar a alça.
 - [ ] Com a barra nativa visível e pressionar voltar: a barra não é afetada e o voltar segue o histórico do WebView ou sai.
 
+## Revisão 0.33.0
+
+- [ ] Em **Configurar > Barra lateral**, conferir **Seta da barra oculta com fundo transparente** ligada por padrão.
+- [ ] Esconder a barra lateral pela seta ou pelo gesto: a alça de mostrar a barra fica só com o ícone, sem o fundo arredondado, nos temas claro e escuro.
+- [ ] Desligar a opção com Configurar aberto e voltar ao DSH: a alça volta a mostrar o fundo arredondado semitransparente; religar deixa o fundo transparente de novo, sem recarregar a página.
+- [ ] Salvar um perfil com a opção desligada, ligar a opção e aplicar o perfil: o valor desligado volta. **Restaurar padrões** religa a opção.
+- [ ] Com a barra visível, a alça não aparece; a seta de ocultar continua na barra e os toques e gestos da alça continuam funcionando.
+
 ## Release
 
 - [ ] Baixar o APK da release e conferir o status 200 e o sha256.

@@ -148,6 +148,25 @@ public class SettingsCatalogTest {
     }
 
     @Test
+    public void transparentHandleIsInTheSidebarCard() {
+        for (SettingsCatalog.Card card : SettingsCatalog.cards()) {
+            if (!SettingsCatalog.CARD_SIDEBAR.equals(card.id)) {
+                continue;
+            }
+            for (SettingsCatalog.Row row : card.rows) {
+                if (row.module == ModuleId.SIDEBAR_TRANSPARENT_HANDLE) {
+                    assertEquals(SettingsCatalog.Type.MODULE_TOGGLE, row.type);
+                    assertEquals(ModuleId.SIDEBAR, row.parent);
+                    assertEquals(true, row.titleRes != 0);
+                    assertEquals(true, row.summaryRes != 0);
+                }
+            }
+        }
+        assertEquals(true, hasRow(SettingsCatalog.CARD_SIDEBAR,
+                ModuleId.SIDEBAR_TRANSPARENT_HANDLE));
+    }
+
+    @Test
     public void enterNewLineIsIndependentFromMobileShell() {
         for (SettingsCatalog.Card card : SettingsCatalog.cards()) {
             for (SettingsCatalog.Row row : card.rows) {

@@ -73,8 +73,10 @@ mostraria, com atalhos e avisos que faltam no navegador.
   mostra quantos entraram e quantos foram ignorados. O arquivo nunca inclui
   credenciais, endereços ou senhas.
 - A barra lateral protege os gestos do sistema nas bordas dentro do limite de
-  200 dp, e a alça de restaurar usa cor contrastante e fundo semitransparente
-  conforme o tema.
+  200 dp. A alça de restaurar usa ícone de cor contrastante com o tema e, por
+  padrão, fundo transparente; a opção **Seta da barra oculta com fundo
+  transparente**, em **Configurar > Barra lateral**, pode ser desligada para
+  devolver o fundo semitransparente.
 - No modo toque, os botões do cabeçalho ficam maiores e continuam alinhados
   com o título do chat. No navegador embutido, o X de fechar a aba mantém o
   tamanho original para não sair do lugar.
@@ -181,8 +183,10 @@ mostraria, com atalhos e avisos que faltam no navegador.
   vira um painel flutuante sobre o DSH, com o comprimento escolhido em
   Configurar (2, 4, 6 ou 8 atalhos), centralizado e com cantos internos
   arredondados. Os botões ficam divididos acima e abaixo da seta, e a alça de
-  abrir, quando a barra está oculta, tem fundo semitransparente e ícone na cor
-  contrastante com o tema. Segure e arraste um ícone
+  abrir, quando a barra está oculta, tem fundo transparente por padrão e ícone
+  na cor contrastante com o tema. Desligue **Seta da barra oculta com fundo
+  transparente** em **Configurar > Barra lateral** para usar o fundo
+  semitransparente. Segure e arraste um ícone
   para mudar a ordem; a ordem fica salva. O arrasto troca o ícone de posição
   com o slot de destino, então dá para deixar um espaço vazio entre os botões.
   Com 2 atalhos, a barra mostra exatamente duas posições; os botões que não
