@@ -7,6 +7,7 @@ import android.app.Activity;
 import android.content.res.ColorStateList;
 import android.graphics.Color;
 import android.graphics.drawable.GradientDrawable;
+import android.graphics.drawable.InsetDrawable;
 import android.util.TypedValue;
 import android.view.Gravity;
 import android.view.MotionEvent;
@@ -37,6 +38,11 @@ public final class SideBarController {
         void toggleFullscreen();
         void openServerSelector();
     }
+
+    // A área de toque da alça é mais alta que o desenho para o arrasto pegar
+    // mesmo começando um pouco acima ou abaixo da seta.
+    private static final int HANDLE_TOUCH_HEIGHT_DP = 112;
+    private static final int HANDLE_VISUAL_HEIGHT_DP = 64;
 
     private final Activity activity;
     private final Listener listener;
@@ -247,7 +253,9 @@ public final class SideBarController {
                     ? Color.argb(170, 0, 0, 0)
                     : Color.argb(190, 255, 255, 255));
             handleBackground.setCornerRadius(dp(18));
-            restoreBar.setBackground(handleBackground);
+            int inset = dp((HANDLE_TOUCH_HEIGHT_DP - HANDLE_VISUAL_HEIGHT_DP) / 2);
+            restoreBar.setBackground(new InsetDrawable(
+                    handleBackground, 0, inset, 0, inset));
         }
         applyUpdateBadgeTheme();
         positionSideOverflowBadge();
@@ -441,14 +449,14 @@ public final class SideBarController {
         lp.bottomMargin = 0;
         if (position == AppConfig.POSITION_LEFT) {
             lp.width = dp(36);
-            lp.height = dp(64);
+            lp.height = dp(HANDLE_TOUCH_HEIGHT_DP);
             lp.gravity = Gravity.LEFT | Gravity.CENTER_VERTICAL;
             lp.leftMargin = dp(6);
             restoreBar.setImageResource(R.drawable.ic_chevron_right);
             restoreBar.setPadding(dp(6), dp(6), dp(6), dp(6));
         } else {
             lp.width = dp(36);
-            lp.height = dp(64);
+            lp.height = dp(HANDLE_TOUCH_HEIGHT_DP);
             lp.gravity = Gravity.RIGHT | Gravity.CENTER_VERTICAL;
             lp.rightMargin = dp(6);
             restoreBar.setImageResource(R.drawable.ic_chevron_left);

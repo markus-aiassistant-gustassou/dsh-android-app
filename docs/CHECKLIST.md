@@ -216,6 +216,8 @@ Roteiro para conferir uma versão nova no aparelho. Marque cada item.
 - [ ] Desligar de novo sem reiniciar o app: tocar continua abrindo e fechando, e arrastar volta a ser ignorado.
 - [ ] Segurar um ícone por meio segundo e arrastar continua reordenando os ícones com a opção desligada e com a opção ligada.
 - [ ] A alça de abrir, com a barra oculta, tem fundo transparente.
+- [ ] A alça que mostra a barra tem 64 dp de desenho e 112 dp de altura de toque: arrastar começando um pouco acima ou abaixo da seta mostra a barra quando o deslize está ligado (e não faz nada quando desligado), sem abrir o painel direito do DSH; deslizar na borda mais longe da alça continua abrindo o painel.
+- [ ] Com **Seta da barra oculta com fundo transparente** desligado, a alça mostra o fundo arredondado de 64 dp de altura, sem esticar para 112 dp.
 - [ ] Segurar o recarregar, o silenciar e a engrenagem por meio segundo e arrastar muda a ordem.
 - [ ] A ordem continua igual depois de fechar e abrir o app.
 - [ ] Com 4 atalhos, arrastar a engrenagem para o 4º slot deixa o 3º vazio, formando Recarregar, Mudo, vazio e Configurações.

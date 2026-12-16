@@ -197,7 +197,9 @@ mostraria, com atalhos e avisos que faltam no navegador.
   Configurar (2, 4, 6 ou 8 atalhos), centralizado e com cantos internos
   arredondados. Os botões ficam divididos acima e abaixo da seta, e a alça de
   abrir, quando a barra está oculta, tem fundo transparente por padrão e ícone
-  na cor contrastante com o tema. Desligue **Seta da barra oculta com fundo
+  na cor contrastante com o tema. A alça tem 64 dp de desenho e 112 dp de
+  altura de toque, então o arrasto para abrir a barra pega mesmo começando um
+  pouco acima ou abaixo da seta. Desligue **Seta da barra oculta com fundo
   transparente** em **Configurar > Barra lateral** para usar o fundo
   semitransparente. O deslize lateral da barra, dos botões e das setas fica
   desligado por padrão: a barra só abre e fecha com toque. Ligue **Arrastar a
