@@ -42,8 +42,12 @@ public final class PageScripts {
         return readRaw(R.raw.mute).replace("__MUTED__", muted ? "true" : "false");
     }
 
-    public void applyNotify() {
-        web.evaluateJavascript(readRaw(R.raw.notify), null);
+    public void applyNotify(boolean hapticEnabled) {
+        String script = readRaw(R.raw.notify);
+        String js = "(function(){window.__dshHapticEnabled="
+                + (hapticEnabled ? "true" : "false")
+                + ";if(!window.__dshNotifyHooks){" + script + "}})();";
+        web.evaluateJavascript(js, null);
     }
 
     public void applyPanelState() {
@@ -180,13 +184,132 @@ public final class PageScripts {
     }
 
     public void insertShareText(String text, ValueCallback<String> callback) {
-        String script = "(function(){var el=document.querySelector('[data-composer-input]');"
-                + "if(!el)return 'missing';try{el.focus();var sel=window.getSelection();"
+        String script = "(function(){var text=" + JSONObject.quote(text) + ";"
+                + "var el=document.querySelector('[data-composer-input]');"
+                + "if(!el)return 'missing';try{el.focus();"
+                + "if(el.tagName==='TEXTAREA'||el.tagName==='INPUT'){"
+                + "var start=el.value.length;try{el.setSelectionRange(start,start);}catch(e){}"
+                + "var old=el.value||'';var ok=document.execCommand('insertText',false,text);"
+                + "if(!ok||(el.value||'')===old){el.value=old+text;"
+                + "el.dispatchEvent(new Event('input',{bubbles:true}));}return 'ok';}"
+                + "var before=el.textContent||'';var sel=window.getSelection();"
                 + "var range=document.createRange();range.selectNodeContents(el);"
                 + "range.collapse(false);sel.removeAllRanges();sel.addRange(range);"
-                + "var ok=document.execCommand('insertText',false," + JSONObject.quote(text) + ");"
-                + "if(!ok && !el.textContent)return 'missing';return 'ok';}catch(e){return 'error';}})()";
+                + "var ok=document.execCommand('insertText',false,text);"
+                + "var after=el.textContent||'';"
+                + "if(!ok && after===before)return 'missing';return 'ok';"
+                + "}catch(e){return 'error';}})()";
         web.evaluateJavascript(script, callback);
+    }
+
+    public void insertReplyAndSend(String text, ValueCallback<String> callback) {
+        String script = "(function(){var text=" + JSONObject.quote(text) + ";"
+                + "var norm=function(v){return String(v||'').replace(/\\s+/g,' ').trim();};"
+                + "var wanted=norm(text);"
+                + "var state=window.__dshReplyInsert;"
+                + "if(!state||state.text!==text){state={text:text,inserted:false};"
+                + "window.__dshReplyInsert=state;}"
+                + "var el=document.querySelector('[data-composer-input]');"
+                + "if(!el)return 'missing';"
+                + "if(el.getAttribute('contenteditable')==='false'"
+                + "||el.getAttribute('aria-disabled')==='true')return 'disabled';"
+                + "var isField=el.tagName==='TEXTAREA'||el.tagName==='INPUT';"
+                + "var current=isField?(el.value||''):(el.textContent||'');"
+                + "if(!state.inserted){"
+                + "if(norm(current).indexOf(wanted)>=0){state.inserted=true;}"
+                + "else{try{el.focus();"
+                + "if(isField){var old=el.value||'';var start=old.length;"
+                + "try{el.setSelectionRange(start,start);}catch(e){}"
+                + "var ok=document.execCommand('insertText',false,text);"
+                + "if(!ok||el.value===old){el.value=old+text;"
+                + "el.dispatchEvent(new Event('input',{bubbles:true}));}"
+                + "if(norm(el.value).indexOf(wanted)<0)return 'missing';"
+                + "}else{var sel=window.getSelection();"
+                + "var range=document.createRange();range.selectNodeContents(el);"
+                + "range.collapse(false);sel.removeAllRanges();sel.addRange(range);"
+                + "document.execCommand('insertText',false,text);"
+                + "var after=el.textContent||'';"
+                + "if(norm(after).indexOf(wanted)<0)return 'missing';}"
+                + "state.inserted=true;"
+                + "}catch(e){return 'error';}}}"
+                + "var card=el.closest('[data-composer-card]')"
+                + "||document.querySelector('[data-composer-card]');"
+                + "if(!card)return 'pending';"
+                + "var buttons=card.querySelectorAll('button[aria-busy]');"
+                + "var send=null;"
+                + "for(var i=0;i<buttons.length;i++){var b=buttons[i];"
+                + "if(b.closest('[data-composer-overlay]'))continue;"
+                + "var r=b.getBoundingClientRect();if(r.width<=0||r.height<=0)continue;"
+                + "var s=window.getComputedStyle(b);"
+                + "if(s.visibility==='hidden'||s.display==='none')continue;"
+                + "send=b;}"
+                + "if(!send)return 'missing';"
+                + "if(send.disabled)return 'pending';send.click();"
+                + "window.__dshReplyInsert=null;return 'ok';})()";
+        web.evaluateJavascript(script, callback);
+    }
+
+    public void beginShareSession(String session) {
+        String js = "(function(){window.__dshShareFiles={session:"
+                + JSONObject.quote(session) + ",files:{}};})();";
+        web.evaluateJavascript(js, null);
+    }
+
+    public void beginShareFile(String token, String name, String mime, long size) {
+        String js = "(function(){var s=window.__dshShareFiles;"
+                + "if(!s)s={files:{}};"
+                + "s.files[" + JSONObject.quote(token) + "]={name:"
+                + JSONObject.quote(name) + ",mime:" + JSONObject.quote(mime)
+                + ",size:" + size + ",parts:[],received:0};"
+                + "window.__dshShareFiles=s;})();";
+        web.evaluateJavascript(js, null);
+    }
+
+    public void appendShareFileChunk(String token, String base64,
+                                     ValueCallback<String> callback) {
+        String js = "(function(){var s=window.__dshShareFiles;"
+                + "var f=s&&s.files&&s.files[" + JSONObject.quote(token) + "];"
+                + "if(!f)return 'error';try{var bin=atob("
+                + JSONObject.quote(base64) + ");"
+                + "var bytes=new Uint8Array(bin.length);"
+                + "for(var i=0;i<bin.length;i++)bytes[i]=bin.charCodeAt(i);"
+                + "f.parts.push(bytes);f.received+=bytes.length;"
+                + "if(f.received>f.size)return 'error';return 'ok';"
+                + "}catch(e){return 'error';}})()";
+        web.evaluateJavascript(js, callback);
+    }
+
+    public void attachSharedFiles(ValueCallback<String> callback) {
+        String js = "(function(){var s=window.__dshShareFiles;"
+                + "if(!s||!s.files)return 'error';"
+                + "var files=[];try{for(var key in s.files){"
+                + "if(!Object.prototype.hasOwnProperty.call(s.files,key))continue;"
+                + "var f=s.files[key];var parts=f.parts||[];"
+                + "files.push(new File(parts,f.name,{type:f.mime}));}"
+                + "if(typeof DataTransfer==='undefined'){"
+                + "window.__dshShareFiles=null;return 'fallback';}"
+                + "var input=document.querySelector("
+                + "'[data-composer-card] input[type=file]')"
+                + "||document.querySelector('input[type=file]');"
+                + "if(!input||input.disabled||(files.length>1&&!input.multiple)){"
+                + "window.__dshShareFiles=null;return 'fallback';}"
+                + "var dt=new DataTransfer();for(var i=0;i<files.length;i++){"
+                + "dt.items.add(files[i]);}"
+                + "input.files=dt.files;"
+                + "input.dispatchEvent(new Event('input',{bubbles:true}));"
+                + "input.dispatchEvent(new Event('change',{bubbles:true}));"
+                + "window.__dshShareFiles=null;return 'ok';"
+                + "}catch(e){window.__dshShareFiles=null;return 'fallback';}})()";
+        web.evaluateJavascript(js, callback);
+    }
+
+    public void openFileInput(ValueCallback<String> callback) {
+        String js = "(function(){var input=document.querySelector("
+                + "'[data-composer-card] input[type=file]')"
+                + "||document.querySelector('input[type=file]');"
+                + "if(!input)return 'missing';if(input.disabled)return 'disabled';"
+                + "input.click();return 'ok';})()";
+        web.evaluateJavascript(js, callback);
     }
 
     public void clickApprovalButton(String id, int buttonIndex, ValueCallback<String> callback) {
@@ -203,6 +326,20 @@ public final class PageScripts {
     public void openPanel(EdgeSwipeRules.Side side) {
         clickFirstUsable(side == EdgeSwipeRules.Side.LEFT
                 ? "[data-sidebar-opener]" : "[data-sidebar-right-expand]");
+    }
+
+    public void clickNewChat(ValueCallback<String> callback) {
+        String js = "(function(){var button=document.querySelector("
+                + JSONObject.quote("[data-slot=\"sidebar.session.action\"] button") + ");"
+                + "var usable=function(el){if(!el||el.disabled)return false;"
+                + "var r=el.getBoundingClientRect();if(r.width<=0||r.height<=0)return false;"
+                + "var s=window.getComputedStyle(el);"
+                + "return s.visibility!=='hidden'&&s.display!=='none';};"
+                + "if(!usable(button)){var opener=document.querySelector("
+                + "'[data-sidebar-opener]');if(usable(opener))opener.click();"
+                + "return 'missing';}"
+                + "button.click();return 'ok';})()";
+        web.evaluateJavascript(js, callback);
     }
 
     public void closePanel(EdgeSwipeRules.Side side) {

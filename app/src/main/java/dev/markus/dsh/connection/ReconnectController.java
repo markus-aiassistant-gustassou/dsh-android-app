@@ -3,6 +3,8 @@ package dev.markus.dsh.connection;
 import android.content.Context;
 import android.net.ConnectivityManager;
 import android.net.Network;
+import android.net.NetworkCapabilities;
+import android.net.NetworkRequest;
 import android.os.Handler;
 import android.os.Looper;
 
@@ -32,6 +34,7 @@ public final class ReconnectController {
     private boolean resumed;
     private boolean scheduled;
     private boolean callbackRegistered;
+    private boolean vpnCallbackRegistered;
     private int attempt;
 
     private final Runnable reconnectRunnable = new Runnable() {
@@ -50,15 +53,15 @@ public final class ReconnectController {
             new ConnectivityManager.NetworkCallback() {
                 @Override
                 public void onAvailable(Network network) {
-                    main.post(() -> {
-                        if (!enabled || !resumed || !host.isErrorVisible()
-                                || !host.canRetry()) {
-                            return;
-                        }
-                        cancelTimer();
-                        attempt = 0;
-                        host.onReconnectDue();
-                    });
+                    onNetworkAvailable();
+                }
+            };
+
+    private final ConnectivityManager.NetworkCallback vpnCallback =
+            new ConnectivityManager.NetworkCallback() {
+                @Override
+                public void onAvailable(Network network) {
+                    onNetworkAvailable();
                 }
             };
 
@@ -126,8 +129,20 @@ public final class ReconnectController {
         main.removeCallbacks(reconnectRunnable);
     }
 
+    private void onNetworkAvailable() {
+        main.post(() -> {
+            if (!enabled || !resumed || !host.isErrorVisible()
+                    || !host.canRetry()) {
+                return;
+            }
+            cancelTimer();
+            attempt = 0;
+            host.onReconnectDue();
+        });
+    }
+
     private void registerCallback() {
-        if (callbackRegistered || !enabled) {
+        if (!enabled) {
             return;
         }
         ConnectivityManager manager =
@@ -135,27 +150,50 @@ public final class ReconnectController {
         if (manager == null) {
             return;
         }
-        try {
-            manager.registerDefaultNetworkCallback(networkCallback);
-            callbackRegistered = true;
-        } catch (Exception ignored) {
-            // Sem callback, o temporizador continua tentando.
+        if (!callbackRegistered) {
+            try {
+                manager.registerDefaultNetworkCallback(networkCallback);
+                callbackRegistered = true;
+            } catch (Exception ignored) {
+                // Sem callback, o temporizador continua tentando.
+            }
+        }
+        if (!vpnCallbackRegistered) {
+            try {
+                NetworkRequest request = new NetworkRequest.Builder()
+                        .addTransportType(NetworkCapabilities.TRANSPORT_VPN)
+                        .build();
+                manager.registerNetworkCallback(request, vpnCallback);
+                vpnCallbackRegistered = true;
+            } catch (Exception ignored) {
+                // Sem callback específico de VPN, o callback padrão continua valendo.
+            }
         }
     }
 
     private void unregisterCallback() {
-        if (!callbackRegistered) {
+        if (!callbackRegistered && !vpnCallbackRegistered) {
             return;
         }
         ConnectivityManager manager =
                 (ConnectivityManager) context.getSystemService(Context.CONNECTIVITY_SERVICE);
-        try {
-            if (manager != null) {
-                manager.unregisterNetworkCallback(networkCallback);
+        if (manager != null) {
+            if (callbackRegistered) {
+                try {
+                    manager.unregisterNetworkCallback(networkCallback);
+                } catch (Exception ignored) {
+                    // O callback pode já ter sido removido pelo sistema.
+                }
             }
-        } catch (Exception ignored) {
-            // O callback pode já ter sido removido pelo sistema.
+            if (vpnCallbackRegistered) {
+                try {
+                    manager.unregisterNetworkCallback(vpnCallback);
+                } catch (Exception ignored) {
+                    // O callback pode já ter sido removido pelo sistema.
+                }
+            }
         }
         callbackRegistered = false;
+        vpnCallbackRegistered = false;
     }
 }

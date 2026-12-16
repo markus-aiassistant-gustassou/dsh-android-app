@@ -5,16 +5,32 @@ import android.content.ClipData;
 import android.content.ClipboardManager;
 import android.content.Context;
 import android.content.Intent;
+import android.database.Cursor;
 import android.net.Uri;
+import android.os.Handler;
+import android.os.Looper;
+import android.provider.OpenableColumns;
 import android.speech.RecognizerIntent;
+import android.util.Base64;
 import android.webkit.ValueCallback;
 import android.webkit.WebChromeClient;
 import android.webkit.WebView;
+import androidx.core.content.FileProvider;
+import java.io.File;
+import java.io.FileOutputStream;
+import java.io.InputStream;
+import java.io.OutputStream;
+import java.io.RandomAccessFile;
 import java.util.ArrayList;
+import java.util.List;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.Future;
 import dev.markus.dsh.R;
 import dev.markus.dsh.config.AppModules;
 import dev.markus.dsh.config.ModuleId;
 import dev.markus.dsh.integrations.AppShortcuts;
+import dev.markus.dsh.integrations.ShareRules;
 import dev.markus.dsh.integrations.VoiceRules;
 import dev.markus.dsh.notifications.NotificationCenter;
 import dev.markus.dsh.notifications.NotificationRules;
@@ -22,7 +38,7 @@ import dev.markus.dsh.web.PageScripts;
 
 /**
  * Intenções externas da tela principal: compartilhamento, atalhos, respostas
- * de aprovação, voz e seleção de arquivos do WebView.
+ * de aprovação e de notificação, voz e seleção de arquivos do WebView.
  */
 final class ExternalIntentsCoordinator {
 
@@ -34,6 +50,8 @@ final class ExternalIntentsCoordinator {
         boolean isPageLoaded();
 
         boolean isRendererGone();
+
+        boolean isErrorVisible();
 
         boolean isSameServer(Uri uri);
 
@@ -50,16 +68,70 @@ final class ExternalIntentsCoordinator {
 
     private static final int REQ_FILE = 1001;
     private static final int REQ_VOICE = 1005;
+    private static final String SHARE_FOLDER = "share_inbox";
+
+    private static final class SharedFile {
+        final File file;
+        final String name;
+        final String mime;
+        final long size;
+
+        SharedFile(File file, String name, String mime, long size) {
+            this.file = file;
+            this.name = name;
+            this.mime = mime;
+            this.size = size;
+        }
+    }
+
+    private static final class Chunk {
+        final String base64;
+        final int length;
+
+        Chunk(String base64, int length) {
+            this.base64 = base64;
+            this.length = length;
+        }
+    }
+
+    private static final class CopyTooLargeException extends Exception {
+    }
+
+    private static final class UnsupportedShareException extends Exception {
+    }
 
     private final Activity activity;
     private final Host host;
+    private final Handler main = new Handler(Looper.getMainLooper());
+    private final ExecutorService ioExecutor = Executors.newSingleThreadExecutor(r -> {
+        Thread thread = new Thread(r, "dsh-share-files");
+        thread.setDaemon(true);
+        return thread;
+    });
     private String pendingShareText;
     private String pendingShortcut;
     private String pendingApprovalId;
     private String pendingApprovalDecision;
+    private String pendingReplyKind;
+    private String pendingReplyId;
+    private String pendingReplyText;
     private final WebActionRetrier shareRetrier = new WebActionRetrier();
     private final WebActionRetrier approvalRetrier = new WebActionRetrier();
+    private final WebActionRetrier replyRetrier = new WebActionRetrier();
+    private final WebActionRetrier newChatRetrier = new WebActionRetrier();
     private ValueCallback<Uri[]> fileCallback;
+
+    private final List<SharedFile> pendingShareFiles = new ArrayList<>();
+    private final List<SharedFile> activeTransferFiles = new ArrayList<>();
+    private File shareInboxDir;
+    private int shareGeneration;
+    private Future<?> shareTask;
+    private boolean transferActive;
+    private boolean transferFileBegun;
+    private int transferIndex;
+    private long transferOffset;
+    private String transferToken;
+    private Uri[] fallbackChooserUris;
 
     ExternalIntentsCoordinator(Activity activity, Host host) {
         this.activity = activity;
@@ -71,20 +143,232 @@ final class ExternalIntentsCoordinator {
             return;
         }
         String action = intent.getAction();
-        if (Intent.ACTION_SEND.equals(action)) {
-            CharSequence text = intent.getCharSequenceExtra(Intent.EXTRA_TEXT);
-            if (text != null) {
-                String value = text.toString();
-                if (!value.trim().isEmpty()) {
-                    pendingShareText = value;
-                }
-            }
+        if (Intent.ACTION_SEND.equals(action)
+                || Intent.ACTION_SEND_MULTIPLE.equals(action)) {
+            captureShare(intent, action);
             return;
         }
         if (AppShortcuts.ACTION_RELOAD.equals(action)
-                || AppShortcuts.ACTION_SETTINGS.equals(action)) {
+                || AppShortcuts.ACTION_SETTINGS.equals(action)
+                || AppShortcuts.ACTION_VOICE.equals(action)
+                || AppShortcuts.ACTION_NEW_CHAT.equals(action)) {
             pendingShortcut = action;
         }
+    }
+
+    private void captureShare(Intent intent, String action) {
+        beginNewShare();
+        String type = intent.getType();
+        CharSequence rawText = intent.getCharSequenceExtra(Intent.EXTRA_TEXT);
+        String subject = intent.getStringExtra(Intent.EXTRA_SUBJECT);
+        String text = ShareRules.combineSubjectAndText(subject,
+                rawText == null ? null : rawText.toString());
+        List<Uri> uris = collectSharedUris(intent, action);
+        boolean broadType = type == null || "*/*".equals(type);
+        if (!broadType && !ShareRules.isSupportedMime(type)) {
+            host.toast(activity.getString(R.string.toast_share_unsupported));
+            return;
+        }
+        if (uris.isEmpty()) {
+            if (!text.isEmpty()) {
+                pendingShareText = text;
+            } else if (type == null || !ShareRules.isSupportedMime(type)) {
+                host.toast(activity.getString(R.string.toast_share_unsupported));
+            }
+            return;
+        }
+        if (!text.isEmpty()) {
+            pendingShareText = text;
+        }
+        String fallbackMime = broadType ? "application/octet-stream" : type;
+        copySharedUris(uris, fallbackMime);
+    }
+
+    private List<Uri> collectSharedUris(Intent intent, String action) {
+        List<Uri> uris = new ArrayList<>();
+        ClipData clip = intent.getClipData();
+        if (clip != null) {
+            for (int index = 0; index < clip.getItemCount(); index++) {
+                addUri(uris, clip.getItemAt(index).getUri());
+            }
+        }
+        if (Intent.ACTION_SEND_MULTIPLE.equals(action)) {
+            ArrayList<Uri> extra = intent.getParcelableArrayListExtra(
+                    Intent.EXTRA_STREAM, Uri.class);
+            if (extra != null) {
+                for (Uri uri : extra) {
+                    addUri(uris, uri);
+                }
+            }
+        } else {
+            addUri(uris, intent.getParcelableExtra(Intent.EXTRA_STREAM, Uri.class));
+        }
+        return uris;
+    }
+
+    private static void addUri(List<Uri> uris, Uri uri) {
+        if (uri != null && !uris.contains(uri)) {
+            uris.add(uri);
+        }
+    }
+
+    private void beginNewShare() {
+        shareGeneration++;
+        shareRetrier.cancel();
+        if (shareTask != null) {
+            shareTask.cancel(true);
+            shareTask = null;
+        }
+        cancelFileTransfer();
+        pendingShareText = null;
+        pendingShareFiles.clear();
+        fallbackChooserUris = null;
+        cleanupInbox();
+    }
+
+    private void copySharedUris(final List<Uri> uris, final String fallbackMime) {
+        final int generation = shareGeneration;
+        final File root = new File(activity.getCacheDir(), SHARE_FOLDER);
+        final File inbox = new File(root,
+                "share-" + System.currentTimeMillis() + "-" + generation);
+        final List<SharedFile> copied = new ArrayList<>();
+        final int[] errorRes = new int[]{0};
+        try {
+            shareTask = ioExecutor.submit(() -> {
+                long total = 0L;
+                try {
+                    if (!inbox.mkdirs() && !inbox.isDirectory()) {
+                        throw new java.io.IOException("diretório temporário indisponível");
+                    }
+                    for (Uri uri : uris) {
+                        if (Thread.currentThread().isInterrupted()
+                                || generation != shareGeneration) {
+                            deleteRecursive(inbox);
+                            return;
+                        }
+                        String mime = activity.getContentResolver().getType(uri);
+                        if (mime == null || mime.trim().isEmpty()) {
+                            mime = fallbackMime;
+                        }
+                        mime = mime == null ? "application/octet-stream" : mime.trim();
+                        if (!ShareRules.isSupportedMime(mime)) {
+                            throw new UnsupportedShareException();
+                        }
+                        String rawName = displayName(uri);
+                        String name = ShareRules.sanitizeName(rawName);
+                        File target = new File(inbox,
+                                (copied.size() + 1) + "-" + name);
+                        long size = 0L;
+                        try (InputStream in = activity.getContentResolver()
+                                .openInputStream(uri)) {
+                            if (in == null) {
+                                throw new java.io.IOException("sem fluxo de entrada");
+                            }
+                            try (OutputStream out = new FileOutputStream(target)) {
+                                byte[] buffer = new byte[64 * 1024];
+                                int read;
+                                while ((read = in.read(buffer)) >= 0) {
+                                    if (Thread.currentThread().isInterrupted()
+                                            || generation != shareGeneration) {
+                                        throw new InterruptedException();
+                                    }
+                                    size += read;
+                                    if (!ShareRules.isAllowedFileSize(size)
+                                            || !ShareRules.canAcceptFile(
+                                                    copied.size(), total, size)) {
+                                        throw new CopyTooLargeException();
+                                    }
+                                    out.write(buffer, 0, read);
+                                }
+                            }
+                        }
+                        total += size;
+                        copied.add(new SharedFile(target, name, mime, size));
+                    }
+                } catch (CopyTooLargeException tooLarge) {
+                    copied.clear();
+                    deleteRecursive(inbox);
+                    errorRes[0] = R.string.toast_share_file_too_large;
+                } catch (UnsupportedShareException unsupported) {
+                    copied.clear();
+                    deleteRecursive(inbox);
+                    errorRes[0] = R.string.toast_share_unsupported;
+                } catch (Exception error) {
+                    copied.clear();
+                    deleteRecursive(inbox);
+                    errorRes[0] = R.string.toast_share_file_failed;
+                }
+                if (generation != shareGeneration) {
+                    deleteRecursive(inbox);
+                    return;
+                }
+                main.post(() -> {
+                    if (generation != shareGeneration) {
+                        deleteRecursive(inbox);
+                        return;
+                    }
+                    shareTask = null;
+                    if (copied.isEmpty()) {
+                        if (errorRes[0] != 0) {
+                            host.toast(activity.getString(errorRes[0]));
+                        }
+                        if (pendingShareText != null) {
+                            applyPendingShare();
+                        } else {
+                            cleanupInbox();
+                        }
+                        return;
+                    }
+                    shareInboxDir = inbox;
+                    pendingShareFiles.clear();
+                    pendingShareFiles.addAll(copied);
+                    applyPendingShare();
+                });
+            });
+        } catch (Exception error) {
+            deleteRecursive(inbox);
+            host.toast(activity.getString(R.string.toast_share_file_failed));
+        }
+    }
+
+    private String displayName(Uri uri) {
+        try (Cursor cursor = activity.getContentResolver().query(
+                uri, new String[]{OpenableColumns.DISPLAY_NAME},
+                null, null, null)) {
+            if (cursor != null && cursor.moveToFirst()) {
+                int index = cursor.getColumnIndex(OpenableColumns.DISPLAY_NAME);
+                if (index >= 0) {
+                    String value = cursor.getString(index);
+                    if (value != null && !value.trim().isEmpty()) {
+                        return value;
+                    }
+                }
+            }
+        } catch (Exception ignored) {
+            // Sem nome pelo provedor: usa o último segmento da URI.
+        }
+        String last = uri.getLastPathSegment();
+        return last == null ? "" : last;
+    }
+
+    private void cleanupInbox() {
+        File root = new File(activity.getCacheDir(), SHARE_FOLDER);
+        deleteRecursive(root);
+        shareInboxDir = null;
+    }
+
+    private static void deleteRecursive(File file) {
+        if (file == null || !file.exists()) {
+            return;
+        }
+        File[] children = file.listFiles();
+        if (children != null) {
+            for (File child : children) {
+                deleteRecursive(child);
+            }
+        }
+        //noinspection ResultOfMethodCallIgnored
+        file.delete();
     }
 
     void applyPendingShortcut() {
@@ -98,46 +382,255 @@ final class ExternalIntentsCoordinator {
         } else if (AppShortcuts.ACTION_RELOAD.equals(action) && host.isPageLoaded()) {
             pendingShortcut = null;
             host.reloadPage();
+        } else if (AppShortcuts.ACTION_VOICE.equals(action) && host.isPageLoaded()) {
+            if (!AppModules.isEnabled(activity, ModuleId.SHORTCUT_VOICE)
+                    && !AppModules.isEnabled(activity, ModuleId.VOICE_INPUT)) {
+                pendingShortcut = null;
+                return;
+            }
+            if (!isPageOnServer(host.webView())) {
+                return;
+            }
+            pendingShortcut = null;
+            startVoiceInput();
+        } else if (AppShortcuts.ACTION_NEW_CHAT.equals(action) && host.isPageLoaded()) {
+            if (!AppModules.isEnabled(activity, ModuleId.SHORTCUT_NEW_CHAT)) {
+                pendingShortcut = null;
+                return;
+            }
+            PageScripts pageScripts = host.pageScripts();
+            if (pageScripts == null || host.isRendererGone()
+                    || !isPageOnServer(host.webView())) {
+                return;
+            }
+            if (newChatRetrier.isScheduled()) {
+                return;
+            }
+            pendingShortcut = null;
+            newChatRetrier.run(callback -> pageScripts.clickNewChat(callback),
+                    new WebActionRetrier.Callback() {
+                        @Override
+                        public void onOk() {
+                        }
+
+                        @Override
+                        public void onFailed() {
+                            host.toast(activity.getString(
+                                    R.string.shortcut_new_chat_failed));
+                        }
+                    });
         }
     }
 
     void applyPendingShare() {
         WebView web = host.webView();
         PageScripts pageScripts = host.pageScripts();
-        if (pendingShareText == null || web == null || pageScripts == null
-                || shareRetrier.isScheduled()) {
+        if (web == null || pageScripts == null || shareRetrier.isScheduled()
+                || transferActive) {
             return;
         }
-        String currentUrl = web.getUrl();
-        if (!host.isPageLoaded() || currentUrl == null || currentUrl.isEmpty()) {
+        if (pendingShareText == null && pendingShareFiles.isEmpty()
+                || !host.isPageLoaded()) {
             return;
         }
-        boolean sameServer;
-        try {
-            sameServer = host.isSameServer(Uri.parse(currentUrl));
-        } catch (RuntimeException error) {
-            sameServer = false;
-        }
-        if (!sameServer) {
+        if (!isPageOnServer(web)) {
             return;
         }
-        final String shared = pendingShareText;
-        shareRetrier.run(callback -> pageScripts.insertShareText(shared, callback),
-                new WebActionRetrier.Callback() {
-                    @Override
-                    public void onOk() {
-                        if (shared.equals(pendingShareText)) {
-                            pendingShareText = null;
+        if (pendingShareText != null) {
+            final String shared = pendingShareText;
+            shareRetrier.run(callback -> pageScripts.insertShareText(shared, callback),
+                    new WebActionRetrier.Callback() {
+                        @Override
+                        public void onOk() {
+                            if (shared.equals(pendingShareText)) {
+                                pendingShareText = null;
+                            }
+                            applyPendingShare();
                         }
-                    }
 
-                    @Override
-                    public void onFailed() {
-                        if (shared.equals(pendingShareText)) {
-                            copyShareAndClear();
+                        @Override
+                        public void onFailed() {
+                            if (shared.equals(pendingShareText)) {
+                                copyShareAndClear();
+                            }
+                            applyPendingShare();
                         }
+                    });
+            return;
+        }
+        startFileTransfer();
+    }
+
+    private boolean isPageOnServer(WebView web) {
+        String currentUrl = web.getUrl();
+        if (currentUrl == null || currentUrl.isEmpty()) {
+            return false;
+        }
+        try {
+            return host.isSameServer(Uri.parse(currentUrl));
+        } catch (RuntimeException error) {
+            return false;
+        }
+    }
+
+    private void startFileTransfer() {
+        WebView web = host.webView();
+        PageScripts pageScripts = host.pageScripts();
+        if (web == null || pageScripts == null || host.isRendererGone()
+                || !host.isPageLoaded() || !isPageOnServer(web)) {
+            return;
+        }
+        activeTransferFiles.clear();
+        activeTransferFiles.addAll(pendingShareFiles);
+        transferActive = true;
+        transferFileBegun = false;
+        transferIndex = 0;
+        transferOffset = 0L;
+        transferToken = "share-" + System.currentTimeMillis() + "-" + shareGeneration;
+        pageScripts.beginShareSession(transferToken);
+        transferNextFile();
+    }
+
+    private void transferNextFile() {
+        if (!transferActive) {
+            return;
+        }
+        PageScripts pageScripts = host.pageScripts();
+        if (pageScripts == null || transferIndex >= activeTransferFiles.size()) {
+            finishFileTransfer();
+            return;
+        }
+        final SharedFile file = activeTransferFiles.get(transferIndex);
+        if (!transferFileBegun) {
+            pageScripts.beginShareFile(transferToken + "-" + transferIndex,
+                    file.name, file.mime, file.size);
+            transferFileBegun = true;
+        }
+        if (transferOffset >= file.size) {
+            transferIndex++;
+            transferOffset = 0L;
+            transferFileBegun = false;
+            transferNextFile();
+            return;
+        }
+        final int length = (int) Math.min(
+                ShareRules.CHUNK_BYTES, file.size - transferOffset);
+        final long offset = transferOffset;
+        final String sessionToken = transferToken;
+        final int fileIndex = transferIndex;
+        try {
+            ioExecutor.submit(() -> {
+                try {
+                    byte[] data = new byte[length];
+                    try (RandomAccessFile input = new RandomAccessFile(file.file, "r")) {
+                        input.seek(offset);
+                        input.readFully(data);
                     }
-                });
+                    String base64 = Base64.encodeToString(data, Base64.NO_WRAP);
+                    main.post(() -> {
+                        if (!transferActive || pageScripts == null
+                                || !sessionToken.equals(transferToken)
+                                || transferIndex != fileIndex) {
+                            return;
+                        }
+                        pageScripts.appendShareFileChunk(
+                                sessionToken + "-" + fileIndex,
+                                base64, value -> {
+                                    if (!transferActive
+                                            || !sessionToken.equals(transferToken)
+                                            || transferIndex != fileIndex) {
+                                        return;
+                                    }
+                                    if ("\"ok\"".equals(value)) {
+                                        transferOffset += length;
+                                        transferNextFile();
+                                    } else {
+                                        failFileTransfer();
+                                    }
+                                });
+                    });
+                } catch (Exception error) {
+                    main.post(() -> {
+                        if (sessionToken.equals(transferToken)
+                                && transferIndex == fileIndex && transferActive) {
+                            failFileTransfer();
+                        }
+                    });
+                }
+            });
+        } catch (Exception error) {
+            failFileTransfer();
+        }
+    }
+
+    private void finishFileTransfer() {
+        PageScripts pageScripts = host.pageScripts();
+        if (pageScripts == null) {
+            failFileTransfer();
+            return;
+        }
+        pageScripts.attachSharedFiles(value -> {
+            if ("\"ok\"".equals(value)) {
+                transferActive = false;
+                activeTransferFiles.clear();
+                pendingShareFiles.clear();
+                cleanupInbox();
+            } else if ("\"fallback\"".equals(value)) {
+                transferActive = false;
+                pendingShareFiles.clear();
+                startFileChooserFallback();
+            } else {
+                failFileTransfer();
+            }
+        });
+    }
+
+    private void startFileChooserFallback() {
+        PageScripts pageScripts = host.pageScripts();
+        if (pageScripts == null || activeTransferFiles.isEmpty()) {
+            failFileTransfer();
+            return;
+        }
+        List<Uri> uris = new ArrayList<>();
+        try {
+            for (SharedFile file : activeTransferFiles) {
+                uris.add(FileProvider.getUriForFile(activity,
+                        activity.getPackageName() + ".fileprovider", file.file));
+            }
+        } catch (Exception error) {
+            failFileTransfer();
+            return;
+        }
+        fallbackChooserUris = uris.toArray(new Uri[0]);
+        final String sessionToken = transferToken;
+        pageScripts.openFileInput(value -> {
+            if (!"\"ok\"".equals(value)) {
+                failFileTransfer();
+                return;
+            }
+            main.postDelayed(() -> {
+                if (sessionToken != null && sessionToken.equals(transferToken)
+                        && fallbackChooserUris != null && !transferActive) {
+                    failFileTransfer();
+                }
+            }, 10000L);
+        });
+    }
+
+    private void failFileTransfer() {
+        transferActive = false;
+        fallbackChooserUris = null;
+        activeTransferFiles.clear();
+        pendingShareFiles.clear();
+        cleanupInbox();
+        host.toast(activity.getString(R.string.toast_share_file_failed));
+    }
+
+    private void cancelFileTransfer() {
+        transferActive = false;
+        transferToken = null;
+        fallbackChooserUris = null;
+        activeTransferFiles.clear();
     }
 
     private void copyShareAndClear() {
@@ -152,6 +645,96 @@ final class ExternalIntentsCoordinator {
             clipboard.setPrimaryClip(ClipData.newPlainText("DSH", text));
         }
         host.toast(activity.getString(R.string.toast_share_copied));
+    }
+
+    void applyReplyAction(String kind, String id, String text) {
+        if (!NotificationRules.hasReplyAction(kind) || id == null || id.isEmpty()
+                || text == null || text.trim().isEmpty()) {
+            return;
+        }
+        if (!AppModules.isEnabled(activity, ModuleId.NOTIFICATIONS)
+                || !AppModules.isEnabled(activity, ModuleId.NOTIFY_ACTIONS)) {
+            return;
+        }
+        if (host.isErrorVisible()) {
+            pendingReplyKind = null;
+            pendingReplyId = null;
+            pendingReplyText = null;
+            NotificationCenter.actionFailed(activity);
+            return;
+        }
+        WebView web = host.webView();
+        PageScripts pageScripts = host.pageScripts();
+        if (web == null || pageScripts == null || host.isRendererGone()) {
+            pendingReplyKind = null;
+            pendingReplyId = null;
+            pendingReplyText = null;
+            NotificationCenter.actionFailed(activity);
+            return;
+        }
+        String currentUrl = web.getUrl();
+        if (!host.isPageLoaded() || currentUrl == null || currentUrl.isEmpty()) {
+            pendingReplyKind = kind;
+            pendingReplyId = id;
+            pendingReplyText = text;
+            return;
+        }
+        if (!isPageOnServer(web)) {
+            pendingReplyKind = null;
+            pendingReplyId = null;
+            pendingReplyText = null;
+            NotificationCenter.actionFailed(activity);
+            return;
+        }
+        pendingReplyKind = kind;
+        pendingReplyId = id;
+        pendingReplyText = text;
+        final boolean resumeForReply = !host.isActivityResumed()
+                && !host.isNotifyServiceStarted();
+        if (resumeForReply) {
+            web.onResume();
+        }
+        replyRetrier.run(callback -> pageScripts.insertReplyAndSend(text, callback),
+                new WebActionRetrier.Callback() {
+                    @Override
+                    public void onOk() {
+                        clearPendingReply(text);
+                        pauseWebIfStillBackground(resumeForReply);
+                    }
+
+                    @Override
+                    public void onFailed() {
+                        clearPendingReply(text);
+                        NotificationCenter.actionFailed(activity);
+                        pauseWebIfStillBackground(resumeForReply);
+                    }
+                });
+    }
+
+    private void clearPendingReply(String text) {
+        if (text != null && text.equals(pendingReplyText)) {
+            pendingReplyKind = null;
+            pendingReplyId = null;
+            pendingReplyText = null;
+        }
+    }
+
+    void applyPendingReply() {
+        if (pendingReplyText == null || replyRetrier.isScheduled()) {
+            return;
+        }
+        if (host.webView() == null || host.pageScripts() == null
+                || host.isRendererGone()) {
+            pendingReplyKind = null;
+            pendingReplyId = null;
+            pendingReplyText = null;
+            NotificationCenter.actionFailed(activity);
+            return;
+        }
+        if (!host.isPageLoaded()) {
+            return;
+        }
+        applyReplyAction(pendingReplyKind, pendingReplyId, pendingReplyText);
     }
 
     void applyApprovalAction(String id, String decision) {
@@ -236,16 +819,31 @@ final class ExternalIntentsCoordinator {
         if (pendingShareText != null) {
             copyShareAndClear();
         }
+        if (!pendingShareFiles.isEmpty() || transferActive) {
+            transferActive = false;
+            fallbackChooserUris = null;
+            activeTransferFiles.clear();
+            pendingShareFiles.clear();
+            cleanupInbox();
+        }
         if (pendingApprovalId != null) {
             pendingApprovalId = null;
             pendingApprovalDecision = null;
+            NotificationCenter.actionFailed(activity);
+        }
+        if (pendingReplyText != null) {
+            pendingReplyKind = null;
+            pendingReplyId = null;
+            pendingReplyText = null;
+            replyRetrier.cancel();
             NotificationCenter.actionFailed(activity);
         }
     }
 
     void startVoiceInput() {
         if (host.webView() == null
-                || !AppModules.isEnabled(activity, ModuleId.VOICE_INPUT)) {
+                || !(AppModules.isEnabled(activity, ModuleId.VOICE_INPUT)
+                || AppModules.isEnabled(activity, ModuleId.SHORTCUT_VOICE))) {
             return;
         }
         Intent intent = new Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH);
@@ -278,8 +876,10 @@ final class ExternalIntentsCoordinator {
         }
         WebView web = host.webView();
         PageScripts pageScripts = host.pageScripts();
+        boolean voiceAllowed = AppModules.isEnabled(activity, ModuleId.VOICE_INPUT)
+                || AppModules.isEnabled(activity, ModuleId.SHORTCUT_VOICE);
         if (web == null || pageScripts == null || !host.isPageLoaded()
-                || !AppModules.isEnabled(activity, ModuleId.VOICE_INPUT)) {
+                || !voiceAllowed) {
             host.toast(activity.getString(R.string.voice_failed));
             return;
         }
@@ -292,6 +892,15 @@ final class ExternalIntentsCoordinator {
 
     boolean openFileChooser(ValueCallback<Uri[]> callback,
                             WebChromeClient.FileChooserParams params) {
+        if (fallbackChooserUris != null && fallbackChooserUris.length > 0) {
+            Uri[] uris = fallbackChooserUris;
+            fallbackChooserUris = null;
+            callback.onReceiveValue(uris);
+            pendingShareFiles.clear();
+            activeTransferFiles.clear();
+            main.postDelayed(this::cleanupInbox, 30000L);
+            return true;
+        }
         if (fileCallback != null) {
             fileCallback.onReceiveValue(null);
         }
@@ -324,5 +933,23 @@ final class ExternalIntentsCoordinator {
     void shutdown() {
         shareRetrier.cancel();
         approvalRetrier.cancel();
+        replyRetrier.cancel();
+        if (pendingReplyKind != null && pendingReplyId != null
+                && pendingReplyText != null) {
+            MainActivityRef.retainPendingReply(
+                    pendingReplyKind, pendingReplyId, pendingReplyText);
+        }
+        pendingReplyKind = null;
+        pendingReplyId = null;
+        pendingReplyText = null;
+        newChatRetrier.cancel();
+        if (shareTask != null) {
+            shareTask.cancel(true);
+            shareTask = null;
+        }
+        ioExecutor.shutdownNow();
+        cancelFileTransfer();
+        cleanupInbox();
+        main.removeCallbacksAndMessages(null);
     }
 }

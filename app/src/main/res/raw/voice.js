@@ -8,6 +8,7 @@
   var enabled = false;
   var buttonId = 'dsh-voice-button';
   var styleId = 'dsh-voice-style';
+  var ensureTimer = null;
 
   function ensureStyle() {
     if (document.getElementById(styleId)) {
@@ -67,9 +68,20 @@
     seat.appendChild(button);
   }
 
-  var observer = new MutationObserver(function () {
-    ensureButton();
-  });
+  function scheduleEnsureButton() {
+    if (!enabled) {
+      return;
+    }
+    if (ensureTimer !== null) {
+      clearTimeout(ensureTimer);
+    }
+    ensureTimer = setTimeout(function () {
+      ensureTimer = null;
+      ensureButton();
+    }, 200);
+  }
+
+  var observer = new MutationObserver(scheduleEnsureButton);
   observer.observe(document.documentElement, {
     childList: true,
     subtree: true
@@ -78,6 +90,10 @@
   window.__dshVoice = {
     setEnabled: function (value) {
       enabled = !!value;
+      if (ensureTimer !== null) {
+        clearTimeout(ensureTimer);
+        ensureTimer = null;
+      }
       if (enabled) {
         ensureButton();
       } else {

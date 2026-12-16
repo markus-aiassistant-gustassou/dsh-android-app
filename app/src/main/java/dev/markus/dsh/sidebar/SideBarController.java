@@ -37,6 +37,7 @@ public final class SideBarController {
         void toggleMute();
         void toggleFullscreen();
         void openDshPanel(EdgeSwipeRules.Side side);
+        void openServerSelector();
     }
 
     private final Activity activity;
@@ -47,6 +48,7 @@ public final class SideBarController {
     private final ImageButton sideMute;
     private final ImageButton sideFullscreen;
     private final ImageButton sideReload;
+    private final ImageButton sideServers;
     private final View content;
     private final ImageButton restoreBar;
     private final ImageButton settingsFallback;
@@ -55,6 +57,7 @@ public final class SideBarController {
     private boolean showMute;
     private boolean showReload;
     private boolean showFullscreen;
+    private boolean showServers;
     private boolean sidebarEnabled;
     private boolean appliedSidebarEnabled;
     private int position;
@@ -72,6 +75,7 @@ public final class SideBarController {
         sideMute = activity.findViewById(R.id.sideMute);
         sideFullscreen = activity.findViewById(R.id.sideFullscreen);
         sideReload = activity.findViewById(R.id.sideReload);
+        sideServers = activity.findViewById(R.id.sideServers);
         content = activity.findViewById(android.R.id.content);
         restoreBar = activity.findViewById(R.id.restoreBar);
         settingsFallback = activity.findViewById(R.id.settingsFallback);
@@ -136,6 +140,7 @@ public final class SideBarController {
         showMute = AppModules.isEnabled(activity, ModuleId.SIDEBAR_SHOW_MUTE);
         showReload = AppModules.isEnabled(activity, ModuleId.SIDEBAR_SHOW_RELOAD);
         showFullscreen = AppModules.isEnabled(activity, ModuleId.SIDEBAR_SHOW_FULLSCREEN);
+        showServers = AppModules.isEnabled(activity, ModuleId.SIDEBAR_SHOW_SERVERS);
         buildLayout();
         installHideGesture(sideHide);
         installBarGesture();
@@ -144,12 +149,16 @@ public final class SideBarController {
         dragController.installSideDrag(sideFullscreen, SideBarOrder.FULLSCREEN,
                 listener::toggleFullscreen);
         dragController.installSideDrag(sideReload, SideBarOrder.RELOAD, listener::reloadPage);
+        dragController.installSideDrag(sideServers, SideBarOrder.SERVERS,
+                listener::openServerSelector);
         dragController.installSideDrag(sideOverflow, SideBarOrder.GEAR, listener::openSettings);
         dragController.createDropLine();
         updateMuteVisibility();
         updateReloadVisibility();
         updateFullscreenVisibility();
+        updateServersVisibility();
         applyBarVisibility();
+        applyTheme();
     }
 
     public void refresh() {
@@ -160,6 +169,8 @@ public final class SideBarController {
         boolean newShowReload = AppModules.isEnabled(activity, ModuleId.SIDEBAR_SHOW_RELOAD);
         boolean newShowFullscreen = AppModules.isEnabled(
                 activity, ModuleId.SIDEBAR_SHOW_FULLSCREEN);
+        boolean newShowServers = AppModules.isEnabled(
+                activity, ModuleId.SIDEBAR_SHOW_SERVERS);
         String newSideOrder = AppConfig.sideOrder(activity);
         boolean layoutChanged = pos != appliedPosition
                 || slots != appliedBarSlots
@@ -167,6 +178,7 @@ public final class SideBarController {
                 || newShowMute != showMute
                 || newShowReload != showReload
                 || newShowFullscreen != showFullscreen
+                || newShowServers != showServers
                 || newSidebarEnabled != appliedSidebarEnabled;
         position = pos;
         appliedPosition = pos;
@@ -178,13 +190,16 @@ public final class SideBarController {
         showMute = newShowMute;
         showReload = newShowReload;
         showFullscreen = newShowFullscreen;
+        showServers = newShowServers;
         if (layoutChanged) {
             buildLayout();
             applyBarVisibility();
+            applyTheme();
         }
         updateMuteVisibility();
         updateReloadVisibility();
         updateFullscreenVisibility();
+        updateServersVisibility();
     }
 
     public void relayout() {
@@ -201,7 +216,15 @@ public final class SideBarController {
         sideMute.setImageTintList(tint);
         sideFullscreen.setImageTintList(tint);
         sideReload.setImageTintList(tint);
+        sideServers.setImageTintList(tint);
         sideOverflow.setImageTintList(tint);
+        restoreBar.setImageTintList(tint);
+        GradientDrawable handleBackground = new GradientDrawable();
+        handleBackground.setColor(ThemeUtil.isDark(activity)
+                ? Color.argb(170, 0, 0, 0)
+                : Color.argb(190, 255, 255, 255));
+        handleBackground.setCornerRadius(dp(18));
+        restoreBar.setBackground(handleBackground);
     }
 
     public void setFullscreen(boolean fullscreen) {
@@ -273,19 +296,22 @@ public final class SideBarController {
 
     private List<String> visibleSlots() {
         String fitted = SideBarOrder.fitOrder(
-                AppConfig.sideOrder(activity), barSlots, showMute, showReload, showFullscreen);
+                AppConfig.sideOrder(activity), barSlots, showMute, showReload,
+                showFullscreen, showServers);
         return SideBarOrder.visibleSlots(SideBarOrder.split(fitted), barSlots);
     }
 
     private int aboveCountFor(List<String> slots) {
         return SideBarOrder.aboveCount(
-                SideBarOrder.visibleButtonCount(slots, showMute, showReload, showFullscreen));
+                SideBarOrder.visibleButtonCount(slots, showMute, showReload,
+                        showFullscreen, showServers));
     }
 
     private void layoutSideButtons(int barHeight) {
         sideReload.setVisibility(View.GONE);
         sideMute.setVisibility(View.GONE);
         sideFullscreen.setVisibility(View.GONE);
+        sideServers.setVisibility(View.GONE);
         sideOverflow.setVisibility(View.GONE);
         List<String> slots = visibleSlots();
         int aboveCount = aboveCountFor(slots);
@@ -313,6 +339,9 @@ public final class SideBarController {
         if (SideBarOrder.FULLSCREEN.equals(key)) {
             return showFullscreen ? sideFullscreen : null;
         }
+        if (SideBarOrder.SERVERS.equals(key)) {
+            return showServers ? sideServers : null;
+        }
         return sideOverflow;
     }
 
@@ -326,7 +355,8 @@ public final class SideBarController {
             return;
         }
         String fitted = SideBarOrder.fitOrder(
-                AppConfig.sideOrder(activity), barSlots, showMute, showReload, showFullscreen);
+                AppConfig.sideOrder(activity), barSlots, showMute, showReload,
+                showFullscreen, showServers);
         String order = SideBarOrder.swap(fitted, from, target);
         AppConfig.setSideOrder(activity, order);
         layoutSideButtons(sideBar.getHeight());
@@ -419,6 +449,12 @@ public final class SideBarController {
     private void updateFullscreenVisibility() {
         if (sideFullscreen != null && !showFullscreen) {
             sideFullscreen.setVisibility(View.GONE);
+        }
+    }
+
+    private void updateServersVisibility() {
+        if (sideServers != null && !showServers) {
+            sideServers.setVisibility(View.GONE);
         }
     }
 

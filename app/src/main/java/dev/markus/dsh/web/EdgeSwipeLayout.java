@@ -2,10 +2,17 @@ package dev.markus.dsh.web;
 
 import android.annotation.SuppressLint;
 import android.content.Context;
+import android.graphics.Rect;
 import android.util.AttributeSet;
+import android.view.HapticFeedbackConstants;
 import android.view.MotionEvent;
 import android.view.ViewConfiguration;
 import android.widget.FrameLayout;
+import androidx.core.view.ViewCompat;
+import java.util.ArrayList;
+import java.util.List;
+import dev.markus.dsh.config.AppModules;
+import dev.markus.dsh.config.ModuleId;
 
 
 
@@ -36,6 +43,8 @@ public final class EdgeSwipeLayout extends FrameLayout {
     private boolean closingMode;
     private boolean leftOpen;
     private boolean rightOpen;
+    private boolean exclusionLeft;
+    private boolean exclusionRight;
     private volatile boolean horizontalContent;
     private float startX;
     private float startY;
@@ -68,6 +77,29 @@ public final class EdgeSwipeLayout extends FrameLayout {
 
     public void setHorizontalContent(boolean horizontal) {
         horizontalContent = horizontal;
+    }
+
+    public void setGestureExclusionSides(boolean left, boolean right) {
+        exclusionLeft = left;
+        exclusionRight = right;
+        applyGestureExclusionRects();
+    }
+
+    @Override
+    protected void onSizeChanged(int w, int h, int oldw, int oldh) {
+        super.onSizeChanged(w, h, oldw, oldh);
+        applyGestureExclusionRects();
+    }
+
+    private void applyGestureExclusionRects() {
+        List<GestureExclusionRules.ExclusionRect> bands = GestureExclusionRules.compute(
+                getWidth(), getHeight(), getResources().getDisplayMetrics().density,
+                exclusionLeft, exclusionRight);
+        List<Rect> rects = new ArrayList<>(bands.size());
+        for (GestureExclusionRules.ExclusionRect band : bands) {
+            rects.add(new Rect(band.left, band.top, band.right, band.bottom));
+        }
+        ViewCompat.setSystemGestureExclusionRects(this, rects);
     }
 
     @Override
@@ -163,6 +195,11 @@ public final class EdgeSwipeLayout extends FrameLayout {
 
     private void dispatch(EdgeSwipeRules.Side side, boolean opening) {
         if (swipeEnabled && listener != null) {
+            if (AppModules.isEnabled(getContext(), ModuleId.HAPTIC_FEEDBACK)) {
+                performHapticFeedback(opening
+                        ? HapticFeedbackConstants.CLOCK_TICK
+                        : HapticFeedbackConstants.CONTEXT_CLICK);
+            }
             listener.onEdgeSwipe(side, opening);
         }
     }

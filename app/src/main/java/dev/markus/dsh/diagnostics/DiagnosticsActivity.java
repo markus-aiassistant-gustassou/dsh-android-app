@@ -6,9 +6,6 @@ import android.app.Activity;
 import android.content.ClipData;
 import android.content.ClipboardManager;
 import android.content.Context;
-import android.net.ConnectivityManager;
-import android.net.Network;
-import android.net.NetworkCapabilities;
 import android.os.Build;
 import android.os.Bundle;
 import android.os.Handler;
@@ -25,6 +22,8 @@ import dev.markus.dsh.config.AppConfig;
 import dev.markus.dsh.config.AppModules;
 import dev.markus.dsh.config.ModuleId;
 import dev.markus.dsh.connection.CredentialsProbe;
+import dev.markus.dsh.connection.ConnectivityInspector;
+import dev.markus.dsh.connection.ConnectivityRules;
 import dev.markus.dsh.connection.ConnectionMessages;
 import dev.markus.dsh.connection.ServerRules;
 import dev.markus.dsh.connection.UserAgent;
@@ -128,9 +127,18 @@ public class DiagnosticsActivity extends Activity {
         builder.append("Download nativo: ")
                 .append(onOff(AppModules.isEnabled(this, ModuleId.NATIVE_DOWNLOAD)))
                 .append('\n');
-        builder.append(isNetworkConnected()
+        ConnectivityRules.State connectivity = ConnectivityInspector.read(this);
+        builder.append(connectivity != ConnectivityRules.State.OFFLINE
                 ? getString(R.string.diagnostics_network_on)
                 : getString(R.string.diagnostics_network_off)).append('\n');
+        if (connectivity == ConnectivityRules.State.VPN_ACTIVE) {
+            builder.append(getString(R.string.diagnostics_vpn_active));
+        } else if (connectivity == ConnectivityRules.State.ONLINE_NO_VPN) {
+            builder.append(getString(R.string.diagnostics_vpn_inactive));
+        } else {
+            builder.append(getString(R.string.diagnostics_vpn_no_internet));
+        }
+        builder.append('\n');
         builder.append(NotificationCenter.canPost(this)
                 ? getString(R.string.diagnostics_notifications_on)
                 : getString(R.string.diagnostics_notifications_off)).append('\n');
@@ -202,21 +210,6 @@ public class DiagnosticsActivity extends Activity {
         } catch (Exception error) {
             return "?";
         }
-    }
-
-    private boolean isNetworkConnected() {
-        ConnectivityManager manager =
-                (ConnectivityManager) getSystemService(CONNECTIVITY_SERVICE);
-        if (manager == null) {
-            return false;
-        }
-        Network network = manager.getActiveNetwork();
-        if (network == null) {
-            return false;
-        }
-        NetworkCapabilities capabilities = manager.getNetworkCapabilities(network);
-        return capabilities != null
-                && capabilities.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET);
     }
 
     private String onOff(boolean value) {

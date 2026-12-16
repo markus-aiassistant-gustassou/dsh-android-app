@@ -282,6 +282,37 @@ Roteiro para conferir uma versão nova no aparelho. Marque cada item.
 - [ ] Desligar o módulo **Tela cheia** em Tela e gestos: as barras voltam e o ícone da barra passa a mostrar o desenho de entrar em tela cheia.
 - [ ] Arrastar da borda esquerda começando a uns 100 px do limite: o painel esquerdo abre (a faixa agora tem 48 dp).
 
+## Revisão 0.31.0
+
+- [ ] Em **Diagnóstico da conexão**, com o Tailscale ligado, aparece **VPN/Tailscale: ativa**; ao desligar o Tailscale e recarregar o diagnóstico, aparece **VPN/Tailscale: desligada**.
+- [ ] Desligar o Wi-Fi e os dados móveis: o painel de erro fala em falta de internet e esconde **Abrir Tailscale**.
+- [ ] Com internet funcionando mas sem VPN/Tailscale, o painel de erro fala que o Tailscale pode estar desligado e mantém **Abrir Tailscale**.
+- [ ] Com **Reconectar sozinho** ligado e o painel de erro visível, subir o Tailscale: a tentativa acontece na hora, sem esperar o intervalo crescente.
+- [ ] Com o DSH emitindo uma resposta longa, os avisos e o botão de voz continuam aparecendo sem piscar ou redesenhar a cada token.
+- [ ] Baixar um blob grande (por exemplo, acima de 20 MB) em **Downloads nativos** e confirmar que o arquivo chega íntegro e o app não converte o arquivo inteiro de uma vez.
+- [ ] Em Android 15/16, o gesto de voltar do sistema e o arrasto das bordas do DSH continuam funcionando nas laterais; o gesto não é roubado pelo sistema na faixa dos painéis.
+- [ ] Ocultar o monitoramento em segundo plano pelo limite do sistema (ou simular o timeout em Android 15/16): aparece a notificação **Monitoramento em segundo plano encerrado** e tocar nela reabre o app; ao voltar, o estado do serviço não fica preso como ligado.
+- [ ] Tema claro e escuro: a alça de mostrar a barra aparece legível sobre a página, com fundo semitransparente e ícone contrastante, sem tint branco fixo.
+- [ ] Atualizar da 0.30.0 para a 0.31.0 sem limpar dados: o app continua autenticando sem pedir a senha de novo; em `run-as dev.markus.dsh cat shared_prefs/dsh.xml`, a chave `pass` começa com `v1:`.
+- [ ] Salvar novas credenciais: a chave `pass` continua com prefixo `v1:` e o login funciona.
+- [ ] Receber aviso de pergunta, plano ou fim de resposta com **Ações rápidas** ligadas: a notificação oferece **Responder**; enviar a resposta insere o texto no compositor e envia a mensagem.
+- [ ] Com o app vivo mas a página em erro ou o WebView sem o botão de envio, a resposta rápida mostra **Não foi possível responder** em vez de fingir sucesso.
+- [ ] Se a página ainda não carregou, a resposta rápida fica pendente e é aplicada assim que o DSH abre; com o app sem tela viva, o texto é preservado para a próxima abertura.
+- [ ] Compartilhar um link com assunto igual ao início do texto: o assunto não aparece duplicado no compositor.
+- [ ] Compartilhar uma imagem, um PDF e um documento comum: cada arquivo aparece anexado no compositor do DSH; testar também vários arquivos de uma vez.
+- [ ] Tentar compartilhar arquivo acima do limite de 50 MB ou mais de 10 arquivos: aparece o aviso apropriado e nada quebra.
+- [ ] Depois de anexar, o diretório temporário `cache/share_inbox` é limpo; fechar o app durante um compartilhamento também limpa os temporários.
+- [ ] Ligar **Mostrar seletor de servidores na barra**: o ícone aparece e pode ser arrastado; tocar mostra primário e alternativos com o ativo marcado e, ao escolher outro, a página recarrega no endereço selecionado.
+- [ ] Com **Trocar de endereço sozinho** ligado, ao cair para um alternativo aparece um aviso com o host escolhido.
+- [ ] Toque longo em um link: menu com **Copiar link** e **Abrir no navegador**. Toque longo em imagem: acrescenta **Baixar imagem** e o arquivo vai para `Downloads/DSH` respeitando o módulo de downloads.
+- [ ] Toque longo em texto comum não é capturado: a seleção normal de texto e os menus do DSH continuam funcionando.
+- [ ] Com **Vibração leve em gestos e respostas** ligado, abrir/fechar painéis e o fim de um turno dão retorno háptico curto; desligado, não vibram.
+- [ ] Adicionar o bloco **Abrir DSH** nas Configurações Rápidas: ele mostra **Sessão ativa** quando o monitoramento/sessão está ativo e abre o app ao tocar, inclusive em Android 13/14 no caminho de reserva.
+- [ ] Ligar os atalhos **Ditar para o DSH** e **Nova conversa** no ícone: Ditar abre o reconhecimento de voz quando a página carrega; Nova conversa abre o painel lateral e aciona a nova sessão.
+- [ ] Em **Configurar**, **Exportar perfis** gera `dsh-perfis.txt`; abrir o arquivo e confirmar que não há endereço, usuário, senha nem chaves de segurança.
+- [ ] **Importar perfis** com nomes e configurações repetidos, nomes longos e mais perfis que o limite: o toast mostra quantos entraram e quantos foram ignorados, conflitos de nome são renomeados e os perfis válidos aparecem na lista.
+- [ ] Importar perfis em um aparelho com 20 perfis salvos: nenhum novo entra e o resumo mostra todos como ignorados.
+
 ## Release
 
 - [ ] Baixar o APK da release e conferir o status 200 e o sha256.

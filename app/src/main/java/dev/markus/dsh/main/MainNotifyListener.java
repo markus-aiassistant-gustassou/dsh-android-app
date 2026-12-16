@@ -72,4 +72,9 @@ final class MainNotifyListener implements DshNotifyBridge.Listener {
     public void onHorizontalScroll(boolean horizontal) {
         activity.bridgeHorizontalScroll(horizontal);
     }
+
+    @Override
+    public void onHaptic(int kind) {
+        activity.bridgeHaptic(kind);
+    }
 }

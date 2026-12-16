@@ -12,6 +12,20 @@ import dev.markus.dsh.notifications.NotificationRules;
 public final class MainActivityRef {
 
     private static WeakReference<MainActivity> current = new WeakReference<>(null);
+    private static final Object PENDING_REPLY_LOCK = new Object();
+    private static PendingReply pendingReply;
+
+    public static final class PendingReply {
+        public final String kind;
+        public final String id;
+        public final String text;
+
+        PendingReply(String kind, String id, String text) {
+            this.kind = kind;
+            this.id = id;
+            this.text = text;
+        }
+    }
 
     private MainActivityRef() {
     }
@@ -55,5 +69,54 @@ public final class MainActivityRef {
         }
         activity.runOnUiThread(() -> activity.applyApprovalFromNotification(id, decision));
         return true;
+    }
+
+    public static boolean dispatchReplyAction(String kind, String id, String text) {
+        if (!NotificationRules.hasReplyAction(kind) || id == null || id.isEmpty()
+                || text == null || text.trim().isEmpty()) {
+            return false;
+        }
+        MainActivity activity = current();
+        if (activity != null && activity.webView() != null
+                && !activity.isRendererGone()
+                && !activity.isFinishing() && !activity.isDestroyed()) {
+            activity.runOnUiThread(
+                    () -> activity.applyReplyFromNotification(kind, id, text));
+            return true;
+        }
+        synchronized (PENDING_REPLY_LOCK) {
+            pendingReply = new PendingReply(kind, id, text);
+        }
+        return true;
+    }
+
+    public static void retainPendingReply(String kind, String id, String text) {
+        if (!NotificationRules.hasReplyAction(kind) || id == null || id.isEmpty()
+                || text == null || text.trim().isEmpty()) {
+            return;
+        }
+        synchronized (PENDING_REPLY_LOCK) {
+            pendingReply = new PendingReply(kind, id, text);
+        }
+    }
+
+    public static PendingReply takePendingReply() {
+        synchronized (PENDING_REPLY_LOCK) {
+            PendingReply reply = pendingReply;
+            pendingReply = null;
+            return reply;
+        }
+    }
+
+    public static void notifyServiceStopped() {
+        MainActivity activity = current();
+        if (activity == null) {
+            return;
+        }
+        activity.runOnUiThread(() -> {
+            if (!activity.isFinishing() && !activity.isDestroyed()) {
+                activity.onNotifyServiceStopped();
+            }
+        });
     }
 }

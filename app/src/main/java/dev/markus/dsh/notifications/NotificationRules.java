@@ -17,6 +17,7 @@ public final class NotificationRules {
 
     static final String DECISION_ALLOW = "allow";
     static final String DECISION_REJECT = "reject";
+    static final String REMOTE_INPUT_KEY = "dsh_reply_text";
 
     static final String CHANNEL_ATTENTION = "dsh_atencao";
     static final String CHANNEL_MESSAGES = "dsh_mensagens";
@@ -28,6 +29,7 @@ public final class NotificationRules {
     static final int ID_TURN = 1004;
     static final int ID_ACTION_FAILED = 1005;
     static final int ID_SERVICE = 2001;
+    static final int ID_SERVICE_TIMEOUT = 2002;
 
     private NotificationRules() {
     }
@@ -47,6 +49,12 @@ public final class NotificationRules {
 
     static boolean hasApprovalActions(String kind) {
         return KIND_APPROVAL.equals(kind);
+    }
+
+    public static boolean hasReplyAction(String kind) {
+        return KIND_QUESTION.equals(kind)
+                || KIND_PLAN.equals(kind)
+                || KIND_TURN.equals(kind);
     }
 
     /**

@@ -26,4 +26,18 @@ public class ShortcutCatalogTest {
         assertTrue(shortcuts.contains(ShortcutCatalog.ID_SETTINGS));
         assertTrue(shortcuts.contains(ShortcutCatalog.ID_RELOAD));
     }
+
+    @Test
+    public void voiceAndNewChatShortcutsAppearOnlyWhenEnabled() {
+        List<String> shortcuts = ShortcutCatalog.active(false, true, true);
+        assertTrue(shortcuts.contains(ShortcutCatalog.ID_VOICE));
+        assertTrue(shortcuts.contains(ShortcutCatalog.ID_NEW_CHAT));
+        assertTrue(shortcuts.contains(ShortcutCatalog.ID_SETTINGS));
+        assertFalse(shortcuts.contains(ShortcutCatalog.ID_RELOAD));
+
+        List<String> disabled = ShortcutCatalog.active(true, false, false);
+        assertFalse(disabled.contains(ShortcutCatalog.ID_VOICE));
+        assertFalse(disabled.contains(ShortcutCatalog.ID_NEW_CHAT));
+        assertTrue(disabled.contains(ShortcutCatalog.ID_SETTINGS));
+    }
 }

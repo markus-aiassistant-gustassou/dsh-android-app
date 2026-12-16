@@ -15,13 +15,15 @@ public final class SideBarOrder {
     static final String RELOAD = "reload";
     static final String MUTE = "mute";
     static final String FULLSCREEN = "fullscreen";
+    static final String SERVERS = "servers";
     static final String GEAR = "gear";
     static final String EMPTY = "empty";
     static final int MAX_SLOTS = 8;
     public static final String DEFAULT_ORDER = RELOAD + "," + MUTE + "," + GEAR
             + "," + EMPTY + "," + EMPTY + "," + EMPTY + "," + EMPTY + "," + EMPTY;
 
-    private static final List<String> KEYS = Arrays.asList(RELOAD, MUTE, GEAR, FULLSCREEN);
+    private static final List<String> KEYS = Arrays.asList(
+            RELOAD, MUTE, GEAR, FULLSCREEN, SERVERS);
     private static final List<String> LEGACY_KEYS = Arrays.asList(RELOAD, MUTE, GEAR);
 
     private SideBarOrder() {
@@ -77,6 +79,11 @@ public final class SideBarOrder {
 
     static boolean isVisible(String key, boolean showMute, boolean showReload,
                              boolean showFullscreen) {
+        return isVisible(key, showMute, showReload, showFullscreen, false);
+    }
+
+    static boolean isVisible(String key, boolean showMute, boolean showReload,
+                             boolean showFullscreen, boolean showServers) {
         if (MUTE.equals(key)) {
             return showMute;
         }
@@ -85,6 +92,9 @@ public final class SideBarOrder {
         }
         if (FULLSCREEN.equals(key)) {
             return showFullscreen;
+        }
+        if (SERVERS.equals(key)) {
+            return showServers;
         }
         return GEAR.equals(key);
     }
@@ -100,9 +110,14 @@ public final class SideBarOrder {
 
     static int visibleButtonCount(List<String> slots, boolean showMute, boolean showReload,
                                   boolean showFullscreen) {
+        return visibleButtonCount(slots, showMute, showReload, showFullscreen, false);
+    }
+
+    static int visibleButtonCount(List<String> slots, boolean showMute, boolean showReload,
+                                  boolean showFullscreen, boolean showServers) {
         int count = 0;
         for (String key : slots) {
-            if (isVisible(key, showMute, showReload, showFullscreen)) {
+            if (isVisible(key, showMute, showReload, showFullscreen, showServers)) {
                 count++;
             }
         }
@@ -120,9 +135,16 @@ public final class SideBarOrder {
      */
     static List<String> filterHidden(List<String> order, boolean showMute,
                                      boolean showReload, boolean showFullscreen) {
+        return filterHidden(order, showMute, showReload, showFullscreen, false);
+    }
+
+    static List<String> filterHidden(List<String> order, boolean showMute,
+                                     boolean showReload, boolean showFullscreen,
+                                     boolean showServers) {
         List<String> result = new ArrayList<>();
         for (String key : order) {
-            if (EMPTY.equals(key) || isVisible(key, showMute, showReload, showFullscreen)) {
+            if (EMPTY.equals(key)
+                    || isVisible(key, showMute, showReload, showFullscreen, showServers)) {
                 result.add(key);
             }
         }
@@ -138,6 +160,12 @@ public final class SideBarOrder {
             int empty = result.indexOf(EMPTY);
             if (empty >= 0) {
                 result.set(empty, FULLSCREEN);
+            }
+        }
+        if (showServers && !result.contains(SERVERS)) {
+            int empty = result.indexOf(EMPTY);
+            if (empty >= 0) {
+                result.set(empty, SERVERS);
             }
         }
         while (result.size() < MAX_SLOTS) {
@@ -157,7 +185,14 @@ public final class SideBarOrder {
      */
     static String fitOrder(String raw, int slots, boolean showMute,
                            boolean showReload, boolean showFullscreen) {
-        List<String> order = filterHidden(parse(raw), showMute, showReload, showFullscreen);
+        return fitOrder(raw, slots, showMute, showReload, showFullscreen, false);
+    }
+
+    static String fitOrder(String raw, int slots, boolean showMute,
+                           boolean showReload, boolean showFullscreen,
+                           boolean showServers) {
+        List<String> order = filterHidden(parse(raw), showMute, showReload,
+                showFullscreen, showServers);
         int safeSlots = Math.max(1, Math.min(slots, MAX_SLOTS));
         List<String> rawSlots = visibleSlots(order, safeSlots);
         if (rawSlots.contains(GEAR)) {
@@ -166,7 +201,7 @@ public final class SideBarOrder {
 
         List<String> visible = new ArrayList<>();
         for (String key : order) {
-            if (isVisible(key, showMute, showReload, showFullscreen)) {
+            if (isVisible(key, showMute, showReload, showFullscreen, showServers)) {
                 visible.add(key);
             }
         }
@@ -197,6 +232,9 @@ public final class SideBarOrder {
         }
         if (showFullscreen && !result.contains(FULLSCREEN)) {
             result.add(FULLSCREEN);
+        }
+        if (showServers && !result.contains(SERVERS)) {
+            result.add(SERVERS);
         }
         while (result.size() < MAX_SLOTS) {
             result.add(EMPTY);

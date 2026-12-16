@@ -90,6 +90,8 @@ public final class SettingsCatalog {
         appearance.add(toggle(ModuleId.TOUCH, R.string.label_touch_mode,
                 R.string.summary_touch));
         appearance.add(choice(CHOICE_TEXT_SIZE, R.string.label_text_size, ModuleId.TOUCH));
+        appearance.add(toggle(ModuleId.HAPTIC_FEEDBACK,
+                R.string.label_haptic_feedback, R.string.summary_haptic_feedback));
         appearance.add(toggle(ModuleId.MOBILE_SHELL,
                 R.string.label_mobile_shell, R.string.summary_mobile_shell));
         appearance.add(toggle(ModuleId.ENTER_NEWLINE,
@@ -106,6 +108,8 @@ public final class SettingsCatalog {
         sidebar.add(toggle(ModuleId.SIDEBAR_SHOW_MUTE, R.string.label_show_mute, 0));
         sidebar.add(toggle(ModuleId.SIDEBAR_SHOW_FULLSCREEN,
                 R.string.label_show_fullscreen, 0));
+        sidebar.add(toggle(ModuleId.SIDEBAR_SHOW_SERVERS,
+                R.string.label_show_servers, R.string.summary_show_servers));
         cards.add(card(CARD_SIDEBAR, R.string.section_sidebar, ModuleId.SIDEBAR, sidebar));
 
         List<Row> notifications = new ArrayList<>();
@@ -113,7 +117,8 @@ public final class SettingsCatalog {
         notifications.add(toggle(ModuleId.NOTIFY_QUESTION, R.string.label_notify_question, 0));
         notifications.add(toggle(ModuleId.NOTIFY_PLAN, R.string.label_notify_plan, 0));
         notifications.add(toggle(ModuleId.NOTIFY_TURN, R.string.label_notify_turn, 0));
-        notifications.add(toggle(ModuleId.NOTIFY_ACTIONS, R.string.label_notify_actions, 0));
+        notifications.add(toggle(ModuleId.NOTIFY_ACTIONS, R.string.label_notify_actions,
+                R.string.summary_notify_actions));
         notifications.add(toggle(ModuleId.NOTIFY_PRIVATE, R.string.label_notify_private, 0));
         notifications.add(toggle(ModuleId.NOTIFY_BACKGROUND, R.string.label_notify_background, 0));
         notifications.add(toggle(ModuleId.NOTIFY_BACKGROUND_SMART,
@@ -153,6 +158,11 @@ public final class SettingsCatalog {
                 R.string.summary_share));
         integrations.add(toggle(ModuleId.SHORTCUT_RELOAD,
                 R.string.label_shortcut_reload_module, R.string.summary_shortcut_reload));
+        integrations.add(toggle(ModuleId.SHORTCUT_VOICE,
+                R.string.label_shortcut_voice_module, R.string.summary_shortcut_voice));
+        integrations.add(toggle(ModuleId.SHORTCUT_NEW_CHAT,
+                R.string.label_shortcut_new_chat_module,
+                R.string.summary_shortcut_new_chat));
         integrations.add(toggle(ModuleId.NATIVE_DOWNLOAD,
                 R.string.label_native_download, R.string.summary_native_download));
         cards.add(card(CARD_INTEGRATIONS, R.string.section_integrations,

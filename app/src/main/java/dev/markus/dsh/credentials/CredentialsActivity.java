@@ -63,6 +63,9 @@ public class CredentialsActivity extends Activity {
         urlField.setText(AppConfig.url(this));
         userField.setText(AppConfig.user(this));
         passField.setText(AppConfig.pass(this));
+        if (AppConfig.hasPasswordError(this)) {
+            status.setText(R.string.credentials_pass_unreadable);
+        }
 
         testButton.setOnClickListener(v -> test());
         findViewById(R.id.btnSave).setOnClickListener(v -> save());

@@ -122,7 +122,7 @@ public final class DownloadRules {
         return percentDecode(last).trim();
     }
 
-    static String sanitize(String raw) {
+    public static String sanitize(String raw) {
         if (raw == null) {
             return "";
         }

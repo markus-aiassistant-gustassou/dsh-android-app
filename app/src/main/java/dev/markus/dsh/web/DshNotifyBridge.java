@@ -23,6 +23,7 @@ public final class DshNotifyBridge {
         void onDownloadFailed(String token);
         void onDownloadName(String name);
         void onHorizontalScroll(boolean horizontal);
+        void onHaptic(int kind);
     }
 
     private final Activity activity;
@@ -91,5 +92,10 @@ public final class DshNotifyBridge {
     @JavascriptInterface
     public void horizontalScroll(boolean horizontal) {
         listener.onHorizontalScroll(horizontal);
+    }
+
+    @JavascriptInterface
+    public void haptic(int kind) {
+        activity.runOnUiThread(() -> listener.onHaptic(kind));
     }
 }

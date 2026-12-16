@@ -185,6 +185,25 @@ final class ServerSessionRouter {
         return baseUri;
     }
 
+    boolean selectServer(String url) {
+        if (url == null || url.isEmpty()) {
+            return false;
+        }
+        Uri uri;
+        try {
+            uri = Uri.parse(url);
+        } catch (RuntimeException error) {
+            return false;
+        }
+        if (!isSameServer(uri)) {
+            return false;
+        }
+        baseUrl = url;
+        baseUri = uri;
+        failoverController.cancel();
+        return true;
+    }
+
     void cancelFailover() {
         failoverController.cancel();
     }

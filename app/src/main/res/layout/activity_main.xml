@@ -82,7 +82,6 @@
         android:contentDescription="@string/restore_bar"
         android:padding="6dp"
         android:src="@drawable/ic_chevron_down"
-        android:tint="#FFFFFF"
         android:visibility="gone" />
 
     <ImageButton
@@ -147,6 +146,17 @@
             android:background="?android:attr/selectableItemBackgroundBorderless"
             android:contentDescription="@string/side_reload_desc"
             android:src="@drawable/ic_refresh"
+            android:tint="?android:attr/textColorPrimary" />
+
+        <ImageButton
+            android:id="@+id/sideServers"
+            android:layout_width="44dp"
+            android:layout_height="44dp"
+            android:layout_gravity="bottom|center_horizontal"
+            android:layout_marginBottom="176dp"
+            android:background="?android:attr/selectableItemBackgroundBorderless"
+            android:contentDescription="@string/side_servers_desc"
+            android:src="@drawable/ic_servers"
             android:tint="?android:attr/textColorPrimary" />
 
         <ImageButton

@@ -6,9 +6,10 @@
   }
 
   var MAX_BYTES = 100 * 1024 * 1024;
-  var CHUNK_CHARS = 128 * 1024;
+  // Múltiplo de 3 bytes: cada bloco vira Base64 sem padding no meio do arquivo.
+  var CHUNK_BYTES = 96 * 1024;
 
-  function blobToBase64(blob) {
+  function blobToBase64(part) {
     return new Promise(function (resolve, reject) {
       var reader = new FileReader();
       reader.onload = function () {
@@ -19,7 +20,21 @@
       reader.onerror = function () {
         reject(reader.error || new Error('leitura falhou'));
       };
-      reader.readAsDataURL(blob);
+      reader.readAsDataURL(part);
+    });
+  }
+
+  function sendChunks(token, blob, offset, bridge) {
+    if (offset >= blob.size) {
+      return Promise.resolve();
+    }
+    var end = Math.min(offset + CHUNK_BYTES, blob.size);
+    var part = blob.slice(offset, end);
+    return blobToBase64(part).then(function (base64) {
+      if (!bridge.downloadChunk(token, base64)) {
+        throw new Error('bloco recusado');
+      }
+      return sendChunks(token, blob, end, bridge);
     });
   }
 
@@ -44,15 +59,7 @@
           if (!bridge.downloadStart(token, suggestedName || 'download', mime, blob.size)) {
             return;
           }
-          return blobToBase64(blob).then(function (base64) {
-            var index = 0;
-            while (index < base64.length) {
-              var part = base64.slice(index, index + CHUNK_CHARS);
-              if (!bridge.downloadChunk(token, part)) {
-                throw new Error('bloco recusado');
-              }
-              index += CHUNK_CHARS;
-            }
+          return sendChunks(token, blob, 0, bridge).then(function () {
             if (!bridge.downloadFinish(token)) {
               throw new Error('finalização recusada');
             }

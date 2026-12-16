@@ -5,6 +5,8 @@ import dev.markus.dsh.R;
 import android.app.Activity;
 import android.app.AlertDialog;
 import android.content.DialogInterface;
+import android.content.Intent;
+import android.net.Uri;
 import android.text.InputFilter;
 import android.view.LayoutInflater;
 import android.view.View;
@@ -15,9 +17,15 @@ import android.widget.PopupMenu;
 import android.widget.RadioButton;
 import android.widget.TextView;
 import android.widget.Toast;
+import java.io.ByteArrayOutputStream;
+import java.io.InputStream;
+import java.io.OutputStream;
+import java.nio.charset.StandardCharsets;
 import java.util.List;
 import dev.markus.dsh.config.AppProfiles;
 import dev.markus.dsh.config.CustomProfile;
+import dev.markus.dsh.config.CustomProfileBundleCodec;
+import dev.markus.dsh.config.CustomProfileImportRules;
 import dev.markus.dsh.config.CustomProfileRules;
 import dev.markus.dsh.config.CustomProfileStore;
 import dev.markus.dsh.config.ProfileSettings;
@@ -34,6 +42,7 @@ public final class ProfileSection {
     interface Listener {
         void onApplyProfile(ProfileSettings settings, String name);
         void onProfileSaved();
+        void onProfilesChanged();
     }
 
     private interface NameSubmit {
@@ -43,6 +52,8 @@ public final class ProfileSection {
     private static final int PROFILE_MENU_RENAME = 1;
     private static final int PROFILE_MENU_UPDATE = 2;
     private static final int PROFILE_MENU_DELETE = 3;
+    private static final int REQ_EXPORT_PROFILES = 2010;
+    private static final int REQ_IMPORT_PROFILES = 2011;
 
     private final Activity activity;
     private final LinearLayout profileList;
@@ -135,6 +146,118 @@ public final class ProfileSection {
             listener.onProfileSaved();
             return null;
         });
+    }
+
+    void startExport() {
+        if (CustomProfileStore.loadAll(activity).isEmpty()) {
+            Toast.makeText(activity, R.string.profile_export_empty,
+                    Toast.LENGTH_SHORT).show();
+            return;
+        }
+        Intent intent = new Intent(Intent.ACTION_CREATE_DOCUMENT)
+                .addCategory(Intent.CATEGORY_OPENABLE)
+                .setType("text/plain")
+                .putExtra(Intent.EXTRA_TITLE,
+                        activity.getString(R.string.profile_export_file_name));
+        try {
+            activity.startActivityForResult(intent, REQ_EXPORT_PROFILES);
+        } catch (Exception error) {
+            Toast.makeText(activity, R.string.profile_export_failed,
+                    Toast.LENGTH_SHORT).show();
+        }
+    }
+
+    void startImport() {
+        Intent intent = new Intent(Intent.ACTION_OPEN_DOCUMENT)
+                .addCategory(Intent.CATEGORY_OPENABLE)
+                .setType("text/plain");
+        try {
+            activity.startActivityForResult(intent, REQ_IMPORT_PROFILES);
+        } catch (Exception error) {
+            Toast.makeText(activity, R.string.profile_import_failed,
+                    Toast.LENGTH_SHORT).show();
+        }
+    }
+
+    boolean onActivityResult(int requestCode, int resultCode, Intent data) {
+        if (requestCode == REQ_EXPORT_PROFILES) {
+            if (resultCode == Activity.RESULT_OK && data != null && data.getData() != null) {
+                exportTo(data.getData());
+            }
+            return true;
+        }
+        if (requestCode == REQ_IMPORT_PROFILES) {
+            if (resultCode == Activity.RESULT_OK && data != null && data.getData() != null) {
+                importFrom(data.getData());
+            }
+            return true;
+        }
+        return false;
+    }
+
+    private void exportTo(Uri uri) {
+        try (OutputStream output = activity.getContentResolver()
+                .openOutputStream(uri, "wt")) {
+            if (output == null) {
+                throw new java.io.IOException("sem fluxo de saída");
+            }
+            String encoded = CustomProfileBundleCodec.encode(
+                    CustomProfileStore.loadAll(activity));
+            output.write(encoded.getBytes(StandardCharsets.UTF_8));
+            output.flush();
+        } catch (Exception error) {
+            Toast.makeText(activity, R.string.profile_export_failed,
+                    Toast.LENGTH_SHORT).show();
+            return;
+        }
+        Toast.makeText(activity, R.string.profile_export_saved,
+                Toast.LENGTH_SHORT).show();
+    }
+
+    private void importFrom(Uri uri) {
+        String raw;
+        try (InputStream input = activity.getContentResolver().openInputStream(uri)) {
+            if (input == null) {
+                throw new java.io.IOException("sem fluxo de entrada");
+            }
+            ByteArrayOutputStream output = new ByteArrayOutputStream();
+            byte[] buffer = new byte[8192];
+            int total = 0;
+            int read;
+            while ((read = input.read(buffer)) >= 0) {
+                total += read;
+                if (total > CustomProfileBundleCodec.MAX_BUNDLE_CHARS) {
+                    throw new java.io.IOException("arquivo grande demais");
+                }
+                output.write(buffer, 0, read);
+            }
+            raw = new String(output.toByteArray(), StandardCharsets.UTF_8);
+        } catch (Exception error) {
+            Toast.makeText(activity, R.string.profile_import_failed,
+                    Toast.LENGTH_SHORT).show();
+            return;
+        }
+        CustomProfileBundleCodec.Decoded decoded =
+                CustomProfileBundleCodec.decode(raw);
+        if (decoded == null) {
+            Toast.makeText(activity, R.string.profile_import_failed,
+                    Toast.LENGTH_SHORT).show();
+            return;
+        }
+        List<CustomProfile> existing = CustomProfileStore.loadAll(activity);
+        CustomProfileImportRules.ImportPlan plan =
+                CustomProfileImportRules.plan(decoded.profiles, existing);
+        for (CustomProfile profile : plan.accepted) {
+            CustomProfileStore.create(activity, profile.name(), profile.settings());
+        }
+        int ignored = decoded.ignored + plan.ignored;
+        String importedText = activity.getResources().getQuantityString(
+                R.plurals.profile_imported, plan.imported, plan.imported);
+        String ignoredText = activity.getResources().getQuantityString(
+                R.plurals.profile_ignored, ignored, ignored);
+        Toast.makeText(activity, importedText + ", " + ignoredText + ".",
+                Toast.LENGTH_LONG).show();
+        listener.onProfilesChanged();
     }
 
     private void applyCustomProfile(long id) {

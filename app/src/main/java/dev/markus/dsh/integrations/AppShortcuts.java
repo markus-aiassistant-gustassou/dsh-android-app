@@ -24,6 +24,8 @@ public final class AppShortcuts {
 
     public static final String ACTION_RELOAD = "dev.markus.dsh.ACTION_RELOAD";
     public static final String ACTION_SETTINGS = "dev.markus.dsh.ACTION_SETTINGS";
+    public static final String ACTION_VOICE = "dev.markus.dsh.ACTION_VOICE";
+    public static final String ACTION_NEW_CHAT = "dev.markus.dsh.ACTION_NEW_CHAT";
 
     private AppShortcuts() {
     }
@@ -35,7 +37,9 @@ public final class AppShortcuts {
         }
         List<ShortcutInfo> shortcuts = new ArrayList<>();
         for (String id : ShortcutCatalog.active(
-                AppModules.isEnabled(context, ModuleId.SHORTCUT_RELOAD))) {
+                AppModules.isEnabled(context, ModuleId.SHORTCUT_RELOAD),
+                AppModules.isEnabled(context, ModuleId.SHORTCUT_VOICE),
+                AppModules.isEnabled(context, ModuleId.SHORTCUT_NEW_CHAT))) {
             if (ShortcutCatalog.ID_RELOAD.equals(id)) {
                 shortcuts.add(new ShortcutInfo.Builder(context, id)
                         .setShortLabel(context.getString(R.string.shortcut_reload_short))
@@ -49,6 +53,20 @@ public final class AppShortcuts {
                         .setLongLabel(context.getString(R.string.shortcut_settings_long))
                         .setIcon(Icon.createWithResource(context, R.drawable.ic_gear))
                         .setIntent(intent(context, ACTION_SETTINGS))
+                        .build());
+            } else if (ShortcutCatalog.ID_VOICE.equals(id)) {
+                shortcuts.add(new ShortcutInfo.Builder(context, id)
+                        .setShortLabel(context.getString(R.string.shortcut_voice_short))
+                        .setLongLabel(context.getString(R.string.shortcut_voice_long))
+                        .setIcon(Icon.createWithResource(context, R.drawable.ic_mic))
+                        .setIntent(intent(context, ACTION_VOICE))
+                        .build());
+            } else if (ShortcutCatalog.ID_NEW_CHAT.equals(id)) {
+                shortcuts.add(new ShortcutInfo.Builder(context, id)
+                        .setShortLabel(context.getString(R.string.shortcut_new_chat_short))
+                        .setLongLabel(context.getString(R.string.shortcut_new_chat_long))
+                        .setIcon(Icon.createWithResource(context, R.drawable.ic_new_chat))
+                        .setIntent(intent(context, ACTION_NEW_CHAT))
                         .build());
             }
         }

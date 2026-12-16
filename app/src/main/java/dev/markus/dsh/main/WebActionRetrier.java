@@ -45,7 +45,8 @@ final class WebActionRetrier {
             if ("\"ok\"".equals(value)) {
                 tries = 0;
                 callback.onOk();
-            } else if ("\"missing\"".equals(value) && tries < MAX_RETRIES) {
+            } else if (("\"missing\"".equals(value) || "\"pending\"".equals(value))
+                    && tries < MAX_RETRIES) {
                 tries++;
                 scheduled = true;
                 pending = () -> {

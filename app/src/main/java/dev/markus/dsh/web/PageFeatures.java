@@ -22,7 +22,7 @@ public final class PageFeatures {
     public PageState applyAfterLoad(boolean keyboardOpen) {
         PageState state = PageState.read(context, keyboardOpen);
         scripts.applyMute(state.muted);
-        scripts.applyNotify();
+        scripts.applyNotify(state.haptic);
         scripts.applyPanelState();
         scripts.applyPanelScrollCss();
         scripts.applyTouchCss(state.touchMode);
@@ -42,6 +42,9 @@ public final class PageFeatures {
         PageState state = PageState.read(context, keyboardOpen);
         scripts.applyMute(state.muted);
         scripts.setCompatEnabled(state.compat);
+        if (last == null || state.haptic != last.haptic) {
+            scripts.applyNotify(state.haptic);
+        }
         if (last == null || state.touchMode != last.touchMode
                 || state.textSize != last.textSize) {
             scripts.applyTouchCss(state.touchMode);

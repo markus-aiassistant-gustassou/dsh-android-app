@@ -376,7 +376,9 @@ public final class SettingsPanel {
             return activity.getString(R.string.summary_card_integrations,
                     state(AppModules.isEnabled(activity, ModuleId.SHARE_TARGET)),
                     state(AppModules.isEnabled(activity, ModuleId.SHORTCUT_RELOAD)),
-                    state(AppModules.isEnabled(activity, ModuleId.NATIVE_DOWNLOAD)));
+                    state(AppModules.isEnabled(activity, ModuleId.NATIVE_DOWNLOAD)),
+                    state(AppModules.isEnabled(activity, ModuleId.SHORTCUT_VOICE)
+                            || AppModules.isEnabled(activity, ModuleId.SHORTCUT_NEW_CHAT)));
         }
         if (SettingsCatalog.CARD_ACCOUNT.equals(cardId)) {
             return activity.getString(R.string.summary_card_account);

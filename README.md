@@ -9,7 +9,8 @@ mostraria, com atalhos e avisos que faltam no navegador.
 
 - Abre o endereço configurado, inclusive por Tailscale, sem exibir o diálogo de
   usuário e senha a cada abertura.
-- Guarda endereço, usuário e senha no armazenamento privado do aplicativo.
+- Guarda endereço, usuário e senha no armazenamento privado do aplicativo; a
+  senha fica cifrada com AES/GCM em uma chave do AndroidKeyStore.
 - Mostra a tela **Credenciais**, com endereço, usuário, senha e **Testar
   conexão**, e a tela **Configurar**, com os ajustes de exibição.
 - As configurações são modulares: barra lateral, modo toque, puxar para
@@ -50,6 +51,30 @@ mostraria, com atalhos e avisos que faltam no navegador.
   edição e **Diagnóstico da conexão** mostra versão do app, Android, WebView,
   endereços, estado da rede, avisos, permissões e testa a conexão, sem exibir
   senha nem cookie.
+- O diagnóstico também informa se há VPN/Tailscale ativa. A reconexão
+  automática escuta a subida de uma rede VPN e tenta de novo na hora, zerando
+  a espera crescente; o painel de erro separa a falta de internet de uma
+  internet ativa sem VPN/Tailscale.
+- Os avisos de pergunta, plano e fim de resposta têm resposta rápida nas
+  notificações, além dos botões de autorização. O compartilhamento aceita
+  texto, links, imagens, PDFs, documentos comuns e vários arquivos, enviados
+  ao compositor em blocos, com cópia temporária segura e limpeza automática.
+- **Configurar > Barra lateral** pode mostrar um botão de escolha de servidor,
+  que lista o primário e os alternativos e marca o ativo. No failover, um aviso
+  informa o host escolhido. O toque longo em link ou imagem abre um menu
+  nativo para copiar, abrir no navegador ou baixar a imagem; o módulo
+  **Vibração leve em gestos e respostas** vem ligado por padrão.
+- O app publica um bloco nas Configurações Rápidas do Android com o estado da
+  sessão/monitoramento e atalhos opcionais no ícone para **Ditar para o DSH**
+  e **Nova conversa**.
+- A lista de perfis permite **Exportar perfis** e **Importar perfis** por um
+  arquivo de texto versionado. A importação valida nomes, configurações
+  repetidas e o limite de 20 perfis, renomeia conflitos de nome com segurança e
+  mostra quantos entraram e quantos foram ignorados. O arquivo nunca inclui
+  credenciais, endereços ou senhas.
+- A barra lateral protege os gestos do sistema nas bordas dentro do limite de
+  200 dp, e a alça de restaurar usa cor contrastante e fundo semitransparente
+  conforme o tema.
 - No modo toque, os botões do cabeçalho ficam maiores e continuam alinhados
   com o título do chat. No navegador embutido, o X de fechar a aba mantém o
   tamanho original para não sair do lugar.
@@ -122,16 +147,19 @@ mostraria, com atalhos e avisos que faltam no navegador.
 - Em **Configurar**, a opção **Esconder o texto dos avisos na tela bloqueada**
   troca o conteúdo sensível por um aviso curto enquanto o aparelho está
   bloqueado.
-- Recebe texto compartilhado por outros apps: o texto vai para o campo de
-  mensagem do DSH, sem enviar sozinho. Se o campo não estiver disponível, o
-  app copia o texto e avisa para colar. O compartilhamento pode ser desligado
-  em Integrações e o DSH some da lista de destinos do Android.
+- Recebe texto, links, imagens, PDFs, documentos comuns e vários arquivos
+  compartilhados por outros apps. Texto e legenda vão para o campo de
+  mensagem sem enviar sozinho; arquivos entram no compositor em blocos, usando
+  o campo de arquivo do DSH ou o seletor automático como reserva. Se o texto
+  não puder ser inserido, o app copia e avisa para colar. O compartilhamento
+  pode ser desligado em Integrações e o DSH some da lista de destinos do
+  Android.
 - Em **Segurança**, a opção **Pedir desbloqueio ao abrir o app** usa biometria
   ou a senha do aparelho na abertura e depois do tempo escolhido: 1 minuto,
   imediatamente ao sair, 5 minutos ou somente ao abrir.
-- No toque longo no ícone do app aparecem os atalhos **Recarregar** e
-  **Configurar**. O atalho Recarregar é opcional; Configurar fica sempre
-  disponível para servir de porta de entrada às configurações.
+- No toque longo no ícone do app aparecem os atalhos opcionais **Recarregar**,
+  **Ditar para o DSH** e **Nova conversa**, além de **Configurar**, que fica
+  sempre disponível para servir de porta de entrada às configurações.
 - Segue o tema do sistema, com a barra branca no claro e preta no
   escuro, e permite forçar claro ou escuro no **Tema** em Configurar. Ao
   trocar o tema, a tela principal é recriada e reabre o mesmo endereço do
@@ -144,7 +172,8 @@ mostraria, com atalhos e avisos que faltam no navegador.
   vira um painel flutuante sobre o DSH, com o comprimento escolhido em
   Configurar (2, 4, 6 ou 8 atalhos), centralizado e com cantos internos
   arredondados. Os botões ficam divididos acima e abaixo da seta, e a alça de
-  abrir, quando a barra está oculta, é transparente. Segure e arraste um ícone
+  abrir, quando a barra está oculta, tem fundo semitransparente e ícone na cor
+  contrastante com o tema. Segure e arraste um ícone
   para mudar a ordem; a ordem fica salva. O arrasto troca o ícone de posição
   com o slot de destino, então dá para deixar um espaço vazio entre os botões.
   Com 2 atalhos, a barra mostra exatamente duas posições; os botões que não
@@ -254,10 +283,13 @@ adb install -r app/build/outputs/apk/debug/app-debug.apk
 - O app fala HTTP puro com o proxy. Quem protege o caminho é o Tailscale
   (WireGuard). Se o endereço for usado fora de uma rede confiável, os dados
   trafegam sem TLS.
-- A senha fica no sandbox do aplicativo, em texto, nas preferências privadas.
-  O backup do app está desligado (`allowBackup="false"`), e as regras de
-  `dataExtractionRules` e `backupRules` também excluem as preferências para não
-  copiar a senha para fora do aparelho.
+- A senha fica no sandbox do aplicativo, cifrada com AES/GCM em uma chave do
+  AndroidKeyStore, e o valor antigo em texto é migrado automaticamente na
+  primeira leitura. Se o keystore do aparelho estiver indisponível, o app
+  continua funcionando sem travar. O backup do app está desligado
+  (`allowBackup="false"`), e as regras de `dataExtractionRules` e
+  `backupRules` também excluem as preferências para não copiar a senha para
+  fora do aparelho.
 - O WebView não acessa arquivos locais. As credenciais só são entregues para o
   endereço primário e, com **Trocar de endereço sozinho** ligado, para os
   endereços alternativos configurados; sempre no mesmo host, porta e esquema.
@@ -268,8 +300,14 @@ adb install -r app/build/outputs/apk/debug/app-debug.apk
 - As ações da notificação dependem dos atributos internos do cartão de
   autorização do DSH. Se o cartão não estiver disponível, o app avisa para
   abrir o DSH e responder manualmente.
-- O compartilhamento aceita texto e links (`text/plain`). Imagens ficam para
-  uma versão futura.
+- O compartilhamento aceita texto, links, imagens, PDFs, documentos comuns e
+  vários arquivos. Os arquivos são copiados para um diretório temporário do
+  cache do app, com limite de 50 MB por arquivo e 100 MB no total, e esse
+  diretório é limpo ao terminar, ao iniciar outro compartilhamento ou ao
+  fechar a tela.
+- A exportação de perfis grava só nome e preferências visuais/comportamentais
+  no arquivo de texto; credenciais, endereço, senha, bloqueio do app e
+  privacidade na tela bloqueada ficam de fora.
 - Os downloads HTTP usam o gerenciador do Android e ficam em `Downloads/DSH`.
   Arquivos `blob:` e `data:` passam pela ponte da página, têm limite de
   100 MB e vão para a mesma pasta.
@@ -308,6 +346,8 @@ app/src/main/
 │   ├── DshApp.java                 ciclo de vida do app e bloqueio
 │   ├── config/                     preferências, módulos, perfis e catálogo de Configurar
 │   │   ├── AppConfig.java          preferências e configuração
+│   │   ├── CredentialCipher.java   cifra da senha no AndroidKeyStore
+│   │   ├── CredentialFormat.java   formato versionado v1 do valor cifrado
 │   │   ├── AppModules.java         leitura e gravação dos módulos
 │   │   ├── ModuleId.java           identificadores e dependências dos módulos
 │   │   ├── ModuleRegistry.java     catálogo de módulos
@@ -316,6 +356,8 @@ app/src/main/
 │   │   ├── AppProfiles.java        lê e aplica as configurações de um perfil
 │   │   ├── CustomProfile.java      identidade, nome e configurações de um perfil
 │   │   ├── CustomProfileCodec.java texto versionado de um perfil
+│   │   ├── CustomProfileBundleCodec.java arquivo texto de vários perfis
+│   │   ├── CustomProfileImportRules.java regras de importação e conflitos
 │   │   ├── CustomProfileRules.java validação de nome e quantidade de perfis
 │   │   ├── CustomProfileStore.java arquivo separado dos perfis salvos
 │   │   ├── SettingsCatalog.java    cartões e linhas da tela Configurar
@@ -329,6 +371,9 @@ app/src/main/
 │   │   ├── PageState.java          fotografia dos módulos da página
 │   │   ├── EdgeSwipeLayout.java    captura o arrasto das bordas sobre o WebView
 │   │   ├── EdgeSwipeRules.java     regra pura dos gestos de abrir e fechar
+│   │   ├── ContextMenuRules.java   regra pura do menu de link/imagem
+│   │   ├── GestureExclusionRules.java faixas de exclusão de gesto do sistema
+│   │   ├── HapticRules.java        códigos leves de retorno háptico
 │   │   ├── TopPullSwipeRefresh.java puxar para atualizar só na faixa superior
 │   │   ├── TouchStyle.java         tamanhos de texto e CSS gerado
 │   │   └── RecoveryRules.java      regra pura do limite de recuperação do WebView
@@ -340,12 +385,14 @@ app/src/main/
 │   │   ├── FailoverController.java dono da thread e do cancelamento do failover
 │   │   ├── ReconnectController.java reconexão automática e callback de rede
 │   │   ├── ReconnectRules.java     espera crescente da reconexão
+│   │   ├── ConnectivityInspector.java lê redes ativas e VPN
+│   │   ├── ConnectivityRules.java  classifica online, VPN e sem rede
 │   │   ├── ConnectionMessages.java mensagens do teste de conexão
 │   │   └── UserAgent.java          User-Agent do WebView
 │   ├── main/                       tela principal e colaboradores
 │   │   ├── MainActivity.java       ciclo de vida, eventos e ligação entre partes
 │   │   ├── ServerSessionRouter.java endereço ativo, failover e reconexão
-│   │   ├── ExternalIntentsCoordinator.java compartilhamento, atalhos, aprovação, voz e arquivo
+│   │   ├── ExternalIntentsCoordinator.java compartilhamento rico, atalhos, aprovação, resposta rápida, voz e arquivo
 │   │   ├── MainViews.java          progresso, erro e cores do tema
 │   │   ├── MainNotifyListener.java traduz a ponte DSHNotify para a tela principal
 │   │   ├── MainActivityRef.java    acesso da tela principal por outras telas
@@ -363,14 +410,14 @@ app/src/main/
 │   ├── credentials/CredentialsActivity.java
 │   ├── diagnostics/                DiagnosticsActivity.java, DiagnosticsRules.java
 │   ├── lock/                       LockActivity.java, LockRules.java
-│   ├── integrations/               compartilhamento, atalhos e voz
+│   ├── integrations/               compartilhamento, atalhos, voz, bloco rápido e ShareRules/TileRules
 │   ├── downloads/                  NativeDownload.java, DownloadRules.java
 │   ├── notifications/              NotificationCenter, NotificationRules, NotifyService e receptor
 │   ├── updates/                    fluxo, consulta, download e validação do APK
 │   └── ui/                         ChangelogActivity.java, ThemeUtil.java, FullscreenController.java
 └── res/                            layouts, textos, tema, ícones, scripts e estilos injetados e changelog.html
 
-app/src/test/java/dev/markus/dsh/  157 testes JVM das regras puras e dos recursos injetados
+app/src/test/java/dev/markus/dsh/  190 testes JVM das regras puras e dos recursos injetados
 docs/CHECKLIST.md
 ```
 

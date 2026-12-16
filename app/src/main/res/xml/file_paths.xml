@@ -3,4 +3,7 @@
     <cache-path
         name="updates"
         path="updates/" />
+    <cache-path
+        name="share_inbox"
+        path="share_inbox/" />
 </paths>

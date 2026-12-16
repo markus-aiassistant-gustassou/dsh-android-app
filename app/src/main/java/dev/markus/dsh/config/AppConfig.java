@@ -26,6 +26,7 @@ public final class AppConfig {
     private static final String KEY_ALT_URLS = "altUrls";
     private static final String KEY_USER = "user";
     private static final String KEY_PASS = "pass";
+    private static final String KEY_PASS_UNREADABLE = "passUnreadable";
     private static final String KEY_THEME = "theme";
     private static final String KEY_BAR_HIDDEN = "barHidden";
     private static final String KEY_ANIMATION = "animDuration";
@@ -63,7 +64,37 @@ public final class AppConfig {
     }
 
     public static String pass(Context context) {
-        return prefs(context).getString(KEY_PASS, "");
+        SharedPreferences prefs = prefs(context);
+        String stored = prefs.getString(KEY_PASS, "");
+        if (stored == null || stored.isEmpty()) {
+            return "";
+        }
+        if (CredentialFormat.decode(stored) != null) {
+            String plain = CredentialCipher.decrypt(context, stored);
+            if (plain != null) {
+                return plain;
+            }
+            // Envelope válido sem chave/referência para decifrar: não devolve
+            // vazio como se fosse uma senha legítima; sinaliza para reconfigurar.
+            prefs.edit().putBoolean(KEY_PASS_UNREADABLE, true).apply();
+            return "";
+        }
+        // Senha legada sem envelope válido (inclusive um texto que só começa
+        // com "v1:"): continua valendo e é migrada na primeira leitura.
+        String encrypted = CredentialCipher.encrypt(context, stored);
+        if (CredentialFormat.decode(encrypted) != null && !encrypted.equals(stored)) {
+            prefs.edit()
+                    .putString(KEY_PASS, encrypted)
+                    .putBoolean(KEY_PASS_UNREADABLE, false)
+                    .apply();
+        } else if (prefs.getBoolean(KEY_PASS_UNREADABLE, false)) {
+            prefs.edit().putBoolean(KEY_PASS_UNREADABLE, false).apply();
+        }
+        return stored;
+    }
+
+    public static boolean hasPasswordError(Context context) {
+        return prefs(context).getBoolean(KEY_PASS_UNREADABLE, false);
     }
 
     public static boolean isConfigured(Context context) {
@@ -166,7 +197,9 @@ public final class AppConfig {
         prefs(context).edit()
                 .putString(KEY_URL, normalize(url))
                 .putString(KEY_USER, user)
-                .putString(KEY_PASS, pass)
+                .putString(KEY_PASS, CredentialCipher.encrypt(context,
+                        pass == null ? "" : pass))
+                .putBoolean(KEY_PASS_UNREADABLE, false)
                 .apply();
     }
 
@@ -180,6 +213,7 @@ public final class AppConfig {
         String user = prefs.getString(KEY_USER, "");
         String pass = prefs.getString(KEY_PASS, "");
         boolean asked = prefs.getBoolean(KEY_NOTIFY_ASKED, false);
+        boolean passUnreadable = prefs.getBoolean(KEY_PASS_UNREADABLE, false);
         prefs.edit()
                 .clear()
                 .putString(KEY_URL, url)
@@ -187,6 +221,7 @@ public final class AppConfig {
                 .putString(KEY_USER, user)
                 .putString(KEY_PASS, pass)
                 .putBoolean(KEY_NOTIFY_ASKED, asked)
+                .putBoolean(KEY_PASS_UNREADABLE, passUnreadable)
                 .apply();
     }
 

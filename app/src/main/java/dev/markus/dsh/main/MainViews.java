@@ -8,6 +8,7 @@ import android.widget.ProgressBar;
 import android.widget.TextView;
 
 import dev.markus.dsh.R;
+import dev.markus.dsh.connection.ConnectivityRules;
 import dev.markus.dsh.ui.ThemeUtil;
 
 /**
@@ -53,6 +54,19 @@ final class MainViews {
         errorText.setText(message);
         activity.findViewById(R.id.btnTailscale).setVisibility(offline ? View.VISIBLE : View.GONE);
         errorPanel.setVisibility(View.VISIBLE);
+    }
+
+    void showOfflineError(ConnectivityRules.State state) {
+        int messageRes;
+        if (state == ConnectivityRules.State.OFFLINE) {
+            messageRes = R.string.error_no_internet;
+        } else if (state == ConnectivityRules.State.ONLINE_NO_VPN) {
+            messageRes = R.string.error_offline_no_vpn;
+        } else {
+            messageRes = R.string.error_offline;
+        }
+        showError(activity.getString(messageRes),
+                ConnectivityRules.shouldOfferTailscale(state));
     }
 
     void hideError() {

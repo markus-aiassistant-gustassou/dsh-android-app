@@ -112,4 +112,27 @@ public class SideBarOrderTest {
         List<String> slots = SideBarOrder.visibleSlots(SideBarOrder.split(fitted), 2);
         assertEquals(Arrays.asList("empty", "gear"), slots);
     }
+
+    @Test
+    public void ordemAntigaSemServidoresFicaIgualComModuloDesligado() {
+        String raw = "reload,mute,gear,empty,empty,empty,empty,empty";
+        assertEquals(raw, SideBarOrder.fitOrder(raw, 4, true, true, false, false));
+    }
+
+    @Test
+    public void servidoresEntraEmEspacoVazioQuandoLigado() {
+        String raw = "reload,mute,gear,empty,empty,empty,empty,empty";
+        String fitted = SideBarOrder.fitOrder(raw, 4, true, true, false, true);
+        assertEquals(Arrays.asList("reload", "mute", "gear", "servers"),
+                SideBarOrder.visibleSlots(SideBarOrder.split(fitted), 4));
+    }
+
+    @Test
+    public void servidoresSomemQuandoModuloDesligadoSemAlterarOrdemSalva() {
+        String raw = "reload,mute,servers,gear,empty,empty,empty,empty";
+        String fitted = SideBarOrder.fitOrder(raw, 4, true, true, false, false);
+        assertEquals(Arrays.asList("reload", "mute", "gear", "empty"),
+                SideBarOrder.visibleSlots(SideBarOrder.split(fitted), 4));
+        assertEquals(raw, SideBarOrder.fitOrder(raw, 4, true, true, false, true));
+    }
 }

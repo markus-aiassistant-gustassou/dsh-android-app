@@ -110,9 +110,18 @@ public class SetupActivity extends Activity {
                     public void onProfileSaved() {
                         rebuildUi();
                     }
+
+                    @Override
+                    public void onProfilesChanged() {
+                        rebuildUi();
+                    }
                 });
         Button btnSaveProfile = findViewById(R.id.btnSaveProfile);
         btnSaveProfile.setOnClickListener(v -> profileSection.showSaveDialog());
+        findViewById(R.id.btnExportProfiles).setOnClickListener(
+                v -> profileSection.startExport());
+        findViewById(R.id.btnImportProfiles).setOnClickListener(
+                v -> profileSection.startImport());
         TextView versionInfo = findViewById(R.id.versionInfo);
         String version = "";
         try {
@@ -161,7 +170,9 @@ public class SetupActivity extends Activity {
             NotifyService.refresh(this);
         } else if (id == ModuleId.SHARE_TARGET) {
             AppShareTarget.sync(this);
-        } else if (id == ModuleId.SHORTCUT_RELOAD) {
+        } else if (id == ModuleId.SHORTCUT_RELOAD
+                || id == ModuleId.SHORTCUT_VOICE
+                || id == ModuleId.SHORTCUT_NEW_CHAT) {
             AppShortcuts.sync(this);
         }
         MainActivityRef.applySettingsLive();
@@ -364,6 +375,10 @@ public class SetupActivity extends Activity {
 
     @Override
     protected void onActivityResult(int requestCode, int resultCode, Intent data) {
+        if (profileSection != null
+                && profileSection.onActivityResult(requestCode, resultCode, data)) {
+            return;
+        }
         if (updateFlow != null
                 && updateFlow.onActivityResult(requestCode, resultCode, data)) {
             return;

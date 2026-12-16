@@ -7,6 +7,7 @@ import android.app.Notification;
 import android.app.NotificationChannel;
 import android.app.NotificationManager;
 import android.app.PendingIntent;
+import android.app.RemoteInput;
 import android.content.Context;
 import android.content.Intent;
 import android.content.pm.PackageManager;
@@ -47,6 +48,10 @@ public final class NotificationCenter {
 
     public static void setSessionActive(boolean active) {
         SESSION_ACTIVE.set(active);
+    }
+
+    public static boolean isSessionActive() {
+        return SESSION_ACTIVE.get();
     }
 
     public static void ensureChannels(Context context) {
@@ -157,6 +162,21 @@ public final class NotificationCenter {
                     approvalActionIntent(context, kind, id,
                             NotificationRules.DECISION_REJECT, 11));
         }
+        if (NotificationRules.hasReplyAction(kind)
+                && AppModules.isEnabled(context, ModuleId.NOTIFY_ACTIONS)
+                && id != null && !id.isEmpty()) {
+            RemoteInput remoteInput = new RemoteInput.Builder(
+                    NotificationRules.REMOTE_INPUT_KEY)
+                    .setLabel(context.getString(R.string.notify_reply_hint))
+                    .build();
+            Notification.Action reply = new Notification.Action.Builder(
+                    0,
+                    context.getString(R.string.notify_action_reply),
+                    replyActionIntent(context, kind, id))
+                    .addRemoteInput(remoteInput)
+                    .build();
+            builder.addAction(reply);
+        }
 
         if (AppModules.isEnabled(context, ModuleId.NOTIFY_PRIVATE)) {
             Notification publicVersion = new Notification.Builder(
@@ -227,6 +247,7 @@ public final class NotificationCenter {
             manager.cancel(NotificationRules.ID_TURN);
             manager.cancel(NotificationRules.ID_ACTION_FAILED);
             manager.cancel(NotificationRules.ID_SERVICE);
+            manager.cancel(NotificationRules.ID_SERVICE_TIMEOUT);
         }
         synchronized (LAST_SEEN) {
             LAST_SEEN.clear();
@@ -253,6 +274,31 @@ public final class NotificationCenter {
                 .build();
     }
 
+    public static void notifyServiceTimeout(Context context) {
+        if (!canPost(context)
+                || !AppModules.isEnabled(context, ModuleId.NOTIFICATIONS)) {
+            return;
+        }
+        String body = context.getString(R.string.notify_service_timeout_body);
+        Notification notification = new Notification.Builder(
+                context, NotificationRules.CHANNEL_SERVICE)
+                .setSmallIcon(R.drawable.ic_notification)
+                .setContentTitle(context.getString(
+                        R.string.notify_service_timeout_title))
+                .setContentText(body)
+                .setStyle(new Notification.BigTextStyle().bigText(body))
+                .setContentIntent(openAppIntent(context))
+                .setAutoCancel(true)
+                .setCategory(Notification.CATEGORY_STATUS)
+                .setColor(context.getColor(R.color.accent))
+                .setLocalOnly(true)
+                .build();
+        NotificationManager manager = manager(context);
+        if (manager != null) {
+            manager.notify(NotificationRules.ID_SERVICE_TIMEOUT, notification);
+        }
+    }
+
     private static PendingIntent openAppIntent(Context context) {
         return PendingIntent.getActivity(
                 context,
@@ -275,6 +321,18 @@ public final class NotificationCenter {
                 requestCode,
                 intent,
                 PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
+    }
+
+    private static PendingIntent replyActionIntent(Context context, String kind, String id) {
+        Intent intent = new Intent(context, NotificationActionReceiver.class);
+        intent.setAction(NotificationActionReceiver.ACTION_REPLY);
+        intent.putExtra(NotificationActionReceiver.EXTRA_KIND, kind);
+        intent.putExtra(NotificationActionReceiver.EXTRA_ID, id);
+        return PendingIntent.getBroadcast(
+                context,
+                20 + NotificationRules.notificationId(kind),
+                intent,
+                PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_MUTABLE);
     }
 
     private static NotificationManager manager(Context context) {

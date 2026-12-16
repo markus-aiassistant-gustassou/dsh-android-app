@@ -17,6 +17,7 @@
   var lastPlan = null;
   var running = false;
   var lastActivity = null;
+  var scanTimer = null;
 
   function textOf(element, max) {
     if (!element) {
@@ -48,6 +49,19 @@
       bridge.dismiss(kind);
     } catch (error) {
       // A notificação pode já ter sido removida.
+    }
+  }
+
+  function haptic(code) {
+    if (window.__dshHapticEnabled === false) {
+      return;
+    }
+    try {
+      if (typeof bridge.haptic === 'function') {
+        bridge.haptic(code);
+      }
+    } catch (error) {
+      // A ponte pode não ter o método em versões antigas.
     }
   }
 
@@ -131,6 +145,7 @@
     running = false;
     post('turn', String(Date.now()), 'O DSH terminou',
         lastAnswerText() || 'Abra o DSH para ver a resposta.');
+    haptic(1);
   }
 
   function reportActivity() {
@@ -157,13 +172,23 @@
     reportActivity();
   }
 
+  function scheduleScan() {
+    if (scanTimer !== null) {
+      clearTimeout(scanTimer);
+    }
+    scanTimer = setTimeout(function () {
+      scanTimer = null;
+      scan();
+    }, 200);
+  }
+
   try {
     var root = document.body || document.documentElement;
     if (!root) {
       console.log('[DSHNotify] documento ainda vazio');
       return;
     }
-    new MutationObserver(scan).observe(root, {
+    new MutationObserver(scheduleScan).observe(root, {
       childList: true,
       subtree: true,
       attributes: true,

@@ -1,0 +1,79 @@
+package dev.markus.dsh.config;
+
+import android.content.Context;
+import android.security.keystore.KeyGenParameterSpec;
+import android.security.keystore.KeyProperties;
+import java.nio.charset.StandardCharsets;
+import java.security.KeyStore;
+import javax.crypto.Cipher;
+import javax.crypto.KeyGenerator;
+import javax.crypto.SecretKey;
+import javax.crypto.spec.GCMParameterSpec;
+
+/**
+ * Cifra a senha do proxy com uma chave AES/GCM guardada no AndroidKeyStore.
+ * Se o keystore não estiver disponível, devolve o texto sem derrubar o app.
+ */
+public final class CredentialCipher {
+
+    private static final String KEYSTORE = "AndroidKeyStore";
+    private static final String KEY_ALIAS = "dsh.credential.key";
+    private static final String TRANSFORMATION = "AES/GCM/NoPadding";
+    private static final int GCM_TAG_BITS = 128;
+
+    private CredentialCipher() {
+    }
+
+    public static String encrypt(Context context, String plain) {
+        if (plain == null || plain.isEmpty()) {
+            return plain == null ? "" : plain;
+        }
+        try {
+            SecretKey key = getOrCreateKey();
+            Cipher cipher = Cipher.getInstance(TRANSFORMATION);
+            cipher.init(Cipher.ENCRYPT_MODE, key);
+            byte[] ciphertext = cipher.doFinal(plain.getBytes(StandardCharsets.UTF_8));
+            return CredentialFormat.encode(cipher.getIV(), ciphertext);
+        } catch (Exception | LinkageError error) {
+            // Sem keystore, preserva a senha em texto para não deixar o app inutilizável.
+            return plain;
+        }
+    }
+
+    public static String decrypt(Context context, String stored) {
+        CredentialFormat.Parsed parsed = CredentialFormat.decode(stored);
+        if (parsed == null) {
+            return null;
+        }
+        try {
+            SecretKey key = getOrCreateKey();
+            Cipher cipher = Cipher.getInstance(TRANSFORMATION);
+            cipher.init(Cipher.DECRYPT_MODE, key,
+                    new GCMParameterSpec(GCM_TAG_BITS, parsed.iv));
+            byte[] plain = cipher.doFinal(parsed.ciphertext);
+            return new String(plain, StandardCharsets.UTF_8);
+        } catch (Exception | LinkageError error) {
+            return null;
+        }
+    }
+
+    private static SecretKey getOrCreateKey() throws Exception {
+        KeyStore keyStore = KeyStore.getInstance(KEYSTORE);
+        keyStore.load(null);
+        if (keyStore.containsAlias(KEY_ALIAS)) {
+            Object key = keyStore.getKey(KEY_ALIAS, null);
+            if (key instanceof SecretKey) {
+                return (SecretKey) key;
+            }
+        }
+        KeyGenerator generator = KeyGenerator.getInstance(
+                KeyProperties.KEY_ALGORITHM_AES, KEYSTORE);
+        generator.init(new KeyGenParameterSpec.Builder(KEY_ALIAS,
+                KeyProperties.PURPOSE_ENCRYPT | KeyProperties.PURPOSE_DECRYPT)
+                .setBlockModes(KeyProperties.BLOCK_MODE_GCM)
+                .setEncryptionPaddings(KeyProperties.ENCRYPTION_PADDING_NONE)
+                .setKeySize(256)
+                .build());
+        return generator.generateKey();
+    }
+}

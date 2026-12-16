@@ -9,8 +9,10 @@ import android.net.wifi.WifiManager;
 import android.os.IBinder;
 import android.os.PowerManager;
 import android.util.Log;
+import java.util.concurrent.atomic.AtomicBoolean;
 import dev.markus.dsh.config.AppModules;
 import dev.markus.dsh.config.ModuleId;
+import dev.markus.dsh.main.MainActivityRef;
 
 
 
@@ -25,9 +27,14 @@ public class NotifyService extends Service {
 
     private static final String TAG = "DSH";
     private static final String LOCK_TAG = "DSH:avisos";
+    private static final AtomicBoolean RUNNING = new AtomicBoolean(false);
 
     private PowerManager.WakeLock wakeLock;
     private WifiManager.WifiLock wifiLock;
+
+    public static boolean isRunning() {
+        return RUNNING.get();
+    }
 
     static void start(Context context) {
         try {
@@ -68,6 +75,7 @@ public class NotifyService extends Service {
     @Override
     public void onCreate() {
         super.onCreate();
+        RUNNING.set(true);
         NotificationCenter.ensureChannels(this);
     }
 
@@ -86,6 +94,8 @@ public class NotifyService extends Service {
 
     @Override
     public void onTimeout(int startId, int fgsType) {
+        NotificationCenter.notifyServiceTimeout(this);
+        MainActivityRef.notifyServiceStopped();
         stopSelf();
     }
 
@@ -97,6 +107,7 @@ public class NotifyService extends Service {
 
     @Override
     public void onDestroy() {
+        RUNNING.set(false);
         releaseLocks();
         stopForeground(STOP_FOREGROUND_REMOVE);
         super.onDestroy();
@@ -128,7 +139,8 @@ public class NotifyService extends Service {
             WifiManager wifi = (WifiManager) getApplicationContext()
                     .getSystemService(Context.WIFI_SERVICE);
             if (wifi != null) {
-                wifiLock = wifi.createWifiLock(WifiManager.WIFI_MODE_FULL_HIGH_PERF, LOCK_TAG);
+                wifiLock = wifi.createWifiLock(
+                        WifiManager.WIFI_MODE_FULL_LOW_LATENCY, LOCK_TAG);
                 wifiLock.setReferenceCounted(false);
                 wifiLock.acquire();
             }
