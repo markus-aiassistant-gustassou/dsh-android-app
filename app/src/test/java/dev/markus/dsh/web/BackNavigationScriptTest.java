@@ -36,4 +36,15 @@ public class BackNavigationScriptTest {
         assertFalse(js.contains("aria-label"));
         assertFalse(js.contains("Hierarquia"));
     }
+
+    @Test
+    public void sidebarSubagentChatIsReportedToTheBridge() throws IOException {
+        String js = raw("panel_state.js");
+        assertTrue(js.contains("[data-sidebar-right-session][data-sidebar-right-open]"));
+        assertTrue(js.contains("[data-sidebar-chat]"));
+        assertTrue(js.contains("sidebarChatOpen"));
+        assertTrue(js.contains("typeof window.DSHNotify.sidebarChatOpen === 'function'"));
+        assertTrue(js.contains("reportSidebarChat"));
+        assertFalse(js.contains("aria-label"));
+    }
 }

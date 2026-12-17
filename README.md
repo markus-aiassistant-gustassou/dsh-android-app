@@ -167,12 +167,18 @@ mostraria, com atalhos e avisos que faltam no navegador.
   não tenta em segundo plano. Com **Recuperar o WebView sozinho** ligado, a
   interface é recriada quando o WebView trava, até 3 vezes em 60 segundos.
 - Com **Voltar fecha painéis do DSH** ligado, o botão voltar fecha o painel
-  lateral aberto antes de qualquer outra ação. O botão voltar nunca restaura a
-  barra nativa oculta. Dentro de um subagente, o voltar retorna à conversa mãe;
-  nas páginas de configuração de plugins, retorna à lista do gerenciador de
-  plugins. Só depois disso ele navega no histórico do WebView e, sem
-  histórico, sai do app. A seta, a alça e os gestos continuam controlando a
-  barra.
+  lateral aberto antes de qualquer outra ação. Quando há um chat aberto na
+  barra lateral direita, o voltar fecha primeiro o painel esquerdo, se estiver
+  aberto, e depois o painel direito, sempre mostrando o chat principal e sem
+  sair do app, mesmo com a opção desligada. O botão voltar nunca restaura a barra
+  nativa oculta. Dentro de um subagente, o voltar retorna à conversa mãe; nas
+  páginas de configuração de plugins, retorna à lista do gerenciador de
+  plugins. Só depois disso ele navega no histórico do WebView e, sem histórico,
+  mostra na parte de baixo o aviso **Aperte Voltar mais uma vez para sair**; o
+  segundo toque em até 2 segundos fecha o app. O interruptor **Voltar duas
+  vezes para sair**, em **Tela e gestos**, vem ligado por padrão e, desligado,
+  faz o voltar fechar o app na hora. A seta, a alça e os gestos continuam
+  controlando a barra.
 - As notificações de autorização têm os botões **Permitir** e **Rejeitar**.
   A resposta é feita no cartão aberto do DSH, sem trazer o app para a frente
   quando ele ainda está vivo em segundo plano.
@@ -282,7 +288,8 @@ demais alterações por trás, sem recarregar a página. Ao mudar o tema, a tela
 principal é recriada e volta no endereço ativo, e a versão do app aparece no
 fim da tela.
 O cartão **Tela e gestos** tem o interruptor **Arrasto das bordas para abrir
-painéis do DSH**, ligado por padrão.
+painéis do DSH**, ligado por padrão, e o **Voltar duas vezes para sair**,
+também ligado por padrão.
 
 Em **Conta e recuperação**, o botão **Endereços alternativos** aceita um
 endereço por linha, normaliza e valida cada linha e guarda no máximo cinco
@@ -438,6 +445,7 @@ app/src/main/
 │   ├── main/                       tela principal e colaboradores
 │   │   ├── MainActivity.java       ciclo de vida, eventos e ligação entre partes
 │   │   ├── BackNavigationRules.java regra pura do botão voltar
+│   │   ├── BackExitRules.java      regra pura da saída com dois toques
 │   │   ├── ServerSessionRouter.java endereço ativo, failover e reconexão
 │   │   ├── ExternalIntentsCoordinator.java compartilhamento rico, atalhos, aprovação, resposta rápida, voz e arquivo
 │   │   ├── MainViews.java          progresso, erro e cores do tema

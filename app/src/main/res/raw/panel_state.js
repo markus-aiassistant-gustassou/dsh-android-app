@@ -5,6 +5,7 @@
   window.__dshPanelStateReady = true;
   var last = '';
   var lastBack = null;
+  var lastSidebarChat = null;
 
   function leftOpen() {
     var buttons = document.querySelectorAll('[data-sidebar-toggle]');
@@ -26,6 +27,36 @@
       }
       var rect = panel.getBoundingClientRect();
       if (rect.width > 0 && rect.height > 0) {
+        return true;
+      }
+    }
+    return false;
+  }
+
+  function sidebarChatOpen() {
+    var panels = document.querySelectorAll(
+      '[data-sidebar-right-session][data-sidebar-right-open]');
+    for (var i = 0; i < panels.length; i++) {
+      var panel = panels[i];
+      if (panel.hidden) {
+        continue;
+      }
+      var rect = panel.getBoundingClientRect();
+      if (rect.width <= 0 || rect.height <= 0) {
+        continue;
+      }
+      var chats = panel.querySelectorAll('[data-sidebar-chat]');
+      for (var j = 0; j < chats.length; j++) {
+        var chat = chats[j];
+        var chatRect = chat.getBoundingClientRect();
+        if (chatRect.width <= 0 || chatRect.height <= 0) {
+          continue;
+        }
+        var style = window.getComputedStyle(chat);
+        if (style && (style.visibility === 'hidden'
+            || style.display === 'none')) {
+          continue;
+        }
         return true;
       }
     }
@@ -119,6 +150,26 @@
     notifyBack(available);
   }
 
+  function notifySidebarChat(open) {
+    try {
+      if (window.DSHNotify
+          && typeof window.DSHNotify.sidebarChatOpen === 'function') {
+        window.DSHNotify.sidebarChatOpen(!!open);
+      }
+    } catch (error) {
+      // A ponte pode não existir em uma página de erro.
+    }
+  }
+
+  function reportSidebarChat(force) {
+    var open = sidebarChatOpen();
+    if (!force && open === lastSidebarChat) {
+      return;
+    }
+    lastSidebarChat = open;
+    notifySidebarChat(open);
+  }
+
   window.__dshBack = function () {
     var button = backButton();
     if (!button) {
@@ -182,6 +233,7 @@
   var observer = new MutationObserver(function () {
     report(false);
     reportBack(false);
+    reportSidebarChat(false);
   });
   observer.observe(document.documentElement, {
     subtree: true,
@@ -198,6 +250,8 @@
   window.addEventListener('pagehide', function () {
     lastBack = false;
     notifyBack(false);
+    lastSidebarChat = false;
+    notifySidebarChat(false);
     try {
       window.DSHNotify.panelState(false, false);
       if (typeof window.DSHNotify.horizontalScroll === 'function') {
@@ -209,4 +263,5 @@
   });
   report(true);
   reportBack(true);
+  reportSidebarChat(true);
 })();

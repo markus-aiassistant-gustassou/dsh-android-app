@@ -21,6 +21,7 @@ public final class BackNavigationRules {
     public static Action decide(boolean backClosesPanels,
                                 boolean leftPanelOpen,
                                 boolean rightPanelOpen,
+                                boolean sidebarChatOpen,
                                 boolean pageBackAvailable,
                                 boolean canGoBack) {
         if (backClosesPanels) {
@@ -30,6 +31,9 @@ public final class BackNavigationRules {
             if (rightPanelOpen) {
                 return Action.CLOSE_RIGHT_PANEL;
             }
+        }
+        if (sidebarChatOpen && rightPanelOpen) {
+            return leftPanelOpen ? Action.CLOSE_LEFT_PANEL : Action.CLOSE_RIGHT_PANEL;
         }
         if (pageBackAvailable) {
             return Action.PAGE_BACK;

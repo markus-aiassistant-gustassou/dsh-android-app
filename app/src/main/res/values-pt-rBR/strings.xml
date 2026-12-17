@@ -130,6 +130,8 @@
     <string name="summary_panel_swipe">Deslize da borda esquerda ou direita para abrir o painel do lado. Na seta da barra, o toque continua abrindo a barra nativa.</string>
     <string name="label_back_closes_panels">Voltar fecha painéis do DSH</string>
     <string name="summary_back_closes_panels">Com um painel lateral aberto, o botão voltar fecha o painel antes de navegar.</string>
+    <string name="label_confirm_exit">Voltar duas vezes para sair</string>
+    <string name="summary_confirm_exit">Quando não houver mais nada para voltar no chat, o primeiro toque em Voltar mostra um aviso na parte de baixo e o segundo toque, em até 2 segundos, fecha o app.</string>
     <string name="summary_mute">A página começa sem som; o botão da barra alterna.</string>
     <string name="summary_keep_screen">Mantém a tela ligada enquanto o app está aberto.</string>
     <string name="label_fullscreen">Tela cheia: ocultar as barras do sistema</string>
@@ -167,6 +169,7 @@
     <string name="reset_defaults_title">Restaurar padrões</string>
     <string name="reset_defaults_message">As configurações voltam ao padrão. Endereço, usuário, senha, sessão do DSH e perfis salvos são mantidos.</string>
     <string name="toast_defaults_restored">Configurações restauradas.</string>
+    <string name="toast_exit_confirm">Aperte Voltar mais uma vez para sair</string>
     <string name="label_show_mute">Mostrar botão de silenciar na barra</string>
     <string name="label_show_fullscreen">Mostrar botão de tela cheia na barra</string>
     <string name="label_show_servers">Mostrar seletor de servidores na barra</string>

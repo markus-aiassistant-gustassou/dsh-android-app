@@ -37,6 +37,7 @@ public enum ModuleId {
     SHORTCUT_VOICE("moduleShortcutVoice", false, null),
     SHORTCUT_NEW_CHAT("moduleShortcutNewChat", false, null),
     BACK_CLOSES_PANELS("backClosesPanels", false, null),
+    CONFIRM_EXIT("confirmExit", true, null),
     AUTO_RECONNECT("autoReconnect", false, null),
     WEBVIEW_RECOVERY("webViewRecovery", false, null),
     MOBILE_SHELL("mobileShell", false, null),

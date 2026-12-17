@@ -142,6 +142,9 @@ public final class SettingsCatalog {
         gestures.add(toggle(ModuleId.BACK_CLOSES_PANELS,
                 R.string.label_back_closes_panels,
                 R.string.summary_back_closes_panels));
+        gestures.add(toggle(ModuleId.CONFIRM_EXIT,
+                R.string.label_confirm_exit,
+                R.string.summary_confirm_exit));
         gestures.add(toggle(ModuleId.MUTE_START, R.string.label_muted,
                 R.string.summary_mute));
         gestures.add(toggle(ModuleId.KEEP_SCREEN, R.string.menu_keep_screen,

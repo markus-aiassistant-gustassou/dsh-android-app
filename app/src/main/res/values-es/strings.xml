@@ -128,8 +128,10 @@
     <string name="summary_pull">Al tirar de la tira superior de la pantalla se recarga el DSH.</string>
     <string name="label_panel_swipe">Arrastrar el borde para abrir paneles DSH</string>
     <string name="summary_panel_swipe">Desliza el dedo desde el borde izquierdo o derecho para abrir el panel lateral. En la flecha de la barra, al tocar continúa para abrir la barra nativa.</string>
-    <string name="label_back_closes_panels">La parte trasera cierra los paneles DSH.</string>
+    <string name="label_back_closes_panels">Atrás cierra los paneles DSH</string>
     <string name="summary_back_closes_panels">Con un panel lateral abierto, el botón Atrás cierra el panel antes de navegar.</string>
+    <string name="label_confirm_exit">Pulsar Atrás dos veces para salir</string>
+    <string name="summary_confirm_exit">Cuando no haya nada más para volver en el chat, el primer toque en Atrás muestra un aviso abajo y el segundo toque, en hasta 2 segundos, cierra la aplicación.</string>
     <string name="summary_mute">La página comienza sin sonido; el botón de la barra alterna.</string>
     <string name="summary_keep_screen">Mantiene la pantalla encendida mientras la aplicación está abierta.</string>
     <string name="label_fullscreen">Pantalla completa: ocultar barras del sistema</string>
@@ -167,6 +169,7 @@
     <string name="reset_defaults_title">Restaurar valores predeterminados</string>
     <string name="reset_defaults_message">La configuración vuelve a los valores predeterminados. Se mantienen dirección, nombre de usuario, contraseña, sesión DSH y perfiles guardados.</string>
     <string name="toast_defaults_restored">Configuración restaurada.</string>
+    <string name="toast_exit_confirm">Pulsa Atrás otra vez para salir</string>
     <string name="label_show_mute">Mostrar botón de silencio en la barra</string>
     <string name="label_show_fullscreen">Mostrar botón de pantalla completa en la barra</string>
     <string name="label_show_servers">Mostrar selector de servidor en la barra</string>

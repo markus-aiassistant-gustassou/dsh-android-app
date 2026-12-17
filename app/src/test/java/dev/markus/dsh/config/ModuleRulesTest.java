@@ -92,6 +92,12 @@ public class ModuleRulesTest {
     }
 
     @Test
+    public void confirmExitStartsOn() {
+        assertTrue(ModuleId.CONFIRM_EXIT.defaultEnabled());
+        assertEquals(null, ModuleId.CONFIRM_EXIT.parent());
+    }
+
+    @Test
     public void autoReconnectStartsOff() {
         assertFalse(ModuleId.AUTO_RECONNECT.defaultEnabled());
     }

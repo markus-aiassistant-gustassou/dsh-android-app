@@ -128,6 +128,8 @@
     <string name="summary_panel_swipe">Swipe from the left or right edge to open the side panel. On the bar arrow, tapping continues to open the native bar.</string>
     <string name="label_back_closes_panels">Back closes DSH panels</string>
     <string name="summary_back_closes_panels">With a side panel open, the back button closes the panel before navigating.</string>
+    <string name="label_confirm_exit">Press Back twice to exit</string>
+    <string name="summary_confirm_exit">When there is nothing left to go back to in the chat, the first Back press shows a message at the bottom and the second press within 2 seconds closes the app.</string>
     <string name="summary_mute">The page starts without sound; the bar button toggles.</string>
     <string name="summary_keep_screen">Keeps the screen on while the app is open.</string>
     <string name="label_fullscreen">Full screen: hide system bars</string>
@@ -165,6 +167,7 @@
     <string name="reset_defaults_title">Restore defaults</string>
     <string name="reset_defaults_message">The settings return to default. Address, username, password, DSH session and saved profiles are maintained.</string>
     <string name="toast_defaults_restored">Settings restored.</string>
+    <string name="toast_exit_confirm">Press Back again to exit</string>
     <string name="label_show_mute">Show mute button in bar</string>
     <string name="label_show_fullscreen">Show full screen button on bar</string>
     <string name="label_show_servers">Show server selector in bar</string>

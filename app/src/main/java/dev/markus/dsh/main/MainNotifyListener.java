@@ -34,6 +34,11 @@ final class MainNotifyListener implements DshNotifyBridge.Listener {
     }
 
     @Override
+    public void onSidebarChatOpen(boolean open) {
+        activity.notifySidebarChatOpen(open);
+    }
+
+    @Override
     public void onSessionState(boolean active) {
         activity.bridgeSessionState(active);
     }

@@ -86,6 +86,25 @@ public class SettingsCatalogTest {
     }
 
     @Test
+    public void confirmExitIsInTheScreenAndGesturesCard() {
+        boolean found = false;
+        for (SettingsCatalog.Card card : SettingsCatalog.cards()) {
+            if (!SettingsCatalog.CARD_SCREEN_GESTURES.equals(card.id)) {
+                continue;
+            }
+            for (SettingsCatalog.Row row : card.rows) {
+                if (row.module == ModuleId.CONFIRM_EXIT) {
+                    found = true;
+                    assertEquals(SettingsCatalog.Type.MODULE_TOGGLE, row.type);
+                    assertEquals(true, row.titleRes != 0);
+                    assertEquals(true, row.summaryRes != 0);
+                }
+            }
+        }
+        assertEquals(true, found);
+    }
+
+    @Test
     public void autoReconnectIsInTheAccountCard() {
         boolean found = false;
         for (SettingsCatalog.Card card : SettingsCatalog.cards()) {

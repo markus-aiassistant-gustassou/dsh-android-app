@@ -96,7 +96,9 @@ public class MainActivity extends Activity {
     private boolean pageLoaded;
     private boolean leftPanelOpen;
     private boolean rightPanelOpen;
+    private boolean sidebarChatOpen;
     private boolean pageBackAvailable;
+    private long lastExitBackAt;
     private KeyboardWatcher keyboardWatcher;
     private NativeDownload nativeDownload;
     private final Object downloadNameLock = new Object();
@@ -975,6 +977,7 @@ public class MainActivity extends Activity {
     @Override
     protected void onPause() {
         activityResumed = false;
+        resetBackExit();
         NotificationCenter.setAppVisible(false);
         if (sessionRouter != null) {
             sessionRouter.setResumed(false);
@@ -1124,8 +1127,12 @@ public class MainActivity extends Activity {
                 AppModules.isEnabled(this, ModuleId.BACK_CLOSES_PANELS),
                 leftPanelOpen,
                 rightPanelOpen,
+                sidebarChatOpen,
                 pageBackAvailable,
                 web != null && web.canGoBack());
+        if (action != BackNavigationRules.Action.FINISH) {
+            resetBackExit();
+        }
         switch (action) {
             case CLOSE_LEFT_PANEL:
                 closeDshPanelForBack(EdgeSwipeRules.Side.LEFT);
@@ -1144,8 +1151,27 @@ public class MainActivity extends Activity {
                 }
                 return;
             default:
-                finish();
+                handleExitBack();
         }
+    }
+
+    private void handleExitBack() {
+        long now = SystemClock.elapsedRealtime();
+        BackExitRules.Decision decision = BackExitRules.decide(
+                AppModules.isEnabled(this, ModuleId.CONFIRM_EXIT),
+                lastExitBackAt,
+                now);
+        if (decision == BackExitRules.Decision.EXIT) {
+            lastExitBackAt = 0L;
+            finish();
+        } else {
+            lastExitBackAt = now;
+            toast(getString(R.string.toast_exit_confirm));
+        }
+    }
+
+    private void resetBackExit() {
+        lastExitBackAt = 0L;
     }
 
     private void openSettings() {
@@ -1215,8 +1241,14 @@ public class MainActivity extends Activity {
         if (!isCurrentPageConfigured()) {
             return;
         }
+        if (leftPanelOpen != leftOpen || rightPanelOpen != rightOpen) {
+            resetBackExit();
+        }
         leftPanelOpen = leftOpen;
         rightPanelOpen = rightOpen;
+        if (!rightOpen) {
+            sidebarChatOpen = false;
+        }
         if (edgeSwipe != null) {
             edgeSwipe.setOpenPanels(leftOpen, rightOpen);
             if (!leftOpen && !rightOpen) {
@@ -1226,11 +1258,25 @@ public class MainActivity extends Activity {
     }
 
     void notifyPageBackAvailable(boolean available) {
-        pageBackAvailable = isCurrentPageConfigured() && available;
+        boolean next = isCurrentPageConfigured() && available;
+        if (pageBackAvailable != next) {
+            resetBackExit();
+        }
+        pageBackAvailable = next;
+    }
+
+    void notifySidebarChatOpen(boolean open) {
+        boolean next = isCurrentPageConfigured() && open;
+        if (sidebarChatOpen != next) {
+            resetBackExit();
+        }
+        sidebarChatOpen = next;
     }
 
     public void onPageStarted(String url) {
         pageBackAvailable = false;
+        sidebarChatOpen = false;
+        resetBackExit();
         resetHorizontalContent();
         pageUrl = url;
         pageLoaded = false;
@@ -1306,6 +1352,8 @@ public class MainActivity extends Activity {
         }
         if (mainFrame) {
             pageBackAvailable = false;
+            sidebarChatOpen = false;
+            resetBackExit();
             pageUrl = null;
             views.showOfflineError(ConnectivityInspector.read(this));
             sessionRouter.scheduleReconnect();
@@ -1322,6 +1370,8 @@ public class MainActivity extends Activity {
         }
         if (mainFrame && statusCode >= 500) {
             pageBackAvailable = false;
+            sidebarChatOpen = false;
+            resetBackExit();
             pageUrl = null;
             showError(getString(R.string.error_server), false);
             sessionRouter.scheduleReconnect();
@@ -1342,6 +1392,8 @@ public class MainActivity extends Activity {
 
     public void onRendererGone() {
         pageBackAvailable = false;
+        sidebarChatOpen = false;
+        resetBackExit();
         rendererGone = true;
         showError(getString(R.string.error_interface), true);
         if (AppModules.isEnabled(this, ModuleId.WEBVIEW_RECOVERY)

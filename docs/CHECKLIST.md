@@ -63,7 +63,7 @@ Roteiro para conferir uma versão nova no aparelho. Marque cada item.
 - [ ] Em aparelho Android 15 ou 16, abrir **Credenciais**, **Configurar**, **Diagnóstico**, **Notas de atualização** e o bloqueio do app: o conteúdo não fica sob a barra de status, o recorte de câmera ou a barra de navegação.
 - [ ] Em **Configurar**, tocar em um campo de texto: o teclado não cobre o campo e a rolagem continua alcançando os cartões.
 - [ ] Em aparelho Android 13 ou 14, as barras continuam com a cor do tema e o conteúdo respeita as bordas.
-- [ ] Com **Voltar fecha painéis do DSH** ligado, o gesto de voltar fecha o painel aberto; sem painel, volta no WebView e, sem histórico, sai do app. A barra nativa oculta não é reaberta pelo voltar; para mostrá-la use a alça ou a seta.
+- [ ] Com **Voltar fecha painéis do DSH** ligado, o gesto de voltar fecha o painel aberto; sem painel, volta no WebView e, sem histórico, mostra o aviso e pede um segundo toque para sair. A barra nativa oculta não é reaberta pelo voltar; para mostrá-la use a alça ou a seta.
 - [ ] No bloqueio do app, voltar cancela o bloqueio e devolve o app sem desbloquear.
 
 ## Shell mobile, Enter e voz
@@ -254,9 +254,9 @@ Roteiro para conferir uma versão nova no aparelho. Marque cada item.
 - [ ] Começar perto das bordas e rolar para cima ou para baixo continua rolando o chat, sem abrir nem fechar painel.
 - [ ] Tocar em links e botões perto das bordas continua funcionando.
 - [ ] A seta da barra nativa e a alça que abre a barra continuam com o comportamento antigo. Tocar ou arrastar na área da alça que mostra a barra só mostra a barra, sem abrir nem fechar painel do DSH.
-- [ ] Ligar **Voltar fecha painéis do DSH** em **Tela e gestos**: com o painel esquerdo aberto, o botão voltar fecha o painel sem recarregar nem sair; o mesmo para o direito; com os painéis fechados, o voltar volta no WebView e, sem histórico, sai do app.
-- [ ] Com **Voltar fecha painéis do DSH** ligado e a barra nativa oculta, abrir o painel esquerdo e voltar: o painel fecha e a barra continua oculta; voltar de novo navega no WebView ou sai, sem mostrar a barra nativa. Repetir com o painel direito.
-- [ ] Desligar **Voltar fecha painéis do DSH**: o botão voltar mantém o comportamento anterior.
+- [ ] Ligar **Voltar fecha painéis do DSH** em **Tela e gestos**: com o painel esquerdo aberto, o botão voltar fecha o painel sem recarregar nem sair; o mesmo para o direito; com os painéis fechados, o voltar volta no WebView e, sem histórico, pede o segundo toque para sair.
+- [ ] Com **Voltar fecha painéis do DSH** ligado e a barra nativa oculta, abrir o painel esquerdo e voltar: o painel fecha e a barra continua oculta; voltar de novo navega no WebView ou pede o segundo toque para sair, sem mostrar a barra nativa. Repetir com o painel direito.
+- [ ] Desligar **Voltar fecha painéis do DSH**: o botão voltar mantém o comportamento anterior, exceto com um chat aberto na barra lateral direita, que continua fechando pelo voltar.
 - [ ] A barra e a seta nativas não abrem o painel do DSH pelo arrasto; os painéis abrem e fecham pelas bordas da tela fora da barra ou pelos botões do próprio DSH.
 - [ ] Desligar o interruptor em **Tela e gestos** impede abrir e fechar painéis pelas bordas; a seta e a alça continuam funcionando.
 - [ ] Religar o interruptor, sair de Configurar e abrir o app de novo: o gesto volta a funcionar e o valor fica salvo.
@@ -418,6 +418,17 @@ Roteiro para conferir uma versão nova no aparelho. Marque cada item.
 - [ ] Puxar a borda fora da altura da seta, por exemplo no terço superior, continua abrindo o painel direito do DSH.
 - [ ] Arrastar a seta que fecha a barra para dentro e para fora esconde a barra.
 - [ ] Pedir confirmação no Poco X7 Pro, que usa navegação por 3 botões, de que a seta voltou para junto da borda, que puxar a seta abre a barra nativa e que o painel direito do DSH não abre por engano.
+
+## Revisão 0.38.0
+
+- [ ] Em **Painel da sessão**, abrir um subagente e pressionar o voltar do Android: o app continua aberto e mostra a conversa mãe.
+- [ ] Abrir um chat de subagente na barra lateral direita (pelo botão de setinha do subagente) e, com **Voltar fecha painéis do DSH** desligado, pressionar o voltar do Android: o painel direito fecha e o chat principal aparece, sem fechar o app.
+- [ ] Com **Voltar fecha painéis do DSH** desligado, deixar o painel esquerdo aberto e um chat aberto na barra lateral direita ao mesmo tempo: o primeiro voltar fecha o painel esquerdo e o segundo fecha o painel direito, sem sair do app.
+- [ ] Na conversa principal, sem histórico do WebView nem painel aberto, pressionar voltar uma vez: aparece na parte de baixo o aviso **Aperte Voltar mais uma vez para sair** e o app continua aberto. Pressionar de novo em menos de 2 segundos: o app fecha.
+- [ ] Esperar mais de 2 segundos depois do aviso e pressionar voltar de novo: o aviso aparece outra vez e o app não fecha.
+- [ ] Com um painel do DSH aberto ou dentro de um subagente, o primeiro voltar faz a ação do chat, como fechar o painel ou voltar para a conversa mãe, sem mostrar o aviso de saída.
+- [ ] Desligar **Voltar duas vezes para sair** em **Configurar > Tela e gestos**: na conversa principal, sem histórico nem painel aberto, um toque em voltar fecha o app na hora, sem aviso. Religar e conferir que o aviso volta.
+- [ ] Conferir o aviso e o interruptor em inglês, português, espanhol e chinês.
 
 ## Release
 

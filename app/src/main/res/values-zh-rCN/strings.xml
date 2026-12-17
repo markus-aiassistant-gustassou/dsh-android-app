@@ -124,8 +124,10 @@
     <string name="summary_pull">拉动屏幕顶部的条带会重新加载 DSH。</string>
     <string name="label_panel_swipe">拖动边缘以打开 DSH 面板</string>
     <string name="summary_panel_swipe">从左侧或右侧边缘滑动以打开侧面板。在栏箭头上，点击继续打开本机栏。</string>
-    <string name="label_back_closes_panels">背面关闭 DSH 面板</string>
+    <string name="label_back_closes_panels">返回键关闭 DSH 面板</string>
     <string name="summary_back_closes_panels">当侧面板打开时，后退按钮会在导航之前关闭面板。</string>
+    <string name="label_confirm_exit">按两次返回键退出</string>
+    <string name="summary_confirm_exit">聊天中没有可返回的内容时，第一次按返回键会在底部显示提示，在 2 秒内第二次按返回键会关闭应用。</string>
     <string name="summary_mute">页面开始时没有声音；栏按钮切换。</string>
     <string name="summary_keep_screen">应用程序打开时保持屏幕打开。</string>
     <string name="label_fullscreen">全屏：隐藏系统栏</string>
@@ -163,6 +165,7 @@
     <string name="reset_defaults_title">恢复默认设置</string>
     <string name="reset_defaults_message">设置返回默认值。地址、用户名、密码、DSH 会话和保存的配置方案均得到维护。</string>
     <string name="toast_defaults_restored">设置已恢复。</string>
+    <string name="toast_exit_confirm">再按一次返回键退出</string>
     <string name="label_show_mute">在栏中显示静音按钮</string>
     <string name="label_show_fullscreen">在栏上显示全屏按钮</string>
     <string name="label_show_servers">在栏中显示服务器选择器</string>
