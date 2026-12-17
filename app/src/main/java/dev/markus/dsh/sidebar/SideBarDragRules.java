@@ -37,19 +37,4 @@ public final class SideBarDragRules {
                                             int threshold) {
         return dragEnabled || isTap(dx, dy, threshold);
     }
-
-    /**
-     * Margem lateral da alça oculta. Com o arrasto desligado, ela fica colada
-     * na borda, como sempre. Com o arrasto ligado, fica fora da faixa em que o
-     * sistema reconhece o gesto de voltar, para o Android não cancelar o
-     * arrasto; se o aparelho não informar a faixa, usa o mínimo seguro.
-     */
-    public static int handleEdgeMarginPx(boolean dragEnabled, int baseMarginPx,
-                                         int gestureInsetPx, int gapPx, int safeMinimumPx) {
-        if (!dragEnabled) {
-            return baseMarginPx;
-        }
-        int safeInset = Math.max(0, gestureInsetPx);
-        return Math.max(safeMinimumPx, safeInset + gapPx);
-    }
 }

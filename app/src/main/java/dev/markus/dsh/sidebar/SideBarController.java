@@ -12,7 +12,6 @@ import android.util.TypedValue;
 import android.view.Gravity;
 import android.view.MotionEvent;
 import android.view.View;
-import android.view.WindowInsets;
 import android.view.animation.AccelerateInterpolator;
 import android.view.animation.DecelerateInterpolator;
 import android.widget.FrameLayout;
@@ -44,12 +43,11 @@ public final class SideBarController {
     // mesmo começando um pouco acima ou abaixo da seta.
     private static final int HANDLE_TOUCH_HEIGHT_DP = 112;
     private static final int HANDLE_VISUAL_HEIGHT_DP = 64;
-    // Com o arrasto ligado, a alça fica fora da faixa do gesto de voltar do
-    // sistema (borda da tela). A margem base continua valendo com o arrasto
-    // desligado.
-    private static final int HANDLE_BASE_MARGIN_DP = 6;
-    private static final int HANDLE_SAFE_MARGIN_DP = 28;
-    private static final int HANDLE_GESTURE_GAP_DP = 4;
+    // A alça encosta na borda da tela: o ícone continua no mesmo lugar, mas a
+    // área de toque cobre a faixa de 48 dp em que o arrasto das bordas
+    // reconhece o gesto. Assim puxar a seta abre a barra nativa, e não o
+    // painel do DSH.
+    private static final int HANDLE_TOUCH_WIDTH_DP = 48;
     private static final int ARROW_HIDE_THRESHOLD_DP = 16;
 
     private final Activity activity;
@@ -160,10 +158,6 @@ public final class SideBarController {
 
     public void install() {
         settingsFallback.setOnClickListener(v -> listener.openSettings());
-        restoreBar.setOnApplyWindowInsetsListener((view, insets) -> {
-            configureHandle();
-            return insets;
-        });
         position = AppConfig.barPosition(activity);
         appliedPosition = position;
         barSlots = AppConfig.barSlots(activity);
@@ -267,7 +261,7 @@ public final class SideBarController {
             handleBackground.setCornerRadius(dp(18));
             int inset = dp((HANDLE_TOUCH_HEIGHT_DP - HANDLE_VISUAL_HEIGHT_DP) / 2);
             restoreBar.setBackground(new InsetDrawable(
-                    handleBackground, 0, inset, 0, inset));
+                    handleBackground, dp(6), inset, dp(6), inset));
         }
         applyUpdateBadgeTheme();
         positionSideOverflowBadge();
@@ -455,41 +449,24 @@ public final class SideBarController {
     @SuppressLint("RtlHardcoded")
     private void configureHandle() {
         FrameLayout.LayoutParams lp = (FrameLayout.LayoutParams) restoreBar.getLayoutParams();
-        int edgeMargin = handleEdgeMarginPx();
         lp.leftMargin = 0;
         lp.topMargin = 0;
         lp.rightMargin = 0;
         lp.bottomMargin = 0;
         if (position == AppConfig.POSITION_LEFT) {
-            lp.width = dp(36);
+            lp.width = dp(HANDLE_TOUCH_WIDTH_DP);
             lp.height = dp(HANDLE_TOUCH_HEIGHT_DP);
             lp.gravity = Gravity.LEFT | Gravity.CENTER_VERTICAL;
-            lp.leftMargin = edgeMargin;
             restoreBar.setImageResource(R.drawable.ic_chevron_right);
             restoreBar.setPadding(dp(6), dp(6), dp(6), dp(6));
         } else {
-            lp.width = dp(36);
+            lp.width = dp(HANDLE_TOUCH_WIDTH_DP);
             lp.height = dp(HANDLE_TOUCH_HEIGHT_DP);
             lp.gravity = Gravity.RIGHT | Gravity.CENTER_VERTICAL;
-            lp.rightMargin = edgeMargin;
             restoreBar.setImageResource(R.drawable.ic_chevron_left);
             restoreBar.setPadding(dp(6), dp(6), dp(6), dp(6));
         }
         restoreBar.setLayoutParams(lp);
-    }
-
-    private int handleEdgeMarginPx() {
-        int gestureInsetPx = 0;
-        WindowInsets insets = content.getRootWindowInsets();
-        if (insets != null) {
-            android.graphics.Insets gestures =
-                    insets.getInsets(WindowInsets.Type.systemGestures());
-            gestureInsetPx = position == AppConfig.POSITION_LEFT
-                    ? gestures.left : gestures.right;
-        }
-        return SideBarDragRules.handleEdgeMarginPx(barDragEnabled,
-                dp(HANDLE_BASE_MARGIN_DP), gestureInsetPx,
-                dp(HANDLE_GESTURE_GAP_DP), dp(HANDLE_SAFE_MARGIN_DP));
     }
 
     private float density() {
@@ -509,7 +486,6 @@ public final class SideBarController {
         content.setTranslationY(0f);
         restoreBar.setVisibility(sidebarEnabled && barHidden ? View.VISIBLE : View.GONE);
         restoreBar.setAlpha(1f);
-        configureHandle();
         settingsFallback.setVisibility(sidebarEnabled ? View.GONE : View.VISIBLE);
         positionSideOverflowBadge();
         updateBadgeVisibility();
@@ -623,7 +599,6 @@ public final class SideBarController {
                             sideBar.setVisibility(View.GONE);
                             sideBar.setTranslationX(0f);
                             sideBar.setAlpha(1f);
-                            configureHandle();
                             restoreBar.setVisibility(View.VISIBLE);
                             restoreBar.setAlpha(0f);
                             restoreBar.animate().alpha(1f).setDuration(handleDuration).start();
@@ -745,9 +720,6 @@ public final class SideBarController {
         // instalados; eles leem o módulo na hora do toque. Trocar o ouvinte
         // por null aqui fazia o toque cair no WebView e abrir o painel do DSH.
         dragController.setTapOnly(!barDragEnabled);
-        // A posição da alça depende do arrasto: ligada, ela fica fora da
-        // faixa do gesto de voltar do sistema; desligada, volta para a borda.
-        configureHandle();
         // Com o deslize desligado, a barra só responde a toques; sem a dica de
         // arrasto na descrição acessível.
         String suffix = barDragEnabled ? ". " + activity.getString(R.string.drag_hint) : "";

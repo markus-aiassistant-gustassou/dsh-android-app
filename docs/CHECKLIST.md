@@ -408,6 +408,17 @@ Roteiro para conferir uma versão nova no aparelho. Marque cada item.
 - [ ] Repetir com a barra à esquerda e à direita e depois de girar a tela.
 - [ ] Pedir ao usuário do Poco X7 Pro para confirmar que, com a opção ligada, arrastar a seta abre e fecha a barra. O `input swipe` do ADB pode não reproduzir o gesto de voltar do HyperOS, então essa confirmação é obrigatória.
 
+## Revisão 0.37.4
+
+- [ ] Com a barra oculta e a opção de arrasto ligada, a seta fica junto à borda como antes, com o ícone a 24 dp da borda, e a área de toque cobre 48 dp de largura a partir da borda.
+- [ ] Puxar a seta começando bem na borda abre a barra lateral nativa e não abre o painel direito do DSH.
+- [ ] Repetir com a barra à esquerda.
+- [ ] Com a opção desligada, puxar a seta não abre a barra nem o painel do DSH; tocar na seta abre.
+- [ ] Com o fundo da seta ligado, o fundo arredondado continua com 36 dp de largura e 64 dp de altura visual.
+- [ ] Puxar a borda fora da altura da seta, por exemplo no terço superior, continua abrindo o painel direito do DSH.
+- [ ] Arrastar a seta que fecha a barra para dentro e para fora esconde a barra.
+- [ ] Pedir confirmação no Poco X7 Pro, que usa navegação por 3 botões, de que a seta voltou para junto da borda, que puxar a seta abre a barra nativa e que o painel direito do DSH não abre por engano.
+
 ## Release
 
 - [ ] Baixar o APK da release e conferir o status 200 e o sha256.
