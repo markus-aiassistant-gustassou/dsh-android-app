@@ -1,3 +1,6 @@
+<h2>Version 0.38.7</h2>
+<p>Fix for the app closing unexpectedly when opening or closing the DSH side panels, especially after returning from the background. The page bridge is now registered only once; it is replaced only when the list of configured servers changes, and in that case the page is reloaded so the document is not left on an old bridge.</p>
+
 <h2>Version 0.38.6</h2>
 <p>Compatibility and security improvements for Android 15 and 16. System bar colors now stay correct in edge-to-edge screens, including full screen and the secondary screens, and keyboard detection uses the native IME insets instead of guessing from the window height. Background screen-off locks are only held while the DSH session is active and always renew with a one-hour timeout. The JavaScript bridge now uses WebViewCompat with origin validation for the configured servers, JSON messages and confirmed chunked downloads. Diagnostics now shows whether the saved password is encrypted, stored in plain text or unreadable, and a Keystore failure is logged.</p>
 

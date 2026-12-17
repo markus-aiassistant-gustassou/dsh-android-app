@@ -373,7 +373,9 @@ adb install -r app/build/outputs/apk/debug/app-debug.apk
   Um endereço alternativo guardado não recebe credenciais enquanto o módulo
   estiver desligado. A ponte JavaScript só aceita mensagens do quadro
   principal e de origens dos servidores configurados; os downloads em blocos
-  aguardam confirmação antes do próximo bloco.
+  aguardam confirmação antes do próximo bloco. A ponte é registrada uma única
+  vez ao abrir o app; quando a lista de endereços configurados muda, a página é
+  recarregada para o documento não ficar ligado à ponte antiga.
 - O bloqueio do app protege a abertura, o WebView e também Configurar,
   Credenciais e Diagnóstico, inclusive quando essas telas são abertas por
   notificação. Enquanto o desbloqueio está pendente, o conteúdo sensível fica
@@ -454,6 +456,7 @@ app/src/main/
 │   │   ├── DshWebViewClient.java   navegação, autenticação e erros do WebView
 │   │   ├── DshChromeClient.java    progresso, console e arquivos do WebView
 │   │   ├── DshNotifyBridge.java    ponte DSHNotify usada pelos scripts da página
+│   │   ├── NotifyBridgeRules.java  regras puras do registro da ponte DSHNotify
 │   │   ├── PageScripts.java        scripts e estilos injetados no WebView
 │   │   ├── PageFeatures.java       único lugar que aplica os módulos na página
 │   │   ├── PageState.java          fotografia dos módulos da página

@@ -498,6 +498,13 @@ Roteiro para conferir uma versão nova no aparelho. Marque cada item.
 - [ ] Em **Diagnóstico**, conferir **Armazenamento da senha**: vazio sem senha salva, criptografado depois de salvar as credenciais, texto simples se o Keystore falhar e ilegível quando a senha não puder ser decifrada.
 - [ ] Conferir o changelog da 0.38.6 nos quatro idiomas.
 
+## Revisão 0.38.7
+
+- [ ] Abrir o app, ir para a tela inicial e voltar, depois abrir e fechar os painéis esquerdo e direito pelo botão e pelo arrasto: o app continua na mesma tela, sem fechar nem reiniciar.
+- [ ] Com a página carregada, arrastar da borda esquerda para a direita e da direita para a esquerda para abrir e fechar os dois painéis várias vezes seguidas: não há fechamento inesperado nem tela de erro do WebView.
+- [ ] Ainda com a página aberta, editar os endereços alternativos em **Conta e recuperação** e salvar: a página recarrega e, depois, abrir e fechar os painéis e conferir que os avisos continuam funcionando.
+- [ ] Conferir o changelog da 0.38.7 nos quatro idiomas.
+
 ## Release
 
 - [ ] Baixar o APK da release e conferir o status 200 e o sha256.

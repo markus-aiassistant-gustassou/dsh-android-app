@@ -56,6 +56,7 @@ import dev.markus.dsh.web.DshWebViewClient;
 import dev.markus.dsh.web.EdgeSwipeLayout;
 import dev.markus.dsh.web.EdgeSwipeRules;
 import dev.markus.dsh.web.HapticRules;
+import dev.markus.dsh.web.NotifyBridgeRules;
 import dev.markus.dsh.web.ContextMenuRules;
 import dev.markus.dsh.web.PageFeatures;
 import dev.markus.dsh.web.PageScripts;
@@ -83,6 +84,7 @@ public class MainActivity extends Activity {
     private volatile ServerSessionRouter sessionRouter;
     private ExternalIntentsCoordinator externalIntents;
     private DshNotifyBridge notifyBridge;
+    private Set<String> registeredBridgeOrigins;
     private DshWebViewClient webClient;
     private boolean rendererGone;
     private boolean keepScreenOn;
@@ -485,30 +487,43 @@ public class MainActivity extends Activity {
         registerNotifyBridge();
     }
 
-    private void registerNotifyBridge() {
+    private boolean registerNotifyBridge() {
         if (web == null || notifyBridge == null
                 || !WebViewFeature.isFeatureSupported(WebViewFeature.WEB_MESSAGE_LISTENER)) {
-            return;
+            return false;
         }
         Set<String> origins = ServerAddresses.originRules(
                 AppConfig.url(this), AppConfig.alternativeUrls(this));
+        if (!NotifyBridgeRules.needsRegistration(
+                registeredBridgeOrigins, origins)) {
+            return false;
+        }
+        boolean hadRegistration =
+                NotifyBridgeRules.needsRemoval(registeredBridgeOrigins);
         try {
-            WebViewCompat.removeWebMessageListener(web, "DSHNotify");
+            if (hadRegistration) {
+                WebViewCompat.removeWebMessageListener(web, "DSHNotify");
+                registeredBridgeOrigins = null;
+            }
             if (origins.isEmpty()) {
                 Log.w("DSH", "ponte DSHNotify sem origem válida para registrar");
-                return;
+                return hadRegistration;
             }
             WebViewCompat.addWebMessageListener(web, "DSHNotify", origins, notifyBridge);
+            registeredBridgeOrigins = origins;
+            return hadRegistration;
         } catch (RuntimeException error) {
+            registeredBridgeOrigins = null;
             Log.w("DSH", "ponte DSHNotify não registrada: " + error.getMessage());
+            return hadRegistration;
         }
     }
 
-    private void reloadServerPreferences() {
+    private boolean reloadServerPreferences() {
         if (sessionRouter != null) {
             sessionRouter.reloadPreferences();
         }
-        registerNotifyBridge();
+        return registerNotifyBridge();
     }
 
     void bridgeDismiss(String kind) {
@@ -908,8 +923,10 @@ public class MainActivity extends Activity {
             DshApp.recreate(this);
             return true;
         }
-        reloadServerPreferences();
+        boolean bridgeChanged = reloadServerPreferences();
         if (sessionRouter.resetActiveUrlIfNeeded() && pageLoaded) {
+            loadPath("");
+        } else if (NotifyBridgeRules.shouldReload(bridgeChanged, pageLoaded)) {
             loadPath("");
         }
         sideBarController.refresh();
@@ -1051,13 +1068,15 @@ public class MainActivity extends Activity {
             notifyBridge = null;
         }
         if (web != null) {
-            if (WebViewFeature.isFeatureSupported(WebViewFeature.WEB_MESSAGE_LISTENER)) {
+            if (registeredBridgeOrigins != null
+                    && WebViewFeature.isFeatureSupported(WebViewFeature.WEB_MESSAGE_LISTENER)) {
                 try {
                     WebViewCompat.removeWebMessageListener(web, "DSHNotify");
                 } catch (RuntimeException ignored) {
                     // A página pode já ter sido destruída.
                 }
             }
+            registeredBridgeOrigins = null;
             web.destroy();
             web = null;
         }
