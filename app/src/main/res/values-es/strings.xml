@@ -242,7 +242,6 @@
     <string name="lock_title">DSH bloqueado</string>
     <string name="lock_subtitle">Utilice los datos biométricos o la contraseña del dispositivo para abrir.</string>
     <string name="lock_button">Descubrir</string>
-    <string name="lock_use_password">Usar contraseña</string>
     <string name="version_info">Versión %1$s</string>
     <string name="action_mute">Silenciar la página</string>
     <string name="action_unmute">Dejar de silenciar la página</string>

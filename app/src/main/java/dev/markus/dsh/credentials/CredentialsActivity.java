@@ -124,7 +124,7 @@ public class CredentialsActivity extends Activity {
         }
         testTask = worker.submit(() -> {
             CredentialsProbe.Result result = CredentialsProbe.test(
-                    url, ServerRules.authorization(user, pass), cookie, userAgent);
+                    url, ServerRules.optionalAuthorization(user, pass), cookie, userAgent);
             main.post(() -> {
                 if (isFinishing() || isDestroyed()) {
                     return;

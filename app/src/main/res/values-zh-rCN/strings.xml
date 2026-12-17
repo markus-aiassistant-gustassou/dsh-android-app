@@ -238,7 +238,6 @@
     <string name="lock_title">DSH 被阻止</string>
     <string name="lock_subtitle">使用设备的生物识别信息或密码打开。</string>
     <string name="lock_button">开锁</string>
-    <string name="lock_use_password">使用密码</string>
     <string name="version_info">版本%1$s</string>
     <string name="action_mute">将页面静音</string>
     <string name="action_unmute">取消页面静音</string>

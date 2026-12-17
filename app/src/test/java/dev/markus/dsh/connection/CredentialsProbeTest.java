@@ -14,6 +14,7 @@ import java.util.Locale;
 import java.util.Map;
 import org.junit.Test;
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertTrue;
 
 
 
@@ -221,5 +222,38 @@ public class CredentialsProbeTest {
         CredentialsProbe.Result result = CredentialsProbe.test(
                 "http://127.0.0.1:" + port, "Basic abc", "", "Mozilla/5.0");
         assertEquals(CredentialsProbe.Outcome.UNREACHABLE, result.outcome);
+    }
+
+    @Test
+    public void blankAuthorizationHeaderIsOmitted() throws IOException {
+        try (LocalHttpServer server = new LocalHttpServer((request, response) -> {
+            if ("/__dsh-status".equals(request.path)
+                    && request.header("authorization") == null) {
+                response.send(200, "{\"dsh\":\"1.2.3\"}");
+            } else {
+                response.send(401, "");
+            }
+        })) {
+            CredentialsProbe.Result result = CredentialsProbe.test(
+                    server.baseUrl(), "", "", "Mozilla/5.0");
+            assertEquals(CredentialsProbe.Outcome.STATUS_OK, result.outcome);
+        }
+    }
+
+    @Test
+    public void readStopsAtSixtyFourKilobytes() throws IOException {
+        StringBuilder huge = new StringBuilder("{\"dsh\":\"1.2.3\"}");
+        for (int i = 0; i < 70_000; i++) {
+            huge.append('x');
+        }
+        String body = huge.toString();
+        try (LocalHttpServer server = new LocalHttpServer((request, response) ->
+                response.send(200, body))) {
+            CredentialsProbe.Result result = CredentialsProbe.test(
+                    server.baseUrl(), "", "", "Mozilla/5.0");
+            assertEquals(CredentialsProbe.Outcome.STATUS_OK, result.outcome);
+            assertEquals(64 * 1024, result.body.getBytes(StandardCharsets.UTF_8).length);
+            assertTrue(result.body.startsWith("{\"dsh\":\"1.2.3\"}"));
+        }
     }
 }

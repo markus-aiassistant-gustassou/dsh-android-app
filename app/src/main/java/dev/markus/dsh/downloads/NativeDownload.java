@@ -89,9 +89,10 @@ public final class NativeDownload {
                 request.setMimeType(mimeType.trim());
             }
             if (sameServer) {
-                if (user != null && !user.isEmpty() || pass != null && !pass.isEmpty()) {
+                String authorization = ServerRules.optionalAuthorization(user, pass);
+                if (!authorization.isEmpty()) {
                     request.addRequestHeader("Authorization",
-                            ServerRules.authorization(user, pass));
+                            authorization);
                 }
                 String cookie = CookieManager.getInstance().getCookie(url);
                 if (cookie != null && !cookie.isEmpty()) {

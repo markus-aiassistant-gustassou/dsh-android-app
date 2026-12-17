@@ -77,16 +77,18 @@ public final class MainActivityRef {
             return false;
         }
         MainActivity activity = current();
-        if (activity != null && activity.webView() != null
-                && !activity.isRendererGone()
-                && !activity.isFinishing() && !activity.isDestroyed()) {
-            activity.runOnUiThread(
-                    () -> activity.applyReplyFromNotification(kind, id, text));
+        if (activity == null || activity.isFinishing() || activity.isDestroyed()
+                || activity.isRendererGone()) {
+            return false;
+        }
+        if (activity.webView() == null) {
+            synchronized (PENDING_REPLY_LOCK) {
+                pendingReply = new PendingReply(kind, id, text);
+            }
             return true;
         }
-        synchronized (PENDING_REPLY_LOCK) {
-            pendingReply = new PendingReply(kind, id, text);
-        }
+        activity.runOnUiThread(
+                () -> activity.applyReplyFromNotification(kind, id, text));
         return true;
     }
 

@@ -6,6 +6,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
 import org.junit.Test;
+import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
 
 
@@ -34,6 +35,30 @@ public class PanelScrollGuardTest {
         assertTrue(js.contains("touchcancel"));
         assertTrue(js.contains("pagehide"));
         assertTrue(js.contains("horizontalScroll(false)"));
+    }
+
+    @Test
+    public void panelScriptCoalescesMutationsAndCancelsOnPageHide() throws IOException {
+        String js = raw("panel_state.js");
+        assertTrue(js.contains("REFRESH_DELAY_MS = 100"));
+        assertTrue(js.contains("function scheduleRefresh"));
+        assertTrue(js.contains("new MutationObserver(scheduleRefresh)"));
+        assertFalse(js.contains("new MutationObserver(function"));
+        int observerStart = js.indexOf("var observer = new MutationObserver");
+        int observeCall = js.indexOf("observer.observe", observerStart);
+        assertTrue(observerStart >= 0 && observeCall > observerStart);
+        String observer = js.substring(observerStart, observeCall);
+        assertFalse(observer.contains("report(false)"));
+        assertFalse(observer.contains("reportBack(false)"));
+        assertFalse(observer.contains("reportSidebarChat(false)"));
+        int pagehide = js.indexOf("window.addEventListener('pagehide'");
+        assertTrue(pagehide >= 0);
+        String exit = js.substring(pagehide);
+        assertTrue(exit.contains("clearTimeout(refreshTimer)"));
+        assertTrue(exit.contains("panelState(false, false)"));
+        assertTrue(exit.contains("notifyBack(false)"));
+        assertTrue(exit.contains("notifySidebarChat(false)"));
+        assertTrue(exit.contains("horizontalScroll(false)"));
     }
 
     @Test

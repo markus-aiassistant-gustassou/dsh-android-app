@@ -8,6 +8,9 @@ import android.net.NetworkRequest;
 import android.os.Handler;
 import android.os.Looper;
 
+import java.util.HashSet;
+import java.util.Set;
+
 import dev.markus.dsh.config.AppModules;
 import dev.markus.dsh.config.ModuleId;
 
@@ -33,9 +36,14 @@ public final class ReconnectController {
     private boolean enabled;
     private boolean resumed;
     private boolean scheduled;
+    private boolean networkRetryScheduled;
     private boolean callbackRegistered;
     private boolean vpnCallbackRegistered;
     private int attempt;
+    private int callbackGeneration;
+    private ReconnectRules.NetworkGate<Network> networkGate;
+    private ConnectivityManager.NetworkCallback networkCallback;
+    private ConnectivityManager.NetworkCallback vpnCallback;
 
     private final Runnable reconnectRunnable = new Runnable() {
         @Override
@@ -49,21 +57,17 @@ public final class ReconnectController {
         }
     };
 
-    private final ConnectivityManager.NetworkCallback networkCallback =
-            new ConnectivityManager.NetworkCallback() {
-                @Override
-                public void onAvailable(Network network) {
-                    onNetworkAvailable();
-                }
-            };
-
-    private final ConnectivityManager.NetworkCallback vpnCallback =
-            new ConnectivityManager.NetworkCallback() {
-                @Override
-                public void onAvailable(Network network) {
-                    onNetworkAvailable();
-                }
-            };
+    private final Runnable networkRetryRunnable = new Runnable() {
+        @Override
+        public void run() {
+            networkRetryScheduled = false;
+            if (!enabled || !resumed || !host.isErrorVisible() || !host.canRetry()) {
+                return;
+            }
+            cancelTimer();
+            host.onReconnectDue();
+        }
+    };
 
     public ReconnectController(Context context, Host host) {
         this.context = context.getApplicationContext();
@@ -76,7 +80,7 @@ public final class ReconnectController {
             registerCallback();
             scheduleIfNeeded();
         } else {
-            cancelTimer();
+            cancelPendingRetries();
             unregisterCallback();
         }
     }
@@ -89,13 +93,13 @@ public final class ReconnectController {
             }
             scheduleIfNeeded();
         } else {
-            cancelTimer();
+            cancelPendingRetries();
             unregisterCallback();
         }
     }
 
     public void schedule() {
-        if (!enabled || !resumed || scheduled || !host.canRetry()
+        if (!enabled || !resumed || scheduled || networkRetryScheduled || !host.canRetry()
                 || !AppModules.isEnabled(context, ModuleId.AUTO_RECONNECT)) {
             return;
         }
@@ -104,16 +108,16 @@ public final class ReconnectController {
     }
 
     public void cancel() {
-        cancelTimer();
+        cancelPendingRetries();
     }
 
     public void resetAttempt() {
-        cancelTimer();
+        cancelPendingRetries();
         attempt = 0;
     }
 
     public void shutdown() {
-        cancelTimer();
+        cancelPendingRetries();
         unregisterCallback();
         main.removeCallbacksAndMessages(null);
     }
@@ -129,16 +133,40 @@ public final class ReconnectController {
         main.removeCallbacks(reconnectRunnable);
     }
 
-    private void onNetworkAvailable() {
-        main.post(() -> {
-            if (!enabled || !resumed || !host.isErrorVisible()
-                    || !host.canRetry()) {
-                return;
-            }
-            cancelTimer();
-            attempt = 0;
-            host.onReconnectDue();
-        });
+    private void cancelNetworkRetry() {
+        networkRetryScheduled = false;
+        main.removeCallbacks(networkRetryRunnable);
+    }
+
+    private void cancelPendingRetries() {
+        cancelTimer();
+        cancelNetworkRetry();
+    }
+
+    private void handleNetworkAvailable(int generation, Network network) {
+        if (generation != callbackGeneration || networkGate == null) {
+            return;
+        }
+        if (!networkGate.onAvailable(network)) {
+            return;
+        }
+        if (!enabled || !resumed || !host.isErrorVisible() || !host.canRetry()) {
+            return;
+        }
+        cancelTimer();
+        attempt = 0;
+        if (networkRetryScheduled) {
+            return;
+        }
+        networkRetryScheduled = true;
+        main.postDelayed(networkRetryRunnable, ReconnectRules.NETWORK_COALESCE_MS);
+    }
+
+    private void handleNetworkLost(int generation, Network network) {
+        if (generation != callbackGeneration || networkGate == null) {
+            return;
+        }
+        networkGate.onLost(network);
     }
 
     private void registerCallback() {
@@ -150,6 +178,36 @@ public final class ReconnectController {
         if (manager == null) {
             return;
         }
+        if (callbackRegistered && vpnCallbackRegistered) {
+            return;
+        }
+        if (callbackRegistered || vpnCallbackRegistered) {
+            unregisterCallback();
+        }
+        final int generation = ++callbackGeneration;
+        networkGate = new ReconnectRules.NetworkGate<>(snapshotActiveNetworks(manager));
+        networkCallback = new ConnectivityManager.NetworkCallback() {
+            @Override
+            public void onAvailable(Network network) {
+                main.post(() -> handleNetworkAvailable(generation, network));
+            }
+
+            @Override
+            public void onLost(Network network) {
+                main.post(() -> handleNetworkLost(generation, network));
+            }
+        };
+        vpnCallback = new ConnectivityManager.NetworkCallback() {
+            @Override
+            public void onAvailable(Network network) {
+                main.post(() -> handleNetworkAvailable(generation, network));
+            }
+
+            @Override
+            public void onLost(Network network) {
+                main.post(() -> handleNetworkLost(generation, network));
+            }
+        };
         if (!callbackRegistered) {
             try {
                 manager.registerDefaultNetworkCallback(networkCallback);
@@ -171,21 +229,52 @@ public final class ReconnectController {
         }
     }
 
-    private void unregisterCallback() {
-        if (!callbackRegistered && !vpnCallbackRegistered) {
-            return;
+    private Set<Network> snapshotActiveNetworks(ConnectivityManager manager) {
+        Set<Network> active = new HashSet<>();
+        try {
+            Network current = manager.getActiveNetwork();
+            if (current != null) {
+                active.add(current);
+            }
+        } catch (RuntimeException ignored) {
+            // Sem permissão ou serviço indisponível: segue sem a rede ativa.
         }
+        try {
+            @SuppressWarnings("deprecation")
+            Network[] networks = manager.getAllNetworks();
+            if (networks != null) {
+                for (Network network : networks) {
+                    if (network == null || active.contains(network)) {
+                        continue;
+                    }
+                    NetworkCapabilities capabilities =
+                            manager.getNetworkCapabilities(network);
+                    if (capabilities != null
+                            && capabilities.hasTransport(NetworkCapabilities.TRANSPORT_VPN)) {
+                        active.add(network);
+                    }
+                }
+            }
+        } catch (RuntimeException ignored) {
+            // Alguns fabricantes restringem a listagem; fica a rede ativa.
+        }
+        return active;
+    }
+
+    private void unregisterCallback() {
+        callbackGeneration++;
+        networkGate = null;
         ConnectivityManager manager =
                 (ConnectivityManager) context.getSystemService(Context.CONNECTIVITY_SERVICE);
         if (manager != null) {
-            if (callbackRegistered) {
+            if (callbackRegistered && networkCallback != null) {
                 try {
                     manager.unregisterNetworkCallback(networkCallback);
                 } catch (Exception ignored) {
                     // O callback pode já ter sido removido pelo sistema.
                 }
             }
-            if (vpnCallbackRegistered) {
+            if (vpnCallbackRegistered && vpnCallback != null) {
                 try {
                     manager.unregisterNetworkCallback(vpnCallback);
                 } catch (Exception ignored) {
@@ -193,6 +282,8 @@ public final class ReconnectController {
                 }
             }
         }
+        networkCallback = null;
+        vpnCallback = null;
         callbackRegistered = false;
         vpnCallbackRegistered = false;
     }

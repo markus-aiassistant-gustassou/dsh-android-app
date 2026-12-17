@@ -63,4 +63,16 @@ public class ServerRulesTest {
         assertEquals("Basic Og==", ServerRules.authorization("", ""));
         assertEquals("Basic dXNlcjo=", ServerRules.authorization("user", null));
     }
+
+    @Test
+    public void optionalAuthorizationSkipsOnlyWhenBothAreBlank() {
+        assertEquals("", ServerRules.optionalAuthorization(null, null));
+        assertEquals("", ServerRules.optionalAuthorization("", null));
+        assertEquals("", ServerRules.optionalAuthorization(null, ""));
+        assertEquals("", ServerRules.optionalAuthorization("", ""));
+        assertEquals("Basic dXNlcjo=", ServerRules.optionalAuthorization("user", null));
+        assertEquals("Basic OnBhc3M=", ServerRules.optionalAuthorization(null, "pass"));
+        assertEquals("Basic dXNlcjpwYXNz",
+                ServerRules.optionalAuthorization("user", "pass"));
+    }
 }

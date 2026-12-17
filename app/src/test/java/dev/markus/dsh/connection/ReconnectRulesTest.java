@@ -1,7 +1,10 @@
 package dev.markus.dsh.connection;
 
+import java.util.Arrays;
 import org.junit.Test;
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertTrue;
 
 
 
@@ -24,5 +27,60 @@ public class ReconnectRulesTest {
     public void invalidAttemptUsesBaseDelay() {
         assertEquals(3_000L, ReconnectRules.delayMs(0));
         assertEquals(3_000L, ReconnectRules.delayMs(-3));
+    }
+
+    @Test
+    public void networkCoalesceWindowIsShort() {
+        assertEquals(300L, ReconnectRules.NETWORK_COALESCE_MS);
+    }
+
+    @Test
+    public void suppressesNetworksAlreadyActiveAtRegistration() {
+        ReconnectRules.NetworkGate<String> gate =
+                new ReconnectRules.NetworkGate<>(Arrays.asList("wifi", "vpn"));
+        assertFalse(gate.onAvailable("wifi"));
+        assertFalse(gate.onAvailable("wifi"));
+        assertFalse(gate.onAvailable("vpn"));
+        assertFalse(gate.onAvailable("vpn"));
+    }
+
+    @Test
+    public void reactsOnceToEachNewNetwork() {
+        ReconnectRules.NetworkGate<String> gate =
+                new ReconnectRules.NetworkGate<>(Arrays.asList("wifi"));
+        assertTrue(gate.onAvailable("cell"));
+        assertFalse(gate.onAvailable("cell"));
+        assertTrue(gate.onAvailable("vpn"));
+        assertFalse(gate.onAvailable("vpn"));
+    }
+
+    @Test
+    public void lostNetworkCanReturnAndTriggerAgain() {
+        ReconnectRules.NetworkGate<String> gate =
+                new ReconnectRules.NetworkGate<>(Arrays.asList("wifi"));
+        assertFalse(gate.onAvailable("wifi"));
+        gate.onLost("wifi");
+        assertTrue(gate.onAvailable("wifi"));
+        gate.onLost("wifi");
+        gate.onLost("wifi");
+        assertTrue(gate.onAvailable("wifi"));
+    }
+
+    @Test
+    public void lostInitialNetworkBeforeCallbackIsNotSuppressed() {
+        ReconnectRules.NetworkGate<String> gate =
+                new ReconnectRules.NetworkGate<>(Arrays.asList("wifi"));
+        gate.onLost("wifi");
+        assertTrue(gate.onAvailable("wifi"));
+    }
+
+    @Test
+    public void ignoresNullNetworks() {
+        ReconnectRules.NetworkGate<String> gate =
+                new ReconnectRules.NetworkGate<>(Arrays.asList(null, "wifi"));
+        assertFalse(gate.onAvailable(null));
+        gate.onLost(null);
+        assertFalse(gate.onAvailable("wifi"));
+        assertTrue(gate.onAvailable("cell"));
     }
 }

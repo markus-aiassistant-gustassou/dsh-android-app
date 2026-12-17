@@ -6,6 +6,8 @@
   var last = '';
   var lastBack = null;
   var lastSidebarChat = null;
+  var REFRESH_DELAY_MS = 100;
+  var refreshTimer = null;
 
   function leftOpen() {
     var buttons = document.querySelectorAll('[data-sidebar-toggle]');
@@ -170,6 +172,20 @@
     notifySidebarChat(open);
   }
 
+  function refreshPanels() {
+    refreshTimer = null;
+    report(false);
+    reportBack(false);
+    reportSidebarChat(false);
+  }
+
+  function scheduleRefresh() {
+    if (refreshTimer !== null) {
+      return;
+    }
+    refreshTimer = setTimeout(refreshPanels, REFRESH_DELAY_MS);
+  }
+
   window.__dshBack = function () {
     var button = backButton();
     if (!button) {
@@ -230,11 +246,7 @@
     reportHorizontal(false);
   }, { capture: true, passive: true });
 
-  var observer = new MutationObserver(function () {
-    report(false);
-    reportBack(false);
-    reportSidebarChat(false);
-  });
+  var observer = new MutationObserver(scheduleRefresh);
   observer.observe(document.documentElement, {
     subtree: true,
     childList: true,
@@ -248,6 +260,10 @@
     ]
   });
   window.addEventListener('pagehide', function () {
+    if (refreshTimer !== null) {
+      clearTimeout(refreshTimer);
+      refreshTimer = null;
+    }
     lastBack = false;
     notifyBack(false);
     lastSidebarChat = false;

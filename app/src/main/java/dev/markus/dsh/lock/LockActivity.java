@@ -3,8 +3,7 @@ package dev.markus.dsh.lock;
 import dev.markus.dsh.R;
 
 import android.app.Activity;
-import android.app.KeyguardManager;
-import android.content.Intent;
+import android.hardware.biometrics.BiometricManager;
 import android.hardware.biometrics.BiometricPrompt;
 import android.os.Bundle;
 import android.os.CancellationSignal;
@@ -19,9 +18,8 @@ import dev.markus.dsh.ui.ThemeUtil;
  */
 public class LockActivity extends Activity {
 
-    private static final int REQ_CREDENTIAL = 3001;
     private boolean prompting;
-    private boolean fallbackStarted;
+    private CancellationSignal cancellationSignal;
     private final OnBackInvokedCallback backCallback = () -> cancelAuth();
 
     @Override
@@ -43,81 +41,59 @@ public class LockActivity extends Activity {
     }
 
     private void authenticate() {
-        if (prompting || isFinishing()) {
+        if (prompting || isFinishing() || isDestroyed()) {
             return;
         }
         prompting = true;
+        final CancellationSignal signal = new CancellationSignal();
+        cancellationSignal = signal;
         try {
             BiometricPrompt prompt = new BiometricPrompt.Builder(this)
                     .setTitle(getString(R.string.lock_title))
                     .setSubtitle(getString(R.string.lock_subtitle))
-                    .setNegativeButton(getString(R.string.lock_use_password),
-                            getMainExecutor(), (dialog, which) -> fallbackCredential())
+                    .setAllowedAuthenticators(
+                            BiometricManager.Authenticators.BIOMETRIC_WEAK
+                                    | BiometricManager.Authenticators.DEVICE_CREDENTIAL)
                     .build();
-            prompt.authenticate(new CancellationSignal(), getMainExecutor(),
+            prompt.authenticate(signal, getMainExecutor(),
                     new BiometricPrompt.AuthenticationCallback() {
                         @Override
                         public void onAuthenticationSucceeded(
                                 BiometricPrompt.AuthenticationResult result) {
+                            if (signal != cancellationSignal) {
+                                return;
+                            }
+                            cancellationSignal = null;
+                            prompting = false;
                             succeed();
                         }
 
                         @Override
                         public void onAuthenticationError(int errorCode, CharSequence errString) {
-                            if (fallbackStarted) {
+                            if (signal != cancellationSignal) {
                                 return;
                             }
-                            if (errorCode == BiometricPrompt.BIOMETRIC_ERROR_USER_CANCELED
-                                    || errorCode == BiometricPrompt.BIOMETRIC_ERROR_CANCELED) {
+                            cancellationSignal = null;
+                            prompting = false;
+                            if (errorCode == BiometricPrompt.BIOMETRIC_ERROR_USER_CANCELED) {
                                 cancelAuth();
-                            } else {
-                                fallbackCredential();
                             }
                         }
                     });
             return;
         } catch (Exception ignored) {
-            // Sem biometria disponível: tenta a senha do aparelho.
-        }
-        fallbackCredential();
-    }
-
-    private void fallbackCredential() {
-        if (isFinishing() || fallbackStarted) {
-            return;
-        }
-        fallbackStarted = true;
-        KeyguardManager manager = (KeyguardManager) getSystemService(KEYGUARD_SERVICE);
-        Intent intent = manager == null ? null : manager.createConfirmDeviceCredentialIntent(
-                getString(R.string.lock_title), getString(R.string.lock_subtitle));
-        if (intent == null) {
-            cancelAuth();
-            return;
-        }
-        try {
-            startActivityForResult(intent, REQ_CREDENTIAL);
-        } catch (Exception error) {
-            cancelAuth();
-        }
-    }
-
-    @Override
-    protected void onActivityResult(int requestCode, int resultCode, Intent data) {
-        if (requestCode == REQ_CREDENTIAL) {
-            if (resultCode == RESULT_OK) {
-                succeed();
-            } else {
-                cancelAuth();
+            if (cancellationSignal == signal) {
+                cancelPendingPrompt();
             }
-            return;
+            prompting = false;
         }
-        super.onActivityResult(requestCode, resultCode, data);
     }
 
     private void succeed() {
         if (isFinishing()) {
             return;
         }
+        cancelPendingPrompt();
         setResult(RESULT_OK);
         finish();
     }
@@ -126,13 +102,28 @@ public class LockActivity extends Activity {
         if (isFinishing()) {
             return;
         }
+        cancelPendingPrompt();
         setResult(RESULT_CANCELED);
         finish();
+    }
+
+    private void cancelPendingPrompt() {
+        CancellationSignal signal = cancellationSignal;
+        cancellationSignal = null;
+        if (signal == null) {
+            return;
+        }
+        try {
+            signal.cancel();
+        } catch (Exception ignored) {
+            // O prompt pode já ter sido encerrado pelo sistema.
+        }
     }
 
     @Override
     protected void onDestroy() {
         getOnBackInvokedDispatcher().unregisterOnBackInvokedCallback(backCallback);
+        cancelPendingPrompt();
         super.onDestroy();
     }
 }

@@ -1,8 +1,7 @@
 package dev.markus.dsh.connection;
 
-import java.io.BufferedReader;
+import java.io.ByteArrayOutputStream;
 import java.io.InputStream;
-import java.io.InputStreamReader;
 import java.net.HttpURLConnection;
 import java.net.URL;
 import java.nio.charset.StandardCharsets;
@@ -37,6 +36,8 @@ public final class CredentialsProbe {
     }
 
     private static final int TIMEOUT_MS = 6000;
+    private static final int MAX_BODY_BYTES = 64 * 1024;
+    private static final int READ_BUFFER_BYTES = 8 * 1024;
     private static final String ACCEPT =
             "text/html,application/xhtml+xml,application/xml;q=0.9,"
                     + "image/avif,image/webp,*/*;q=0.8";
@@ -116,14 +117,20 @@ public final class CredentialsProbe {
     }
 
     private static String read(InputStream in) throws Exception {
-        StringBuilder sb = new StringBuilder();
-        try (BufferedReader reader = new BufferedReader(
-                new InputStreamReader(in, StandardCharsets.UTF_8))) {
-            String line;
-            while ((line = reader.readLine()) != null) {
-                sb.append(line);
+        ByteArrayOutputStream out = new ByteArrayOutputStream();
+        try (InputStream stream = in) {
+            byte[] buffer = new byte[READ_BUFFER_BYTES];
+            int total = 0;
+            while (total < MAX_BODY_BYTES) {
+                int remaining = MAX_BODY_BYTES - total;
+                int read = stream.read(buffer, 0, Math.min(buffer.length, remaining));
+                if (read <= 0) {
+                    break;
+                }
+                out.write(buffer, 0, read);
+                total += read;
             }
         }
-        return sb.toString();
+        return new String(out.toByteArray(), StandardCharsets.UTF_8);
     }
 }

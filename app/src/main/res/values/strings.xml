@@ -240,7 +240,6 @@
     <string name="lock_title">DSH blocked</string>
     <string name="lock_subtitle">Use the device\'s biometrics or password to open.</string>
     <string name="lock_button">Unlock</string>
-    <string name="lock_use_password">Use password</string>
     <string name="version_info">Version %1$s</string>
     <string name="action_mute">Mute the page</string>
     <string name="action_unmute">Unmute the page</string>

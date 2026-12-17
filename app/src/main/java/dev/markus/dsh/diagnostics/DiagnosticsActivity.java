@@ -180,7 +180,7 @@ public class DiagnosticsActivity extends Activity {
         String active = current == null ? null : current.activeBaseUrl();
         final String url = active == null || active.isEmpty()
                 ? AppConfig.url(this) : active;
-        final String authorization = ServerRules.authorization(
+        final String authorization = ServerRules.optionalAuthorization(
                 AppConfig.user(this), AppConfig.pass(this));
         final String cookie = CookieManager.getInstance().getCookie(url);
         final String userAgent = UserAgent.defaultUserAgent(this);

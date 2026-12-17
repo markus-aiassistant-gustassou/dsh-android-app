@@ -60,9 +60,11 @@ mostraria, com atalhos e avisos que faltam no navegador.
   endereços, estado da rede, avisos, permissões e testa a conexão, sem exibir
   senha nem cookie.
 - O diagnóstico também informa se há VPN/Tailscale ativa. A reconexão
-  automática escuta a subida de uma rede VPN e tenta de novo na hora, zerando
-  a espera crescente; o painel de erro separa a falta de internet de uma
-  internet ativa sem VPN/Tailscale.
+  automática escuta a subida de uma rede nova ou da VPN e tenta de novo depois
+  de 0,3 s, juntando rede padrão e VPN numa única tentativa e zerando a espera
+  crescente; ao retomar o app com redes já ativas, não reconecta nem zera a
+  espera. O painel de erro separa a falta de internet de uma internet ativa sem
+  VPN/Tailscale.
 - Os avisos de pergunta, plano e fim de resposta têm resposta rápida nas
   notificações, além dos botões de autorização. O compartilhamento aceita
   texto, links, imagens, PDFs, documentos comuns e vários arquivos, enviados
@@ -160,6 +162,10 @@ mostraria, com atalhos e avisos que faltam no navegador.
   A tela **Configurar** reúne os controles de aviso, inclusive a opção de
   continuar avisando em segundo plano e a de manter a conexão com a tela
   desligada, que gasta mais bateria.
+- As respostas rápidas nas notificações só são aplicadas com o app vivo e o
+  WebView disponível; quando o app está fechado ou a interface morreu, a
+  notificação avisa **Não foi possível responder** em vez de guardar o texto
+  apenas na memória.
 - Com **Segundo plano só durante a tarefa** ligado, o serviço de avisos em
   primeiro plano só fica ativo enquanto o DSH está trabalhando ou esperando uma
   aprovação, pergunta ou plano, e para quando o turno termina sem pendência.
@@ -234,9 +240,10 @@ mostraria, com atalhos e avisos que faltam no navegador.
   **Configurar**, a seção **Toque** liga ou desliga os botões maiores e escolhe
   o tamanho do texto do DSH: Normal, Grande ou Muito grande. A barra também se
   ajusta quando o teclado do celular abre.
-- A página começa silenciada. O botão de silenciar alterna o som e pode ser
-  escondido nas configurações; o controle de silenciar fica sempre na tela
-  **Configurar**. O botão de tela cheia, quando ligado em
+- A página começa silenciada. O botão de silenciar alterna o som, inclusive de
+  elementos de áudio e WebAudio já conectados, sem precisar recarregar a
+  página, e pode ser escondido nas configurações; o controle de silenciar fica
+  sempre na tela **Configurar**. O botão de tela cheia, quando ligado em
   **Configurar**, aparece na barra do mesmo jeito e alterna as barras do
   sistema.
 - Toque na seta para esconder a barra com animação. Com **Arrastar a barra para
@@ -302,7 +309,9 @@ relatório copiado.
 O teste consulta `/__dsh-status` quando o servidor oferece esse diagnóstico. Se
 receber 404, ele testa a mesma página que o WebView abre, com os cookies e a
 identificação de navegador do WebView, e mostra conectado quando ela abre
-normalmente, sem exigir que o servidor seja o proxy deste app.
+normalmente, sem exigir que o servidor seja o proxy deste app. Quando usuário e
+senha estão em branco, o teste não envia o cabeçalho `Authorization`; a leitura
+da resposta tem teto de 64 KiB.
 
 ## Como compilar
 
@@ -354,7 +363,9 @@ adb install -r app/build/outputs/apk/debug/app-debug.apk
   notificação. Enquanto o desbloqueio está pendente, o conteúdo sensível fica
   coberto e as credenciais só são preenchidas depois da autenticação. No
   primeiro uso, sem endereço configurado, Credenciais abre sem pedir
-  desbloqueio. Os botões **Permitir** e **Rejeitar** da notificação continuam
+  desbloqueio. O pedido de desbloqueio reúne biometria e senha do aparelho; se
+  ele falhar sem cancelamento do usuário, o botão **Desbloquear** reabre o
+  pedido. Os botões **Permitir** e **Rejeitar** da notificação continuam
   funcionando sem desbloquear o aparelho.
 - As ações da notificação dependem dos atributos internos do cartão de
   autorização do DSH. Se o cartão não estiver disponível, o app avisa para
@@ -440,10 +451,10 @@ app/src/main/
 │   │   ├── UrlRules.java           normalização e validação do endereço
 │   │   ├── ServerRules.java        regra pura de mesmo servidor
 │   │   ├── ServerAddresses.java    endereços alternativos e ordem de failover
-│   │   ├── CredentialsProbe.java   teste HTTP e fallback para a página principal
+│   │   ├── CredentialsProbe.java   teste HTTP, teto de leitura e fallback para a página principal
 │   │   ├── FailoverController.java dono da thread e do cancelamento do failover
 │   │   ├── ReconnectController.java reconexão automática e callback de rede
-│   │   ├── ReconnectRules.java     espera crescente da reconexão
+│   │   ├── ReconnectRules.java     espera crescente e filtro de redes já ativas
 │   │   ├── ConnectivityInspector.java lê redes ativas e VPN
 │   │   ├── ConnectivityRules.java  classifica online, VPN e sem rede
 │   │   ├── ConnectionMessages.java mensagens do teste de conexão

@@ -179,7 +179,8 @@ Roteiro para conferir uma versão nova no aparelho. Marque cada item.
 - [ ] Com o app já desbloqueado, navegar entre Configurar, Credenciais e Diagnóstico não pede desbloqueio de novo.
 - [ ] Cancelar o desbloqueio em Configurar, Credenciais ou Diagnóstico encerra a tarefa sem mostrar a tela anterior.
 - [ ] No primeiro uso, sem endereço configurado, Credenciais abre sem pedido de desbloqueio.
-- [ ] Com biometria cadastrada, o botão **Usar senha** permite cair para a senha do aparelho.
+- [ ] Com biometria cadastrada, o pedido único permite usar biometria ou a senha do aparelho.
+- [ ] Fechar o pedido por erro ou cancelamento do sistema mantém a tela de bloqueio aberta e o botão **Desbloquear** reabre o pedido; cancelar pelo usuário encerra o app sem mostrar a tela anterior.
 - [ ] Desmarcar a opção e confirmar que o app volta a abrir sem pedir desbloqueio.
 - [ ] Ao terminar o teste em aparelho de desenvolvimento, remover o PIN temporário do aparelho.
 
@@ -319,7 +320,7 @@ Roteiro para conferir uma versão nova no aparelho. Marque cada item.
 - [ ] Em **Diagnóstico da conexão**, com o Tailscale ligado, aparece **VPN/Tailscale: ativa**; ao desligar o Tailscale e recarregar o diagnóstico, aparece **VPN/Tailscale: desligada**.
 - [ ] Desligar o Wi-Fi e os dados móveis: o painel de erro fala em falta de internet e esconde **Abrir Tailscale**.
 - [ ] Com internet funcionando mas sem VPN/Tailscale, o painel de erro fala que o Tailscale pode estar desligado e mantém **Abrir Tailscale**.
-- [ ] Com **Reconectar sozinho** ligado e o painel de erro visível, subir o Tailscale: a tentativa acontece na hora, sem esperar o intervalo crescente.
+- [ ] Com **Reconectar sozinho** ligado e o painel de erro visível, subir o Tailscale: a tentativa acontece em cerca de 0,3 s, sem esperar o intervalo crescente.
 - [ ] Com o DSH emitindo uma resposta longa, os avisos e o botão de voz continuam aparecendo sem piscar ou redesenhar a cada token.
 - [ ] Baixar um blob grande (por exemplo, acima de 20 MB) em **Downloads nativos** e confirmar que o arquivo chega íntegro e o app não converte o arquivo inteiro de uma vez.
 - [ ] Em Android 15/16, o gesto de voltar do sistema e o arrasto das bordas do DSH continuam funcionando nas laterais; o gesto não é roubado pelo sistema na faixa dos painéis.
@@ -329,7 +330,7 @@ Roteiro para conferir uma versão nova no aparelho. Marque cada item.
 - [ ] Salvar novas credenciais: a chave `pass` continua com prefixo `v1:` e o login funciona.
 - [ ] Receber aviso de pergunta, plano ou fim de resposta com **Ações rápidas** ligadas: a notificação oferece **Responder**; enviar a resposta insere o texto no compositor e envia a mensagem.
 - [ ] Com o app vivo mas a página em erro ou o WebView sem o botão de envio, a resposta rápida mostra **Não foi possível responder** em vez de fingir sucesso.
-- [ ] Se a página ainda não carregou, a resposta rápida fica pendente e é aplicada assim que o DSH abre; com o app sem tela viva, o texto é preservado para a próxima abertura.
+- [ ] Se a página ainda não carregou ou o app está aguardando desbloqueio, a resposta rápida fica pendente e é aplicada assim que o DSH abre; com o app fechado, destruído ou o WebView morto, a notificação mostra **Não foi possível responder** e o texto não fica guardado só na memória.
 - [ ] Compartilhar um link com assunto igual ao início do texto: o assunto não aparece duplicado no compositor.
 - [ ] Compartilhar uma imagem, um PDF e um documento comum: cada arquivo aparece anexado no compositor do DSH; testar também vários arquivos de uma vez.
 - [ ] Tentar compartilhar arquivo acima do limite de 50 MB ou mais de 10 arquivos: aparece o aviso apropriado e nada quebra.
@@ -437,6 +438,20 @@ Roteiro para conferir uma versão nova no aparelho. Marque cada item.
 - [ ] Com um painel do DSH aberto ou dentro de um subagente, o primeiro voltar faz a ação do chat, como fechar o painel ou voltar para a conversa mãe, sem mostrar o aviso de saída.
 - [ ] Desligar **Voltar duas vezes para sair** em **Configurar > Tela e gestos**: na conversa principal, sem histórico nem painel aberto, um toque em voltar fecha o app na hora, sem aviso. Religar e conferir que o aviso volta.
 - [ ] Conferir o aviso e o interruptor em inglês, português, espanhol e chinês.
+
+## Revisão 0.38.2
+
+- [ ] Com a página começada silenciada, tocar um áudio comum e um áudio de WebAudio, desmutar pela barra e confirmar que o som começa ou volta; mutar e desmutar de novo continua alternando o mesmo áudio sem recarregar.
+- [ ] Abrir um áudio de WebAudio com a página já desmutada, depois mutar pela barra: o som para; desmutar restaura.
+- [ ] Com PIN ou biometria cadastrados, abrir o bloqueio do app: o mesmo pedido aceita biometria ou a senha do aparelho, sem botão separado de senha.
+- [ ] Fechar o pedido de desbloqueio por erro ou cancelamento do sistema e tocar em **Desbloquear**: o pedido reabre; cancelar pelo usuário encerra o app sem revelar a tela anterior.
+- [ ] Durante uma resposta longa em streaming, abrir e fechar os painéis do DSH e rolar uma tabela horizontal: os gestos continuam respondendo e a página não recalcula o layout a cada trecho recebido.
+- [ ] Com **Reconectar sozinho** ligado e o painel de erro visível, ir para segundo plano e voltar com Wi-Fi e Tailscale ativos: a tentativa não acontece duas vezes e a espera crescente não é zerada.
+- [ ] Ainda com o painel de erro visível, desligar e religar a rede ou o Tailscale: ocorre uma única tentativa de reconexão depois de cerca de 0,3 s.
+- [ ] Em um servidor sem Basic Auth, deixar usuário e senha em branco e tocar em **Testar conexão** nas Credenciais e no Diagnóstico: o teste não recebe 401 por cabeçalho de autorização vazio; com usuário ou senha preenchidos, a autenticação continua funcionando.
+- [ ] Responder rapidamente a uma notificação com o app fechado ou o WebView morto: a notificação **Não foi possível responder** aparece em vez de a resposta ficar só na memória.
+- [ ] Com o app aguardando desbloqueio, responder a uma notificação e desbloquear em seguida: a resposta é aplicada quando o DSH abre.
+- [ ] Conferir que as respostas rápidas para pergunta, plano e fim de resposta continuam funcionando com o app vivo.
 
 ## Release
 

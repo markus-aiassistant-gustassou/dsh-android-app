@@ -158,7 +158,7 @@ final class ServerSessionRouter {
         for (String candidate : order) {
             cookies.put(candidate, CookieManager.getInstance().getCookie(candidate));
         }
-        String authorization = ServerRules.authorization(
+        String authorization = ServerRules.optionalAuthorization(
                 AppConfig.user(context), AppConfig.pass(context));
         String userAgent = UserAgent.defaultUserAgent(context);
         return failoverController.start(order, cookies, authorization, userAgent,

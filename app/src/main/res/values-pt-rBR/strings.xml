@@ -242,7 +242,6 @@
     <string name="lock_title">DSH bloqueado</string>
     <string name="lock_subtitle">Use a biometria ou a senha do aparelho para abrir.</string>
     <string name="lock_button">Desbloquear</string>
-    <string name="lock_use_password">Usar senha</string>
     <string name="version_info">Versão %1$s</string>
     <string name="action_mute">Silenciar a página</string>
     <string name="action_unmute">Ativar o som da página</string>

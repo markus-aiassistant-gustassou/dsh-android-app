@@ -74,4 +74,18 @@ public class ScriptBehaviorTest {
         assertFalse(js.contains("blobToBase64(blob)"));
         assertFalse(js.contains("readAsDataURL(blob)"));
     }
+
+    @Test
+    public void muteRoutesWebAudioGainsAndKeepsThemInSync() throws IOException {
+        String js = raw("mute.js");
+        assertTrue(js.contains("window.__dshSyncAudioGains"));
+        assertTrue(js.contains("WeakRef"));
+        assertTrue(js.contains("deref"));
+        assertTrue(js.contains("destination === this.context.destination"));
+        assertFalse(js.contains("window.__dshMuted && destination"));
+        assertTrue(js.contains("window.__dshMuted ? 0 : 1"));
+        assertTrue(js.contains("window.__dshSyncAudioGains();"));
+        assertTrue(js.contains("MutationObserver"));
+        assertTrue(js.contains("audio,video"));
+    }
 }
