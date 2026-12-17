@@ -387,6 +387,12 @@ Roteiro para conferir uma versão nova no aparelho. Marque cada item.
 - [ ] Barra lateral, MainActivity e WebView iguais; engrenagem abre Configurar.
 - [ ] Conferir no Moto G52 e pedir conferência visual no Xiaomi 14T.
 
+## Revisão 0.37.1
+
+- [ ] Abrir a barra lateral esquerda do DSH, tocar em **Ações de sessão** de uma conversa de teste, tocar em **Excluir sessão** e confirmar que o popup de confirmação aparece na frente da barra lateral, com título e botões visíveis e tocáveis.
+- [ ] Fechar o popup por **Cancelar** ou pelo X sem confirmar a exclusão e conferir que a conversa continua na lista.
+- [ ] Conferir que a lista de workspaces do painel esquerdo continua rolando normalmente com muitos itens.
+
 ## Release
 
 - [ ] Baixar o APK da release e conferir o status 200 e o sha256.

@@ -108,6 +108,8 @@ mostraria, com atalhos e avisos que faltam no navegador.
 - O painel lateral esquerdo usa uma rolagem única para a lista inteira de
   workspaces e conversas; com muitos itens, o app remove o limite de altura
   que escondia os últimos workspaces.
+- No celular, o popup de confirmação para excluir uma sessão aparece na frente
+  da barra lateral esquerda quando ela está aberta.
 - Para não abrir uma lista enorme de checkboxes, a tela começa com o perfil
   **Padrão** e os perfis salvos pelo usuário. Um perfil salvo guarda tema,
   barra, texto, avisos e comportamento, sem mexer em segurança, privacidade

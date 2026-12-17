@@ -6,3 +6,10 @@
 [data-shortcut-modal="sidebar"][aria-modal="true"] [data-slot="sidebar.workspaces"] > div > div:has([role="treeitem"]) {
   overflow: visible !important;
 }
+
+/* O popup de confirmacao do gerenciador de arquivos do DSH fica dentro da
+   camada shell.overlay (z-index 20) e, no celular, a barra lateral aberta
+   fica em z-index 71. Eleva a camada so enquanto esse popup estiver nela. */
+[data-shell-overlay]:has(.dsham_sidebarCardRoot) {
+  z-index: 1300 !important;
+}

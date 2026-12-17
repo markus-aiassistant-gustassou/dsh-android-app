@@ -45,4 +45,11 @@ public class PanelScrollGuardTest {
         assertTrue(css.contains(":has([role=\"treeitem\"])"));
         assertTrue(css.contains("overflow: visible !important"));
     }
+
+    @Test
+    public void panelCssKeepsTheArchivePopupAboveTheMobileDrawer() throws IOException {
+        String css = raw("panel_scroll.css");
+        assertTrue(css.contains("[data-shell-overlay]:has(.dsham_sidebarCardRoot)"));
+        assertTrue(css.contains("z-index: 1300 !important"));
+    }
 }
