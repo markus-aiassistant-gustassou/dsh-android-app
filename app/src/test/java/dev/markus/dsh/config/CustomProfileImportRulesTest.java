@@ -71,6 +71,20 @@ public class CustomProfileImportRulesTest {
     }
 
     @Test
+    public void skipsProfilesEqualToDefaultSettings() {
+        List<CustomProfile> imported = new ArrayList<>();
+        imported.add(profile(2, "Padrão", ProfileSettings.defaults()));
+        imported.add(profile(3, "Válido", settings("1", "120")));
+
+        CustomProfileImportRules.ImportPlan plan =
+                CustomProfileImportRules.plan(imported, new ArrayList<>());
+
+        assertEquals(1, plan.imported);
+        assertEquals(1, plan.ignored);
+        assertEquals("Válido", plan.accepted.get(0).name());
+    }
+
+    @Test
     public void respectsTheTwentyProfileLimit() {
         List<CustomProfile> existing = new ArrayList<>();
         for (int index = 0; index < 18; index++) {

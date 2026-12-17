@@ -10,7 +10,10 @@ import android.os.Bundle;
 import android.os.SystemClock;
 
 import java.util.ArrayList;
+import java.util.Collections;
+import java.util.IdentityHashMap;
 import java.util.List;
+import java.util.Set;
 
 /**
  * Acompanha o ciclo de vida das telas para saber quando o app inteiro foi para
@@ -22,6 +25,8 @@ public class DshApp extends Application {
     private static long backgroundSince;
     private static boolean unlocked;
     private static List<Long> rendererCrashes = new ArrayList<>();
+    private static final Set<Activity> INTERNAL_RECREATIONS =
+            Collections.newSetFromMap(new IdentityHashMap<Activity, Boolean>());
 
     @Override
     public void onCreate() {
@@ -50,7 +55,10 @@ public class DshApp extends Application {
             public void onActivityStopped(Activity activity) {
                 started = Math.max(0, started - 1);
                 if (started == 0) {
-                    backgroundSince = SystemClock.elapsedRealtime();
+                    if (!activity.isChangingConfigurations()
+                            && !isInternalRecreation(activity)) {
+                        backgroundSince = SystemClock.elapsedRealtime();
+                    }
                 }
             }
 
@@ -60,6 +68,9 @@ public class DshApp extends Application {
 
             @Override
             public void onActivityDestroyed(Activity activity) {
+                synchronized (INTERNAL_RECREATIONS) {
+                    INTERNAL_RECREATIONS.remove(activity);
+                }
             }
         });
     }
@@ -96,5 +107,31 @@ public class DshApp extends Application {
 
     public static void clearRendererCrashes() {
         rendererCrashes.clear();
+    }
+
+    public static void recreate(Activity activity) {
+        if (activity == null) {
+            return;
+        }
+        synchronized (INTERNAL_RECREATIONS) {
+            INTERNAL_RECREATIONS.add(activity);
+        }
+        try {
+            activity.recreate();
+        } catch (RuntimeException error) {
+            synchronized (INTERNAL_RECREATIONS) {
+                INTERNAL_RECREATIONS.remove(activity);
+            }
+            throw error;
+        }
+    }
+
+    public static boolean isInternalRecreation(Activity activity) {
+        if (activity == null) {
+            return false;
+        }
+        synchronized (INTERNAL_RECREATIONS) {
+            return INTERNAL_RECREATIONS.contains(activity);
+        }
     }
 }

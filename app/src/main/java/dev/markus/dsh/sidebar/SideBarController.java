@@ -235,6 +235,7 @@ public final class SideBarController {
     }
 
     public void relayout() {
+        cancelBarAnimations();
         buildLayout();
         applyBarVisibility();
     }
@@ -330,6 +331,7 @@ public final class SideBarController {
 
     @SuppressLint("RtlHardcoded")
     private void buildLayout() {
+        cancelBarAnimations();
         // A posição é física (esquerda ou direita), escolhida pelo usuário.
         sideBar.setTranslationX(0f);
         sideBar.setTranslationY(0f);
@@ -416,6 +418,7 @@ public final class SideBarController {
                 showFullscreen, showServers);
         String order = SideBarOrder.swap(fitted, from, target);
         AppConfig.setSideOrder(activity, order);
+        appliedSideOrder = order;
         layoutSideButtons(sideBar.getHeight());
     }
 
@@ -478,6 +481,7 @@ public final class SideBarController {
     }
 
     private void applyBarVisibility() {
+        cancelBarAnimations();
         sideBar.setVisibility(sidebarEnabled && !barHidden ? View.VISIBLE : View.GONE);
         sideBar.setTranslationX(0f);
         sideBar.setTranslationY(0f);
@@ -489,6 +493,11 @@ public final class SideBarController {
         settingsFallback.setVisibility(sidebarEnabled ? View.GONE : View.VISIBLE);
         positionSideOverflowBadge();
         updateBadgeVisibility();
+    }
+
+    private void cancelBarAnimations() {
+        sideBar.animate().withEndAction(null).cancel();
+        restoreBar.animate().withEndAction(null).cancel();
     }
 
     private void updateMuteVisibility() {

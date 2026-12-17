@@ -45,6 +45,16 @@ public class DownloadRulesTest {
     }
 
     @Test
+    public void suggestsBlobNameWithoutForcingBin() {
+        assertEquals("123e4567-e89b-12d3-a456-426614174000",
+                DownloadRules.suggestBlobName(
+                        "blob:http://192.0.2.10/123e4567-e89b-12d3-a456-426614174000"));
+        assertEquals("foto.png",
+                DownloadRules.suggestBlobName("blob:http://192.0.2.10/foto.png?v=1"));
+        assertEquals("", DownloadRules.suggestBlobName(null));
+    }
+
+    @Test
     public void sanitizesTraversalAndReservedCharacters() {
         assertEquals("passwd", DownloadRules.sanitize("../../etc/passwd"));
         assertEquals("a_b_c.txt", DownloadRules.sanitize("a:b?c.txt"));

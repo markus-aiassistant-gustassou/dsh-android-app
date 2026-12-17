@@ -463,6 +463,20 @@ Roteiro para conferir uma versão nova no aparelho. Marque cada item.
 - [ ] Abrir e fechar Configurar e retomar o app algumas vezes: modo toque, Shell mobile, avisos e scripts continuam aplicados na página aberta.
 - [ ] Conferir o changelog da 0.38.3 nos quatro idiomas.
 
+## Revisão 0.38.4
+
+- [ ] Com o bloqueio do app ligado em **Imediato** e a tela desbloqueada, trocar o tema, aplicar um perfil e restaurar padrões em **Configurar**: o pedido de biometria ou senha não aparece no meio da ação e, depois de recriar a tela, o app continua desbloqueado.
+- [ ] Com **Avisos em segundo plano** ligado e o serviço ativo, trocar o tema em **Configurar**: a notificação fixa do serviço continua e `dumpsys activity services dev.markus.dsh/.notifications.NotifyService` mostra o serviço rodando depois da recriação.
+- [ ] Com **Downloads nativos do DSH** ligado, tocar e segurar uma imagem embutida com endereço `blob:` e outra com endereço `data:` e escolher **Baixar imagem**: as duas salvam em `Downloads/DSH` com a extensão correta para o tipo real da imagem.
+- [ ] Segurar uma imagem com endereço que não seja HTTP, `blob:` ou `data:` e escolher **Baixar imagem**: aparece o aviso de falha do download sem criar arquivo.
+- [ ] Com o painel de erro de rede aberto, confirmar que ele continua visível e que a página não recebe os scripts do app nem fica marcada como carregada.
+- [ ] Em um aparelho Android 14 ou mais novo que impeça o início do serviço em primeiro plano, abrir o app com **Avisos em segundo plano** ligado: o estado do serviço fica desligado e o WebView pausa ao ir para segundo plano, sem manter o app acordado por engano.
+- [ ] Em **Configurar**, abrir e fechar os cartões sem tocar em nenhum seletor: não há aplicação de configuração nem recriação da tela. Trocar tema, posição, altura, animação, tamanho do texto e tempo de bloqueio: cada opção só é gravada quando o valor muda.
+- [ ] Importar um arquivo de perfis com um perfil igual ao **Padrão** e outro diferente: o perfil padrão entra como ignorado e só o diferente é criado.
+- [ ] Arrastar um ícone da barra lateral para outro slot e abrir e fechar um perfil que só muda a ordem: a ordem salva é respeitada sem redesenhar a barra de forma extra.
+- [ ] Com a barra lateral aparecendo ou sumindo, abrir e fechar o teclado: uma animação não interrompe a outra e a barra termina no estado correto, visível ou oculta.
+- [ ] Conferir o changelog da 0.38.4 nos quatro idiomas.
+
 ## Release
 
 - [ ] Baixar o APK da release e conferir o status 200 e o sha256.

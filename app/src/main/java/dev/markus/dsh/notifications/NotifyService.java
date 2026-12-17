@@ -36,11 +36,13 @@ public class NotifyService extends Service {
         return RUNNING.get();
     }
 
-    static void start(Context context) {
+    static boolean start(Context context) {
         try {
             context.startForegroundService(new Intent(context, NotifyService.class));
+            return true;
         } catch (Exception error) {
             Log.w(TAG, "aviso: serviço não iniciou: " + error.getMessage());
+            return false;
         }
     }
 
@@ -63,14 +65,13 @@ public class NotifyService extends Service {
     public static boolean sync(Context context) {
         boolean active = NotificationCenter.shouldKeepService(context);
         if (active) {
-            start(context);
-        } else {
-            stop(context);
-            if (!AppModules.isEnabled(context, ModuleId.NOTIFICATIONS)) {
-                NotificationCenter.cancelAll(context);
-            }
+            return start(context);
         }
-        return active;
+        stop(context);
+        if (!AppModules.isEnabled(context, ModuleId.NOTIFICATIONS)) {
+            NotificationCenter.cancelAll(context);
+        }
+        return false;
     }
 
     @Override

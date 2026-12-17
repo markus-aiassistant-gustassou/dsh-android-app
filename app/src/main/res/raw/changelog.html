@@ -1,3 +1,6 @@
+<h2>Version 0.38.4</h2>
+<p>Fixes for screen recreation, inline image downloads and settings state. Changing the theme, applying a profile, restoring defaults or recovering the WebView no longer triggers the immediate app lock or stops the background notice service. Long-pressing an inline image with a blob: or data: address now downloads it with the correct file type. Page scripts are no longer injected over the error screen, and the background notice switch reflects when the service could not start. Changing a spinner in Configure applies the option only after a real change, imported profiles equal to Default are ignored, and sidebar animations no longer fight a keyboard-triggered relayout.</p>
+
 <h2>Version 0.38.3</h2>
 <p>Internal improvements and compatibility fixes. In full screen, top controls no longer sit behind the front camera. The Android share menu no longer offers DSH for videos and audio it does not accept. Update checks now recognize debug and release APKs and require a full SHA-256 digest. Page scripts and styles are cached, orphan temporary downloads are cleaned up, and the page bridge reads server addresses safely across threads. Update downloads close their connection even when cancelled.</p>
 

@@ -445,9 +445,27 @@ public class MainActivity extends Activity {
                 toast(getString(R.string.download_failed));
                 return;
             }
-            Uri uri = Uri.parse(url);
-            nativeDownload.startHttp(url, UserAgent.defaultUserAgent(this),
-                    null, "image/*", null, username(), password(), isSameServer(uri));
+            DownloadRules.Scheme scheme = DownloadRules.schemeOf(url);
+            if (scheme == DownloadRules.Scheme.HTTP) {
+                Uri uri = Uri.parse(url);
+                nativeDownload.startHttp(url, UserAgent.defaultUserAgent(this),
+                        null, "image/*", null, username(), password(), isSameServer(uri));
+            } else if (scheme == DownloadRules.Scheme.BLOB) {
+                if (pageScripts == null) {
+                    toast(getString(R.string.download_failed));
+                    return;
+                }
+                pageScripts.startBlobDownload(url, DownloadRules.suggestBlobName(url));
+            } else if (scheme == DownloadRules.Scheme.DATA) {
+                if (pageScripts == null) {
+                    toast(getString(R.string.download_failed));
+                    return;
+                }
+                pageScripts.startBlobDownload(url,
+                        DownloadRules.suggestName(url, null, null));
+            } else {
+                toast(getString(R.string.download_failed));
+            }
         }
     }
 
@@ -665,7 +683,7 @@ public class MainActivity extends Activity {
         hideError();
         if (rendererGone) {
             rendererGone = false;
-            recreate();
+            DshApp.recreate(this);
             return;
         }
         loadPath("");
@@ -846,13 +864,13 @@ public class MainActivity extends Activity {
         if (theme != appliedTheme) {
             appliedTheme = theme;
             appliedDark = ThemeUtil.isDark(this);
-            recreate();
+            DshApp.recreate(this);
             return true;
         }
         boolean dark = ThemeUtil.isDark(this);
         if (theme == AppConfig.THEME_SYSTEM && dark != appliedDark) {
             appliedDark = dark;
-            recreate();
+            DshApp.recreate(this);
             return true;
         }
         sessionRouter.reloadPreferences();
@@ -920,7 +938,7 @@ public class MainActivity extends Activity {
         if (web != null && AppConfig.themeMode(this) == AppConfig.THEME_SYSTEM
                 && ThemeUtil.isDark(this) != appliedDark) {
             appliedDark = ThemeUtil.isDark(this);
-            recreate();
+            DshApp.recreate(this);
             return;
         }
         if (keyboardWatcher != null) {
@@ -975,7 +993,8 @@ public class MainActivity extends Activity {
     protected void onDestroy() {
         getOnBackInvokedDispatcher().unregisterOnBackInvokedCallback(backCallback);
         NotificationCenter.setAppVisible(false);
-        boolean changingConfigurations = isChangingConfigurations();
+        boolean changingConfigurations = isChangingConfigurations()
+                || DshApp.isInternalRecreation(this);
         if (!changingConfigurations) {
             NotificationCenter.setSessionActive(false);
         }
@@ -1249,15 +1268,16 @@ public class MainActivity extends Activity {
     }
 
     public void onPageFinished(String url) {
-        pageUrl = url;
-        pageLoaded = true;
         views.hideProgress();
-        if (!views.isErrorVisible()) {
-            sessionRouter.resetReconnectAttempt();
-        }
         if (swipe != null) {
             swipe.setRefreshing(false);
         }
+        if (rendererGone || views.isErrorVisible()) {
+            return;
+        }
+        pageUrl = url;
+        pageLoaded = true;
+        sessionRouter.resetReconnectAttempt();
         PageState pageState = pageFeatures.applyAfterLoad(
                 keyboardWatcher != null && keyboardWatcher.isOpen());
         muted = pageState.muted;

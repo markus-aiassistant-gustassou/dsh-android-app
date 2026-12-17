@@ -20,6 +20,7 @@ import android.widget.Toast;
 import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
+import dev.markus.dsh.DshApp;
 import dev.markus.dsh.config.AppConfig;
 import dev.markus.dsh.config.AppModules;
 import dev.markus.dsh.config.AppProfiles;
@@ -181,7 +182,7 @@ public class SetupActivity extends AppCompatActivity {
                 getString(R.string.toast_profile_applied, name),
                 Toast.LENGTH_SHORT).show();
         if (ThemeUtil.isDark(this) != appliedDark) {
-            recreate();
+            DshApp.recreate(this);
         } else {
             rebuildUi();
         }
@@ -235,7 +236,7 @@ public class SetupActivity extends AppCompatActivity {
     private void onThemeChanged() {
         if (ThemeUtil.isDark(this) != appliedDark) {
             MainActivityRef.applySettingsLive();
-            recreate();
+            DshApp.recreate(this);
         } else {
             onOptionChanged();
         }
@@ -436,7 +437,7 @@ public class SetupActivity extends AppCompatActivity {
         syncAllModules();
         MainActivityRef.applySettingsLive();
         Toast.makeText(this, R.string.toast_defaults_restored, Toast.LENGTH_SHORT).show();
-        recreate();
+        DshApp.recreate(this);
     }
 
     private void finishWithAction(String action) {

@@ -471,15 +471,18 @@ public final class SettingsPanel {
         adapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
         spinner.setAdapter(adapter);
         int safe = Math.max(0, Math.min(selected, adapter.getCount() - 1));
-        spinner.setSelection(safe);
+        spinner.setSelection(safe, false);
+        final int[] current = { safe };
         spinner.post(() -> spinner.setOnItemSelectedListener(
                 new AdapterView.OnItemSelectedListener() {
                     @Override
                     public void onItemSelected(AdapterView<?> parent, View view,
                                                int position, long id) {
-                        if (!binding) {
-                            handler.onSelected(position);
+                        if (binding || position == current[0]) {
+                            return;
                         }
+                        current[0] = position;
+                        handler.onSelected(position);
                     }
 
                     @Override

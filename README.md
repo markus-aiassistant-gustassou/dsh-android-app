@@ -74,16 +74,17 @@ mostraria, com atalhos e avisos que faltam no navegador.
 - **Configurar > Barra lateral** pode mostrar um botão de escolha de servidor,
   que lista o primário e os alternativos e marca o ativo. No failover, um aviso
   informa o host escolhido. O toque longo em link ou imagem abre um menu
-  nativo para copiar, abrir no navegador ou baixar a imagem; o módulo
-  **Vibração leve em gestos e respostas** vem ligado por padrão.
+  nativo para copiar, abrir no navegador ou baixar a imagem, inclusive quando
+  ela está incorporada com endereço `blob:` ou `data:`. O módulo **Vibração leve
+  em gestos e respostas** vem ligado por padrão.
 - O app publica um bloco nas Configurações Rápidas do Android com o estado da
   sessão/monitoramento e atalhos opcionais no ícone para **Ditar para o DSH**
   e **Nova conversa**.
 - A lista de perfis permite **Exportar perfis** e **Importar perfis** por um
   arquivo de texto versionado. A importação valida nomes, configurações
-  repetidas e o limite de 20 perfis, renomeia conflitos de nome com segurança e
-  mostra quantos entraram e quantos foram ignorados. O arquivo nunca inclui
-  credenciais, endereços ou senhas.
+  repetidas, perfis iguais ao **Padrão** e o limite de 20 perfis, renomeia
+  conflitos de nome com segurança e mostra quantos entraram e quantos foram
+  ignorados. O arquivo nunca inclui credenciais, endereços ou senhas.
 - A barra lateral protege os gestos do sistema nas bordas dentro do limite de
   200 dp. A alça de restaurar usa ícone de cor contrastante com o tema e, por
   padrão, fundo transparente; a opção **Seta da barra oculta com fundo
@@ -298,8 +299,9 @@ Os perfis ficam num arquivo de preferências separado e continuam guardados
 depois de **Restaurar padrões**. As opções são aplicadas na hora: o tema
 escolhido muda a própria tela Configurar imediatamente e o DSH recebe as
 demais alterações por trás, sem recarregar a página. Ao mudar o tema, a tela
-principal é recriada e volta no endereço ativo, e a versão do app aparece no
-fim da tela.
+principal é recriada e volta no endereço ativo, sem acionar o bloqueio imediato
+do app nem interromper o serviço de avisos em segundo plano, e a versão do app
+aparece no fim da tela.
 O cartão **Tela e gestos** tem o interruptor **Arrasto das bordas para abrir
 painéis do DSH**, ligado por padrão, e o **Voltar duas vezes para sair**,
 também ligado por padrão.
@@ -385,8 +387,9 @@ adb install -r app/build/outputs/apk/debug/app-debug.apk
   privacidade na tela bloqueada ficam de fora.
 - Os downloads HTTP usam o gerenciador do Android e ficam em `Downloads/DSH`.
   Arquivos `blob:` e `data:` passam pela ponte da página, têm limite de
-  100 MB e vão para a mesma pasta. Arquivos temporários órfãos de downloads
-  interrompidos são limpos ao abrir o app.
+  100 MB e vão para a mesma pasta, inclusive quando a imagem é baixada pelo
+  menu de contexto, com a extensão derivada do tipo real do arquivo. Arquivos
+  temporários órfãos de downloads interrompidos são limpos ao abrir o app.
 - O ditado por voz depende do serviço de reconhecimento do aparelho. O app não
   grava áudio; a gravação acontece na atividade do serviço de voz do sistema.
 - A compatibilidade com WebView antiga define `crypto.randomUUID` e

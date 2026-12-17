@@ -42,6 +42,10 @@ public final class DownloadRules {
         return bytes >= 0 && bytes <= MAX_BLOB_BYTES;
     }
 
+    public static String suggestBlobName(String url) {
+        return sanitize(fileNameFromUrl(url));
+    }
+
     public static String suggestName(String url, String contentDisposition, String mimeType) {
         if (url != null && url.trim().toLowerCase(Locale.ROOT).startsWith("data:")) {
             String value = url.trim().substring("data:".length());
