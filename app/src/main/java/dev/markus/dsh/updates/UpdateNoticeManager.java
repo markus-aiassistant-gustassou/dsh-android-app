@@ -24,6 +24,7 @@ public final class UpdateNoticeManager {
     private static UpdateRelease cachedRelease;
     private static UpdateChecker.Task inFlight;
     private static WeakReference<Context> scheduledContext = new WeakReference<>(null);
+    private static volatile long lastAttemptMs;
     private static final Runnable PERIODIC_CHECK = () -> {
         Context app = scheduledContext.get();
         if (app == null) {
@@ -33,7 +34,7 @@ public final class UpdateNoticeManager {
             scheduledContext = new WeakReference<>(null);
             return;
         }
-        check(app, null, true);
+        check(app, null);
         schedulePeriodicCheck(app);
     };
 
@@ -41,21 +42,22 @@ public final class UpdateNoticeManager {
     }
 
     public static void checkIfDue(Context context, Runnable onStateChanged) {
-        check(context, onStateChanged, false);
+        check(context, onStateChanged);
     }
 
     /**
-     * Confere a atualização ao abrir o app e agenda a próxima conferência
-     * automática para daqui a 12 horas.
+     * Confere a atualização ao abrir o app respeitando o cooldown de 12 horas
+     * e agenda a próxima conferência automática para quando o intervalo
+     * vencer, sem adiar nem antecipar a janela a cada retomada.
      */
     public static void checkOnOpen(Context context, Runnable onStateChanged) {
-        check(context, onStateChanged, true);
+        check(context, onStateChanged);
         schedulePeriodicCheck(context);
     }
 
-    private static void check(Context context, Runnable onStateChanged, boolean force) {
+    private static void check(Context context, Runnable onStateChanged) {
         if (Looper.myLooper() != Looper.getMainLooper()) {
-            MAIN.post(() -> check(context, onStateChanged, force));
+            MAIN.post(() -> check(context, onStateChanged));
             return;
         }
         Context app = context.getApplicationContext();
@@ -64,12 +66,10 @@ public final class UpdateNoticeManager {
             UpdateNotifier.cancelAndReset(app);
             return;
         }
-        if (!force) {
-            long last = UpdateNoticeStore.lastCheckMs(app);
-            long now = System.currentTimeMillis();
-            if (!UpdateNoticeRules.shouldCheckAutomatically(true, last, now)) {
-                return;
-            }
+        long last = UpdateNoticeStore.lastCheckMs(app);
+        long now = System.currentTimeMillis();
+        if (!UpdateNoticeRules.shouldCheckAutomatically(true, last, now)) {
+            return;
         }
         final UpdateChecker.Task[] holder = new UpdateChecker.Task[1];
         synchronized (LOCK) {
@@ -83,6 +83,7 @@ public final class UpdateNoticeManager {
             }
             CALLBACKS.clear();
             addCallbackLocked(onStateChanged);
+            lastAttemptMs = System.currentTimeMillis();
             inFlight = UpdateChecker.check(app, new UpdateChecker.Callback() {
                 @Override
                 public void onUpdate(UpdateRelease release) {
@@ -115,6 +116,7 @@ public final class UpdateNoticeManager {
             task = inFlight;
             inFlight = null;
             CALLBACKS.clear();
+            lastAttemptMs = 0L;
         }
         if (task != null) {
             task.cancel();
@@ -130,7 +132,13 @@ public final class UpdateNoticeManager {
         Context app = context.getApplicationContext();
         MAIN.removeCallbacks(PERIODIC_CHECK);
         scheduledContext = new WeakReference<>(app);
-        MAIN.postDelayed(PERIODIC_CHECK, UpdateNoticeRules.CHECK_COOLDOWN_MS);
+        // O relógio de referência é a última checagem concluída (ou a última
+        // tentativa, para um erro não virar laço de um segundo). Reagendar no
+        // onResume recalcula o restante sem mover a janela de 12 horas.
+        long anchor = Math.max(UpdateNoticeStore.lastCheckMs(app), lastAttemptMs);
+        long delay = UpdateNoticeRules.nextScheduleDelayMs(
+                anchor, System.currentTimeMillis());
+        MAIN.postDelayed(PERIODIC_CHECK, delay);
     }
 
     /**

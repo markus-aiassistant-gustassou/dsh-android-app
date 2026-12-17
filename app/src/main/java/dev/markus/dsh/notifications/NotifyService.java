@@ -53,9 +53,10 @@ public class NotifyService extends Service {
     }
 
     public static void refresh(Context context) {
-        stop(context);
         if (NotificationCenter.shouldKeepService(context)) {
             start(context);
+        } else {
+            stop(context);
         }
     }
 
@@ -81,13 +82,15 @@ public class NotifyService extends Service {
 
     @Override
     public int onStartCommand(Intent intent, int flags, int startId) {
-        if (!NotificationCenter.shouldKeepService(this)) {
-            stopSelf();
-            return START_NOT_STICKY;
-        }
         startForeground(NotificationRules.ID_SERVICE,
                 NotificationCenter.buildServiceNotification(this),
                 ServiceInfo.FOREGROUND_SERVICE_TYPE_DATA_SYNC);
+        if (!NotificationCenter.shouldKeepService(this)) {
+            releaseLocks();
+            stopForeground(STOP_FOREGROUND_REMOVE);
+            stopSelf();
+            return START_NOT_STICKY;
+        }
         updateLocks();
         return START_NOT_STICKY;
     }

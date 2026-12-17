@@ -135,8 +135,9 @@ mostraria, com atalhos e avisos que faltam no navegador.
   verificação automática, a bolinha e o banner; **Banner de atualização nas
   configurações** desliga apenas a caixa; **Avisar no Android quando houver
   atualização** desliga apenas a notificação do Android. A verificação
-  automática acontece sempre que o app abre e a cada 12 horas enquanto o app
-  está em execução; falha de rede não ocupa o intervalo nem gera aviso.
+  automática acontece ao abrir o app e a cada 12 horas enquanto ele está em
+  execução, respeitando o intervalo: voltar ao app antes de 12 horas não dispara
+  nova consulta. Falha de rede não ocupa o intervalo nem gera aviso.
 - Avisa quando o Tailscale está desligado e oferece um botão para abrir o app do
   Tailscale.
 - A engrenagem da barra abre **Configurar**, que reúne tema, posição, altura
@@ -348,8 +349,13 @@ adb install -r app/build/outputs/apk/debug/app-debug.apk
   endereços alternativos configurados; sempre no mesmo host, porta e esquema.
   Um endereço alternativo guardado não recebe credenciais enquanto o módulo
   estiver desligado.
-- O bloqueio do app protege a abertura do app. Os botões **Permitir** e
-  **Rejeitar** da notificação funcionam sem desbloquear o aparelho.
+- O bloqueio do app protege a abertura, o WebView e também Configurar,
+  Credenciais e Diagnóstico, inclusive quando essas telas são abertas por
+  notificação. Enquanto o desbloqueio está pendente, o conteúdo sensível fica
+  coberto e as credenciais só são preenchidas depois da autenticação. No
+  primeiro uso, sem endereço configurado, Credenciais abre sem pedir
+  desbloqueio. Os botões **Permitir** e **Rejeitar** da notificação continuam
+  funcionando sem desbloquear o aparelho.
 - As ações da notificação dependem dos atributos internos do cartão de
   autorização do DSH. Se o cartão não estiver disponível, o app avisa para
   abrir o DSH e responder manualmente.

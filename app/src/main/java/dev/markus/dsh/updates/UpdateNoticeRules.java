@@ -12,7 +12,37 @@ public final class UpdateNoticeRules {
      */
     public static final long CHECK_COOLDOWN_MS = 12L * 60L * 60L * 1000L;
 
+    /**
+     * Piso do agendador para nunca postar um Runnable com atraso zero ou
+     * negativo quando o cooldown já venceu.
+     */
+    public static final long MIN_SCHEDULE_DELAY_MS = 1_000L;
+
     private UpdateNoticeRules() {
+    }
+
+    /**
+     * Tempo restante até liberar uma nova verificação automática. Zero quando
+     * nunca houve checagem ou o intervalo já passou; nunca devolve negativo.
+     */
+    public static long remainingCooldownMs(long lastCheckMs, long nowMs) {
+        if (lastCheckMs <= 0L) {
+            return 0L;
+        }
+        if (nowMs <= lastCheckMs) {
+            return CHECK_COOLDOWN_MS;
+        }
+        long elapsed = nowMs - lastCheckMs;
+        return elapsed >= CHECK_COOLDOWN_MS ? 0L : CHECK_COOLDOWN_MS - elapsed;
+    }
+
+    /**
+     * Atraso para o próximo disparo do agendador. Se o cooldown já venceu,
+     * aplica o mínimo seguro para não criar um laço imediato.
+     */
+    public static long nextScheduleDelayMs(long lastCheckMs, long nowMs) {
+        return Math.max(remainingCooldownMs(lastCheckMs, nowMs),
+                MIN_SCHEDULE_DELAY_MS);
     }
 
     public static boolean shouldCheckAutomatically(boolean notifyEnabled,

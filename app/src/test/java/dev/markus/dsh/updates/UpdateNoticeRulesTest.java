@@ -2,6 +2,7 @@ package dev.markus.dsh.updates;
 
 import org.junit.Test;
 
+import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
 
@@ -52,6 +53,56 @@ public class UpdateNoticeRulesTest {
         assertFalse(UpdateNoticeRules.hasPendingUpdate("0.32.0", "versao-invalida"));
         assertFalse(UpdateNoticeRules.hasPendingUpdate(
                 "999999999999999999999999999", "0.31.0"));
+    }
+
+    @Test
+    public void remainingCooldownCountsDownFromLastCheck() {
+        long last = NOW - 2 * HOUR;
+        assertEquals(UpdateNoticeRules.CHECK_COOLDOWN_MS - 2 * HOUR,
+                UpdateNoticeRules.remainingCooldownMs(last, NOW));
+        assertEquals(1L, UpdateNoticeRules.remainingCooldownMs(
+                NOW - (UpdateNoticeRules.CHECK_COOLDOWN_MS - 1L), NOW));
+        assertEquals(0L, UpdateNoticeRules.remainingCooldownMs(
+                NOW - UpdateNoticeRules.CHECK_COOLDOWN_MS, NOW));
+        assertEquals(0L, UpdateNoticeRules.remainingCooldownMs(
+                NOW - UpdateNoticeRules.CHECK_COOLDOWN_MS - HOUR, NOW));
+    }
+
+    @Test
+    public void remainingCooldownHandlesNeverCheckedAndClockSkew() {
+        assertEquals(0L, UpdateNoticeRules.remainingCooldownMs(0L, NOW));
+        assertEquals(0L, UpdateNoticeRules.remainingCooldownMs(-1L, NOW));
+        assertEquals(UpdateNoticeRules.CHECK_COOLDOWN_MS,
+                UpdateNoticeRules.remainingCooldownMs(NOW, NOW));
+        assertEquals(UpdateNoticeRules.CHECK_COOLDOWN_MS,
+                UpdateNoticeRules.remainingCooldownMs(NOW + HOUR, NOW));
+    }
+
+    @Test
+    public void nextScheduleDelayNeverFiresImmediately() {
+        assertEquals(UpdateNoticeRules.MIN_SCHEDULE_DELAY_MS,
+                UpdateNoticeRules.nextScheduleDelayMs(0L, NOW));
+        assertEquals(UpdateNoticeRules.MIN_SCHEDULE_DELAY_MS,
+                UpdateNoticeRules.nextScheduleDelayMs(
+                        NOW - UpdateNoticeRules.CHECK_COOLDOWN_MS, NOW));
+        assertEquals(UpdateNoticeRules.MIN_SCHEDULE_DELAY_MS,
+                UpdateNoticeRules.nextScheduleDelayMs(
+                        NOW - UpdateNoticeRules.CHECK_COOLDOWN_MS - HOUR, NOW));
+        assertEquals(UpdateNoticeRules.CHECK_COOLDOWN_MS - 2 * HOUR,
+                UpdateNoticeRules.nextScheduleDelayMs(NOW - 2 * HOUR, NOW));
+        assertEquals(UpdateNoticeRules.CHECK_COOLDOWN_MS,
+                UpdateNoticeRules.nextScheduleDelayMs(NOW, NOW));
+    }
+
+    @Test
+    public void reschedulingDoesNotMoveTheTwelveHourWindow() {
+        long last = NOW - 2 * HOUR;
+        long firstDue = NOW + UpdateNoticeRules.nextScheduleDelayMs(last, NOW);
+        long later = NOW + 5L * 60L * 1000L;
+        long secondDue = later
+                + UpdateNoticeRules.nextScheduleDelayMs(last, later);
+        assertEquals(last + UpdateNoticeRules.CHECK_COOLDOWN_MS, firstDue);
+        assertEquals(firstDue, secondDue);
     }
 
     @Test

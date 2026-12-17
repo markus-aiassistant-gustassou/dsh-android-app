@@ -64,7 +64,7 @@ Roteiro para conferir uma versão nova no aparelho. Marque cada item.
 - [ ] Em **Configurar**, tocar em um campo de texto: o teclado não cobre o campo e a rolagem continua alcançando os cartões.
 - [ ] Em aparelho Android 13 ou 14, as barras continuam com a cor do tema e o conteúdo respeita as bordas.
 - [ ] Com **Voltar fecha painéis do DSH** ligado, o gesto de voltar fecha o painel aberto; sem painel, volta no WebView e, sem histórico, mostra o aviso e pede um segundo toque para sair. A barra nativa oculta não é reaberta pelo voltar; para mostrá-la use a alça ou a seta.
-- [ ] No bloqueio do app, voltar cancela o bloqueio e devolve o app sem desbloquear.
+- [ ] No bloqueio do app, voltar cancela o desbloqueio e encerra a tarefa sem mostrar a tela anterior.
 
 ## Shell mobile, Enter e voz
 
@@ -111,6 +111,7 @@ Roteiro para conferir uma versão nova no aparelho. Marque cada item.
 - [ ] Fazer uma pergunta ao agente e minimizar: a notificação **O DSH tem uma pergunta** aparece.
 - [ ] Pedir revisão de plano e minimizar: a notificação **O DSH quer revisar um plano** aparece.
 - [ ] Pedir uma tarefa longa e minimizar: a notificação **O DSH terminou** aparece ao final.
+- [ ] Pedir uma tarefa longa com streaming contínuo e minimizar: a notificação **O DSH terminou** aparece ao final, sem o debounce adiar indefinidamente a varredura.
 - [ ] Tocar na notificação abre o app na conversa.
 - [ ] Desmarcar **Avisar quando o agente terminar a resposta**: só autorizações, perguntas e planos notificam.
 - [ ] Desmarcar **Avisar sobre perguntas** e confirmar que autorizações, planos e fim de resposta continuam notificando.
@@ -173,6 +174,11 @@ Roteiro para conferir uma versão nova no aparelho. Marque cada item.
 - [ ] Trocar **Quando pedir o bloqueio** para **Imediatamente ao sair** e confirmar que voltar de segundo plano já pede desbloqueio.
 - [ ] Trocar para **Somente ao abrir** e confirmar que sair e voltar não pede desbloqueio, mas abrir o app de novo pede.
 - [ ] Cancelar o desbloqueio: o app fecha sem mostrar a conversa.
+- [ ] Com o bloqueio ativo e o app bloqueado, tocar na notificação de atualização abre Configurar somente depois do desbloqueio; no app frio ou após o timeout de fundo, nenhum conteúdo aparece antes.
+- [ ] Com o bloqueio ativo e o app bloqueado, abrir Configurar, Credenciais e Diagnóstico pede desbloqueio antes de mostrar a tela; os campos de Credenciais não aparecem preenchidos antes da autenticação.
+- [ ] Com o app já desbloqueado, navegar entre Configurar, Credenciais e Diagnóstico não pede desbloqueio de novo.
+- [ ] Cancelar o desbloqueio em Configurar, Credenciais ou Diagnóstico encerra a tarefa sem mostrar a tela anterior.
+- [ ] No primeiro uso, sem endereço configurado, Credenciais abre sem pedido de desbloqueio.
 - [ ] Com biometria cadastrada, o botão **Usar senha** permite cair para a senha do aparelho.
 - [ ] Desmarcar a opção e confirmar que o app volta a abrir sem pedir desbloqueio.
 - [ ] Ao terminar o teste em aparelho de desenvolvimento, remover o PIN temporário do aparelho.
@@ -195,7 +201,9 @@ Roteiro para conferir uma versão nova no aparelho. Marque cada item.
 - [ ] Fechar a notificação e reabrir o app com a mesma versão pendente: a notificação não volta. Quando surgir outra versão, ela aparece de novo.
 - [ ] Desligar **Avisar no Android quando houver atualização**: a notificação some e não volta ao abrir; a bolinha e o banner continuam. Religar com a atualização ainda pendente faz a notificação aparecer de novo.
 - [ ] Desligar **Notificações de atualização**: a notificação some, o interruptor de aviso no Android fica desabilitado e a verificação para; religar preserva o valor do filho.
-- [ ] Deixar o app aberto por 12 horas ou reabri-lo depois de mais de 12 horas: a verificação automática roda de novo. Com o app recém-aberto, a conferência também roda mesmo antes das 12 horas.
+- [ ] Reabrir o app menos de 12 horas depois da última verificação: nenhuma nova consulta ao GitHub é feita, inclusive ao voltar de Configurar.
+- [ ] Deixar o app aberto por 12 horas ou reabri-lo depois de mais de 12 horas: a verificação automática roda de novo.
+- [ ] Tocar em **Verificar atualização** dentro do intervalo de 12 horas continua fazendo a verificação manual normalmente.
 - [ ] Com as notificações do app bloqueadas nas configurações do Android, a notificação de atualização não aparece; a bolinha e o banner continuam.
 - [ ] Instalar um APK de versão igual ou superior à pendente e abrir o app: notificação, bolinha e banner somem sem nova checagem.
 - [ ] Salvar um perfil com **Avisar no Android quando houver atualização** desligado, mudar o interruptor e aplicar o perfil: o valor volta. **Restaurar padrões** religa o interruptor.

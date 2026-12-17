@@ -49,6 +49,18 @@ public class LockRulesTest {
     }
 
     @Test
+    public void internalNavigationWithImmediateTimeoutDoesNotLock() {
+        assertFalse(LockRules.shouldLock(true, true, true, 0L, 100_000L,
+                LockRules.LOCK_IMMEDIATE));
+    }
+
+    @Test
+    public void coldOpenLocksWithOnOpenOnly() {
+        assertTrue(LockRules.shouldLock(true, true, false, 0L, 100_000L,
+                LockRules.LOCK_ON_OPEN_ONLY));
+    }
+
+    @Test
     public void immediateLocksAsSoonAsAppGoesToBackground() {
         assertTrue(LockRules.shouldLock(true, true, true, 50_000L, 50_000L,
                 LockRules.LOCK_IMMEDIATE));

@@ -22,6 +22,7 @@ import dev.markus.dsh.connection.CredentialsProbe;
 import dev.markus.dsh.connection.ServerRules;
 import dev.markus.dsh.connection.UserAgent;
 import dev.markus.dsh.connection.UrlRules;
+import dev.markus.dsh.lock.AppLockGuard;
 import dev.markus.dsh.ui.ThemeUtil;
 
 
@@ -47,12 +48,22 @@ public class CredentialsActivity extends Activity {
         return thread;
     });
     private Future<?> testTask;
+    private AppLockGuard lockGuard;
+    private boolean contentReady;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         ThemeUtil.apply(this);
         super.onCreate(savedInstanceState);
         ThemeUtil.applySystemBars(this);
+        lockGuard = new AppLockGuard(this);
+        if (AppConfig.isConfigured(this) && lockGuard.blocksOnCreate()) {
+            return;
+        }
+        buildContent();
+    }
+
+    private void buildContent() {
         setContentView(R.layout.activity_credentials);
 
         urlField = findViewById(R.id.fieldUrl);
@@ -70,12 +81,28 @@ public class CredentialsActivity extends Activity {
 
         testButton.setOnClickListener(v -> test());
         findViewById(R.id.btnSave).setOnClickListener(v -> save());
+        contentReady = true;
     }
 
     @Override
     protected void onResume() {
         super.onResume();
         ThemeUtil.applySystemBars(this);
+        if (!contentReady
+                || (AppConfig.isConfigured(this) && lockGuard.blocksWithCover())) {
+            return;
+        }
+    }
+
+    @Override
+    protected void onActivityResult(int requestCode, int resultCode, Intent data) {
+        if (lockGuard.handleResult(requestCode, resultCode)) {
+            if (resultCode == RESULT_OK && !isFinishing() && !contentReady) {
+                buildContent();
+            }
+            return;
+        }
+        super.onActivityResult(requestCode, resultCode, data);
     }
 
     private void test() {

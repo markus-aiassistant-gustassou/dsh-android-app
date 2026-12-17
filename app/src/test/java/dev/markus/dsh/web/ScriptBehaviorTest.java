@@ -21,14 +21,25 @@ public class ScriptBehaviorTest {
     }
 
     @Test
-    public void notifyDebouncesMutationBurstsWithoutDroppingTheTail() throws IOException {
+    public void notifyThrottlesMutationBurstsWithoutDroppingTheTail() throws IOException {
         String js = raw("notify.js");
         assertTrue(js.contains("function scheduleScan"));
-        assertTrue(js.contains("200"));
+        assertTrue(js.contains("SCAN_INTERVAL_MS = 200"));
+        assertTrue(js.contains("function runScan"));
+        assertTrue(js.contains("scanPending"));
+        assertTrue(js.contains("lastScanAt"));
         assertTrue(js.contains("setTimeout"));
-        assertTrue(js.contains("clearTimeout"));
         assertTrue(js.contains("new MutationObserver(scheduleScan)"));
         assertFalse(js.contains("new MutationObserver(scan)"));
+        int start = js.indexOf("function scheduleScan()");
+        int end = js.indexOf("try {", start);
+        assertTrue(start >= 0 && end > start);
+        String schedule = js.substring(start, end);
+        assertFalse(schedule.contains("clearTimeout"));
+        assertTrue(schedule.contains("if (scanTimer === null)"));
+        assertTrue(js.contains("post('turn'"));
+        assertTrue(js.contains("haptic(1)"));
+        assertTrue(js.contains("bridge.sessionState(active)"));
     }
 
     @Test

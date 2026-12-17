@@ -4,7 +4,6 @@ import dev.markus.dsh.R;
 
 import android.app.Activity;
 import android.app.AlertDialog;
-import android.app.KeyguardManager;
 import android.content.ClipData;
 import android.content.ClipboardManager;
 import android.content.Context;
@@ -38,8 +37,7 @@ import dev.markus.dsh.connection.UserAgent;
 import dev.markus.dsh.credentials.CredentialsActivity;
 import dev.markus.dsh.downloads.DownloadRules;
 import dev.markus.dsh.downloads.NativeDownload;
-import dev.markus.dsh.lock.LockActivity;
-import dev.markus.dsh.lock.LockRules;
+import dev.markus.dsh.lock.AppLockGuard;
 import dev.markus.dsh.notifications.NotificationCenter;
 import dev.markus.dsh.notifications.NotifyService;
 import dev.markus.dsh.settings.SetupActivity;
@@ -69,7 +67,6 @@ public class MainActivity extends Activity {
     private static final String TAILSCALE_PACKAGE = "com.tailscale.ipn";
     private static final int REQ_SETUP = 1002;
     private static final int REQ_CREDENTIALS = 1003;
-    private static final int REQ_LOCK = 1004;
 
     private WebView web;
     private PageScripts pageScripts;
@@ -118,7 +115,7 @@ public class MainActivity extends Activity {
             retryNow();
         }
     };
-    private boolean lockRequested;
+    private AppLockGuard lockGuard;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -129,6 +126,7 @@ public class MainActivity extends Activity {
         ThemeUtil.applySystemBars(this);
         MainActivityRef.attach(this);
         externalIntents = createExternalIntents();
+        lockGuard = new AppLockGuard(this);
         if (savedInstanceState != null) {
             restoredBaseUrl = savedInstanceState.getString(STATE_BASE_URL);
             restoredPageUrl = savedInstanceState.getString(STATE_PAGE_URL);
@@ -139,8 +137,7 @@ public class MainActivity extends Activity {
             startActivityForResult(new Intent(this, CredentialsActivity.class), REQ_CREDENTIALS);
             return;
         }
-        if (needsLock()) {
-            requestLock();
+        if (lockGuard.blocksOnCreate()) {
             return;
         }
         showApp();
@@ -622,32 +619,6 @@ public class MainActivity extends Activity {
         }
     }
 
-    private boolean isDeviceSecure() {
-        KeyguardManager manager = (KeyguardManager) getSystemService(KEYGUARD_SERVICE);
-        return manager != null && manager.isDeviceSecure();
-    }
-
-    private boolean needsLock() {
-        boolean enabled = AppModules.isEnabled(this, ModuleId.APP_LOCK);
-        boolean secure = isDeviceSecure();
-        if (!enabled || !secure) {
-            DshApp.markUnlocked();
-            return false;
-        }
-        return LockRules.shouldLock(true, true, DshApp.isUnlocked(),
-                DshApp.backgroundSince(), SystemClock.elapsedRealtime(),
-                AppConfig.lockTimeout(this));
-    }
-
-    private void requestLock() {
-        if (lockRequested) {
-            return;
-        }
-        lockRequested = true;
-        DshApp.lock();
-        startActivityForResult(new Intent(this, LockActivity.class), REQ_LOCK);
-    }
-
     void applyApprovalFromNotification(String id, String decision) {
         if (externalIntents != null) {
             externalIntents.applyApprovalAction(id, decision);
@@ -842,15 +813,11 @@ public class MainActivity extends Activity {
         super.onResume();
         activityResumed = true;
         applySystemBarsAndFullscreen();
-        if (lockRequested) {
+        if (lockGuard != null && lockGuard.blocksWithCover()) {
             return;
         }
         NotificationCenter.setAppVisible(true);
         notifyServiceStarted = NotifyService.sync(this);
-        if (web != null && needsLock()) {
-            requestLock();
-            return;
-        }
         if (web != null) {
             DshApp.clearBackgroundSince();
             sessionRouter.setResumed(true);
@@ -1045,11 +1012,8 @@ public class MainActivity extends Activity {
                 && externalIntents.onActivityResult(requestCode, resultCode, data)) {
             return;
         }
-        if (requestCode == REQ_LOCK) {
-            lockRequested = false;
-            if (resultCode == RESULT_OK) {
-                DshApp.markUnlocked();
-                DshApp.clearBackgroundSince();
+        if (lockGuard != null && lockGuard.handleResult(requestCode, resultCode)) {
+            if (!isFinishing()) {
                 if (web == null) {
                     showApp();
                     externalIntents.applyPendingShortcut();
@@ -1061,9 +1025,6 @@ public class MainActivity extends Activity {
                     externalIntents.applyPendingApproval();
                     applyPendingReplyFromQueue();
                 }
-            } else {
-                lockRequested = true;
-                finishAndRemoveTask();
             }
             return;
         }
@@ -1113,8 +1074,7 @@ public class MainActivity extends Activity {
             startActivityForResult(new Intent(this, CredentialsActivity.class), REQ_CREDENTIALS);
             return;
         }
-        if (needsLock()) {
-            requestLock();
+        if (lockGuard != null && lockGuard.blocksWithCover()) {
             return;
         }
         externalIntents.applyPendingShare();

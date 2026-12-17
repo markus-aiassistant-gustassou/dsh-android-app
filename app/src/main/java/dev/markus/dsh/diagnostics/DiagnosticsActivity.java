@@ -6,6 +6,7 @@ import android.app.Activity;
 import android.content.ClipData;
 import android.content.ClipboardManager;
 import android.content.Context;
+import android.content.Intent;
 import android.os.Build;
 import android.os.Bundle;
 import android.os.Handler;
@@ -27,6 +28,7 @@ import dev.markus.dsh.connection.ConnectivityRules;
 import dev.markus.dsh.connection.ConnectionMessages;
 import dev.markus.dsh.connection.ServerRules;
 import dev.markus.dsh.connection.UserAgent;
+import dev.markus.dsh.lock.AppLockGuard;
 import dev.markus.dsh.main.MainActivity;
 import dev.markus.dsh.main.MainActivityRef;
 import dev.markus.dsh.notifications.NotificationCenter;
@@ -52,12 +54,22 @@ public class DiagnosticsActivity extends Activity {
     private Future<?> testTask;
     private String report;
     private String testLine = "";
+    private AppLockGuard lockGuard;
+    private boolean contentReady;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         ThemeUtil.apply(this);
         super.onCreate(savedInstanceState);
         ThemeUtil.applySystemBars(this);
+        lockGuard = new AppLockGuard(this);
+        if (lockGuard.blocksOnCreate()) {
+            return;
+        }
+        buildContent();
+    }
+
+    private void buildContent() {
         setContentView(R.layout.activity_diagnostics);
         text = findViewById(R.id.diagnosticsText);
         testButton = findViewById(R.id.btnDiagnosticsTest);
@@ -65,12 +77,27 @@ public class DiagnosticsActivity extends Activity {
         findViewById(R.id.btnDiagnosticsCopy).setOnClickListener(v -> copyReport());
         report = buildReport();
         render();
+        contentReady = true;
     }
 
     @Override
     protected void onResume() {
         super.onResume();
         ThemeUtil.applySystemBars(this);
+        if (!contentReady || lockGuard.blocksWithCover()) {
+            return;
+        }
+    }
+
+    @Override
+    protected void onActivityResult(int requestCode, int resultCode, Intent data) {
+        if (lockGuard.handleResult(requestCode, resultCode)) {
+            if (resultCode == RESULT_OK && !isFinishing() && !contentReady) {
+                buildContent();
+            }
+            return;
+        }
+        super.onActivityResult(requestCode, resultCode, data);
     }
 
     private void render() {

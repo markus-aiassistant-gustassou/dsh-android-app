@@ -18,6 +18,9 @@
   var running = false;
   var lastActivity = null;
   var scanTimer = null;
+  var scanPending = false;
+  var lastScanAt = 0;
+  var SCAN_INTERVAL_MS = 200;
 
   function textOf(element, max) {
     if (!element) {
@@ -168,14 +171,36 @@
     reportActivity();
   }
 
-  function scheduleScan() {
+  function runScan() {
     if (scanTimer !== null) {
       clearTimeout(scanTimer);
-    }
-    scanTimer = setTimeout(function () {
       scanTimer = null;
-      scan();
-    }, 200);
+    }
+    scanPending = false;
+    lastScanAt = Date.now();
+    scan();
+  }
+
+  function scheduleScan() {
+    var elapsed = Date.now() - lastScanAt;
+    if (elapsed < 0) {
+      elapsed = 0;
+    }
+    if (elapsed >= SCAN_INTERVAL_MS) {
+      runScan();
+      return;
+    }
+    scanPending = true;
+    if (scanTimer === null) {
+      // O timer é criado uma vez por janela e nunca reiniciado a cada
+      // mutação; o trailing captura o estado estável quando o fluxo para.
+      scanTimer = setTimeout(function () {
+        scanTimer = null;
+        if (scanPending) {
+          runScan();
+        }
+      }, SCAN_INTERVAL_MS - elapsed);
+    }
   }
 
   try {

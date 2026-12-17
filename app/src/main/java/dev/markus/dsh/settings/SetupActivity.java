@@ -31,6 +31,7 @@ import dev.markus.dsh.credentials.CredentialsActivity;
 import dev.markus.dsh.diagnostics.DiagnosticsActivity;
 import dev.markus.dsh.integrations.AppShareTarget;
 import dev.markus.dsh.integrations.AppShortcuts;
+import dev.markus.dsh.lock.AppLockGuard;
 import dev.markus.dsh.main.MainActivity;
 import dev.markus.dsh.main.MainActivityRef;
 import dev.markus.dsh.notifications.NotificationCenter;
@@ -61,12 +62,25 @@ public class SetupActivity extends AppCompatActivity {
     private View updateBanner;
     private TextView updateBannerText;
     private boolean appliedDark;
+    private AppLockGuard lockGuard;
+    private Bundle pendingState;
+    private boolean contentReady;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         ThemeUtil.applySettings(this);
         super.onCreate(savedInstanceState);
         ThemeUtil.applySystemBars(this);
+        lockGuard = new AppLockGuard(this);
+        pendingState = savedInstanceState;
+        if (lockGuard.blocksOnCreate()) {
+            return;
+        }
+        buildContent(savedInstanceState);
+    }
+
+    private void buildContent(Bundle savedInstanceState) {
+        pendingState = null;
         appliedDark = ThemeUtil.isDark(this);
         setContentView(R.layout.activity_setup);
         scrollView = findViewById(R.id.setupScroll);
@@ -148,6 +162,7 @@ public class SetupActivity extends AppCompatActivity {
             int scrollY = savedInstanceState.getInt(STATE_SCROLL_Y, 0);
             scrollView.post(() -> scrollView.scrollTo(0, scrollY));
         }
+        contentReady = true;
     }
 
     private void rebuildUi() {
@@ -239,6 +254,9 @@ public class SetupActivity extends AppCompatActivity {
     protected void onResume() {
         super.onResume();
         ThemeUtil.applySystemBars(this);
+        if (!contentReady || lockGuard.blocksWithCover()) {
+            return;
+        }
         settingsPanel.refreshRows();
         settingsPanel.refreshCardState();
         profileSection.refresh();
@@ -248,7 +266,9 @@ public class SetupActivity extends AppCompatActivity {
 
     @Override
     protected void onSaveInstanceState(Bundle outState) {
-        outState.putString(STATE_EXPANDED_CARD, settingsPanel.expandedCardId());
+        if (contentReady && settingsPanel != null) {
+            outState.putString(STATE_EXPANDED_CARD, settingsPanel.expandedCardId());
+        }
         if (scrollView != null) {
             outState.putInt(STATE_SCROLL_Y, scrollView.getScrollY());
         }
@@ -444,6 +464,12 @@ public class SetupActivity extends AppCompatActivity {
 
     @Override
     protected void onActivityResult(int requestCode, int resultCode, Intent data) {
+        if (lockGuard.handleResult(requestCode, resultCode)) {
+            if (resultCode == RESULT_OK && !isFinishing() && !contentReady) {
+                buildContent(pendingState);
+            }
+            return;
+        }
         if (profileSection != null
                 && profileSection.onActivityResult(requestCode, resultCode, data)) {
             return;
