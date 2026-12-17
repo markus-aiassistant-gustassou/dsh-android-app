@@ -53,6 +53,20 @@ public class MobileShellCssTest {
     }
 
     @Test
+    public void cssKeepsQuestionCardReadable() throws IOException {
+        String css = raw("mobile_shell.css");
+        int composerRule = css.indexOf("[data-composer-seat] button {");
+        int questionOverride = css.indexOf("[data-composer-seat] [data-question-key] button {");
+        assertTrue(composerRule >= 0);
+        assertTrue(questionOverride > composerRule);
+        String questionCss = css.substring(questionOverride);
+        assertTrue(questionCss.contains("max-width: none;"));
+        assertTrue(questionCss.contains("overflow: visible;"));
+        assertTrue(questionCss.contains("text-overflow: clip;"));
+        assertTrue(questionCss.contains("white-space: normal;"));
+    }
+
+    @Test
     public void scriptInterceptsEnterAndHandlesBeforeInput() throws IOException {
         String js = raw("mobile_shell_script.js");
         assertTrue(js.contains("event.key === 'Enter'"));

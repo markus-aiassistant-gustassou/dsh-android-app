@@ -393,6 +393,11 @@ Roteiro para conferir uma versão nova no aparelho. Marque cada item.
 - [ ] Fechar o popup por **Cancelar** ou pelo X sem confirmar a exclusão e conferir que a conversa continua na lista.
 - [ ] Conferir que a lista de workspaces do painel esquerdo continua rolando normalmente com muitos itens.
 
+## Revisão 0.37.2
+
+- [ ] Com **Shell mobile** ligado, abrir um cartão de pergunta do chat com opções e descrições longas: o texto das opções usa a largura do cartão e quebra em várias linhas, sem corte na direita.
+- [ ] Conferir que os botões do cartão de pergunta continuam tocáveis e que os textos dos menus de gatilho do compositor continuam legíveis.
+
 ## Release
 
 - [ ] Baixar o APK da release e conferir o status 200 e o sha256.

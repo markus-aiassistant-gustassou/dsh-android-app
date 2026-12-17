@@ -32,6 +32,15 @@ html.dsh-mobile-shell [data-composer-seat] [data-trigger-menu] button {
   max-width: none;
 }
 
+/* O cartão de pergunta do DSH também fica no composer. As opções precisam
+   usar a largura toda e quebrar o texto, não só 42vw com corte na direita. */
+html.dsh-mobile-shell [data-composer-seat] [data-question-key] button {
+  max-width: none;
+  overflow: visible;
+  text-overflow: clip;
+  white-space: normal;
+}
+
 html.dsh-mobile-shell [data-trigger-menu] button[role="option"] {
   flex-shrink: 0;
   align-items: flex-start;

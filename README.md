@@ -34,7 +34,8 @@ mostraria, com atalhos e avisos que faltam no navegador.
   compositor quando ele perde o foco, compacta a linha de ações, esconde as
   abas de conversa enquanto o teclado está aberto e deixa os menus de gatilho
   do compositor, como o de habilidades, com o texto completo e quebrando em
-  várias linhas quando precisa.
+  várias linhas quando precisa. O cartão de pergunta do chat também usa a
+  largura disponível, com as opções e descrições quebrando em várias linhas.
 - O app fala inglês, português do Brasil, espanhol e chinês simplificado. O
   idioma vem do Android, inclusive do idioma por app nas configurações do
   sistema; o app não tem seletor próprio. Telas, opções, avisos, diagnóstico,
