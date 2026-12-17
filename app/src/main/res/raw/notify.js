@@ -220,6 +220,12 @@
         'data-chat-running'
       ]
     });
+    window.addEventListener('pagehide', function () {
+      if (scanTimer !== null) {
+        clearTimeout(scanTimer);
+        scanTimer = null;
+      }
+    });
     console.log('[DSHNotify] pronto');
     scan();
   } catch (error) {

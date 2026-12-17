@@ -1,3 +1,6 @@
+<h2>Version 0.38.5</h2>
+<p>Performance and battery improvements for the scripts injected into the page. During long streaming replies, the mute observer only stays active while mute is on, the voice observer disconnects when the option is off and stops scheduling timers while the microphone button is already present, and panel updates run once per animation frame with fewer layout reads and bridge calls. Touches no longer scan the page for horizontal content when no DSH panel is open, and pending timers are cleared on page unload. These changes reduce touch and streaming overhead without changing visible behavior.</p>
+
 <h2>Version 0.38.4</h2>
 <p>Fixes for screen recreation, inline image downloads and settings state. Changing the theme, applying a profile, restoring defaults or recovering the WebView no longer triggers the immediate app lock or stops the background notice service. Long-pressing an inline image with a blob: or data: address now downloads it with the correct file type. Page scripts are no longer injected over the error screen, and the background notice switch reflects when the service could not start. Changing a spinner in Configure applies the option only after a real change, imported profiles equal to Default are ignored, and sidebar animations no longer fight a keyboard-triggered relayout.</p>
 

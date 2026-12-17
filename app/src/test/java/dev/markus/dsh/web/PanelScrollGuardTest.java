@@ -6,6 +6,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
 import org.junit.Test;
+import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
 
@@ -34,16 +35,30 @@ public class PanelScrollGuardTest {
         assertTrue(js.contains("touchend"));
         assertTrue(js.contains("touchcancel"));
         assertTrue(js.contains("pagehide"));
-        assertTrue(js.contains("horizontalScroll(false)"));
+        assertTrue(js.contains("horizontalScroll"));
+        assertTrue(js.contains("lastHorizontal"));
+        assertTrue(js.contains("isLeftOpen"));
+        assertTrue(js.contains("isRightOpen"));
+        assertTrue(js.contains("if (!isLeftOpen && !isRightOpen)"));
+        assertTrue(js.contains("reportHorizontal(false, true)"));
     }
 
     @Test
     public void panelScriptCoalescesMutationsAndCancelsOnPageHide() throws IOException {
         String js = raw("panel_state.js");
-        assertTrue(js.contains("REFRESH_DELAY_MS = 100"));
+        assertTrue(js.contains("REFRESH_DELAY_MS = 200"));
         assertTrue(js.contains("function scheduleRefresh"));
         assertTrue(js.contains("new MutationObserver(scheduleRefresh)"));
         assertFalse(js.contains("new MutationObserver(function"));
+        assertTrue(js.contains("requestAnimationFrame"));
+        assertTrue(js.contains("cancelAnimationFrame"));
+        assertTrue(js.contains("rightPanelState"));
+        assertTrue(js.contains("report(false, rightState)"));
+        assertTrue(js.contains("reportSidebarChat(false, rightState)"));
+        String selector = "[data-sidebar-right-session][data-sidebar-right-open]";
+        int first = js.indexOf(selector);
+        assertTrue(first >= 0);
+        assertEquals(first, js.lastIndexOf(selector));
         int observerStart = js.indexOf("var observer = new MutationObserver");
         int observeCall = js.indexOf("observer.observe", observerStart);
         assertTrue(observerStart >= 0 && observeCall > observerStart);
@@ -55,10 +70,11 @@ public class PanelScrollGuardTest {
         assertTrue(pagehide >= 0);
         String exit = js.substring(pagehide);
         assertTrue(exit.contains("clearTimeout(refreshTimer)"));
+        assertTrue(exit.contains("cancelAnimationFrame(refreshFrame)"));
         assertTrue(exit.contains("panelState(false, false)"));
         assertTrue(exit.contains("notifyBack(false)"));
         assertTrue(exit.contains("notifySidebarChat(false)"));
-        assertTrue(exit.contains("horizontalScroll(false)"));
+        assertTrue(exit.contains("reportHorizontal(false, true)"));
     }
 
     @Test

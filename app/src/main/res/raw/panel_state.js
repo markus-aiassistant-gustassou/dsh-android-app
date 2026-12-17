@@ -6,8 +6,12 @@
   var last = '';
   var lastBack = null;
   var lastSidebarChat = null;
-  var REFRESH_DELAY_MS = 100;
+  var REFRESH_DELAY_MS = 200;
   var refreshTimer = null;
+  var refreshFrame = null;
+  var isLeftOpen = false;
+  var isRightOpen = false;
+  var lastHorizontal = false;
 
   function leftOpen() {
     var buttons = document.querySelectorAll('[data-sidebar-toggle]');
@@ -19,23 +23,8 @@
     return false;
   }
 
-  function rightOpen() {
-    var panels = document.querySelectorAll(
-      '[data-sidebar-right-session][data-sidebar-right-open]');
-    for (var i = 0; i < panels.length; i++) {
-      var panel = panels[i];
-      if (panel.hidden) {
-        continue;
-      }
-      var rect = panel.getBoundingClientRect();
-      if (rect.width > 0 && rect.height > 0) {
-        return true;
-      }
-    }
-    return false;
-  }
-
-  function sidebarChatOpen() {
+  function rightPanelState() {
+    var state = { open: false, chatOpen: false };
     var panels = document.querySelectorAll(
       '[data-sidebar-right-session][data-sidebar-right-open]');
     for (var i = 0; i < panels.length; i++) {
@@ -47,27 +36,37 @@
       if (rect.width <= 0 || rect.height <= 0) {
         continue;
       }
-      var chats = panel.querySelectorAll('[data-sidebar-chat]');
-      for (var j = 0; j < chats.length; j++) {
-        var chat = chats[j];
-        var chatRect = chat.getBoundingClientRect();
-        if (chatRect.width <= 0 || chatRect.height <= 0) {
-          continue;
+      state.open = true;
+      if (!state.chatOpen) {
+        var chats = panel.querySelectorAll('[data-sidebar-chat]');
+        for (var j = 0; j < chats.length; j++) {
+          var chat = chats[j];
+          var chatRect = chat.getBoundingClientRect();
+          if (chatRect.width <= 0 || chatRect.height <= 0) {
+            continue;
+          }
+          var style = window.getComputedStyle(chat);
+          if (style && (style.visibility === 'hidden'
+              || style.display === 'none')) {
+            continue;
+          }
+          state.chatOpen = true;
+          break;
         }
-        var style = window.getComputedStyle(chat);
-        if (style && (style.visibility === 'hidden'
-            || style.display === 'none')) {
-          continue;
-        }
-        return true;
+      }
+      if (state.chatOpen) {
+        break;
       }
     }
-    return false;
+    return state;
   }
 
-  function report(force) {
+  function report(force, rightState) {
     var left = leftOpen();
-    var right = rightOpen();
+    var state = rightState || rightPanelState();
+    var right = state.open;
+    isLeftOpen = left;
+    isRightOpen = right;
     var key = (left ? '1' : '0') + (right ? '1' : '0');
     if (!force && key === last) {
       return;
@@ -163,8 +162,9 @@
     }
   }
 
-  function reportSidebarChat(force) {
-    var open = sidebarChatOpen();
+  function reportSidebarChat(force, rightState) {
+    var state = rightState || rightPanelState();
+    var open = state.chatOpen;
     if (!force && open === lastSidebarChat) {
       return;
     }
@@ -174,16 +174,28 @@
 
   function refreshPanels() {
     refreshTimer = null;
-    report(false);
+    refreshFrame = null;
+    var rightState = rightPanelState();
+    report(false, rightState);
     reportBack(false);
-    reportSidebarChat(false);
+    reportSidebarChat(false, rightState);
   }
 
   function scheduleRefresh() {
-    if (refreshTimer !== null) {
+    if (refreshTimer !== null || refreshFrame !== null) {
       return;
     }
-    refreshTimer = setTimeout(refreshPanels, REFRESH_DELAY_MS);
+    refreshTimer = setTimeout(function () {
+      refreshTimer = null;
+      if (typeof window.requestAnimationFrame === 'function') {
+        refreshFrame = window.requestAnimationFrame(function () {
+          refreshFrame = null;
+          refreshPanels();
+        });
+      } else {
+        refreshPanels();
+      }
+    }, REFRESH_DELAY_MS);
   }
 
   window.__dshBack = function () {
@@ -221,11 +233,15 @@
     return false;
   }
 
-  function reportHorizontal(horizontal) {
+  function reportHorizontal(horizontal, force) {
+    if (!force && !!horizontal === lastHorizontal) {
+      return;
+    }
+    lastHorizontal = !!horizontal;
     try {
       if (window.DSHNotify
           && typeof window.DSHNotify.horizontalScroll === 'function') {
-        window.DSHNotify.horizontalScroll(!!horizontal);
+        window.DSHNotify.horizontalScroll(lastHorizontal);
       }
     } catch (error) {
       // A ponte pode não existir em uma página de erro.
@@ -234,6 +250,10 @@
 
   document.addEventListener('touchstart', function (event) {
     if (!event.touches || event.touches.length !== 1) {
+      reportHorizontal(false);
+      return;
+    }
+    if (!isLeftOpen && !isRightOpen) {
       reportHorizontal(false);
       return;
     }
@@ -264,20 +284,26 @@
       clearTimeout(refreshTimer);
       refreshTimer = null;
     }
+    if (refreshFrame !== null
+        && typeof window.cancelAnimationFrame === 'function') {
+      window.cancelAnimationFrame(refreshFrame);
+      refreshFrame = null;
+    }
     lastBack = false;
     notifyBack(false);
     lastSidebarChat = false;
     notifySidebarChat(false);
+    isLeftOpen = false;
+    isRightOpen = false;
     try {
       window.DSHNotify.panelState(false, false);
-      if (typeof window.DSHNotify.horizontalScroll === 'function') {
-        window.DSHNotify.horizontalScroll(false);
-      }
     } catch (error) {
       // Nada a fazer ao sair da página.
     }
+    reportHorizontal(false, true);
   });
-  report(true);
+  var initialRightState = rightPanelState();
+  report(true, initialRightState);
   reportBack(true);
-  reportSidebarChat(true);
+  reportSidebarChat(true, initialRightState);
 })();

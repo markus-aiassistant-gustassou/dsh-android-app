@@ -80,6 +80,10 @@ mostraria, com atalhos e avisos que faltam no navegador.
 - O app publica um bloco nas Configurações Rápidas do Android com o estado da
   sessão/monitoramento e atalhos opcionais no ícone para **Ditar para o DSH**
   e **Nova conversa**.
+- Os scripts injetados no WebView economizam trabalho durante respostas em
+  streaming: observadores ficam desligados quando o recurso está inativo, a
+  atualização dos painéis é agrupada por frame e os toques só verificam
+  conteúdo horizontal quando há um painel do DSH aberto.
 - A lista de perfis permite **Exportar perfis** e **Importar perfis** por um
   arquivo de texto versionado. A importação valida nomes, configurações
   repetidas, perfis iguais ao **Padrão** e o limite de 20 perfis, renomeia

@@ -10,6 +10,7 @@
   var buttonId = 'dsh-voice-button';
   var styleId = 'dsh-voice-style';
   var ensureTimer = null;
+  var observing = false;
 
   function ensureStyle() {
     if (document.getElementById(styleId)) {
@@ -70,7 +71,7 @@
   }
 
   function scheduleEnsureButton() {
-    if (!enabled) {
+    if (!enabled || document.getElementById(buttonId)) {
       return;
     }
     if (ensureTimer !== null) {
@@ -83,9 +84,11 @@
   }
 
   var observer = new MutationObserver(scheduleEnsureButton);
-  observer.observe(document.documentElement, {
-    childList: true,
-    subtree: true
+  window.addEventListener('pagehide', function () {
+    if (ensureTimer !== null) {
+      clearTimeout(ensureTimer);
+      ensureTimer = null;
+    }
   });
 
   function updateButtonLabel() {
@@ -109,7 +112,16 @@
       if (enabled) {
         ensureButton();
         updateButtonLabel();
+        if (!observing) {
+          observer.observe(document.documentElement, {
+            childList: true,
+            subtree: true
+          });
+          observing = true;
+        }
       } else {
+        observer.disconnect();
+        observing = false;
         removeButton();
         var style = document.getElementById(styleId);
         if (style && style.parentNode) {

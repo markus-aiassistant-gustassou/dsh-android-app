@@ -40,6 +40,9 @@ public class ScriptBehaviorTest {
         assertTrue(js.contains("post('turn'"));
         assertTrue(js.contains("haptic(1)"));
         assertTrue(js.contains("bridge.sessionState(active)"));
+        int pagehide = js.indexOf("window.addEventListener('pagehide'");
+        assertTrue(pagehide >= 0);
+        assertTrue(js.substring(pagehide).contains("clearTimeout(scanTimer)"));
     }
 
     @Test
@@ -50,6 +53,20 @@ public class ScriptBehaviorTest {
         assertTrue(js.contains("setTimeout"));
         assertTrue(js.contains("clearTimeout"));
         assertFalse(js.contains("new MutationObserver(function"));
+        assertTrue(js.contains("var observing = false"));
+        assertTrue(js.contains("if (!observing)"));
+        assertTrue(js.contains("observer.disconnect()"));
+        int setEnabled = js.indexOf("setEnabled: function");
+        int observe = js.indexOf("observer.observe");
+        assertTrue(setEnabled >= 0 && observe > setEnabled);
+        int schedule = js.indexOf("function scheduleEnsureButton()");
+        int scheduleEnd = js.indexOf("var observer", schedule);
+        assertTrue(schedule >= 0 && scheduleEnd > schedule);
+        String body = js.substring(schedule, scheduleEnd);
+        assertTrue(body.contains("if (!enabled || document.getElementById(buttonId))"));
+        int pagehide = js.indexOf("window.addEventListener('pagehide'");
+        assertTrue(pagehide >= 0);
+        assertTrue(js.substring(pagehide).contains("clearTimeout(ensureTimer)"));
     }
 
     @Test
@@ -87,5 +104,13 @@ public class ScriptBehaviorTest {
         assertTrue(js.contains("window.__dshSyncAudioGains();"));
         assertTrue(js.contains("MutationObserver"));
         assertTrue(js.contains("audio,video"));
+        assertTrue(js.contains("window.__dshSyncMuteObserver"));
+        assertTrue(js.contains("getElementsByTagName('audio')"));
+        assertTrue(js.contains("getElementsByTagName('video')"));
+        assertTrue(js.contains("observer.disconnect()"));
+        assertTrue(js.contains("pagehide"));
+        assertTrue(js.contains("MEDIA_REFRESH_MS = 150"));
+        assertFalse(js.contains("addedNodes"));
+        assertFalse(js.contains("mutations"));
     }
 }

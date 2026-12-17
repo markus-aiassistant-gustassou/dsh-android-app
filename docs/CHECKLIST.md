@@ -477,6 +477,15 @@ Roteiro para conferir uma versão nova no aparelho. Marque cada item.
 - [ ] Com a barra lateral aparecendo ou sumindo, abrir e fechar o teclado: uma animação não interrompe a outra e a barra termina no estado correto, visível ou oculta.
 - [ ] Conferir o changelog da 0.38.4 nos quatro idiomas.
 
+## Revisão 0.38.5
+
+- [ ] Durante uma resposta longa em streaming, rolar o chat, abrir e fechar painéis, alternar o mudo e usar o botão de voz: a página continua responsiva e o comportamento visível de mudo, voz, painéis, voltar e avisos não muda.
+- [ ] Com o botão de voz já visível e a opção ligada, confirmar durante streaming que ele continua aparecendo e respondendo sem atraso perceptível; desligar e religar a opção em **Configurar** faz o botão sumir e voltar.
+- [ ] Com os painéis do DSH fechados, tocar e arrastar na página não cruza chamadas desnecessárias de conteúdo horizontal; com um painel aberto, deslizar uma tabela horizontal continua rolando a tabela sem fechar o painel.
+- [ ] Abrir e fechar painéis e o chat de subagente durante streaming: o estado dos painéis, o botão voltar e as notificações continuam chegando normalmente.
+- [ ] Sair da página ou recarregar durante uma resposta em streaming: não ficam timers nem observadores pendentes atrapalhando a próxima carga.
+- [ ] Conferir o changelog da 0.38.5 nos quatro idiomas.
+
 ## Release
 
 - [ ] Baixar o APK da release e conferir o status 200 e o sha256.
