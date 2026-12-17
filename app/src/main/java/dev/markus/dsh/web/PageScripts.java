@@ -3,6 +3,7 @@ package dev.markus.dsh.web;
 import dev.markus.dsh.R;
 
 import android.content.Context;
+import android.util.SparseArray;
 import android.webkit.ValueCallback;
 import android.webkit.WebView;
 import androidx.webkit.ScriptHandler;
@@ -24,6 +25,7 @@ import org.json.JSONObject;
  */
 public final class PageScripts {
 
+    private static final SparseArray<String> RAW_CACHE = new SparseArray<>();
     private final Context context;
     private final WebView web;
     private ScriptHandler compatHandler;
@@ -375,6 +377,12 @@ public final class PageScripts {
     }
 
     private String readRaw(int resId) {
+        synchronized (RAW_CACHE) {
+            String cached = RAW_CACHE.get(resId);
+            if (cached != null) {
+                return cached;
+            }
+        }
         try (InputStream in = context.getResources().openRawResource(resId)) {
             ByteArrayOutputStream out = new ByteArrayOutputStream();
             byte[] chunk = new byte[4096];
@@ -382,7 +390,11 @@ public final class PageScripts {
             while ((read = in.read(chunk)) > 0) {
                 out.write(chunk, 0, read);
             }
-            return new String(out.toByteArray(), StandardCharsets.UTF_8);
+            String value = new String(out.toByteArray(), StandardCharsets.UTF_8);
+            synchronized (RAW_CACHE) {
+                RAW_CACHE.put(resId, value);
+            }
+            return value;
         } catch (Exception e) {
             return "";
         }

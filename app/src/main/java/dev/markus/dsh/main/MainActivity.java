@@ -71,11 +71,11 @@ public class MainActivity extends Activity {
     private WebView web;
     private PageScripts pageScripts;
     private PageFeatures pageFeatures;
-    private EdgeSwipeLayout edgeSwipe;
+    private volatile EdgeSwipeLayout edgeSwipe;
     private SwipeRefreshLayout swipe;
     private MainViews views;
     private SideBarController sideBarController;
-    private ServerSessionRouter sessionRouter;
+    private volatile ServerSessionRouter sessionRouter;
     private ExternalIntentsCoordinator externalIntents;
     private DshWebViewClient webClient;
     private boolean rendererGone;
@@ -87,7 +87,7 @@ public class MainActivity extends Activity {
     private int appliedTheme;
     private boolean appliedDark;
     private boolean appliedFullscreen;
-    private String pageUrl;
+    private volatile String pageUrl;
     private String restoredBaseUrl;
     private String restoredPageUrl;
     private boolean pageLoaded;
@@ -97,7 +97,7 @@ public class MainActivity extends Activity {
     private boolean pageBackAvailable;
     private long lastExitBackAt;
     private KeyboardWatcher keyboardWatcher;
-    private NativeDownload nativeDownload;
+    private volatile NativeDownload nativeDownload;
     private final Object downloadNameLock = new Object();
     private String pendingDownloadName;
     private final Handler mainHandler = new Handler(Looper.getMainLooper());

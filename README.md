@@ -69,6 +69,8 @@ mostraria, com atalhos e avisos que faltam no navegador.
   notificações, além dos botões de autorização. O compartilhamento aceita
   texto, links, imagens, PDFs, documentos comuns e vários arquivos, enviados
   ao compositor em blocos, com cópia temporária segura e limpeza automática.
+  O menu de compartilhamento só oferece o app para os tipos aceitos; vídeos e
+  áudios ficam de fora.
 - **Configurar > Barra lateral** pode mostrar um botão de escolha de servidor,
   que lista o primário e os alternativos e marca o ativo. No failover, um aviso
   informa o host escolhido. O toque longo em link ou imagem abre um menu
@@ -100,8 +102,9 @@ mostraria, com atalhos e avisos que faltam no navegador.
   cartão **Tela e gestos**.
 - Em **Configurar > Tela e gestos**, o módulo opcional **Tela cheia** oculta a
   barra de notificações e a barra de navegação enquanto o DSH está aberto. A
-  janela usa edge-to-edge com insets modernos: o conteúdo ocupa também a área
-  do recorte da câmera, sem borda preta no topo. Deslizar da borda superior
+  janela usa edge-to-edge com insets modernos: o conteúdo se ajusta ao recorte
+  da câmera para os controles do topo não ficarem atrás dela, sem borda preta
+  no topo. Deslizar da borda superior
   mostra as barras por alguns instantes sem redimensionar nem deslocar o
   WebView. Com o teclado aberto, o Android mantém a barra de navegação visível
   e a página sobe acima do teclado. Em
@@ -124,8 +127,10 @@ mostraria, com atalhos e avisos que faltam no navegador.
   perder o acesso às configurações.
 - No cartão **Conta e recuperação**, o botão **Verificar atualização** consulta
   a release mais nova no GitHub, baixa o APK com progresso, valida o arquivo e
-  abre o instalador do Android. O Android sempre pede a confirmação final e a
-  permissão de instalar apps desconhecidos.
+  abre o instalador do Android. A verificação escolhe o APK compatível com a
+  build instalada (debug ou release) e exige o SHA-256 completo quando a API
+  informa o digest. O Android sempre pede a confirmação final e a permissão de
+  instalar apps desconhecidos.
 - Quando houver atualização disponível, uma bolinha azul aparece no canto
   superior direito da engrenagem, na barra lateral ou no botão de configurações
   com a barra desligada, e uma caixa azul no topo de **Configurar** oferece os
@@ -380,7 +385,8 @@ adb install -r app/build/outputs/apk/debug/app-debug.apk
   privacidade na tela bloqueada ficam de fora.
 - Os downloads HTTP usam o gerenciador do Android e ficam em `Downloads/DSH`.
   Arquivos `blob:` e `data:` passam pela ponte da página, têm limite de
-  100 MB e vão para a mesma pasta.
+  100 MB e vão para a mesma pasta. Arquivos temporários órfãos de downloads
+  interrompidos são limpos ao abrir o app.
 - O ditado por voz depende do serviço de reconhecimento do aparelho. O app não
   grava áudio; a gravação acontece na atividade do serviço de voz do sistema.
 - A compatibilidade com WebView antiga define `crypto.randomUUID` e

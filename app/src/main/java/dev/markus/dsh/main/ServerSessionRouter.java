@@ -4,6 +4,7 @@ import android.content.Context;
 import android.net.Uri;
 import android.webkit.CookieManager;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -22,6 +23,28 @@ import dev.markus.dsh.connection.UserAgent;
  */
 final class ServerSessionRouter {
 
+    private static final class Snapshot {
+        final String primaryUrl;
+        final List<String> alternativeUrls;
+        final String baseUrl;
+        final Uri baseUri;
+        final List<String> primaryServers;
+        final List<String> failoverServers;
+
+        Snapshot(String primaryUrl, List<String> alternativeUrls,
+                 String baseUrl, Uri baseUri) {
+            this.primaryUrl = primaryUrl;
+            this.alternativeUrls = Collections.unmodifiableList(
+                    new ArrayList<>(alternativeUrls));
+            this.baseUrl = baseUrl;
+            this.baseUri = baseUri;
+            this.primaryServers = Collections.unmodifiableList(
+                    ServerAddresses.candidates(primaryUrl, Collections.emptyList()));
+            this.failoverServers = Collections.unmodifiableList(
+                    ServerAddresses.candidates(primaryUrl, this.alternativeUrls));
+        }
+    }
+
     interface Host {
         boolean canRetry();
 
@@ -38,10 +61,8 @@ final class ServerSessionRouter {
 
     private final Context context;
     private final Host host;
-    private String primaryUrl;
-    private List<String> alternativeUrls = new ArrayList<>();
-    private String baseUrl;
-    private Uri baseUri;
+    private volatile Snapshot snapshot = new Snapshot(
+            null, Collections.emptyList(), null, null);
     private final FailoverController failoverController = new FailoverController();
     private final ReconnectController reconnectController;
 
@@ -68,47 +89,53 @@ final class ServerSessionRouter {
     }
 
     void load(String savedBaseUrl) {
-        primaryUrl = AppConfig.url(context);
-        alternativeUrls = AppConfig.alternativeUrls(context);
+        String nextPrimary = AppConfig.url(context);
+        List<String> nextAlternatives = AppConfig.alternativeUrls(context);
         failoverController.cancel();
-        baseUrl = primaryUrl;
+        String nextBase = nextPrimary;
+        Uri nextUri = parseUri(nextBase);
+        Snapshot loaded = new Snapshot(nextPrimary, nextAlternatives, nextBase, nextUri);
         if (savedBaseUrl != null && !savedBaseUrl.isEmpty()) {
             try {
-                if (isSameServer(Uri.parse(savedBaseUrl))) {
-                    baseUrl = savedBaseUrl;
+                Uri saved = Uri.parse(savedBaseUrl);
+                if (isSameServer(saved, loaded)) {
+                    nextBase = savedBaseUrl;
+                    nextUri = saved;
                 }
             } catch (RuntimeException ignored) {
                 // URL salva inválida: fica o primário.
             }
         }
-        baseUri = baseUrl == null || baseUrl.isEmpty() ? null : Uri.parse(baseUrl);
+        snapshot = new Snapshot(nextPrimary, nextAlternatives, nextBase, nextUri);
     }
 
     void reloadPreferences() {
-        primaryUrl = AppConfig.url(context);
-        alternativeUrls = AppConfig.alternativeUrls(context);
+        Snapshot current = snapshot;
+        snapshot = new Snapshot(AppConfig.url(context),
+                AppConfig.alternativeUrls(context), current.baseUrl, current.baseUri);
     }
 
     boolean resetActiveUrlIfNeeded() {
+        Snapshot current = snapshot;
         boolean failoverEnabled = AppModules.isEnabled(context, ModuleId.SERVER_FAILOVER);
         boolean resetActiveUrl = false;
         if (!failoverEnabled) {
-            resetActiveUrl = primaryUrl != null && !primaryUrl.isEmpty()
-                    && !primaryUrl.equals(baseUrl);
-        } else if (baseUrl != null && !baseUrl.isEmpty()) {
+            resetActiveUrl = current.primaryUrl != null && !current.primaryUrl.isEmpty()
+                    && !current.primaryUrl.equals(current.baseUrl);
+        } else if (current.baseUrl != null && !current.baseUrl.isEmpty()) {
             Uri active;
             try {
-                active = Uri.parse(baseUrl);
+                active = Uri.parse(current.baseUrl);
             } catch (RuntimeException error) {
                 active = null;
             }
             resetActiveUrl = active == null || !ServerAddresses.isConfiguredServer(
                     active.getScheme(), active.getHost(), active.getPort(),
-                    configuredServers());
+                    current.failoverServers);
         }
-        if (resetActiveUrl && primaryUrl != null && !primaryUrl.isEmpty()) {
-            baseUrl = primaryUrl;
-            baseUri = Uri.parse(baseUrl);
+        if (resetActiveUrl && current.primaryUrl != null && !current.primaryUrl.isEmpty()) {
+            snapshot = new Snapshot(current.primaryUrl, current.alternativeUrls,
+                    current.primaryUrl, parseUri(current.primaryUrl));
             failoverController.cancel();
             return true;
         }
@@ -116,32 +143,39 @@ final class ServerSessionRouter {
     }
 
     void resetToPrimary() {
-        baseUrl = primaryUrl;
-        baseUri = baseUrl == null || baseUrl.isEmpty() ? null : Uri.parse(baseUrl);
+        Snapshot current = snapshot;
+        snapshot = new Snapshot(current.primaryUrl, current.alternativeUrls,
+                current.primaryUrl, parseUri(current.primaryUrl));
         failoverController.cancel();
     }
 
     List<String> configuredServers() {
-        List<String> servers = new ArrayList<>();
-        if (primaryUrl != null && !primaryUrl.isEmpty()) {
-            servers.add(primaryUrl);
-        }
-        if (AppModules.isEnabled(context, ModuleId.SERVER_FAILOVER)) {
-            servers.addAll(alternativeUrls);
-        }
-        return ServerAddresses.candidates("", servers);
+        return serversFor(snapshot);
     }
 
     boolean isSameServer(Uri uri) {
+        return isSameServer(uri, snapshot);
+    }
+
+    private boolean isSameServer(Uri uri, Snapshot current) {
         if (uri == null) {
             return false;
         }
         return ServerAddresses.isConfiguredServer(
-                uri.getScheme(), uri.getHost(), uri.getPort(), configuredServers());
+                uri.getScheme(), uri.getHost(), uri.getPort(), serversFor(current));
     }
 
     boolean isAllowedAuthHost(String hostName) {
-        return ServerAddresses.isConfiguredHost(hostName, configuredServers());
+        return ServerAddresses.isConfiguredHost(hostName, serversFor(snapshot));
+    }
+
+    private List<String> serversFor(Snapshot current) {
+        return AppModules.isEnabled(context, ModuleId.SERVER_FAILOVER)
+                ? current.failoverServers : current.primaryServers;
+    }
+
+    private static Uri parseUri(String url) {
+        return url == null || url.isEmpty() ? null : Uri.parse(url);
     }
 
     boolean startFailover() {
@@ -149,8 +183,9 @@ final class ServerSessionRouter {
                 || !host.canStartFailover()) {
             return false;
         }
+        Snapshot current = snapshot;
         List<String> order = ServerAddresses.failoverOrder(
-                primaryUrl, alternativeUrls, baseUrl);
+                current.primaryUrl, current.alternativeUrls, current.baseUrl);
         if (order.size() <= 1) {
             return false;
         }
@@ -165,8 +200,9 @@ final class ServerSessionRouter {
                 new FailoverController.Listener() {
                     @Override
                     public void onServerChosen(String url) {
-                        baseUrl = url;
-                        baseUri = Uri.parse(url);
+                        Snapshot latest = snapshot;
+                        snapshot = new Snapshot(latest.primaryUrl,
+                                latest.alternativeUrls, url, Uri.parse(url));
                         host.onFailoverServerChosen();
                     }
 
@@ -178,11 +214,11 @@ final class ServerSessionRouter {
     }
 
     String baseUrl() {
-        return baseUrl;
+        return snapshot.baseUrl;
     }
 
     Uri baseUri() {
-        return baseUri;
+        return snapshot.baseUri;
     }
 
     boolean selectServer(String url) {
@@ -198,8 +234,8 @@ final class ServerSessionRouter {
         if (!isSameServer(uri)) {
             return false;
         }
-        baseUrl = url;
-        baseUri = uri;
+        Snapshot current = snapshot;
+        snapshot = new Snapshot(current.primaryUrl, current.alternativeUrls, url, uri);
         failoverController.cancel();
         return true;
     }

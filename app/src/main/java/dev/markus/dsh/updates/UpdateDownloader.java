@@ -69,21 +69,33 @@ public final class UpdateDownloader {
         File target = new File(directory,
                 "dsh-update-" + release.version + ".apk");
         HttpURLConnection connection = null;
+        InputStream input = null;
         FileOutputStream output = null;
         try {
+            if (task.isCancelled()) {
+                return;
+            }
             connection = (HttpURLConnection) new URL(release.asset.url).openConnection();
             task.connection = connection;
+            if (task.isCancelled()) {
+                delete(target);
+                return;
+            }
             connection.setConnectTimeout(15000);
             connection.setReadTimeout(30000);
             connection.setRequestProperty("User-Agent", "DSH-Android");
             int status = connection.getResponseCode();
+            if (task.isCancelled()) {
+                delete(target);
+                return;
+            }
             if (status < 200 || status >= 300) {
                 throw new IllegalStateException("HTTP " + status);
             }
             long total = release.asset.size > 0
                     ? release.asset.size : connection.getContentLengthLong();
             MessageDigest digest = MessageDigest.getInstance("SHA-256");
-            InputStream input = connection.getInputStream();
+            input = connection.getInputStream();
             output = new FileOutputStream(target);
             byte[] buffer = new byte[8192];
             long readTotal = 0L;
@@ -139,6 +151,13 @@ public final class UpdateDownloader {
                 main.post(() -> listener.onError(R.string.update_error_download));
             }
         } finally {
+            if (input != null) {
+                try {
+                    input.close();
+                } catch (Exception ignored) {
+                    // O arquivo parcial é apagado no catch.
+                }
+            }
             if (output != null) {
                 try {
                     output.close();

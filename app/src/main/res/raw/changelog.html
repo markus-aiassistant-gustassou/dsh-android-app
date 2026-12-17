@@ -1,3 +1,6 @@
+<h2>Version 0.38.3</h2>
+<p>Internal improvements and compatibility fixes. In full screen, top controls no longer sit behind the front camera. The Android share menu no longer offers DSH for videos and audio it does not accept. Update checks now recognize debug and release APKs and require a full SHA-256 digest. Page scripts and styles are cached, orphan temporary downloads are cleaned up, and the page bridge reads server addresses safely across threads. Update downloads close their connection even when cancelled.</p>
+
 <h2>Version 0.38.2</h2>
 <p>Fixes for audio, unlock, panels, reconnection, credentials and notification replies. Audio and WebAudio sound works again when unmuting from the sidebar, including audio already playing, and mutes again when muting. Unlock uses a single prompt for biometrics or the device password, and the Unlock button works again after an error or when the prompt closes. DSH panels stop recalculating their layout for every streamed reply chunk. Auto-reconnect ignores networks already active when returning to the app, merges the return of the default network and VPN into a single attempt, and preserves the backoff. The connection test no longer sends an empty authorization header and limits how much of the response it reads. Replies typed in notifications now warn when the app cannot receive them instead of being lost.</p>
 

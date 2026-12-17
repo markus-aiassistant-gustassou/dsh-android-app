@@ -453,6 +453,16 @@ Roteiro para conferir uma versão nova no aparelho. Marque cada item.
 - [ ] Com o app aguardando desbloqueio, responder a uma notificação e desbloquear em seguida: a resposta é aplicada quando o DSH abre.
 - [ ] Conferir que as respostas rápidas para pergunta, plano e fim de resposta continuam funcionando com o app vivo.
 
+## Revisão 0.38.3
+
+- [ ] Com **Tela cheia** ligada, conferir que os controles do topo do DSH não ficam atrás da câmera frontal e que deslizar a borda para mostrar as barras não redimensiona nem desloca a página.
+- [ ] Compartilhar um vídeo ou áudio pelo menu do Android: o DSH não aparece como destino. Compartilhar uma ou várias imagens, PDFs ou documentos: o DSH continua aparecendo e recebendo os arquivos.
+- [ ] Com **Verificar atualização**, confirmar que a versão instalada igual à release mostra que está atualizada e que uma versão mais nova escolhe o APK compatível com a build (debug em debug, release em release).
+- [ ] Cancelar a verificação ou o download de atualização logo ao começar: não aparece erro e não sobra APK parcial em `cache/updates`.
+- [ ] Com **Downloads nativos do DSH** ligado, baixar um arquivo `blob:` ou `data:` e confirmar que ele salva em `Downloads/DSH`; forçar o fechamento do app durante o download e, ao reabrir, conferir que `cache/downloads` não mantém arquivos `*.tmp`.
+- [ ] Abrir e fechar Configurar e retomar o app algumas vezes: modo toque, Shell mobile, avisos e scripts continuam aplicados na página aberta.
+- [ ] Conferir o changelog da 0.38.3 nos quatro idiomas.
+
 ## Release
 
 - [ ] Baixar o APK da release e conferir o status 200 e o sha256.

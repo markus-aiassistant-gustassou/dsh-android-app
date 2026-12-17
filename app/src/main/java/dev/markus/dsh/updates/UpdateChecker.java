@@ -3,6 +3,7 @@ package dev.markus.dsh.updates;
 import dev.markus.dsh.R;
 
 import android.content.Context;
+import android.content.pm.ApplicationInfo;
 import android.content.pm.PackageInfo;
 import android.os.Handler;
 import android.os.Looper;
@@ -112,14 +113,23 @@ public final class UpdateChecker {
             throws Exception {
         HttpURLConnection connection = null;
         try {
+            if (task.isCancelled()) {
+                return null;
+            }
             connection = (HttpURLConnection) new URL(API_URL).openConnection();
             task.connection = connection;
+            if (task.isCancelled()) {
+                return null;
+            }
             connection.setConnectTimeout(10000);
             connection.setReadTimeout(20000);
             connection.setRequestProperty("Accept", "application/vnd.github+json");
             connection.setRequestProperty("X-GitHub-Api-Version", "2022-11-28");
             connection.setRequestProperty("User-Agent", "DSH-Android/" + currentVersion);
             int status = connection.getResponseCode();
+            if (task.isCancelled()) {
+                return null;
+            }
             if (status < 200 || status >= 300) {
                 throw new CheckException(R.string.update_check_failed);
             }
@@ -140,7 +150,8 @@ public final class UpdateChecker {
                 return null;
             }
             List<UpdateAsset> assets = readAssets(json.optJSONArray("assets"));
-            UpdateAsset asset = UpdateAssetSelector.find(version, assets);
+            UpdateAsset asset = UpdateAssetSelector.find(
+                    version, assets, isDebugBuild(context));
             if (asset == null) {
                 throw new CheckException(R.string.update_release_missing);
             }
@@ -178,6 +189,12 @@ public final class UpdateChecker {
             return raw;
         }
         return RELEASES_URL;
+    }
+
+    private static boolean isDebugBuild(Context context) {
+        ApplicationInfo info = context.getApplicationInfo();
+        return info != null
+                && (info.flags & ApplicationInfo.FLAG_DEBUGGABLE) != 0;
     }
 
     private static String readBody(InputStream input) throws Exception {

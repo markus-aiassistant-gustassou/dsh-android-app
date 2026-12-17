@@ -22,8 +22,10 @@ import java.io.InputStream;
 import java.io.OutputStream;
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.RejectedExecutionException;
@@ -60,6 +62,7 @@ public final class NativeDownload {
     private final Context context;
     private final Handler main = new Handler(Looper.getMainLooper());
     private final Map<String, Session> sessions = new HashMap<>();
+    private final Set<String> finishingTemps = new HashSet<>();
     private final File workDir;
     private final ExecutorService ioExecutor = Executors.newSingleThreadExecutor(r -> {
         Thread thread = new Thread(r, "dsh-blob-save");
@@ -70,6 +73,11 @@ public final class NativeDownload {
     public NativeDownload(Context context) {
         this.context = context.getApplicationContext();
         this.workDir = new File(this.context.getCacheDir(), "downloads");
+        try {
+            ioExecutor.execute(this::cleanupOrphanTemps);
+        } catch (RejectedExecutionException ignored) {
+            // Sem executor não há download de blob nesta instância.
+        }
     }
 
     public void startHttp(String url, String userAgent, String contentDisposition,
@@ -171,6 +179,7 @@ public final class NativeDownload {
             if (session == null) {
                 return false;
             }
+            finishingTemps.add(session.temp.getName());
             try {
                 if (session.output != null) {
                     session.output.close();
@@ -190,15 +199,22 @@ public final class NativeDownload {
                     saved = saveFinished(session.temp, session.name, session.mime);
                 } catch (Exception error) {
                     saved = false;
+                } finally {
+                    //noinspection ResultOfMethodCallIgnored
+                    session.temp.delete();
+                    synchronized (NativeDownload.this) {
+                        finishingTemps.remove(session.temp.getName());
+                    }
                 }
-                //noinspection ResultOfMethodCallIgnored
-                session.temp.delete();
                 if (!saved) {
                     toast(R.string.download_blob_failed);
                 }
             });
             return true;
         } catch (RejectedExecutionException error) {
+            synchronized (this) {
+                finishingTemps.remove(session.temp.getName());
+            }
             //noinspection ResultOfMethodCallIgnored
             session.temp.delete();
             return false;
@@ -227,6 +243,46 @@ public final class NativeDownload {
             dispose(session);
         }
         ioExecutor.shutdown();
+    }
+
+    private void cleanupOrphanTemps() {
+        try {
+            File[] files = workDir.listFiles();
+            if (files == null) {
+                return;
+            }
+            synchronized (this) {
+                for (File file : files) {
+                    if (file == null || !file.isFile()) {
+                        continue;
+                    }
+                    String name = file.getName();
+                    if (!name.endsWith(".tmp") || isActiveTempLocked(file, name)) {
+                        continue;
+                    }
+                    try {
+                        //noinspection ResultOfMethodCallIgnored
+                        file.delete();
+                    } catch (Exception ignored) {
+                        // Limpeza é melhor esforço.
+                    }
+                }
+            }
+        } catch (Exception ignored) {
+            // Falha ao varrer a pasta não pode afetar downloads novos.
+        }
+    }
+
+    private boolean isActiveTempLocked(File file, String name) {
+        if (finishingTemps.contains(name)) {
+            return true;
+        }
+        for (Session session : sessions.values()) {
+            if (session.temp != null && session.temp.equals(file)) {
+                return true;
+            }
+        }
+        return false;
     }
 
     private boolean saveFinished(File temp, String name, String mime) throws IOException {

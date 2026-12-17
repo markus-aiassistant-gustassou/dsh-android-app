@@ -20,10 +20,23 @@ public final class UpdateAssetSelector {
     }
 
     static UpdateAsset find(String version, List<UpdateAsset> assets) {
-        String expected = "dsh-android-" + version + "-debug.apk";
-        for (UpdateAsset asset : assets) {
-            if (expected.equals(asset.name) && isAllowedDownloadUrl(asset.url)) {
-                return asset;
+        return find(version, assets, true);
+    }
+
+    static UpdateAsset find(String version, List<UpdateAsset> assets,
+                            boolean debugBuild) {
+        if (assets == null) {
+            return null;
+        }
+        String base = "dsh-android-" + version;
+        String[] preferred = debugBuild
+                ? new String[]{base + "-debug.apk", base + "-release.apk", base + ".apk"}
+                : new String[]{base + "-release.apk", base + ".apk", base + "-debug.apk"};
+        for (String name : preferred) {
+            for (UpdateAsset asset : assets) {
+                if (name.equals(asset.name) && isAllowedDownloadUrl(asset.url)) {
+                    return asset;
+                }
             }
         }
         return null;
@@ -54,7 +67,7 @@ public final class UpdateAssetSelector {
         } else {
             return null;
         }
-        if (value.isEmpty()) {
+        if (value.length() != 64) {
             return null;
         }
         for (int index = 0; index < value.length(); index++) {

@@ -3,6 +3,7 @@ package dev.markus.dsh.updates;
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
+import java.util.Locale;
 import org.junit.Test;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertNull;
@@ -17,6 +18,15 @@ public class UpdateAssetSelectorTest {
     private static final String VALID_URL =
             "https://github.com/markus-aiassistant-gustassou/dsh-android-app/"
                     + "releases/download/v0.21.0/dsh-android-0.21.0-debug.apk";
+    private static final String SHA256 =
+            "0123456789abcdef0123456789abcdef"
+                    + "0123456789abcdef0123456789abcdef";
+
+    private static UpdateAsset asset(String name) {
+        String url = "https://github.com/markus-aiassistant-gustassou/dsh-android-app/"
+                + "releases/download/v0.21.0/" + name;
+        return new UpdateAsset(name, url, 100, null);
+    }
 
     @Test
     public void choosesTheExpectedApk() {
@@ -44,10 +54,40 @@ public class UpdateAssetSelectorTest {
 
     @Test
     public void normalizesSha256Digest() {
-        assertEquals("abcdef",
-                UpdateAssetSelector.normalizeDigest("sha256:ABCDEF"));
+        assertEquals(SHA256,
+                UpdateAssetSelector.normalizeDigest(
+                        "sha256:" + SHA256.toUpperCase(Locale.ROOT)));
+        assertNull(UpdateAssetSelector.normalizeDigest("sha256:" + SHA256.substring(1)));
+        assertNull(UpdateAssetSelector.normalizeDigest("sha256:" + SHA256 + "0"));
+        assertNull(UpdateAssetSelector.normalizeDigest("sha256:ABCDEF"));
         assertNull(UpdateAssetSelector.normalizeDigest(""));
         assertNull(UpdateAssetSelector.normalizeDigest("md5:1234"));
+    }
+
+    @Test
+    public void choosesTheApkForTheCurrentBuildType() {
+        List<UpdateAsset> assets = Arrays.asList(
+                asset("dsh-android-0.21.0-release.apk"),
+                asset("dsh-android-0.21.0-debug.apk"),
+                asset("dsh-android-0.21.0.apk"));
+        assertEquals("dsh-android-0.21.0-debug.apk",
+                UpdateAssetSelector.find("0.21.0", assets, true).name);
+        assertEquals("dsh-android-0.21.0-release.apk",
+                UpdateAssetSelector.find("0.21.0", assets, false).name);
+    }
+
+    @Test
+    public void releaseFallsBackToPlainAndThenDebug() {
+        assertEquals("dsh-android-0.21.0.apk",
+                UpdateAssetSelector.find("0.21.0",
+                        Arrays.asList(asset("dsh-android-0.21.0.apk"),
+                                asset("dsh-android-0.21.0-debug.apk")),
+                        false).name);
+        assertEquals("dsh-android-0.21.0-debug.apk",
+                UpdateAssetSelector.find("0.21.0",
+                        Collections.singletonList(
+                                asset("dsh-android-0.21.0-debug.apk")),
+                        false).name);
     }
 
     @Test

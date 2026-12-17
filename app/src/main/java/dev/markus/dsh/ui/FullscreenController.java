@@ -18,8 +18,9 @@ import androidx.core.view.WindowInsetsControllerCompat;
  * A janela usa edge-to-edge sempre. Na tela cheia as barras ficam ocultas e
  * os insets delas são ignorados no layout, então mostrá-las temporariamente
  * com o gesto da borda não encolhe nem desloca o WebView. O teclado continua
- * sendo respeitado por meio do inset de IME. Fora da tela cheia, os insets das
- * barras e do recorte da câmera viram padding do conteúdo.
+ * sendo respeitado por meio do inset de IME e o recorte da câmera continua
+ * virando padding para não esconder controles atrás dele. Fora da tela cheia,
+ * os insets das barras e do recorte da câmera viram padding do conteúdo.
  */
 public final class FullscreenController {
 
@@ -51,8 +52,12 @@ public final class FullscreenController {
             int bottom;
             if (enabled) {
                 // As barras do sistema podem aparecer por um instante no
-                // gesto da borda; ignorá-las mantém o viewport estável.
-                bottom = ime.bottom;
+                // gesto da borda; ignorá-las mantém o viewport estável, mas o
+                // recorte da câmera não pode cobrir os controles do topo.
+                left = cutout.left;
+                top = cutout.top;
+                right = cutout.right;
+                bottom = Math.max(cutout.bottom, ime.bottom);
             } else {
                 left = Math.max(systemBars.left, cutout.left);
                 top = Math.max(systemBars.top, cutout.top);
