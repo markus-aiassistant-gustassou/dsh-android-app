@@ -8,6 +8,8 @@
   var MAX_BYTES = 100 * 1024 * 1024;
   // Múltiplo de 3 bytes: cada bloco vira Base64 sem padding no meio do arquivo.
   var CHUNK_BYTES = 96 * 1024;
+  var pending = {};
+  var requestSeq = 0;
 
   function blobToBase64(part) {
     return new Promise(function (resolve, reject) {
@@ -24,25 +26,101 @@
     });
   }
 
-  function sendChunks(token, blob, offset, bridge) {
+  function send(message) {
+    try {
+      if (!window.DSHNotify
+          || typeof window.DSHNotify.postMessage !== 'function') {
+        return false;
+      }
+      window.DSHNotify.postMessage(JSON.stringify(message));
+      return true;
+    } catch (error) {
+      return false;
+    }
+  }
+
+  function handleReply(event) {
+    var data = event && event.data;
+    if (!data) {
+      return;
+    }
+    var message = data;
+    if (typeof data === 'string') {
+      try {
+        message = JSON.parse(data);
+      } catch (error) {
+        return;
+      }
+    }
+    if (!message || message.reqId === undefined || message.reqId === null) {
+      return;
+    }
+    var key = String(message.reqId);
+    var resolve = pending[key];
+    if (!resolve) {
+      return;
+    }
+    delete pending[key];
+    resolve(!!message.ok);
+  }
+
+  function ensureOnMessage() {
+    if (window.DSHNotify) {
+      window.DSHNotify.onmessage = handleReply;
+    }
+  }
+
+  function nextReqId() {
+    requestSeq += 1;
+    return 'r' + Date.now() + '-' + requestSeq + '-'
+        + Math.floor(Math.random() * 1000000000);
+  }
+
+  function request(message) {
+    if (!window.DSHNotify
+        || typeof window.DSHNotify.postMessage !== 'function') {
+      return Promise.resolve(false);
+    }
+    ensureOnMessage();
+    var reqId = nextReqId();
+    message.reqId = reqId;
+    return new Promise(function (resolve) {
+      pending[reqId] = resolve;
+      try {
+        window.DSHNotify.postMessage(JSON.stringify(message));
+      } catch (error) {
+        delete pending[reqId];
+        resolve(false);
+      }
+    });
+  }
+
+  function sendChunks(token, blob, offset) {
     if (offset >= blob.size) {
       return Promise.resolve();
     }
     var end = Math.min(offset + CHUNK_BYTES, blob.size);
     var part = blob.slice(offset, end);
     return blobToBase64(part).then(function (base64) {
-      if (!bridge.downloadChunk(token, base64)) {
-        throw new Error('bloco recusado');
-      }
-      return sendChunks(token, blob, end, bridge);
+      return request({
+        type: 'downloadChunk',
+        token: token,
+        base64: base64
+      }).then(function (ok) {
+        if (!ok) {
+          throw new Error('bloco recusado');
+        }
+        return sendChunks(token, blob, end);
+      });
     });
   }
 
   function start(url, suggestedName) {
-    var bridge = window.DSHNotify;
-    if (!bridge || typeof bridge.downloadStart !== 'function') {
+    if (!window.DSHNotify
+        || typeof window.DSHNotify.postMessage !== 'function') {
       return;
     }
+    ensureOnMessage();
     var token = 'd' + Date.now() + '-' + Math.floor(Math.random() * 1000000000);
     fetch(url, { credentials: 'same-origin' })
         .then(function (response) {
@@ -56,22 +134,33 @@
             throw new Error('grande demais');
           }
           var mime = blob.type || 'application/octet-stream';
-          if (!bridge.downloadStart(token, suggestedName || 'download', mime, blob.size)) {
-            return;
-          }
-          return sendChunks(token, blob, 0, bridge).then(function () {
-            if (!bridge.downloadFinish(token)) {
-              throw new Error('finalização recusada');
+          return request({
+            type: 'downloadStart',
+            token: token,
+            name: suggestedName || 'download',
+            mime: mime,
+            size: blob.size
+          }).then(function (ok) {
+            if (!ok) {
+              return;
             }
+            return sendChunks(token, blob, 0).then(function () {
+              return request({
+                type: 'downloadFinish',
+                token: token
+              }).then(function (finished) {
+                if (!finished) {
+                  throw new Error('finalização recusada');
+                }
+              });
+            });
           });
         })
         .catch(function (error) {
           console.log('[DSHDownload] ' + error);
           try {
-            if (typeof bridge.downloadFailed === 'function') {
-              bridge.downloadFailed(token);
-            } else if (typeof bridge.downloadCancel === 'function') {
-              bridge.downloadCancel(token);
+            if (!send({ type: 'downloadFailed', token: token })) {
+              send({ type: 'downloadCancel', token: token });
             }
           } catch (ignored) {
             // A ponte pode não existir em uma página de erro.
@@ -94,9 +183,7 @@
       return;
     }
     try {
-      if (window.DSHNotify && typeof window.DSHNotify.downloadName === 'function') {
-        window.DSHNotify.downloadName(name);
-      }
+      send({ type: 'downloadName', name: name });
     } catch (error) {
       // A ponte pode não existir em uma página de erro.
     }

@@ -2,7 +2,10 @@ package dev.markus.dsh.connection;
 
 import java.net.URI;
 import java.util.ArrayList;
+import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Locale;
+import java.util.Set;
 
 
 
@@ -122,6 +125,46 @@ public final class ServerAddresses {
             }
         }
         return result;
+    }
+
+    public static Set<String> originRules(String primary, List<String> alternatives) {
+        Set<String> origins = new LinkedHashSet<>();
+        addOrigin(origins, primary);
+        if (alternatives != null) {
+            for (String raw : alternatives) {
+                addOrigin(origins, raw);
+            }
+        }
+        return origins;
+    }
+
+    private static void addOrigin(Set<String> origins, String raw) {
+        String url = UrlRules.normalize(raw);
+        if (url.isEmpty() || UrlRules.validate(url) != null) {
+            return;
+        }
+        try {
+            URI uri = new URI(url);
+            String scheme = uri.getScheme();
+            String host = uri.getHost();
+            if (scheme == null || host == null || host.isEmpty()) {
+                return;
+            }
+            scheme = scheme.toLowerCase(Locale.ROOT);
+            host = host.toLowerCase(Locale.ROOT);
+            if (host.indexOf(':') >= 0 && !host.startsWith("[")) {
+                host = "[" + host + "]";
+            }
+            int port = uri.getPort();
+            boolean defaultPort = port == -1
+                    || ("http".equals(scheme) && port == 80)
+                    || ("https".equals(scheme) && port == 443);
+            origins.add(defaultPort
+                    ? scheme + "://" + host
+                    : scheme + "://" + host + ":" + port);
+        } catch (Exception ignored) {
+            // Endereço inválido: não vira regra de origem.
+        }
     }
 
     public static List<String> failoverOrder(String primary, List<String> alternatives,

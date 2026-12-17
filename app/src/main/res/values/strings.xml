@@ -368,6 +368,11 @@
     <string name="diagnostics_report_failover">Exchange address: %1$s</string>
     <string name="diagnostics_report_compat">WebView Compatibility: %1$s</string>
     <string name="diagnostics_report_native_download">Native download: %1$s</string>
+    <string name="diagnostics_report_password_storage">Password storage: %1$s</string>
+    <string name="diagnostics_password_empty">empty</string>
+    <string name="diagnostics_password_encrypted">encrypted</string>
+    <string name="diagnostics_password_plaintext">plain text (keystore unavailable)</string>
+    <string name="diagnostics_password_unreadable">unreadable</string>
     <string name="notify_title_approval">DSH requests authorization</string>
     <string name="notify_title_question">DSH has a question</string>
     <string name="notify_title_plan">DSH wants to review a plan</string>

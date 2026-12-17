@@ -486,6 +486,18 @@ Roteiro para conferir uma versão nova no aparelho. Marque cada item.
 - [ ] Sair da página ou recarregar durante uma resposta em streaming: não ficam timers nem observadores pendentes atrapalhando a próxima carga.
 - [ ] Conferir o changelog da 0.38.5 nos quatro idiomas.
 
+## Revisão 0.38.6
+
+- [ ] Em Android 15 ou 16, conferir nos temas claro e escuro que as barras de status e navegação da tela principal ficam com a cor certa tanto normal quanto em tela cheia, incluindo o recorte da câmera.
+- [ ] Ainda em Android 15 ou 16, abrir Configurar, Credenciais, Diagnóstico e Notas de atualização: as barras ficam com a cor do tema e o fundo central dessas telas não muda.
+- [ ] Abrir e fechar o teclado na tela principal, inclusive com tela cheia e em tela dividida: o WebView acompanha os insets de IME, a barra lateral se ajusta e não há ciclo de redimensionamento nem piscar das barras.
+- [ ] Com **Avisos em segundo plano** e **Manter conexão com a tela desligada** ligados, deixar o DSH ocioso e conferir que não há `WakeLock` `DSH:avisos` ativo; iniciar um turno e confirmar que a trava aparece durante a atividade e é liberada ao terminar.
+- [ ] Com o app em uma página do servidor configurado, confirmar que notificações, estado dos painéis, botão voltar, voz e downloads `blob:` e `data:` continuam funcionando pela nova ponte JSON.
+- [ ] Abrir uma página ou `iframe` de outra origem e confirmar que ele não consegue chamar a ponte `DSHNotify` nem alterar painéis, avisos ou downloads.
+- [ ] Baixar um arquivo `blob:` grande em **Downloads nativos do DSH**: os blocos são confirmados em sequência e o arquivo chega íntegro em `Downloads/DSH`.
+- [ ] Em **Diagnóstico**, conferir **Armazenamento da senha**: vazio sem senha salva, criptografado depois de salvar as credenciais, texto simples se o Keystore falhar e ilegível quando a senha não puder ser decifrada.
+- [ ] Conferir o changelog da 0.38.6 nos quatro idiomas.
+
 ## Release
 
 - [ ] Baixar o APK da release e conferir o status 200 e o sha256.

@@ -2,6 +2,7 @@ package dev.markus.dsh.ui;
 
 import android.app.Activity;
 import android.graphics.Color;
+import android.os.Build;
 import android.view.View;
 import android.view.Window;
 import android.view.WindowManager;
@@ -24,10 +25,18 @@ import androidx.core.view.WindowInsetsControllerCompat;
  */
 public final class FullscreenController {
 
+    public interface InsetsListener {
+        void onKeyboardChanged(boolean open);
+    }
+
     private FullscreenController() {
     }
 
     public static void apply(Activity activity, boolean enabled) {
+        apply(activity, enabled, null);
+    }
+
+    public static void apply(Activity activity, boolean enabled, InsetsListener listener) {
         ThemeUtil.applySystemBars(activity);
         Window window = activity.getWindow();
         WindowInsetsControllerCompat controller =
@@ -37,11 +46,16 @@ public final class FullscreenController {
         attrs.layoutInDisplayCutoutMode =
                 WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES;
         window.setAttributes(attrs);
-        if (enabled) {
-            window.setStatusBarColor(Color.TRANSPARENT);
-            window.setNavigationBarColor(Color.TRANSPARENT);
+        if (enabled && Build.VERSION.SDK_INT < Build.VERSION_CODES.VANILLA_ICE_CREAM) {
+            applyLegacyTransparentBars(window);
         }
+        int barColor = ThemeUtil.barColor(activity);
+        int backgroundColor = ThemeUtil.backgroundColor(activity);
         View content = activity.findViewById(android.R.id.content);
+        SystemBarScrimDrawable scrim =
+                new SystemBarScrimDrawable(backgroundColor, barColor);
+        content.setBackground(scrim);
+        final boolean[] lastKeyboardOpen = { false };
         ViewCompat.setOnApplyWindowInsetsListener(content, (view, insets) -> {
             Insets systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars());
             Insets cutout = insets.getInsets(WindowInsetsCompat.Type.displayCutout());
@@ -58,13 +72,28 @@ public final class FullscreenController {
                 top = cutout.top;
                 right = cutout.right;
                 bottom = Math.max(cutout.bottom, ime.bottom);
+                scrim.configure(backgroundColor, barColor,
+                        cutout.left, cutout.top, cutout.right, cutout.bottom);
             } else {
                 left = Math.max(systemBars.left, cutout.left);
                 top = Math.max(systemBars.top, cutout.top);
                 right = Math.max(systemBars.right, cutout.right);
                 bottom = Math.max(systemBars.bottom, ime.bottom);
+                scrim.configure(backgroundColor, barColor,
+                        Math.max(systemBars.left, cutout.left),
+                        Math.max(systemBars.top, cutout.top),
+                        Math.max(systemBars.right, cutout.right),
+                        Math.max(systemBars.bottom, cutout.bottom));
             }
             view.setPadding(left, top, right, bottom);
+            if (listener != null) {
+                boolean open = insets.isVisible(WindowInsetsCompat.Type.ime())
+                        || ime.bottom > 0;
+                if (lastKeyboardOpen[0] != open) {
+                    lastKeyboardOpen[0] = open;
+                    listener.onKeyboardChanged(open);
+                }
+            }
             return insets;
         });
         ViewCompat.requestApplyInsets(content);
@@ -75,5 +104,17 @@ public final class FullscreenController {
         } else {
             controller.show(WindowInsetsCompat.Type.systemBars());
         }
+    }
+
+    public static void hideSystemBars(Activity activity) {
+        Window window = activity.getWindow();
+        WindowCompat.getInsetsController(window, window.getDecorView())
+                .hide(WindowInsetsCompat.Type.systemBars());
+    }
+
+    @SuppressWarnings("deprecation")
+    private static void applyLegacyTransparentBars(Window window) {
+        window.setStatusBarColor(Color.TRANSPARENT);
+        window.setNavigationBarColor(Color.TRANSPARENT);
     }
 }

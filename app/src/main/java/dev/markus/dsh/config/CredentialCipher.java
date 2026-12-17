@@ -3,6 +3,7 @@ package dev.markus.dsh.config;
 import android.content.Context;
 import android.security.keystore.KeyGenParameterSpec;
 import android.security.keystore.KeyProperties;
+import android.util.Log;
 import java.nio.charset.StandardCharsets;
 import java.security.KeyStore;
 import javax.crypto.Cipher;
@@ -35,6 +36,7 @@ public final class CredentialCipher {
             byte[] ciphertext = cipher.doFinal(plain.getBytes(StandardCharsets.UTF_8));
             return CredentialFormat.encode(cipher.getIV(), ciphertext);
         } catch (Exception | LinkageError error) {
+            Log.w("DSH", "keystore indisponível; salvando senha sem criptografia");
             // Sem keystore, preserva a senha em texto para não deixar o app inutilizável.
             return plain;
         }

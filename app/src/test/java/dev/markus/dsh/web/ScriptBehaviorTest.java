@@ -39,7 +39,8 @@ public class ScriptBehaviorTest {
         assertTrue(schedule.contains("if (scanTimer === null)"));
         assertTrue(js.contains("post('turn'"));
         assertTrue(js.contains("haptic(1)"));
-        assertTrue(js.contains("bridge.sessionState(active)"));
+        assertTrue(js.contains("type: 'sessionState'"));
+        assertTrue(js.contains("window.DSHNotify.postMessage"));
         int pagehide = js.indexOf("window.addEventListener('pagehide'");
         assertTrue(pagehide >= 0);
         assertTrue(js.substring(pagehide).contains("clearTimeout(scanTimer)"));
@@ -90,6 +91,48 @@ public class ScriptBehaviorTest {
         assertTrue(js.contains("downloadFailed"));
         assertFalse(js.contains("blobToBase64(blob)"));
         assertFalse(js.contains("readAsDataURL(blob)"));
+    }
+
+    @Test
+    public void injectedScriptsUseJsonWebMessageBridge() throws IOException {
+        String notify = raw("notify.js");
+        assertTrue(notify.contains("window.DSHNotify.postMessage"));
+        assertTrue(notify.contains("type: 'post'"));
+        assertTrue(notify.contains("type: 'dismiss'"));
+        assertTrue(notify.contains("type: 'haptic'"));
+        assertFalse(notify.contains("bridge.post("));
+        assertFalse(notify.contains("bridge.dismiss("));
+        assertFalse(notify.contains("bridge.haptic("));
+
+        String panel = raw("panel_state.js");
+        assertTrue(panel.contains("window.DSHNotify.postMessage"));
+        assertTrue(panel.contains("type: 'panelState'"));
+        assertTrue(panel.contains("type: 'pageBackAvailable'"));
+        assertTrue(panel.contains("type: 'sidebarChatOpen'"));
+        assertTrue(panel.contains("type: 'horizontalScroll'"));
+        assertFalse(panel.contains("window.DSHNotify.panelState("));
+        assertFalse(panel.contains("window.DSHNotify.pageBackAvailable("));
+        assertFalse(panel.contains("window.DSHNotify.sidebarChatOpen("));
+        assertFalse(panel.contains("window.DSHNotify.horizontalScroll("));
+
+        String voice = raw("voice.js");
+        assertTrue(voice.contains("window.DSHNotify.postMessage"));
+        assertTrue(voice.contains("type: 'startVoice'"));
+        assertFalse(voice.contains("window.DSHNotify.startVoice("));
+
+        String download = raw("download.js");
+        assertTrue(download.contains("window.DSHNotify.postMessage"));
+        assertTrue(download.contains("window.DSHNotify.onmessage"));
+        assertTrue(download.contains("reqId"));
+        assertTrue(download.contains("type: 'downloadStart'"));
+        assertTrue(download.contains("type: 'downloadChunk'"));
+        assertTrue(download.contains("type: 'downloadFinish'"));
+        assertTrue(download.contains("type: 'downloadCancel'"));
+        assertTrue(download.contains("type: 'downloadFailed'"));
+        assertTrue(download.contains("type: 'downloadName'"));
+        assertFalse(download.contains("bridge.downloadStart("));
+        assertFalse(download.contains("bridge.downloadChunk("));
+        assertFalse(download.contains("bridge.downloadFinish("));
     }
 
     @Test

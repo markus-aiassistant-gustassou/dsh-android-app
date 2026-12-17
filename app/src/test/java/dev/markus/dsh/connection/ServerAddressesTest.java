@@ -2,7 +2,9 @@ package dev.markus.dsh.connection;
 
 import java.util.Arrays;
 import java.util.Collections;
+import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Set;
 import org.junit.Test;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
@@ -120,5 +122,27 @@ public class ServerAddressesTest {
         assertFalse(ServerAddresses.isConfiguredHost("example.test", null));
         assertFalse(ServerAddresses.isConfiguredHost(
                 "example.test", Collections.emptyList()));
+    }
+
+    @Test
+    public void originRulesUseSchemeHostAndNonDefaultPort() {
+        Set<String> rules = ServerAddresses.originRules(
+                "http://192.0.2.10:3080/dsh/",
+                Arrays.asList(
+                        "http://192.0.2.10:3080/",
+                        "https://example.test:443/dsh/",
+                        "http://192.0.2.10:8080/path",
+                        "http://192.0.2.11:80/",
+                        "ftp://inválido",
+                        "http://",
+                        null));
+        assertEquals(new LinkedHashSet<>(Arrays.asList(
+                "http://192.0.2.10:3080",
+                "https://example.test",
+                "http://192.0.2.10:8080",
+                "http://192.0.2.11")), rules);
+        assertEquals(Collections.singleton("http://192.0.2.10:3080"),
+                ServerAddresses.originRules("http://192.0.2.10:3080/path", null));
+        assertTrue(ServerAddresses.originRules(null, null).isEmpty());
     }
 }

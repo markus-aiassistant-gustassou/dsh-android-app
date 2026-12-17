@@ -7,7 +7,7 @@
   window.__dshNotifyHooks = true;
 
   var bridge = window.DSHNotify;
-  if (!bridge) {
+  if (!bridge || typeof bridge.postMessage !== 'function') {
     console.log('[DSHNotify] ponte ausente');
     return;
   }
@@ -21,6 +21,16 @@
   var scanPending = false;
   var lastScanAt = 0;
   var SCAN_INTERVAL_MS = 200;
+
+  function send(message) {
+    try {
+      window.DSHNotify.postMessage(JSON.stringify(message));
+      return true;
+    } catch (error) {
+      console.log('[DSHNotify] post falhou: ' + error);
+      return false;
+    }
+  }
 
   function textOf(element, max) {
     if (!element) {
@@ -40,32 +50,24 @@
   }
 
   function post(kind, id, title, body) {
-    try {
-      bridge.post(kind, String(id || ''), title, body);
-    } catch (error) {
-      console.log('[DSHNotify] post falhou: ' + error);
-    }
+    send({
+      type: 'post',
+      kind: kind,
+      id: String(id || ''),
+      title: title,
+      body: body
+    });
   }
 
   function dismiss(kind) {
-    try {
-      bridge.dismiss(kind);
-    } catch (error) {
-      // A notificação pode já ter sido removida.
-    }
+    send({ type: 'dismiss', kind: kind });
   }
 
   function haptic(code) {
     if (window.__dshHapticEnabled === false) {
       return;
     }
-    try {
-      if (typeof bridge.haptic === 'function') {
-        bridge.haptic(code);
-      }
-    } catch (error) {
-      // A ponte pode não ter o método em versões antigas.
-    }
+    send({ type: 'haptic', kind: code });
   }
 
   function scanApproval() {
@@ -154,13 +156,7 @@
       return;
     }
     lastActivity = active;
-    try {
-      if (typeof bridge.sessionState === 'function') {
-        bridge.sessionState(active);
-      }
-    } catch (error) {
-      // A ponte pode não ter o método em versões antigas.
-    }
+    send({ type: 'sessionState', active: active });
   }
 
   function scan() {

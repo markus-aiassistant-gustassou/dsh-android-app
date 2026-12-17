@@ -99,6 +99,14 @@ public final class NotificationRules {
                 && (!smartEnabled || sessionActive);
     }
 
+    static boolean shouldHoldScreenOffLocks(boolean notificationsEnabled,
+                                            boolean backgroundEnabled,
+                                            boolean screenOffEnabled,
+                                            boolean sessionActive) {
+        return notificationsEnabled && backgroundEnabled
+                && screenOffEnabled && sessionActive;
+    }
+
     static String channelFor(String kind) {
         return isAttention(kind) ? CHANNEL_ATTENTION : CHANNEL_MESSAGES;
     }

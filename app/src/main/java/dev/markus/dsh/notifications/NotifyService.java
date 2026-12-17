@@ -1,6 +1,5 @@
 package dev.markus.dsh.notifications;
 
-import android.annotation.SuppressLint;
 import android.app.Service;
 import android.content.Context;
 import android.content.Intent;
@@ -27,6 +26,7 @@ public class NotifyService extends Service {
 
     private static final String TAG = "DSH";
     private static final String LOCK_TAG = "DSH:avisos";
+    private static final long WAKE_LOCK_TIMEOUT_MS = 60L * 60L * 1000L;
     private static final AtomicBoolean RUNNING = new AtomicBoolean(false);
 
     private PowerManager.WakeLock wakeLock;
@@ -100,6 +100,7 @@ public class NotifyService extends Service {
     public void onTimeout(int startId, int fgsType) {
         NotificationCenter.notifyServiceTimeout(this);
         MainActivityRef.notifyServiceStopped();
+        releaseLocks();
         stopSelf();
     }
 
@@ -122,11 +123,12 @@ public class NotifyService extends Service {
         return null;
     }
 
-    @SuppressLint("WakelockTimeout")
     private void updateLocks() {
-        boolean wanted = AppModules.isEnabled(this, ModuleId.NOTIFICATIONS)
-                && AppModules.isEnabled(this, ModuleId.NOTIFY_BACKGROUND)
-                && AppModules.isEnabled(this, ModuleId.NOTIFY_SCREEN_OFF);
+        boolean wanted = NotificationRules.shouldHoldScreenOffLocks(
+                AppModules.isEnabled(this, ModuleId.NOTIFICATIONS),
+                AppModules.isEnabled(this, ModuleId.NOTIFY_BACKGROUND),
+                AppModules.isEnabled(this, ModuleId.NOTIFY_SCREEN_OFF),
+                NotificationCenter.isSessionActive());
         if (!wanted) {
             releaseLocks();
             return;
@@ -136,8 +138,10 @@ public class NotifyService extends Service {
             if (power != null) {
                 wakeLock = power.newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, LOCK_TAG);
                 wakeLock.setReferenceCounted(false);
-                wakeLock.acquire();
             }
+        }
+        if (wakeLock != null) {
+            wakeLock.acquire(WAKE_LOCK_TIMEOUT_MS);
         }
         if (wifiLock == null) {
             WifiManager wifi = (WifiManager) getApplicationContext()

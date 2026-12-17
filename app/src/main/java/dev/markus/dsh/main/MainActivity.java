@@ -15,6 +15,7 @@ import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
 import android.os.SystemClock;
+import android.util.Log;
 import android.view.HapticFeedbackConstants;
 import android.view.WindowManager;
 import android.webkit.CookieManager;
@@ -27,12 +28,16 @@ import android.widget.Toast;
 import android.window.OnBackInvokedCallback;
 import android.window.OnBackInvokedDispatcher;
 import androidx.swiperefreshlayout.widget.SwipeRefreshLayout;
+import androidx.webkit.WebViewCompat;
+import androidx.webkit.WebViewFeature;
 import java.util.List;
+import java.util.Set;
 import dev.markus.dsh.DshApp;
 import dev.markus.dsh.config.AppConfig;
 import dev.markus.dsh.config.AppModules;
 import dev.markus.dsh.config.ModuleId;
 import dev.markus.dsh.connection.ConnectivityInspector;
+import dev.markus.dsh.connection.ServerAddresses;
 import dev.markus.dsh.connection.UserAgent;
 import dev.markus.dsh.credentials.CredentialsActivity;
 import dev.markus.dsh.downloads.DownloadRules;
@@ -77,6 +82,7 @@ public class MainActivity extends Activity {
     private SideBarController sideBarController;
     private volatile ServerSessionRouter sessionRouter;
     private ExternalIntentsCoordinator externalIntents;
+    private DshNotifyBridge notifyBridge;
     private DshWebViewClient webClient;
     private boolean rendererGone;
     private boolean keepScreenOn;
@@ -470,7 +476,39 @@ public class MainActivity extends Activity {
     }
 
     private void installNotifyBridge() {
-        web.addJavascriptInterface(new DshNotifyBridge(this, new MainNotifyListener(this)), "DSHNotify");
+        if (!WebViewFeature.isFeatureSupported(WebViewFeature.WEB_MESSAGE_LISTENER)) {
+            Log.w("DSH", "WebMessageListener indisponível; ponte DSHNotify não será exposta");
+            return;
+        }
+        notifyBridge = new DshNotifyBridge(this, new MainNotifyListener(this),
+                this::isSameServer);
+        registerNotifyBridge();
+    }
+
+    private void registerNotifyBridge() {
+        if (web == null || notifyBridge == null
+                || !WebViewFeature.isFeatureSupported(WebViewFeature.WEB_MESSAGE_LISTENER)) {
+            return;
+        }
+        Set<String> origins = ServerAddresses.originRules(
+                AppConfig.url(this), AppConfig.alternativeUrls(this));
+        try {
+            WebViewCompat.removeWebMessageListener(web, "DSHNotify");
+            if (origins.isEmpty()) {
+                Log.w("DSH", "ponte DSHNotify sem origem válida para registrar");
+                return;
+            }
+            WebViewCompat.addWebMessageListener(web, "DSHNotify", origins, notifyBridge);
+        } catch (RuntimeException error) {
+            Log.w("DSH", "ponte DSHNotify não registrada: " + error.getMessage());
+        }
+    }
+
+    private void reloadServerPreferences() {
+        if (sessionRouter != null) {
+            sessionRouter.reloadPreferences();
+        }
+        registerNotifyBridge();
     }
 
     void bridgeDismiss(String kind) {
@@ -616,23 +654,7 @@ public class MainActivity extends Activity {
 
         if (edgeSwipe != null) {
             keyboardWatcher = new KeyboardWatcher(edgeSwipe,
-                    getResources().getDisplayMetrics().density,
-                    new KeyboardWatcher.Listener() {
-                        @Override
-                        public void onKeyboardChanged(boolean open) {
-                            if (pageScripts != null) {
-                                pageScripts.setKeyboardOpen(open);
-                            }
-                            if (open) {
-                                reapplyFullscreenIfEnabled();
-                            }
-                        }
-
-                        @Override
-                        public void onContentHeightChanged() {
-                            sideBarController.relayout();
-                        }
-                    });
+                    () -> sideBarController.relayout());
             keyboardWatcher.install();
         }
     }
@@ -795,7 +817,20 @@ public class MainActivity extends Activity {
     }
 
     private void applySystemBarsAndFullscreen() {
-        FullscreenController.apply(this, AppModules.isEnabled(this, ModuleId.FULLSCREEN));
+        FullscreenController.apply(this, AppModules.isEnabled(this, ModuleId.FULLSCREEN),
+                this::onKeyboardInsetsChanged);
+    }
+
+    private void onKeyboardInsetsChanged(boolean open) {
+        if (keyboardWatcher == null || !keyboardWatcher.setKeyboardOpen(open)) {
+            return;
+        }
+        if (pageScripts != null) {
+            pageScripts.setKeyboardOpen(open);
+        }
+        if (open && AppModules.isEnabled(this, ModuleId.FULLSCREEN)) {
+            FullscreenController.hideSystemBars(this);
+        }
     }
 
     private void applyGestureExclusion() {
@@ -822,7 +857,7 @@ public class MainActivity extends Activity {
 
     private void reapplyFullscreenIfEnabled() {
         if (AppModules.isEnabled(this, ModuleId.FULLSCREEN)) {
-            FullscreenController.apply(this, true);
+            FullscreenController.apply(this, true, this::onKeyboardInsetsChanged);
         }
     }
 
@@ -873,7 +908,7 @@ public class MainActivity extends Activity {
             DshApp.recreate(this);
             return true;
         }
-        sessionRouter.reloadPreferences();
+        reloadServerPreferences();
         if (sessionRouter.resetActiveUrlIfNeeded() && pageLoaded) {
             loadPath("");
         }
@@ -941,9 +976,6 @@ public class MainActivity extends Activity {
             DshApp.recreate(this);
             return;
         }
-        if (keyboardWatcher != null) {
-            keyboardWatcher.reset();
-        }
         if (sideBarController != null) {
             sideBarController.relayout();
         }
@@ -954,8 +986,8 @@ public class MainActivity extends Activity {
     @Override
     public void onWindowFocusChanged(boolean hasFocus) {
         super.onWindowFocusChanged(hasFocus);
-        if (hasFocus) {
-            reapplyFullscreenIfEnabled();
+        if (hasFocus && AppModules.isEnabled(this, ModuleId.FULLSCREEN)) {
+            FullscreenController.hideSystemBars(this);
         }
     }
 
@@ -1014,7 +1046,18 @@ public class MainActivity extends Activity {
             keyboardWatcher.destroy();
             keyboardWatcher = null;
         }
+        if (notifyBridge != null) {
+            notifyBridge.shutdown();
+            notifyBridge = null;
+        }
         if (web != null) {
+            if (WebViewFeature.isFeatureSupported(WebViewFeature.WEB_MESSAGE_LISTENER)) {
+                try {
+                    WebViewCompat.removeWebMessageListener(web, "DSHNotify");
+                } catch (RuntimeException ignored) {
+                    // A página pode já ter sido destruída.
+                }
+            }
             web.destroy();
             web = null;
         }
@@ -1053,7 +1096,7 @@ public class MainActivity extends Activity {
                 if ("recovery".equals(action)) {
                     loadPath("/__dsh-recovery");
                 } else if ("credentials".equals(action)) {
-                    sessionRouter.reloadPreferences();
+                    reloadServerPreferences();
                     sessionRouter.resetToPrimary();
                     loadPath("");
                 }
@@ -1071,7 +1114,7 @@ public class MainActivity extends Activity {
                     externalIntents.applyPendingShare();
                     applyPendingReplyFromQueue();
                 } else {
-                    sessionRouter.reloadPreferences();
+                    reloadServerPreferences();
                     sessionRouter.resetToPrimary();
                     loadPath("");
                     applyPendingReplyFromQueue();

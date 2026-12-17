@@ -1,14 +1,25 @@
 package dev.markus.dsh.web;
 
 import android.app.Activity;
-import android.webkit.JavascriptInterface;
-
-
+import android.net.Uri;
+import android.webkit.WebView;
+import androidx.webkit.JavaScriptReplyProxy;
+import androidx.webkit.WebMessageCompat;
+import androidx.webkit.WebViewCompat;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.RejectedExecutionException;
+import org.json.JSONException;
+import org.json.JSONObject;
 
 /**
  * Ponte DSHNotify usada pelos scripts injetados na página.
+ *
+ * As mensagens chegam por WebMessageListener já validadas pela origem do frame
+ * principal. Eventos sem resposta seguem direto para o MainNotifyListener e os
+ * comandos de download rodam em um executor próprio, respondendo por reqId.
  */
-public final class DshNotifyBridge {
+public final class DshNotifyBridge implements WebViewCompat.WebMessageListener {
 
     public interface Listener {
         void onPost(String kind, String id, String title, String body);
@@ -28,86 +39,147 @@ public final class DshNotifyBridge {
         void onHaptic(int kind);
     }
 
+    public interface Host {
+        boolean isSameServer(Uri uri);
+    }
+
     private final Activity activity;
     private final Listener listener;
+    private final Host host;
+    private final ExecutorService downloadExecutor = Executors.newSingleThreadExecutor(r -> {
+        Thread thread = new Thread(r, "dsh-notify-download");
+        thread.setDaemon(true);
+        return thread;
+    });
 
-    public DshNotifyBridge(Activity activity, Listener listener) {
+    public DshNotifyBridge(Activity activity, Listener listener, Host host) {
         this.activity = activity;
         this.listener = listener;
+        this.host = host;
     }
 
-    @JavascriptInterface
-    public void post(String kind, String id, String title, String body) {
-        activity.runOnUiThread(() -> listener.onPost(kind, id, title, body));
+    @Override
+    public void onPostMessage(WebView view, WebMessageCompat message, Uri sourceOrigin,
+                              boolean isMainFrame, JavaScriptReplyProxy replyProxy) {
+        if (!isMainFrame || !isSameServer(sourceOrigin)) {
+            return;
+        }
+        if (message == null || message.getType() != WebMessageCompat.TYPE_STRING) {
+            return;
+        }
+        String data = message.getData();
+        if (data == null || data.isEmpty()) {
+            return;
+        }
+        JSONObject json;
+        try {
+            json = new JSONObject(data);
+        } catch (JSONException error) {
+            return;
+        }
+        String type = string(json, "type");
+        if ("downloadStart".equals(type) || "downloadChunk".equals(type)
+                || "downloadFinish".equals(type)) {
+            submitDownload(type, json, string(json, "reqId"), replyProxy);
+            return;
+        }
+        dispatch(type, json);
     }
 
-    @JavascriptInterface
-    public void dismiss(String kind) {
-        activity.runOnUiThread(() -> listener.onDismiss(kind));
+    public void shutdown() {
+        downloadExecutor.shutdownNow();
     }
 
-    @JavascriptInterface
-    public void panelState(boolean leftOpen, boolean rightOpen) {
-        activity.runOnUiThread(() -> listener.onPanelState(leftOpen, rightOpen));
+    private boolean isSameServer(Uri origin) {
+        return host != null && host.isSameServer(origin);
     }
 
-    @JavascriptInterface
-    public void pageBackAvailable(boolean available) {
-        activity.runOnUiThread(() -> listener.onPageBackAvailable(available));
+    private void dispatch(String type, JSONObject json) {
+        if ("post".equals(type)) {
+            listener.onPost(string(json, "kind"), string(json, "id"),
+                    string(json, "title"), string(json, "body"));
+        } else if ("dismiss".equals(type)) {
+            listener.onDismiss(string(json, "kind"));
+        } else if ("panelState".equals(type)) {
+            listener.onPanelState(json.optBoolean("leftOpen"),
+                    json.optBoolean("rightOpen"));
+        } else if ("pageBackAvailable".equals(type)) {
+            listener.onPageBackAvailable(json.optBoolean("available"));
+        } else if ("sidebarChatOpen".equals(type)) {
+            listener.onSidebarChatOpen(json.optBoolean("open"));
+        } else if ("sessionState".equals(type)) {
+            listener.onSessionState(json.optBoolean("active"));
+        } else if ("startVoice".equals(type)) {
+            listener.onStartVoice();
+        } else if ("downloadCancel".equals(type)) {
+            listener.onDownloadCancel(string(json, "token"));
+        } else if ("downloadFailed".equals(type)) {
+            listener.onDownloadFailed(string(json, "token"));
+        } else if ("downloadName".equals(type)) {
+            listener.onDownloadName(string(json, "name"));
+        } else if ("horizontalScroll".equals(type)) {
+            listener.onHorizontalScroll(json.optBoolean("horizontal"));
+        } else if ("haptic".equals(type)) {
+            listener.onHaptic(json.optInt("kind", 0));
+        }
     }
 
-    @JavascriptInterface
-    public void sidebarChatOpen(boolean open) {
-        activity.runOnUiThread(() -> listener.onSidebarChatOpen(open));
+    private void submitDownload(final String type, final JSONObject json,
+                                final String reqId, final JavaScriptReplyProxy replyProxy) {
+        try {
+            downloadExecutor.execute(() -> {
+                boolean ok = false;
+                try {
+                    if ("downloadStart".equals(type)) {
+                        ok = listener.onDownloadStart(
+                                string(json, "token"),
+                                string(json, "name"),
+                                string(json, "mime"),
+                                (long) json.optDouble("size", -1));
+                    } else if ("downloadChunk".equals(type)) {
+                        ok = listener.onDownloadChunk(
+                                string(json, "token"),
+                                string(json, "base64"));
+                    } else if ("downloadFinish".equals(type)) {
+                        ok = listener.onDownloadFinish(string(json, "token"));
+                    }
+                } catch (RuntimeException error) {
+                    ok = false;
+                }
+                replyDownload(replyProxy, reqId, ok);
+            });
+        } catch (RejectedExecutionException error) {
+            replyDownload(replyProxy, reqId, false);
+        }
     }
 
-    @JavascriptInterface
-    public void sessionState(boolean active) {
-        activity.runOnUiThread(() -> listener.onSessionState(active));
+    private void replyDownload(final JavaScriptReplyProxy replyProxy,
+                               final String reqId, final boolean ok) {
+        if (replyProxy == null) {
+            return;
+        }
+        final String payload;
+        try {
+            JSONObject reply = new JSONObject();
+            reply.put("reqId", reqId);
+            reply.put("ok", ok);
+            payload = reply.toString();
+        } catch (JSONException error) {
+            return;
+        }
+        activity.runOnUiThread(() -> {
+            try {
+                replyProxy.postMessage(payload);
+            } catch (RuntimeException ignored) {
+                // A página pode ter saído enquanto a resposta era enviada.
+            }
+        });
     }
 
-    @JavascriptInterface
-    public void startVoice() {
-        activity.runOnUiThread(() -> listener.onStartVoice());
-    }
-
-    @JavascriptInterface
-    public boolean downloadStart(String token, String name, String mime, double size) {
-        return listener.onDownloadStart(token, name, mime, (long) size);
-    }
-
-    @JavascriptInterface
-    public boolean downloadChunk(String token, String base64) {
-        return listener.onDownloadChunk(token, base64);
-    }
-
-    @JavascriptInterface
-    public boolean downloadFinish(String token) {
-        return listener.onDownloadFinish(token);
-    }
-
-    @JavascriptInterface
-    public void downloadCancel(String token) {
-        listener.onDownloadCancel(token);
-    }
-
-    @JavascriptInterface
-    public void downloadFailed(String token) {
-        listener.onDownloadFailed(token);
-    }
-
-    @JavascriptInterface
-    public void downloadName(String name) {
-        listener.onDownloadName(name);
-    }
-
-    @JavascriptInterface
-    public void horizontalScroll(boolean horizontal) {
-        listener.onHorizontalScroll(horizontal);
-    }
-
-    @JavascriptInterface
-    public void haptic(int kind) {
-        activity.runOnUiThread(() -> listener.onHaptic(kind));
+    private static String string(JSONObject json, String key) {
+        if (json == null || json.isNull(key)) {
+            return "";
+        }
+        return json.optString(key, "");
     }
 }

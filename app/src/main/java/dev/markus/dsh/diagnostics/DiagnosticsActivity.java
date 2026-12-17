@@ -147,6 +147,8 @@ public class DiagnosticsActivity extends Activity {
                 ? getString(R.string.diagnostics_active_primary, active)
                 : getString(R.string.diagnostics_active_alternative, active));
         builder.append('\n');
+        builder.append(getString(R.string.diagnostics_report_password_storage,
+                passwordStorageLabel(AppConfig.passwordStorage(this)))).append('\n');
 
         builder.append(getString(R.string.diagnostics_report_failover,
                 onOff(AppModules.isEnabled(this, ModuleId.SERVER_FAILOVER)))).append('\n');
@@ -241,5 +243,18 @@ public class DiagnosticsActivity extends Activity {
 
     private String onOff(boolean value) {
         return getString(value ? R.string.state_yes : R.string.state_no);
+    }
+
+    private String passwordStorageLabel(AppConfig.PasswordStorage storage) {
+        if (storage == AppConfig.PasswordStorage.EMPTY) {
+            return getString(R.string.diagnostics_password_empty);
+        }
+        if (storage == AppConfig.PasswordStorage.ENCRYPTED) {
+            return getString(R.string.diagnostics_password_encrypted);
+        }
+        if (storage == AppConfig.PasswordStorage.PLAINTEXT) {
+            return getString(R.string.diagnostics_password_plaintext);
+        }
+        return getString(R.string.diagnostics_password_unreadable);
     }
 }

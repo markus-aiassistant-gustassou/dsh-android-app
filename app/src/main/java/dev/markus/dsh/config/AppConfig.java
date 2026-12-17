@@ -48,6 +48,13 @@ public final class AppConfig {
     static final int DEFAULT_BAR_POSITION = POSITION_RIGHT;
     static final int DEFAULT_BAR_SLOTS = 6;
 
+    public enum PasswordStorage {
+        EMPTY,
+        ENCRYPTED,
+        PLAINTEXT,
+        UNREADABLE
+    }
+
     private AppConfig() {
     }
 
@@ -95,6 +102,19 @@ public final class AppConfig {
 
     public static boolean hasPasswordError(Context context) {
         return prefs(context).getBoolean(KEY_PASS_UNREADABLE, false);
+    }
+
+    public static PasswordStorage passwordStorage(Context context) {
+        SharedPreferences prefs = prefs(context);
+        String stored = prefs.getString(KEY_PASS, "");
+        if (stored == null || stored.isEmpty()) {
+            return PasswordStorage.EMPTY;
+        }
+        if (prefs.getBoolean(KEY_PASS_UNREADABLE, false)) {
+            return PasswordStorage.UNREADABLE;
+        }
+        return CredentialFormat.isEnvelope(stored)
+                ? PasswordStorage.ENCRYPTED : PasswordStorage.PLAINTEXT;
     }
 
     public static boolean isConfigured(Context context) {

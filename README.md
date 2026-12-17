@@ -57,8 +57,8 @@ mostraria, com atalhos e avisos que faltam no navegador.
   só valem com o módulo ligado.
 - Em **Conta e recuperação**, **Endereços alternativos** abre a lista para
   edição e **Diagnóstico da conexão** mostra versão do app, Android, WebView,
-  endereços, estado da rede, avisos, permissões e testa a conexão, sem exibir
-  senha nem cookie.
+  endereços, estado da rede, avisos, permissões, estado do armazenamento da
+  senha e testa a conexão, sem exibir senha nem cookie.
 - O diagnóstico também informa se há VPN/Tailscale ativa. A reconexão
   automática escuta a subida de uma rede nova ou da VPN e tenta de novo depois
   de 0,3 s, juntando rede padrão e VPN numa única tentativa e zerando a espera
@@ -171,7 +171,8 @@ mostraria, com atalhos e avisos que faltam no navegador.
   chegam; para isso seria preciso um envio de notificação pelo servidor.
   A tela **Configurar** reúne os controles de aviso, inclusive a opção de
   continuar avisando em segundo plano e a de manter a conexão com a tela
-  desligada, que gasta mais bateria.
+  desligada, que gasta mais bateria. As travas de tela desligada só ficam
+  ativas enquanto há turno ou cartão pendente, com renovação de uma hora.
 - As respostas rápidas nas notificações só são aplicadas com o app vivo e o
   WebView disponível; quando o app está fechado ou a interface morreu, a
   notificação avisa **Não foi possível responder** em vez de guardar o texto
@@ -222,7 +223,9 @@ mostraria, com atalhos e avisos que faltam no navegador.
 - As barras de status e de navegação seguem o tema do app: brancas no claro e
   pretas no escuro, com ícones escuros ou claros conforme o fundo. A cor é
   reaplicada ao abrir e ao voltar do segundo plano para evitar que o Xiaomi
-  restaure a barra branca.
+  restaure a barra branca. No Android 15 ou mais novo, o edge-to-edge mantém
+  essas cores com um fundo próprio, inclusive em tela cheia e nas telas
+  secundárias, sem alterar o fundo delas.
 - A barra pode ficar na esquerda ou na direita, e o padrão é a direita. Ela
   vira um painel flutuante sobre o DSH, com o comprimento escolhido em
   Configurar (2, 4, 6 ou 8 atalhos), centralizado e com cantos internos
@@ -368,7 +371,9 @@ adb install -r app/build/outputs/apk/debug/app-debug.apk
   endereço primário e, com **Trocar de endereço sozinho** ligado, para os
   endereços alternativos configurados; sempre no mesmo host, porta e esquema.
   Um endereço alternativo guardado não recebe credenciais enquanto o módulo
-  estiver desligado.
+  estiver desligado. A ponte JavaScript só aceita mensagens do quadro
+  principal e de origens dos servidores configurados; os downloads em blocos
+  aguardam confirmação antes do próximo bloco.
 - O bloqueio do app protege a abertura, o WebView e também Configurar,
   Credenciais e Diagnóstico, inclusive quando essas telas são abertas por
   notificação. Enquanto o desbloqueio está pendente, o conteúdo sensível fica

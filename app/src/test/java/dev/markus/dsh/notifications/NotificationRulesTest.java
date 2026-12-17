@@ -107,4 +107,18 @@ public class NotificationRulesTest {
         assertFalse(NotificationRules.shouldKeepService(
                 true, false, true, true, true));
     }
+
+    @Test
+    public void screenOffLocksRequireAllConditionsAndAnActiveSession() {
+        for (int mask = 0; mask < 16; mask++) {
+            boolean notifications = (mask & 1) != 0;
+            boolean background = (mask & 2) != 0;
+            boolean screenOff = (mask & 4) != 0;
+            boolean active = (mask & 8) != 0;
+            boolean expected = notifications && background && screenOff && active;
+            assertEquals("mask=" + mask, expected,
+                    NotificationRules.shouldHoldScreenOffLocks(
+                            notifications, background, screenOff, active));
+        }
+    }
 }

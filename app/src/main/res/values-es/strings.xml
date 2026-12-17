@@ -370,6 +370,11 @@
     <string name="diagnostics_report_failover">Dirección de intercambio: %1$s</string>
     <string name="diagnostics_report_compat">Compatibilidad con WebView: %1$s</string>
     <string name="diagnostics_report_native_download">Descarga nativa: %1$s</string>
+    <string name="diagnostics_report_password_storage">Almacenamiento de la contraseña: %1$s</string>
+    <string name="diagnostics_password_empty">vacío</string>
+    <string name="diagnostics_password_encrypted">cifrado</string>
+    <string name="diagnostics_password_plaintext">texto plano (keystore no disponible)</string>
+    <string name="diagnostics_password_unreadable">ilegible</string>
     <string name="notify_title_approval">DSH solicita autorización</string>
     <string name="notify_title_question">DSH tiene una pregunta</string>
     <string name="notify_title_plan">DSH quiere revisar un plan</string>

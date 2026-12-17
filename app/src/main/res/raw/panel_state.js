@@ -13,6 +13,14 @@
   var isRightOpen = false;
   var lastHorizontal = false;
 
+  function send(message) {
+    try {
+      window.DSHNotify.postMessage(JSON.stringify(message));
+    } catch (error) {
+      // A ponte pode não existir em uma página de erro.
+    }
+  }
+
   function leftOpen() {
     var buttons = document.querySelectorAll('[data-sidebar-toggle]');
     for (var i = 0; i < buttons.length; i++) {
@@ -72,11 +80,7 @@
       return;
     }
     last = key;
-    try {
-      window.DSHNotify.panelState(left, right);
-    } catch (error) {
-      // A ponte pode não existir em uma página de erro.
-    }
+    send({ type: 'panelState', leftOpen: left, rightOpen: right });
   }
 
   function conversationBackButton() {
@@ -132,14 +136,7 @@
   }
 
   function notifyBack(available) {
-    try {
-      if (window.DSHNotify
-          && typeof window.DSHNotify.pageBackAvailable === 'function') {
-        window.DSHNotify.pageBackAvailable(!!available);
-      }
-    } catch (error) {
-      // A ponte pode não existir em uma página de erro.
-    }
+    send({ type: 'pageBackAvailable', available: !!available });
   }
 
   function reportBack(force) {
@@ -152,14 +149,7 @@
   }
 
   function notifySidebarChat(open) {
-    try {
-      if (window.DSHNotify
-          && typeof window.DSHNotify.sidebarChatOpen === 'function') {
-        window.DSHNotify.sidebarChatOpen(!!open);
-      }
-    } catch (error) {
-      // A ponte pode não existir em uma página de erro.
-    }
+    send({ type: 'sidebarChatOpen', open: !!open });
   }
 
   function reportSidebarChat(force, rightState) {
@@ -238,14 +228,7 @@
       return;
     }
     lastHorizontal = !!horizontal;
-    try {
-      if (window.DSHNotify
-          && typeof window.DSHNotify.horizontalScroll === 'function') {
-        window.DSHNotify.horizontalScroll(lastHorizontal);
-      }
-    } catch (error) {
-      // A ponte pode não existir em uma página de erro.
-    }
+    send({ type: 'horizontalScroll', horizontal: lastHorizontal });
   }
 
   document.addEventListener('touchstart', function (event) {
@@ -295,11 +278,7 @@
     notifySidebarChat(false);
     isLeftOpen = false;
     isRightOpen = false;
-    try {
-      window.DSHNotify.panelState(false, false);
-    } catch (error) {
-      // Nada a fazer ao sair da página.
-    }
+    send({ type: 'panelState', leftOpen: false, rightOpen: false });
     reportHorizontal(false, true);
   });
   var initialRightState = rightPanelState();

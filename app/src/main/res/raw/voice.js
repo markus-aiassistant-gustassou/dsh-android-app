@@ -60,8 +60,9 @@
       event.preventDefault();
       event.stopPropagation();
       try {
-        if (window.DSHNotify && typeof window.DSHNotify.startVoice === 'function') {
-          window.DSHNotify.startVoice();
+        if (window.DSHNotify
+            && typeof window.DSHNotify.postMessage === 'function') {
+          window.DSHNotify.postMessage(JSON.stringify({ type: 'startVoice' }));
         }
       } catch (error) {
         console.log('[DSHVoice] ponte indisponível: ' + error);

@@ -71,7 +71,8 @@ public class PanelScrollGuardTest {
         String exit = js.substring(pagehide);
         assertTrue(exit.contains("clearTimeout(refreshTimer)"));
         assertTrue(exit.contains("cancelAnimationFrame(refreshFrame)"));
-        assertTrue(exit.contains("panelState(false, false)"));
+        assertTrue(exit.contains("type: 'panelState'"));
+        assertTrue(exit.contains("leftOpen: false, rightOpen: false"));
         assertTrue(exit.contains("notifyBack(false)"));
         assertTrue(exit.contains("notifySidebarChat(false)"));
         assertTrue(exit.contains("reportHorizontal(false, true)"));

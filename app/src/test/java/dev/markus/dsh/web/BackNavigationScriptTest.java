@@ -43,7 +43,8 @@ public class BackNavigationScriptTest {
         assertTrue(js.contains("[data-sidebar-right-session][data-sidebar-right-open]"));
         assertTrue(js.contains("[data-sidebar-chat]"));
         assertTrue(js.contains("sidebarChatOpen"));
-        assertTrue(js.contains("typeof window.DSHNotify.sidebarChatOpen === 'function'"));
+        assertTrue(js.contains("type: 'sidebarChatOpen'"));
+        assertTrue(js.contains("window.DSHNotify.postMessage"));
         assertTrue(js.contains("reportSidebarChat"));
         assertFalse(js.contains("aria-label"));
     }

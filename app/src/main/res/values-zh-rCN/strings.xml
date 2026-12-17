@@ -366,6 +366,11 @@
     <string name="diagnostics_report_failover">兑换地址：%1$s</string>
     <string name="diagnostics_report_compat">WebView 兼容性：%1$s</string>
     <string name="diagnostics_report_native_download">本机下载：%1$s</string>
+    <string name="diagnostics_report_password_storage">密码存储：%1$s</string>
+    <string name="diagnostics_password_empty">为空</string>
+    <string name="diagnostics_password_encrypted">已加密</string>
+    <string name="diagnostics_password_plaintext">明文（密钥库不可用）</string>
+    <string name="diagnostics_password_unreadable">无法读取</string>
     <string name="notify_title_approval">DSH 请求授权</string>
     <string name="notify_title_question">DSH 有一个问题</string>
     <string name="notify_title_plan">DSH 希望审查一项计划</string>

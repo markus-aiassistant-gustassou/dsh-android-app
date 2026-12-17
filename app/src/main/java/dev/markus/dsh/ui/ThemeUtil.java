@@ -5,6 +5,7 @@ import dev.markus.dsh.R;
 import android.app.Activity;
 import android.content.res.Configuration;
 import android.graphics.Color;
+import android.os.Build;
 import android.view.View;
 import android.view.Window;
 import android.view.WindowManager;
@@ -47,6 +48,22 @@ public final class ThemeUtil {
                 || (mode == AppConfig.THEME_SYSTEM && systemDark);
     }
 
+    static int barColor(Activity activity) {
+        return isDark(activity) ? Color.BLACK : Color.WHITE;
+    }
+
+    static int backgroundColor(Activity activity) {
+        return activity.getColor(isDark(activity)
+                ? R.color.background_dark : R.color.background_light);
+    }
+
+    @SuppressWarnings("deprecation")
+    private static void applyLegacySystemBarColors(Window window, int barColor) {
+        window.setStatusBarColor(barColor);
+        window.setNavigationBarColor(barColor);
+        window.setStatusBarContrastEnforced(false);
+    }
+
     /**
      * Aplica as cores das barras do sistema depois que a janela existe. É
      * necessário repetir em cada tela e no onResume porque alguns fabricantes,
@@ -55,11 +72,12 @@ public final class ThemeUtil {
     public static void applySystemBars(Activity activity) {
         Window window = activity.getWindow();
         boolean dark = isDark(activity);
-        int barColor = dark ? Color.BLACK : Color.WHITE;
-        window.setStatusBarColor(barColor);
-        window.setNavigationBarColor(barColor);
+        int barColor = barColor(activity);
+        int backgroundColor = backgroundColor(activity);
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.VANILLA_ICE_CREAM) {
+            applyLegacySystemBarColors(window, barColor);
+        }
         window.setNavigationBarContrastEnforced(false);
-        window.setStatusBarContrastEnforced(false);
         WindowCompat.setDecorFitsSystemWindows(window, false);
         WindowManager.LayoutParams attrs = window.getAttributes();
         attrs.layoutInDisplayCutoutMode =
@@ -67,6 +85,9 @@ public final class ThemeUtil {
         window.setAttributes(attrs);
         if (!(activity instanceof MainActivity)) {
             View content = activity.findViewById(android.R.id.content);
+            SystemBarScrimDrawable scrim =
+                    new SystemBarScrimDrawable(backgroundColor, barColor);
+            content.setBackground(scrim);
             ViewCompat.setOnApplyWindowInsetsListener(content, (view, insets) -> {
                 Insets systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars());
                 Insets cutout = insets.getInsets(WindowInsetsCompat.Type.displayCutout());
@@ -74,8 +95,11 @@ public final class ThemeUtil {
                 int left = Math.max(systemBars.left, cutout.left);
                 int top = Math.max(systemBars.top, cutout.top);
                 int right = Math.max(systemBars.right, cutout.right);
-                int bottom = Math.max(systemBars.bottom, ime.bottom);
-                view.setPadding(left, top, right, bottom);
+                int bandBottom = Math.max(systemBars.bottom, cutout.bottom);
+                int paddingBottom = Math.max(systemBars.bottom, ime.bottom);
+                scrim.configure(backgroundColor, barColor,
+                        left, top, right, bandBottom);
+                view.setPadding(left, top, right, paddingBottom);
                 return insets;
             });
             ViewCompat.requestApplyInsets(content);

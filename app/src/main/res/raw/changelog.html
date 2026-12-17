@@ -1,3 +1,6 @@
+<h2>Version 0.38.6</h2>
+<p>Compatibility and security improvements for Android 15 and 16. System bar colors now stay correct in edge-to-edge screens, including full screen and the secondary screens, and keyboard detection uses the native IME insets instead of guessing from the window height. Background screen-off locks are only held while the DSH session is active and always renew with a one-hour timeout. The JavaScript bridge now uses WebViewCompat with origin validation for the configured servers, JSON messages and confirmed chunked downloads. Diagnostics now shows whether the saved password is encrypted, stored in plain text or unreadable, and a Keystore failure is logged.</p>
+
 <h2>Version 0.38.5</h2>
 <p>Performance and battery improvements for the scripts injected into the page. During long streaming replies, the mute observer only stays active while mute is on, the voice observer disconnects when the option is off and stops scheduling timers while the microphone button is already present, and panel updates run once per animation frame with fewer layout reads and bridge calls. Touches no longer scan the page for horizontal content when no DSH panel is open, and pending timers are cleared on page unload. These changes reduce touch and streaming overhead without changing visible behavior.</p>
 
