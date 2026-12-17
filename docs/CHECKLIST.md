@@ -398,6 +398,16 @@ Roteiro para conferir uma versão nova no aparelho. Marque cada item.
 - [ ] Com **Shell mobile** ligado, abrir um cartão de pergunta do chat com opções e descrições longas: o texto das opções usa a largura do cartão e quebra em várias linhas, sem corte na direita.
 - [ ] Conferir que os botões do cartão de pergunta continuam tocáveis e que os textos dos menus de gatilho do compositor continuam legíveis.
 
+## Revisão 0.37.3
+
+- [ ] Com **Arrastar a barra para abrir e fechar** ligado e a barra oculta, conferir que a seta fica afastada da borda (pelo menos 28 dp) e que arrastar essa seta para dentro abre a barra.
+- [ ] Tocar na seta oculta continua abrindo a barra.
+- [ ] Com a barra visível, arrastar a seta que a esconde para dentro e para fora esconde a barra; tocar na seta continua escondendo.
+- [ ] Arrastar o fundo da barra para fora esconde a barra; arrastar para dentro não a esconde.
+- [ ] Com a opção desligada, a seta volta para a borda; arrastar a seta ou a barra não abre nem esconde; tocar na seta ainda abre e fecha.
+- [ ] Repetir com a barra à esquerda e à direita e depois de girar a tela.
+- [ ] Pedir ao usuário do Poco X7 Pro para confirmar que, com a opção ligada, arrastar a seta abre e fecha a barra. O `input swipe` do ADB pode não reproduzir o gesto de voltar do HyperOS, então essa confirmação é obrigatória.
+
 ## Release
 
 - [ ] Baixar o APK da release e conferir o status 200 e o sha256.

@@ -213,7 +213,11 @@ mostraria, com atalhos e avisos que faltam no navegador.
   desligado por padrão: a barra só abre e fecha com toque. Ligue **Arrastar a
   barra para abrir e fechar** em **Configurar > Barra lateral** para arrastar a
   seta da barra oculta e mostrar a barra, e deslizar a barra, os botões ou a
-  seta para o lado para escondê-la. Segure e arraste um ícone
+  seta para o lado para escondê-la. Com essa opção ligada, a seta da barra
+  oculta fica um pouco para dentro da borda, fora da faixa do gesto de voltar
+  do Android, para o sistema não cancelar o arrasto; a seta que esconde a
+  barra aceita arrasto horizontal para os dois lados. Com a opção desligada, a
+  seta volta para a borda e a barra só abre e fecha com toque. Segure e arraste um ícone
   para mudar a ordem; a ordem fica salva. O arrasto troca o ícone de posição
   com o slot de destino, então dá para deixar um espaço vazio entre os botões.
   Com 2 atalhos, a barra mostra exatamente duas posições; os botões que não
@@ -228,8 +232,9 @@ mostraria, com atalhos e avisos que faltam no navegador.
   **Configurar**, aparece na barra do mesmo jeito e alterna as barras do
   sistema.
 - Toque na seta para esconder a barra com animação. Com **Arrastar a barra para
-  abrir e fechar** ligado, arrastar a barra ou a seta para o lado também a
-  esconde, e arrastar a alça mostra a barra. Toque na alça
+  abrir e fechar** ligado, arrastar a barra para fora ou a seta para os dois
+  lados também a esconde, e arrastar a alça mostra a barra. A alça fica um
+  pouco para dentro da borda com a opção ligada. Toque na alça
   para mostrar de novo. O botão voltar não reabre a barra.
 - Permite escolher a velocidade da animação da barra na tela **Configurar**:
   Rápida, Normal ou Lenta.

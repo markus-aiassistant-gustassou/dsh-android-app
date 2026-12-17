@@ -12,6 +12,7 @@ import android.util.TypedValue;
 import android.view.Gravity;
 import android.view.MotionEvent;
 import android.view.View;
+import android.view.WindowInsets;
 import android.view.animation.AccelerateInterpolator;
 import android.view.animation.DecelerateInterpolator;
 import android.widget.FrameLayout;
@@ -43,6 +44,13 @@ public final class SideBarController {
     // mesmo começando um pouco acima ou abaixo da seta.
     private static final int HANDLE_TOUCH_HEIGHT_DP = 112;
     private static final int HANDLE_VISUAL_HEIGHT_DP = 64;
+    // Com o arrasto ligado, a alça fica fora da faixa do gesto de voltar do
+    // sistema (borda da tela). A margem base continua valendo com o arrasto
+    // desligado.
+    private static final int HANDLE_BASE_MARGIN_DP = 6;
+    private static final int HANDLE_SAFE_MARGIN_DP = 28;
+    private static final int HANDLE_GESTURE_GAP_DP = 4;
+    private static final int ARROW_HIDE_THRESHOLD_DP = 16;
 
     private final Activity activity;
     private final Listener listener;
@@ -152,6 +160,10 @@ public final class SideBarController {
 
     public void install() {
         settingsFallback.setOnClickListener(v -> listener.openSettings());
+        restoreBar.setOnApplyWindowInsetsListener((view, insets) -> {
+            configureHandle();
+            return insets;
+        });
         position = AppConfig.barPosition(activity);
         appliedPosition = position;
         barSlots = AppConfig.barSlots(activity);
@@ -443,6 +455,7 @@ public final class SideBarController {
     @SuppressLint("RtlHardcoded")
     private void configureHandle() {
         FrameLayout.LayoutParams lp = (FrameLayout.LayoutParams) restoreBar.getLayoutParams();
+        int edgeMargin = handleEdgeMarginPx();
         lp.leftMargin = 0;
         lp.topMargin = 0;
         lp.rightMargin = 0;
@@ -451,18 +464,32 @@ public final class SideBarController {
             lp.width = dp(36);
             lp.height = dp(HANDLE_TOUCH_HEIGHT_DP);
             lp.gravity = Gravity.LEFT | Gravity.CENTER_VERTICAL;
-            lp.leftMargin = dp(6);
+            lp.leftMargin = edgeMargin;
             restoreBar.setImageResource(R.drawable.ic_chevron_right);
             restoreBar.setPadding(dp(6), dp(6), dp(6), dp(6));
         } else {
             lp.width = dp(36);
             lp.height = dp(HANDLE_TOUCH_HEIGHT_DP);
             lp.gravity = Gravity.RIGHT | Gravity.CENTER_VERTICAL;
-            lp.rightMargin = dp(6);
+            lp.rightMargin = edgeMargin;
             restoreBar.setImageResource(R.drawable.ic_chevron_left);
             restoreBar.setPadding(dp(6), dp(6), dp(6), dp(6));
         }
         restoreBar.setLayoutParams(lp);
+    }
+
+    private int handleEdgeMarginPx() {
+        int gestureInsetPx = 0;
+        WindowInsets insets = content.getRootWindowInsets();
+        if (insets != null) {
+            android.graphics.Insets gestures =
+                    insets.getInsets(WindowInsets.Type.systemGestures());
+            gestureInsetPx = position == AppConfig.POSITION_LEFT
+                    ? gestures.left : gestures.right;
+        }
+        return SideBarDragRules.handleEdgeMarginPx(barDragEnabled,
+                dp(HANDLE_BASE_MARGIN_DP), gestureInsetPx,
+                dp(HANDLE_GESTURE_GAP_DP), dp(HANDLE_SAFE_MARGIN_DP));
     }
 
     private float density() {
@@ -482,6 +509,7 @@ public final class SideBarController {
         content.setTranslationY(0f);
         restoreBar.setVisibility(sidebarEnabled && barHidden ? View.VISIBLE : View.GONE);
         restoreBar.setAlpha(1f);
+        configureHandle();
         settingsFallback.setVisibility(sidebarEnabled ? View.GONE : View.VISIBLE);
         positionSideOverflowBadge();
         updateBadgeVisibility();
@@ -595,6 +623,7 @@ public final class SideBarController {
                             sideBar.setVisibility(View.GONE);
                             sideBar.setTranslationX(0f);
                             sideBar.setAlpha(1f);
+                            configureHandle();
                             restoreBar.setVisibility(View.VISIBLE);
                             restoreBar.setAlpha(0f);
                             restoreBar.animate().alpha(1f).setDuration(handleDuration).start();
@@ -646,11 +675,10 @@ public final class SideBarController {
                         downX = event.getX();
                         downY = event.getY();
                         return true;
-                    case MotionEvent.ACTION_UP:
-                    case MotionEvent.ACTION_CANCEL: {
+                    case MotionEvent.ACTION_UP: {
                         float dx = event.getX() - downX;
                         float dy = event.getY() - downY;
-                        if (!barDragEnabled) {
+                        if (!isBarDragEnabledNow()) {
                             return true;
                         }
                         if (isHideSwipe(dx, dy, threshold)) {
@@ -658,6 +686,8 @@ public final class SideBarController {
                         }
                         return true;
                     }
+                    case MotionEvent.ACTION_CANCEL:
+                        return true;
                     default:
                         return true;
                 }
@@ -686,18 +716,21 @@ public final class SideBarController {
                         downX = event.getX();
                         downY = event.getY();
                         return true;
-                    case MotionEvent.ACTION_UP:
-                    case MotionEvent.ACTION_CANCEL: {
+                    case MotionEvent.ACTION_UP: {
                         float dx = event.getX() - downX;
                         float dy = event.getY() - downY;
                         boolean tap = SideBarDragRules.isTap(dx, dy, threshold);
                         if (tap) {
                             view.performClick();
-                        } else if (barDragEnabled && isHideSwipe(dx, dy, threshold)) {
+                        } else if (isBarDragEnabledNow()
+                                && SideBarDragRules.isArrowHideSwipe(dx, dy,
+                                        dp(ARROW_HIDE_THRESHOLD_DP))) {
                             setBarHidden(true);
                         }
                         return true;
                     }
+                    case MotionEvent.ACTION_CANCEL:
+                        return true;
                     default:
                         return true;
                 }
@@ -707,11 +740,14 @@ public final class SideBarController {
 
     @SuppressLint("ClickableViewAccessibility")
     private void applyBarTouch() {
-        barDragEnabled = AppModules.isEnabled(activity, ModuleId.SIDEBAR_BAR_DRAG);
+        barDragEnabled = isBarDragEnabledNow();
         // Os ouvintes da barra, da seta, da alça e dos ícones continuam
         // instalados; eles leem o módulo na hora do toque. Trocar o ouvinte
         // por null aqui fazia o toque cair no WebView e abrir o painel do DSH.
         dragController.setTapOnly(!barDragEnabled);
+        // A posição da alça depende do arrasto: ligada, ela fica fora da
+        // faixa do gesto de voltar do sistema; desligada, volta para a borda.
+        configureHandle();
         // Com o deslize desligado, a barra só responde a toques; sem a dica de
         // arrasto na descrição acessível.
         String suffix = barDragEnabled ? ". " + activity.getString(R.string.drag_hint) : "";
@@ -720,6 +756,10 @@ public final class SideBarController {
                 ? R.string.action_unmute : R.string.action_mute) + suffix);
         sideFullscreen.setContentDescription(activity.getString(isFullscreen
                 ? R.string.action_exit_fullscreen : R.string.action_fullscreen) + suffix);
+    }
+
+    private boolean isBarDragEnabledNow() {
+        return AppModules.isEnabled(activity, ModuleId.SIDEBAR_BAR_DRAG);
     }
 
     private boolean isHideSwipe(float dx, float dy, int threshold) {
@@ -744,11 +784,14 @@ public final class SideBarController {
                     case MotionEvent.ACTION_UP: {
                         float dx = event.getX() - downX;
                         float dy = event.getY() - downY;
-                        if (SideBarDragRules.shouldOpenHandle(barDragEnabled, dx, dy, threshold)) {
+                        if (SideBarDragRules.shouldOpenHandle(
+                                isBarDragEnabledNow(), dx, dy, threshold)) {
                             view.performClick();
                         }
                         return true;
                     }
+                    case MotionEvent.ACTION_CANCEL:
+                        return true;
                     default:
                         return true;
                 }
