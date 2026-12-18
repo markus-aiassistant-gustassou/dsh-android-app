@@ -41,14 +41,11 @@ final class PromptLibraryController {
         void showPromptLibraryUnavailable();
     }
 
-    private static final long FOCUS_SETTLE_MS = 300L;
-
     private final Activity activity;
     private final Host host;
     private final Handler mainHandler = new Handler(Looper.getMainLooper());
     private final Object pendingOpen = new Object();
     private AlertDialog dialog;
-    private boolean opening;
     private String activeToken;
 
     PromptLibraryController(Activity activity, Host host) {
@@ -59,7 +56,6 @@ final class PromptLibraryController {
     void show() {
         if (activity.isFinishing() || activity.isDestroyed()
                 || (dialog != null && dialog.isShowing())
-                || opening
                 || !host.canUsePromptLibrary()) {
             return;
         }
@@ -68,14 +64,10 @@ final class PromptLibraryController {
             host.showPromptLibraryUnavailable();
             return;
         }
-        // O primeiro foco abre o teclado e redimensiona o WebView. Espere o
-        // layout assentar antes de mostrar o menu e inserir sem atraso.
-        scripts.focusComposer();
-        activeToken = null;
         String token = UUID.randomUUID().toString();
-        opening = true;
-        mainHandler.postDelayed(() -> openMenu(token, scripts), pendingOpen,
-                FOCUS_SETTLE_MS);
+        activeToken = token;
+        scripts.showPromptLibraryMenu(token,
+                menuPayload(PromptLibraryStore.loadAll(activity)));
     }
 
     void selectPrompt(String token, String rawId) {
@@ -127,18 +119,6 @@ final class PromptLibraryController {
         if (isActiveToken(token)) {
             activeToken = null;
         }
-    }
-
-    private void openMenu(String token, PageScripts focusedOn) {
-        opening = false;
-        if (activity.isFinishing() || activity.isDestroyed()
-                || (dialog != null && dialog.isShowing())
-                || !host.canUsePromptLibrary() || host.pageScripts() != focusedOn) {
-            return;
-        }
-        activeToken = token;
-        focusedOn.showPromptLibraryMenu(token,
-                menuPayload(PromptLibraryStore.loadAll(activity)));
     }
 
     private void refreshMenu(String token) {
@@ -295,7 +275,6 @@ final class PromptLibraryController {
 
     void dismiss() {
         mainHandler.removeCallbacksAndMessages(pendingOpen);
-        opening = false;
         activeToken = null;
         if (dialog != null) {
             if (dialog.isShowing()) {

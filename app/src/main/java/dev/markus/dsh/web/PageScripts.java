@@ -261,12 +261,6 @@ public final class PageScripts {
         web.evaluateJavascript(script, callback);
     }
 
-    public void focusComposer() {
-        String script = "(function(){var el=document.querySelector('[data-composer-input]');"
-                + "if(!el)return;try{el.focus();}catch(e){}})()";
-        web.evaluateJavascript(script, null);
-    }
-
     public void insertReplyAndSend(String text, ValueCallback<String> callback) {
         String script = "(function(){var text=" + JSONObject.quote(text) + ";"
                 + "var norm=function(v){return String(v||'').replace(/\\s+/g,' ').trim();};"

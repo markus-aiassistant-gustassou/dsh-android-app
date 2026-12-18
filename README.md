@@ -54,9 +54,12 @@ mostraria, com atalhos e avisos que faltam no navegador.
   página. O menu começa com **Prompt 1**, **Prompt 2** e **Prompt 3**; permite
   adicionar prompts com nome e texto, inclusive com várias linhas, e remover
   qualquer um com confirmação. Tocar numa opção acrescenta o texto ao campo de
-  mensagem, preserva o rascunho e o teclado e não envia. Os prompts removidos
+  mensagem, preserva o rascunho e não envia. Os prompts removidos
   não voltam sozinhos e não há opção de restaurar padrões. A opção vem
   desligada por padrão.
+  Abrir ou fechar o menu não mexe no teclado. Ao escolher um prompt com o
+  teclado fechado, o campo de mensagem é focado só nesse momento e o teclado
+  abre para a inserção; com o teclado aberto, ele continua aberto.
 - Com **Downloads nativos do DSH** ligado, arquivos baixados pela página usam
   o gerenciador do Android e vão para `Downloads/DSH`. Links `blob:` e `data:`
   também são salvos, com o nome do arquivo quando a página informa. Nomes com

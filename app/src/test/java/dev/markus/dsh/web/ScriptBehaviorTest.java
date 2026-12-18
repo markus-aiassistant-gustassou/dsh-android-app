@@ -153,6 +153,20 @@ public class ScriptBehaviorTest {
     }
 
     @Test
+    public void promptMenuPreservesKeyboardAndFocusUntilAChoiceIsMade()
+            throws IOException {
+        String js = raw("prompts.js");
+        assertTrue(js.contains("button.addEventListener('pointerdown'"));
+        assertTrue(js.contains("pressHadFocus = isComposerFocused()"));
+        assertTrue(js.contains("hadFocus && !isComposerFocused()"));
+        assertTrue(js.contains("if (!input || focused)"));
+        assertTrue(js.contains("setTimeout(function ()"));
+        assertTrue(js.contains("}, 300);"));
+        String scripts = javaSource("PageScripts.java");
+        assertFalse(scripts.contains("focusComposer"));
+    }
+
+    @Test
     public void downloadSendsBlobInThreeByteAlignedChunks() throws IOException {
         String js = raw("download.js");
         assertTrue(js.contains("MAX_BYTES = 100 * 1024 * 1024"));

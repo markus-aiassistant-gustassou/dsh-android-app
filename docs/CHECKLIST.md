@@ -564,6 +564,14 @@ Roteiro para conferir uma versão nova no aparelho. Marque cada item.
 - [ ] Conferir os textos novos nos quatro idiomas e o changelog da 0.38.12 nos quatro idiomas, restaurando o idioma e as preferências originais.
 - [ ] Pedir ao usuário a conferência visual e de toque no Xiaomi 14T.
 
+## Teclado no menu de prompts (0.38.13)
+
+- [ ] Com o teclado fechado, tocar no botão da biblioteca: o menu abre na hora, acima do botão, e o teclado continua fechado. Tocar fora do menu fecha o cartão sem abrir o teclado.
+- [ ] Com o teclado aberto, tocar no botão da biblioteca: o menu abre e o teclado continua aberto, com o campo de mensagem ainda focado. Tocar no botão de novo para fechar o menu também mantém o teclado aberto.
+- [ ] Com o teclado fechado, abrir o menu e escolher um prompt: o campo de mensagem recebe o foco, o teclado abre e o texto aparece depois que o layout assenta, sem perder a primeira inserção e sem duplicar o texto.
+- [ ] Com o teclado aberto e um rascunho já preenchido, escolher um prompt: o teclado continua aberto e o texto é acrescentado na hora, sem apagar o rascunho. Repetir com um prompt de duas linhas.
+- [ ] Conferir o changelog da 0.38.13 nos quatro idiomas e pedir ao usuário a confirmação visual e de toque no Xiaomi 14T.
+
 ## Release
 
 - [ ] Baixar o APK da release e conferir o status 200 e o sha256.

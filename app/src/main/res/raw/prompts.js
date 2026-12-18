@@ -128,6 +128,16 @@
     return document.getElementById(buttonId);
   }
 
+  function composerElement() {
+    return document.querySelector('[data-composer-input]');
+  }
+
+  function isComposerFocused(input) {
+    var el = input || composerElement();
+    return !!(el && (document.activeElement === el
+        || el.contains(document.activeElement)));
+  }
+
   function updateExpanded(open) {
     var button = buttonElement();
     if (!button) {
@@ -173,16 +183,33 @@
         + ' stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'
         + '<path d="M4 6h16"/><path d="M4 12h10"/><path d="M4 18h7"/>'
         + '<path d="M18 14v6"/><path d="M15 17h6"/></svg>';
+    var pressHadFocus = false;
     button.addEventListener('mousedown', function (event) {
+      event.preventDefault();
+    });
+    button.addEventListener('pointerdown', function (event) {
+      pressHadFocus = isComposerFocused();
       event.preventDefault();
     });
     button.addEventListener('click', function (event) {
       event.preventDefault();
       event.stopPropagation();
+      var hadFocus = pressHadFocus || isComposerFocused();
+      pressHadFocus = false;
       if (menu) {
         closeMenu(true);
       } else {
         notifyNative({ type: 'openPromptLibrary' });
+      }
+      if (hadFocus && !isComposerFocused()) {
+        var input = composerElement();
+        if (input) {
+          try {
+            input.focus({ preventScroll: true });
+          } catch (error) {
+            input.focus();
+          }
+        }
       }
     });
     slot.appendChild(button);
@@ -341,7 +368,25 @@
       return;
     }
     closeMenu(false);
-    notifyNative({ type: 'promptLibrarySelect', token: token, id: id });
+    var input = composerElement();
+    var focused = isComposerFocused(input);
+    if (!input || focused) {
+      notifyNative({ type: 'promptLibrarySelect', token: token, id: id });
+      return;
+    }
+    // Abrir o menu não mexe no teclado. Só a escolha de um prompt foca o
+    // compositor; espere o IME assentar antes de pedir a inserção.
+    try {
+      input.focus();
+    } catch (error) {
+      // A inserção nativa ainda tenta focar o campo e avisa se falhar.
+    }
+    setTimeout(function () {
+      if (!input.isConnected) {
+        return;
+      }
+      notifyNative({ type: 'promptLibrarySelect', token: token, id: id });
+    }, 300);
   }
 
   function requestAdd() {
