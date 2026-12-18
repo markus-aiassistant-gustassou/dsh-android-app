@@ -1,5 +1,7 @@
 package dev.markus.dsh.notifications;
 
+import java.util.Iterator;
+import java.util.Map;
 
 
 /**
@@ -126,6 +128,20 @@ public final class NotificationRules {
 
     static String dedupeKey(String kind, String id) {
         return (kind == null ? "" : kind) + ":" + (id == null ? "" : id);
+    }
+
+    static void pruneSeen(Map<String, Long> seen, long nowMs, long dedupeMs) {
+        if (seen == null || seen.isEmpty()) {
+            return;
+        }
+        Iterator<Map.Entry<String, Long>> iterator = seen.entrySet().iterator();
+        while (iterator.hasNext()) {
+            Map.Entry<String, Long> entry = iterator.next();
+            Long timestamp = entry.getValue();
+            if (timestamp == null || nowMs - timestamp >= dedupeMs) {
+                iterator.remove();
+            }
+        }
     }
 
     /**

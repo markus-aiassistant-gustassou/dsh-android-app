@@ -39,13 +39,20 @@
       }
     }
 
-    if (!window.__dshMutePlayHook) {
+    function installPlayHook() {
+      if (window.__dshMutePlayHook) {
+        return;
+      }
       window.__dshMutePlayHook = true;
       document.addEventListener('play', handlePlay, true);
-      window.addEventListener('pagehide', function () {
-        document.removeEventListener('play', handlePlay, true);
-      });
     }
+
+    installPlayHook();
+    window.addEventListener('pagehide', function () {
+      document.removeEventListener('play', handlePlay, true);
+      window.__dshMutePlayHook = false;
+    });
+    window.addEventListener('pageshow', installPlayHook);
 
     if (!window.__dshMuteHooks) {
       window.__dshMuteHooks = true;

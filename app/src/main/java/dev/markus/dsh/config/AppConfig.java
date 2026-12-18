@@ -115,7 +115,7 @@ public final class AppConfig {
         if (prefs.getBoolean(KEY_PASS_UNREADABLE, false)) {
             return PasswordStorage.UNREADABLE;
         }
-        return CredentialFormat.isEnvelope(stored)
+        return CredentialFormat.decode(stored) != null
                 ? PasswordStorage.ENCRYPTED : PasswordStorage.PLAINTEXT;
     }
 

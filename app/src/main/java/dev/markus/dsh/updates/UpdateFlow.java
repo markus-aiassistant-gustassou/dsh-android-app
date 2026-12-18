@@ -30,6 +30,7 @@ public final class UpdateFlow {
     private final String currentVersion;
     private final Runnable onNoticeChanged;
     private AlertDialog updateDialog;
+    private AlertDialog noticeDialog;
     private TextView updateProgressText;
     private ProgressBar updateProgressBar;
     private UpdateDownloader.Task updateTask;
@@ -128,6 +129,7 @@ public final class UpdateFlow {
             updateTask = null;
         }
         dismissUpdateDialog();
+        dismissNoticeDialog();
     }
 
     public boolean onActivityResult(int requestCode, int resultCode, Intent data) {
@@ -155,7 +157,8 @@ public final class UpdateFlow {
         String message = notes.isEmpty()
                 ? activity.getString(R.string.update_available_message_no_notes, release.version)
                 : activity.getString(R.string.update_available_message, release.version, notes);
-        new MaterialAlertDialogBuilder(activity)
+        dismissNoticeDialog();
+        noticeDialog = new MaterialAlertDialogBuilder(activity)
                 .setTitle(R.string.update_available_title)
                 .setMessage(message)
                 .setPositiveButton(R.string.btn_download_install,
@@ -163,7 +166,13 @@ public final class UpdateFlow {
                 .setNeutralButton(R.string.btn_open_release,
                         (dialog, which) -> openReleasePage(release.releaseUrl))
                 .setNegativeButton(android.R.string.cancel, null)
-                .show();
+                .create();
+        noticeDialog.setOnDismissListener(dialog -> {
+            if (noticeDialog == dialog) {
+                noticeDialog = null;
+            }
+        });
+        noticeDialog.show();
     }
 
     private void downloadUpdate(UpdateRelease release) {
@@ -253,13 +262,20 @@ public final class UpdateFlow {
     }
 
     private void showUpdateError(int messageRes) {
-        new MaterialAlertDialogBuilder(activity)
+        dismissNoticeDialog();
+        noticeDialog = new MaterialAlertDialogBuilder(activity)
                 .setTitle(R.string.update_error_title)
                 .setMessage(messageRes)
                 .setPositiveButton(R.string.btn_open_release,
                         (dialog, which) -> openReleasePage(UpdateChecker.RELEASES_URL))
                 .setNegativeButton(android.R.string.cancel, null)
-                .show();
+                .create();
+        noticeDialog.setOnDismissListener(dialog -> {
+            if (noticeDialog == dialog) {
+                noticeDialog = null;
+            }
+        });
+        noticeDialog.show();
     }
 
     private void openReleasePage(String url) {
@@ -311,5 +327,14 @@ public final class UpdateFlow {
         }
         updateProgressText = null;
         updateProgressBar = null;
+    }
+
+    private void dismissNoticeDialog() {
+        if (noticeDialog != null) {
+            if (noticeDialog.isShowing()) {
+                noticeDialog.dismiss();
+            }
+            noticeDialog = null;
+        }
     }
 }

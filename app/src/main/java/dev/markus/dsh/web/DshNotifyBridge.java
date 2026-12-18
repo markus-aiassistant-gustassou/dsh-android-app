@@ -33,7 +33,7 @@ public final class DshNotifyBridge implements WebViewCompat.WebMessageListener {
         boolean onDownloadChunk(String token, String base64);
         boolean onDownloadFinish(String token);
         void onDownloadCancel(String token);
-        void onDownloadFailed(String token);
+        void onDownloadFailed(String token, String reason);
         void onDownloadName(String name);
         void onHorizontalScroll(boolean horizontal);
         void onHaptic(int kind);
@@ -156,7 +156,8 @@ public final class DshNotifyBridge implements WebViewCompat.WebMessageListener {
                     } else if ("downloadCancel".equals(type)) {
                         listener.onDownloadCancel(string(json, "token"));
                     } else if ("downloadFailed".equals(type)) {
-                        listener.onDownloadFailed(string(json, "token"));
+                        listener.onDownloadFailed(string(json, "token"),
+                                string(json, "reason"));
                     }
                 } catch (RuntimeException error) {
                     ok = false;

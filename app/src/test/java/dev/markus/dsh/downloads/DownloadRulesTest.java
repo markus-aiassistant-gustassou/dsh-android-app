@@ -93,6 +93,22 @@ public class DownloadRulesTest {
     }
 
     @Test
+    public void suggestsNameForLocalFileWithoutUrlParsing() {
+        assertEquals("relatorio_.pdf#1",
+                DownloadRules.suggestNameForFile(
+                        "relatorio?.pdf#1", null, "application/pdf"));
+        assertEquals("um%20dois#3.txt",
+                DownloadRules.suggestNameForFile(
+                        "um%20dois#3", null, "text/plain"));
+        assertEquals("anexo.pdf",
+                DownloadRules.suggestNameForFile(
+                        "ignorado.png", "attachment; filename=\"anexo.pdf\"",
+                        "image/png"));
+        assertEquals("download.png",
+                DownloadRules.suggestNameForFile("", null, "image/png"));
+    }
+
+    @Test
     public void respectsBlobSizeLimit() {
         assertTrue(DownloadRules.isAllowedBlobSize(0));
         assertTrue(DownloadRules.isAllowedBlobSize(DownloadRules.MAX_BLOB_BYTES));

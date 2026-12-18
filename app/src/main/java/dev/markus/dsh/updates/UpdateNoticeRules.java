@@ -46,6 +46,22 @@ public final class UpdateNoticeRules {
                 MIN_SCHEDULE_DELAY_MS);
     }
 
+    /**
+     * Atraso depois de uma tentativa que não concluiu com sucesso. A falha
+     * recente usa o retry curto; uma checagem concluída volta à janela normal.
+     */
+    public static long nextScheduleDelayMs(long lastCheckMs, long lastAttemptMs,
+                                           long nowMs) {
+        if (lastAttemptMs > lastCheckMs) {
+            if (nowMs <= lastAttemptMs) {
+                return FAILURE_RETRY_MS;
+            }
+            return Math.max(FAILURE_RETRY_MS - (nowMs - lastAttemptMs),
+                    MIN_SCHEDULE_DELAY_MS);
+        }
+        return nextScheduleDelayMs(lastCheckMs, nowMs);
+    }
+
     public static boolean shouldCheckAutomatically(boolean notifyEnabled,
                                                    long lastCheckMs, long nowMs) {
         if (!notifyEnabled) {

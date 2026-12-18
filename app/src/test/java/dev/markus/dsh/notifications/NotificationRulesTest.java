@@ -1,5 +1,7 @@
 package dev.markus.dsh.notifications;
 
+import java.util.HashMap;
+import java.util.Map;
 import org.junit.Test;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
@@ -58,6 +60,18 @@ public class NotificationRulesTest {
                 NotificationRules.dedupeKey(NotificationRules.KIND_APPROVAL, "abc"));
         assertFalse(NotificationRules.dedupeKey(NotificationRules.KIND_APPROVAL, "abc")
                 .equals(NotificationRules.dedupeKey(NotificationRules.KIND_QUESTION, "abc")));
+    }
+
+    @Test
+    public void pruneSeenKeepsRecentKeysAndDropsExpiredOnes() {
+        Map<String, Long> seen = new HashMap<>();
+        seen.put("old", 100L);
+        seen.put("edge", 201L);
+        seen.put("recent", 250L);
+        NotificationRules.pruneSeen(seen, 300L, 100L);
+        assertFalse(seen.containsKey("old"));
+        assertTrue(seen.containsKey("edge"));
+        assertTrue(seen.containsKey("recent"));
     }
 
     @Test

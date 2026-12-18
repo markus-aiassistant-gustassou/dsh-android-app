@@ -40,6 +40,8 @@ import dev.markus.dsh.connection.ServerRules;
  */
 public final class NativeDownload {
 
+    private static final int MAX_SESSIONS = 5;
+
     private static final String FOLDER = "DSH";
 
     private static final class Session {
@@ -87,7 +89,8 @@ public final class NativeDownload {
             String concreteMime = DownloadRules.concreteMime(mimeType);
             String name = preferredName == null || preferredName.isEmpty()
                     ? DownloadRules.suggestName(url, contentDisposition, concreteMime)
-                    : DownloadRules.suggestName("x/" + preferredName, null, concreteMime);
+                    : DownloadRules.suggestNameForFile(
+                            preferredName, contentDisposition, concreteMime);
             DownloadManager.Request request = new DownloadManager.Request(Uri.parse(url));
             request.setDestinationInExternalPublicDir(
                     Environment.DIRECTORY_DOWNLOADS, FOLDER + "/" + name);
@@ -131,12 +134,14 @@ public final class NativeDownload {
         if (sessions.containsKey(token)) {
             return false;
         }
+        if (sessions.size() >= MAX_SESSIONS) {
+            return false;
+        }
         try {
             if (!workDir.exists() && !workDir.mkdirs()) {
                 return false;
             }
-            String safeName = DownloadRules.suggestName(
-                    "x/" + (name == null ? "" : name), null, mime);
+            String safeName = DownloadRules.suggestNameForFile(name, null, mime);
             String safeMime = mime == null ? "application/octet-stream" : mime.trim();
             if (!safeMime.matches("[A-Za-z0-9.+-]+/[A-Za-z0-9.+-]+")) {
                 safeMime = "application/octet-stream";

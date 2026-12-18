@@ -12,6 +12,7 @@ import java.nio.charset.StandardCharsets;
 import java.util.HashMap;
 import java.util.Locale;
 import java.util.Map;
+import java.util.concurrent.atomic.AtomicBoolean;
 import org.junit.Test;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertTrue;
@@ -53,6 +54,14 @@ public class CredentialsProbeTest {
                     + "Connection: close\r\n\r\n";
             out.write(head.getBytes(StandardCharsets.US_ASCII));
             out.write(bytes);
+        }
+
+        void redirect(String location) throws IOException {
+            String head = "HTTP/1.1 302 Found\r\n"
+                    + "Location: " + location + "\r\n"
+                    + "Content-Length: 0\r\n"
+                    + "Connection: close\r\n\r\n";
+            out.write(head.getBytes(StandardCharsets.US_ASCII));
         }
     }
 
@@ -222,6 +231,22 @@ public class CredentialsProbeTest {
         CredentialsProbe.Result result = CredentialsProbe.test(
                 "http://127.0.0.1:" + port, "Basic abc", "", "Mozilla/5.0");
         assertEquals(CredentialsProbe.Outcome.UNREACHABLE, result.outcome);
+    }
+
+    @Test
+    public void redirectIsNotFollowedWithCredentials() throws IOException {
+        AtomicBoolean secondServerHit = new AtomicBoolean(false);
+        try (LocalHttpServer second = new LocalHttpServer((request, response) -> {
+            secondServerHit.set(true);
+            response.send(200, "não deveria ser chamado");
+        }); LocalHttpServer first = new LocalHttpServer((request, response) ->
+                response.redirect(second.baseUrl() + "/destino"))) {
+            CredentialsProbe.Result result = CredentialsProbe.test(
+                    first.baseUrl(), "Basic abc", "session=abc", "Mozilla/5.0");
+            assertEquals(CredentialsProbe.Outcome.HTTP_ERROR, result.outcome);
+            assertEquals(302, result.code);
+            assertTrue(!secondServerHit.get());
+        }
     }
 
     @Test

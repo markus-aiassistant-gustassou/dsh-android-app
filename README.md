@@ -50,11 +50,15 @@ mostraria, com atalhos e avisos que faltam no navegador.
   reconhecimento disponível, o app avisa.
 - Com **Downloads nativos do DSH** ligado, arquivos baixados pela página usam
   o gerenciador do Android e vão para `Downloads/DSH`. Links `blob:` e `data:`
-  também são salvos, com o nome do arquivo quando a página informa.
+  também são salvos, com o nome do arquivo quando a página informa. Nomes com
+  `?`, `#` ou `%` são mantidos literalmente, no máximo cinco blobs ficam
+  abertos ao mesmo tempo e um arquivo acima de 100 MB avisa que é grande
+  demais.
 - Com **Trocar de endereço sozinho** ligado, o app guarda até cinco endereços
   alternativos com o mesmo usuário e a mesma senha. Se o endereço atual
   falhar, ele testa os outros e usa o primeiro que responder. Os alternativos
-  só valem com o módulo ligado.
+  só valem com o módulo ligado. O Basic Auth continua funcionando ao trocar
+  de servidor, inclusive no failover.
 - Em **Conta e recuperação**, **Endereços alternativos** abre a lista para
   edição e **Diagnóstico da conexão** mostra versão do app, Android, WebView,
   endereços, estado da rede, avisos, permissões, estado do armazenamento da
@@ -75,7 +79,8 @@ mostraria, com atalhos e avisos que faltam no navegador.
   que lista o primário e os alternativos e marca o ativo. No failover, um aviso
   informa o host escolhido. O toque longo em link ou imagem abre um menu
   nativo para copiar, abrir no navegador ou baixar a imagem, inclusive quando
-  ela está incorporada com endereço `blob:` ou `data:`. O módulo **Vibração leve
+  ela está incorporada com endereço `blob:` ou `data:`. Quando a imagem é um
+  link, copiar e abrir usam o endereço do link, e baixar usa a imagem. O módulo **Vibração leve
   em gestos e respostas** vem ligado por padrão.
 - O app publica um bloco nas Configurações Rápidas do Android com o estado da
   sessão/monitoramento e atalhos opcionais no ícone para **Ditar para o DSH**
@@ -142,9 +147,10 @@ mostraria, com atalhos e avisos que faltam no navegador.
   superior direito da engrenagem, na barra lateral ou no botão de configurações
   com a barra desligada, e uma caixa azul no topo de **Configurar** oferece os
   botões **Atualizar** e fechar. O app também mostra uma notificação do Android
-  com a versão nova; tocar nela abre **Configurar**. A notificação aparece uma
-  vez para cada versão e, fechada, não volta até sair outra versão. Fechar o
-  banner esconde só a caixa para aquela versão.
+  com a versão nova; tocar nela abre **Configurar**. Escolher **Recuperação**
+  ou **Credenciais** ali chega à tela principal mesmo com o app fechado. A
+  notificação aparece uma vez para cada versão e, fechada, não volta até sair
+  outra versão. Fechar o banner esconde só a caixa para aquela versão.
   Em **Conta e recuperação**, **Notificações de atualização** controla a
   verificação automática, a bolinha e o banner; **Banner de atualização nas
   configurações** desliga apenas a caixa; **Avisar no Android quando houver
@@ -152,7 +158,9 @@ mostraria, com atalhos e avisos que faltam no navegador.
   automática acontece ao abrir o app e a cada 12 horas enquanto ele está em
   execução, respeitando o intervalo: voltar ao app antes de 12 horas não dispara
   nova consulta. Falha de rede não ocupa o intervalo nem gera aviso; dentro da
-  mesma sessão, uma nova tentativa automática espera 15 minutos.
+  mesma sessão, uma nova tentativa automática espera 15 minutos, inclusive no
+  agendador periódico, e a bolinha azul atualiza quando a checagem silenciosa
+  encontra uma versão nova.
 - Avisa quando o Tailscale está desligado e oferece um botão para abrir o app do
   Tailscale.
 - A engrenagem da barra abre **Configurar**, que reúne tema, posição, altura
@@ -211,8 +219,8 @@ mostraria, com atalhos e avisos que faltam no navegador.
   mensagem sem enviar sozinho; arquivos entram no compositor em blocos, usando
   o campo de arquivo do DSH ou o seletor automático como reserva. Se o texto
   não puder ser inserido, o app copia e avisa para colar. O compartilhamento
-  pode ser desligado em Integrações e o DSH some da lista de destinos do
-  Android.
+  inclui as permissões de leitura dos arquivos encaminhados e pode ser
+  desligado em Integrações; o DSH some da lista de destinos do Android.
 - Em **Segurança**, a opção **Pedir desbloqueio ao abrir o app** usa biometria
   ou a senha do aparelho na abertura e depois do tempo escolhido: 1 minuto,
   imediatamente ao sair, 5 minutos ou somente ao abrir.
@@ -251,7 +259,9 @@ mostraria, com atalhos e avisos que faltam no navegador.
   para mudar a ordem; a ordem fica salva. O arrasto troca o ícone de posição
   com o slot de destino, então dá para deixar um espaço vazio entre os botões.
   Com 2 atalhos, a barra mostra exatamente duas posições; os botões que não
-  cabem ficam ocultos e a engrenagem continua sempre visível.
+  cabem ficam ocultos e a engrenagem continua sempre visível. Arrastar um
+  ícone visível preserva a posição dos botões ocultos, e um toque longo
+  cancelado não deixa o arrasto preso.
 - A barra lateral flutua sobre o DSH, sem diminuir a largura do navegador. Em
   **Configurar**, a seção **Toque** liga ou desliga os botões maiores e escolhe
   o tamanho do texto do DSH: Normal, Grande ou Muito grande. A barra também se
@@ -521,7 +531,7 @@ app/src/main/
 │   └── ui/                         ChangelogActivity.java, ThemeUtil.java, FullscreenController.java
 └── res/                            layouts, textos, tema, ícones, scripts e estilos injetados e changelog.html
 
-app/src/test/java/dev/markus/dsh/  208 testes JVM das regras puras e dos recursos injetados
+app/src/test/java/dev/markus/dsh/  294 testes JVM das regras puras e dos recursos injetados
 docs/CHECKLIST.md
 ```
 

@@ -31,6 +31,9 @@ public class ScriptBehaviorTest {
         assertTrue(js.contains("setTimeout"));
         assertTrue(js.contains("new MutationObserver(scheduleScan)"));
         assertFalse(js.contains("new MutationObserver(scan)"));
+        int hooks = js.indexOf("window.__dshNotifyHooks = true");
+        int observe = js.indexOf("new MutationObserver(scheduleScan).observe");
+        assertTrue(hooks > observe);
         int start = js.indexOf("function scheduleScan()");
         int end = js.indexOf("try {", start);
         assertTrue(start >= 0 && end > start);
@@ -91,6 +94,8 @@ public class ScriptBehaviorTest {
         assertTrue(js.contains("downloadChunk"));
         assertTrue(js.contains("downloadFinish"));
         assertTrue(js.contains("downloadFailed"));
+        assertTrue(js.contains("too_large"));
+        assertTrue(js.contains("failure.reason"));
         assertFalse(js.contains("blobToBase64(blob)"));
         assertFalse(js.contains("readAsDataURL(blob)"));
         assertTrue(js.contains("REQUEST_TIMEOUT_MS = 15000"));
@@ -161,6 +166,12 @@ public class ScriptBehaviorTest {
         assertFalse(js.contains("getElementsByTagName"));
         assertTrue(js.contains("addEventListener('play'"));
         assertTrue(js.contains("removeEventListener('play'"));
+        assertTrue(js.contains("pageshow"));
+        assertTrue(js.contains("window.__dshMutePlayHook = false"));
+        int installPlayHook = js.indexOf("function installPlayHook");
+        int pageshow = js.indexOf("addEventListener('pageshow'");
+        assertTrue(installPlayHook >= 0);
+        assertTrue(pageshow > installPlayHook);
         assertTrue(js.contains("pagehide"));
         assertTrue(js.contains("window.__dshMutePlayHook"));
         assertFalse(js.contains("MEDIA_REFRESH_MS"));

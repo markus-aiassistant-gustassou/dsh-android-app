@@ -53,8 +53,7 @@ public final class FullscreenController {
         int backgroundColor = ThemeUtil.backgroundColor(activity);
         View content = activity.findViewById(android.R.id.content);
         SystemBarScrimDrawable scrim =
-                new SystemBarScrimDrawable(backgroundColor, barColor);
-        content.setBackground(scrim);
+                ThemeUtil.obtainScrim(content, backgroundColor, barColor);
         ViewCompat.setOnApplyWindowInsetsListener(content, (view, insets) -> {
             Insets systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars());
             Insets cutout = insets.getInsets(WindowInsetsCompat.Type.displayCutout());

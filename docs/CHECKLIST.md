@@ -520,6 +520,21 @@ Roteiro para conferir uma versão nova no aparelho. Marque cada item.
 - [ ] Exportar e importar perfis: o resultado é o mesmo de antes e a tela não congela durante o diálogo do provedor de arquivos.
 - [ ] Conferir o changelog da 0.38.8 nos quatro idiomas.
 
+## Revisão 0.38.9
+
+- [ ] Com Basic Auth e um servidor alternativo configurado, trocar do primário para o alternativo e voltar: o login é aceito nos dois sentidos. Repetir com o primário fora do ar para exercitar o failover.
+- [ ] Tocar na notificação de atualização com o app fechado, abrir **Configurar** e escolher **Recuperação**: a tela principal carrega o caminho de recuperação. Repetir escolhendo **Credenciais**, salvar e confirmar que a tela principal continua aberta.
+- [ ] No Android 13, tocar no bloco das Configurações Rápidas: o app abre em primeiro plano.
+- [ ] Em **Configurar**, abrir o diálogo de permissão de notificações, deixar o app ser recriado ou bloqueado e voltar: não há fechamento inesperado. Voltar para **Diagnóstico** depois de mudar uma permissão: o relatório mostra o estado novo.
+- [ ] Com a página carregada, alterar silêncio, toque e texto; recarregar e voltar do segundo plano. Confirmar que os avisos continuam funcionando e que o script de compatibilidade não é injetado em outra origem.
+- [ ] Com um botão da barra oculto, esconder e reordenar os ícones visíveis; reexibir o botão oculto e conferir que a posição dele foi preservada. Durante um toque longo, abrir o teclado ou cancelar o toque: o botão não é clicado e não fica arrastando.
+- [ ] Baixar arquivo cujo nome tenha `?`, `#` ou `%20`: o nome salvo preserva os caracteres permitidos. Tentar um blob com mais de 100 MB: aparece o aviso de arquivo grande demais.
+- [ ] Segurar uma imagem que é link. **Copiar link** e **Abrir no navegador** usam o link pai; **Baixar imagem** baixa a imagem.
+- [ ] Simular falha na checagem automática de atualização e esperar 15 minutos com o app aberto: a próxima tentativa ocorre nesse intervalo. Quando uma checagem silenciosa encontrar versão nova com o app aberto, a bolinha da engrenagem acende.
+- [ ] Compartilhar uma imagem ou documento e texto de outro app: o DSH recebe o arquivo com permissão de leitura e o texto no compositor.
+- [ ] Abrir e fechar diálogos de endereços, perfis, menu de contexto e seletor de servidor e girar ou fechar a tela: não aparece aviso de janela vazada no log.
+- [ ] Conferir o changelog da 0.38.9 nos quatro idiomas.
+
 ## Release
 
 - [ ] Baixar o APK da release e conferir o status 200 e o sha256.

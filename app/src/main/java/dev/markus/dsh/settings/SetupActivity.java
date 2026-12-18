@@ -62,6 +62,8 @@ public class SetupActivity extends AppCompatActivity {
     private ScrollView scrollView;
     private View updateBanner;
     private TextView updateBannerText;
+    private AlertDialog addressesDialog;
+    private AlertDialog resetDialog;
     private boolean appliedDark;
     private AppLockGuard lockGuard;
     private Bundle pendingState;
@@ -278,6 +280,10 @@ public class SetupActivity extends AppCompatActivity {
 
     @Override
     protected void onDestroy() {
+        dismissDialog(addressesDialog);
+        addressesDialog = null;
+        dismissDialog(resetDialog);
+        resetDialog = null;
         if (updateFlow != null) {
             updateFlow.onDestroy();
         }
@@ -285,6 +291,12 @@ public class SetupActivity extends AppCompatActivity {
             profileSection.shutdown();
         }
         super.onDestroy();
+    }
+
+    private static void dismissDialog(AlertDialog dialog) {
+        if (dialog != null && dialog.isShowing()) {
+            dialog.dismiss();
+        }
     }
 
     private void refreshUpdateBanner() {
@@ -382,12 +394,21 @@ public class SetupActivity extends AppCompatActivity {
         TextView error = view.findViewById(R.id.addressesError);
         primary.setText(getString(R.string.addresses_primary, AppConfig.url(this)));
         input.setText(TextUtils.join("\n", AppConfig.alternativeUrls(this)));
+        if (addressesDialog != null) {
+            addressesDialog.dismiss();
+        }
         final AlertDialog dialog = new MaterialAlertDialogBuilder(this)
                 .setTitle(R.string.addresses_title)
                 .setView(view)
                 .setPositiveButton(android.R.string.ok, null)
                 .setNegativeButton(android.R.string.cancel, null)
                 .create();
+        addressesDialog = dialog;
+        dialog.setOnDismissListener(dismissed -> {
+            if (addressesDialog == dismissed) {
+                addressesDialog = null;
+            }
+        });
         dialog.setOnShowListener(ignored -> dialog.getButton(
                 DialogInterface.BUTTON_POSITIVE).setOnClickListener(v -> {
             ServerAddresses.SaveResult result = ServerAddresses.parseForSave(
@@ -427,12 +448,21 @@ public class SetupActivity extends AppCompatActivity {
     }
 
     private void confirmReset() {
-        new MaterialAlertDialogBuilder(this)
+        if (resetDialog != null) {
+            resetDialog.dismiss();
+        }
+        resetDialog = new MaterialAlertDialogBuilder(this)
                 .setTitle(R.string.reset_defaults_title)
                 .setMessage(R.string.reset_defaults_message)
                 .setPositiveButton(android.R.string.yes, (dialog, which) -> restoreDefaults())
                 .setNegativeButton(android.R.string.no, null)
-                .show();
+                .create();
+        resetDialog.setOnDismissListener(dismissed -> {
+            if (resetDialog == dismissed) {
+                resetDialog = null;
+            }
+        });
+        resetDialog.show();
     }
 
     private void restoreDefaults() {
@@ -444,9 +474,25 @@ public class SetupActivity extends AppCompatActivity {
     }
 
     private void finishWithAction(String action) {
-        Intent result = new Intent();
-        result.putExtra("action", action);
-        setResult(RESULT_OK, result);
+        if (getCallingActivity() != null) {
+            Intent result = new Intent();
+            result.putExtra(MainActivity.EXTRA_SETUP_ACTION, action);
+            setResult(RESULT_OK, result);
+            finish();
+            return;
+        }
+        // A notificação pode abrir esta tela sem uma MainActivity esperando o
+        // resultado. Nesse caso, devolvemos a ação abrindo a MainActivity.
+        try {
+            Intent intent = new Intent(this, MainActivity.class)
+                    .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK
+                            | Intent.FLAG_ACTIVITY_SINGLE_TOP
+                            | Intent.FLAG_ACTIVITY_CLEAR_TOP)
+                    .putExtra(MainActivity.EXTRA_SETUP_ACTION, action);
+            startActivity(intent);
+        } catch (RuntimeException ignored) {
+            // Sem estado para abrir a tela principal; a tela atual apenas fecha.
+        }
         finish();
     }
 
@@ -458,6 +504,9 @@ public class SetupActivity extends AppCompatActivity {
                     && grantResults[0] == PackageManager.PERMISSION_GRANTED;
             if (granted) {
                 NotifyService.refresh(this);
+            }
+            if (settingsPanel == null || !contentReady) {
+                return;
             }
             settingsPanel.updateNotifyUi();
             settingsPanel.refreshRows();

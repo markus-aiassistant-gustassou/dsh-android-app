@@ -25,7 +25,7 @@ public final class CredentialCipher {
     private CredentialCipher() {
     }
 
-    public static String encrypt(Context context, String plain) {
+    public static synchronized String encrypt(Context context, String plain) {
         if (plain == null || plain.isEmpty()) {
             return plain == null ? "" : plain;
         }
@@ -42,7 +42,7 @@ public final class CredentialCipher {
         }
     }
 
-    public static String decrypt(Context context, String stored) {
+    public static synchronized String decrypt(Context context, String stored) {
         CredentialFormat.Parsed parsed = CredentialFormat.decode(stored);
         if (parsed == null) {
             return null;
@@ -62,7 +62,7 @@ public final class CredentialCipher {
         }
     }
 
-    private static SecretKey getOrCreateKey() throws Exception {
+    private static synchronized SecretKey getOrCreateKey() throws Exception {
         SecretKey existing = getExistingKey();
         if (existing != null) {
             return existing;

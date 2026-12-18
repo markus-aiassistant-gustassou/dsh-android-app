@@ -69,8 +69,8 @@ final class MainNotifyListener implements DshNotifyBridge.Listener {
     }
 
     @Override
-    public void onDownloadFailed(String token) {
-        activity.bridgeDownloadFailed(token);
+    public void onDownloadFailed(String token, String reason) {
+        activity.bridgeDownloadFailed(token, reason);
     }
 
     @Override

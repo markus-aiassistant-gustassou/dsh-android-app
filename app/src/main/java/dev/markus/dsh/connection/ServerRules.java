@@ -41,6 +41,22 @@ public final class ServerRules {
         return "https".equalsIgnoreCase(scheme) ? 443 : 80;
     }
 
+    /**
+     * Compara apenas o host, sem diferenciar maiúsculas. Usado para conferir
+     * o destino de um pedido de autenticação HTTP.
+     */
+    public static boolean sameHost(String first, String second) {
+        if (first == null || second == null) {
+            return false;
+        }
+        String a = first.trim();
+        String b = second.trim();
+        if (a.isEmpty() || b.isEmpty()) {
+            return false;
+        }
+        return a.equalsIgnoreCase(b);
+    }
+
     static boolean isSameServerUrl(String first, String second) {
         try {
             java.net.URI a = new java.net.URI(UrlRules.normalize(first));

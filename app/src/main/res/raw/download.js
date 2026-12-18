@@ -141,6 +141,7 @@
     }
     ensureOnMessage();
     var token = 'd' + Date.now() + '-' + Math.floor(Math.random() * 1000000000);
+    var tooLarge = false;
     fetch(url, { credentials: 'same-origin' })
         .then(function (response) {
           if (!response.ok) {
@@ -150,6 +151,7 @@
         })
         .then(function (blob) {
           if (blob.size > MAX_BYTES) {
+            tooLarge = true;
             throw new Error('grande demais');
           }
           var mime = blob.type || 'application/octet-stream';
@@ -178,7 +180,11 @@
         .catch(function (error) {
           console.log('[DSHDownload] ' + error);
           try {
-            if (!send({ type: 'downloadFailed', token: token })) {
+            var failure = { type: 'downloadFailed', token: token };
+            if (tooLarge) {
+              failure.reason = 'too_large';
+            }
+            if (!send(failure)) {
               send({ type: 'downloadCancel', token: token });
             }
           } catch (ignored) {

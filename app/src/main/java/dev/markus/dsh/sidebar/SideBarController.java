@@ -414,10 +414,9 @@ public final class SideBarController {
         if (from < 0) {
             return;
         }
-        String fitted = SideBarOrder.fitOrder(
-                AppConfig.sideOrder(activity), barSlots, showMute, showReload,
-                showFullscreen, showServers);
-        String order = SideBarOrder.swap(fitted, from, target);
+        String order = SideBarOrder.swapVisible(
+                AppConfig.sideOrder(activity), barSlots, from, target,
+                showMute, showReload, showFullscreen, showServers);
         AppConfig.setSideOrder(activity, order);
         appliedSideOrder = order;
         layoutSideButtons(sideBar.getHeight());
@@ -596,7 +595,7 @@ public final class SideBarController {
         final int duration = AppConfig.animationDuration(activity);
         final int handleDuration = Math.max(80, duration / 2);
         final float offset = position == AppConfig.POSITION_RIGHT ? extent : -extent;
-        sideBar.animate().cancel();
+        cancelBarAnimations();
 
         if (hidden) {
             sideBar.animate()

@@ -4,7 +4,6 @@
   if (window.__dshNotifyHooks) {
     return;
   }
-  window.__dshNotifyHooks = true;
 
   var bridge = window.DSHNotify;
   if (!bridge || typeof bridge.postMessage !== 'function') {
@@ -225,6 +224,7 @@
       lastActivity = false;
       send({ type: 'sessionState', active: false });
     });
+    window.__dshNotifyHooks = true;
     console.log('[DSHNotify] pronto');
     scan();
   } catch (error) {

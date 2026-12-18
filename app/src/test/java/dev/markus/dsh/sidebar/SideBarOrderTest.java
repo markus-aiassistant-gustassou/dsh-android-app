@@ -4,6 +4,7 @@ import java.util.Arrays;
 import java.util.List;
 import org.junit.Test;
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertTrue;
 
 
 
@@ -134,5 +135,40 @@ public class SideBarOrderTest {
         assertEquals(Arrays.asList("reload", "mute", "gear", "empty"),
                 SideBarOrder.visibleSlots(SideBarOrder.split(fitted), 4));
         assertEquals(raw, SideBarOrder.fitOrder(raw, 4, true, true, false, true));
+    }
+
+    @Test
+    public void arrastarVisivelPreservaPosicaoDoBotaoOculto() {
+        String raw = "reload,mute,gear,empty,empty,empty,empty,empty";
+        String result = SideBarOrder.swapVisible(
+                raw, 4, 0, 2, false, true, false, false);
+        assertEquals("mute", SideBarOrder.parse(result).get(1));
+        assertEquals(Arrays.asList("empty", "gear", "reload", "empty"),
+                SideBarOrder.visibleSlots(
+                        SideBarOrder.split(SideBarOrder.fitOrder(
+                                result, 4, false, true, false, false)), 4));
+        assertEquals(Arrays.asList("empty", "mute", "gear", "reload"),
+                SideBarOrder.visibleSlots(
+                        SideBarOrder.split(SideBarOrder.fitOrder(
+                                result, 4, true, true, false, false)), 4));
+    }
+
+    @Test
+    public void arrastarParaUltimoSlotNaoPerdeBotaoComOutroOculto() {
+        String raw = "reload,mute,gear,empty,empty,empty,empty,empty";
+        String result = SideBarOrder.swapVisible(
+                raw, 8, 1, 7, false, true, false, false);
+        List<String> slots = SideBarOrder.parse(result);
+        assertEquals("mute", slots.get(1));
+        assertTrue(slots.contains("reload"));
+        assertTrue(slots.contains("gear"));
+    }
+
+    @Test
+    public void semBotoesOcultosSwapVisibleEquivaleAoSwap() {
+        String raw = "reload,mute,gear,empty,empty,empty,empty,empty";
+        assertEquals(SideBarOrder.swap(raw, 2, 3),
+                SideBarOrder.swapVisible(raw, 4, 2, 3,
+                        true, true, false, false));
     }
 }

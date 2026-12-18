@@ -65,6 +65,15 @@ public class ServerRulesTest {
     }
 
     @Test
+    public void sameHostIgnoresCaseAndRejectsBlankValues() {
+        assertTrue(ServerRules.sameHost("Example.TEST", "example.test"));
+        assertFalse(ServerRules.sameHost("192.0.2.10", "192.0.2.11"));
+        assertFalse(ServerRules.sameHost(null, "example.test"));
+        assertFalse(ServerRules.sameHost("example.test", ""));
+        assertFalse(ServerRules.sameHost(" ", " "));
+    }
+
+    @Test
     public void buildsBasicAuthorization() {
         assertEquals("Basic dXNlcjpwYXNz",
                 ServerRules.authorization("user", "pass"));

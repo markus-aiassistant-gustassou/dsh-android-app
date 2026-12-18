@@ -4,6 +4,7 @@ import dev.markus.dsh.R;
 
 import android.app.Activity;
 import android.content.res.Configuration;
+import android.graphics.drawable.Drawable;
 import android.graphics.Color;
 import android.os.Build;
 import android.view.View;
@@ -86,8 +87,7 @@ public final class ThemeUtil {
         if (!(activity instanceof MainActivity)) {
             View content = activity.findViewById(android.R.id.content);
             SystemBarScrimDrawable scrim =
-                    new SystemBarScrimDrawable(backgroundColor, barColor);
-            content.setBackground(scrim);
+                    obtainScrim(content, backgroundColor, barColor);
             ViewCompat.setOnApplyWindowInsetsListener(content, (view, insets) -> {
                 Insets systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars());
                 Insets cutout = insets.getInsets(WindowInsetsCompat.Type.displayCutout());
@@ -108,5 +108,19 @@ public final class ThemeUtil {
                 WindowCompat.getInsetsController(window, window.getDecorView());
         controller.setAppearanceLightStatusBars(!dark);
         controller.setAppearanceLightNavigationBars(!dark);
+    }
+
+    static SystemBarScrimDrawable obtainScrim(View content, int backgroundColor,
+                                             int barColor) {
+        Drawable current = content.getBackground();
+        SystemBarScrimDrawable scrim;
+        if (current instanceof SystemBarScrimDrawable) {
+            scrim = (SystemBarScrimDrawable) current;
+        } else {
+            scrim = new SystemBarScrimDrawable(backgroundColor, barColor);
+            content.setBackground(scrim);
+        }
+        scrim.setColors(backgroundColor, barColor);
+        return scrim;
     }
 }

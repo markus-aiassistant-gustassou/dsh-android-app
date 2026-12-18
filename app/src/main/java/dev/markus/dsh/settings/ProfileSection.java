@@ -64,6 +64,7 @@ public final class ProfileSection {
     private final TextView profileStatus;
     private final TextView profileEmpty;
     private final Listener listener;
+    private AlertDialog activeDialog;
     private final ExecutorService ioExecutor = Executors.newSingleThreadExecutor(r -> {
         Thread thread = new Thread(r, "dsh-profile-io");
         thread.setDaemon(true);
@@ -126,6 +127,12 @@ public final class ProfileSection {
     }
 
     void shutdown() {
+        if (activeDialog != null) {
+            if (activeDialog.isShowing()) {
+                activeDialog.dismiss();
+            }
+            activeDialog = null;
+        }
         ioExecutor.shutdownNow();
     }
 
@@ -345,6 +352,15 @@ public final class ProfileSection {
                 .setPositiveButton(positiveRes, null)
                 .setNegativeButton(android.R.string.cancel, null)
                 .create();
+        if (activeDialog != null) {
+            activeDialog.dismiss();
+        }
+        activeDialog = dialog;
+        dialog.setOnDismissListener(dismissed -> {
+            if (activeDialog == dismissed) {
+                activeDialog = null;
+            }
+        });
         dialog.setOnShowListener(ignored -> dialog.getButton(DialogInterface.BUTTON_POSITIVE)
                 .setOnClickListener(v -> {
                     String error = submit.submit(input.getText().toString());
@@ -397,13 +413,12 @@ public final class ProfileSection {
     }
 
     private void confirmUpdateProfile(CustomProfile profile) {
-        new MaterialAlertDialogBuilder(activity)
+        showTracked(new MaterialAlertDialogBuilder(activity)
                 .setTitle(R.string.profile_update_title)
                 .setMessage(activity.getString(R.string.profile_update_message, profile.name()))
                 .setPositiveButton(R.string.profile_btn_update,
                         (dialog, which) -> updateCustomProfile(profile.id()))
-                .setNegativeButton(android.R.string.cancel, null)
-                .show();
+                .setNegativeButton(android.R.string.cancel, null));
     }
 
     private void updateCustomProfile(long id) {
@@ -438,13 +453,27 @@ public final class ProfileSection {
     }
 
     private void confirmDeleteProfile(CustomProfile profile) {
-        new MaterialAlertDialogBuilder(activity)
+        showTracked(new MaterialAlertDialogBuilder(activity)
                 .setTitle(R.string.profile_delete_title)
                 .setMessage(activity.getString(R.string.profile_delete_message, profile.name()))
                 .setPositiveButton(R.string.profile_btn_delete,
                         (dialog, which) -> deleteCustomProfile(profile.id(), profile.name()))
-                .setNegativeButton(android.R.string.cancel, null)
-                .show();
+                .setNegativeButton(android.R.string.cancel, null));
+    }
+
+    private AlertDialog showTracked(MaterialAlertDialogBuilder builder) {
+        if (activeDialog != null) {
+            activeDialog.dismiss();
+        }
+        AlertDialog dialog = builder.create();
+        activeDialog = dialog;
+        dialog.setOnDismissListener(dismissed -> {
+            if (activeDialog == dismissed) {
+                activeDialog = null;
+            }
+        });
+        dialog.show();
+        return dialog;
     }
 
     private void deleteCustomProfile(long id, String name) {

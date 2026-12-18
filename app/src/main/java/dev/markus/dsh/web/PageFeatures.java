@@ -40,8 +40,11 @@ public final class PageFeatures {
 
     public PageState applyLive(boolean pageLoaded, boolean keyboardOpen) {
         PageState state = PageState.read(context, keyboardOpen);
-        scripts.applyMute(state.muted);
         scripts.setCompatEnabled(state.compat);
+        if (!pageLoaded) {
+            return state;
+        }
+        scripts.applyMute(state.muted);
         if (last == null || state.haptic != last.haptic) {
             scripts.applyNotify(state.haptic);
         }
@@ -50,14 +53,12 @@ public final class PageFeatures {
             scripts.applyTouchCss(state.touchMode);
             scripts.applyTextSize(state.touchMode, state.textSize);
         }
-        if (pageLoaded) {
-            scripts.applyMobileShell(state.mobileShell, state.enterNewline, state.keyboardOpen);
-            scripts.applyVoice(state.voice);
-            if (state.compat) {
-                scripts.applyCompatNow();
-            }
-            scripts.applyDownloadHook(state.nativeDownload);
+        scripts.applyMobileShell(state.mobileShell, state.enterNewline, state.keyboardOpen);
+        scripts.applyVoice(state.voice);
+        if (state.compat) {
+            scripts.applyCompatNow();
         }
+        scripts.applyDownloadHook(state.nativeDownload);
         last = state;
         return state;
     }

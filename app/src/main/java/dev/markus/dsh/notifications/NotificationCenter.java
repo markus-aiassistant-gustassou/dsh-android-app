@@ -133,7 +133,7 @@ public final class NotificationCenter {
                 return;
             }
             if (LAST_SEEN.size() > 32) {
-                LAST_SEEN.clear();
+                NotificationRules.pruneSeen(LAST_SEEN, now, DEDUPE_MS);
             }
             LAST_SEEN.put(key, now);
         }

@@ -26,6 +26,8 @@ import org.json.JSONObject;
  */
 public final class UpdateChecker {
 
+    private static volatile String installedVersionCache;
+
     static final String RELEASES_URL =
             "https://github.com/markus-aiassistant-gustassou/dsh-android-app/releases";
     private static final String API_URL =
@@ -215,10 +217,16 @@ public final class UpdateChecker {
     }
 
     static String installedVersion(Context context) {
+        String cached = installedVersionCache;
+        if (cached != null) {
+            return cached;
+        }
         try {
             PackageInfo info = context.getPackageManager()
                     .getPackageInfo(context.getPackageName(), 0);
-            return info.versionName == null ? "0" : info.versionName;
+            String version = info.versionName == null ? "0" : info.versionName;
+            installedVersionCache = version;
+            return version;
         } catch (Exception ignored) {
             return "0";
         }

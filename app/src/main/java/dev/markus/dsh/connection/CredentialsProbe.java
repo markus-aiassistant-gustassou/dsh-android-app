@@ -95,6 +95,7 @@ public final class CredentialsProbe {
             conn = (HttpURLConnection) new URL(target).openConnection();
             conn.setConnectTimeout(timeoutMs);
             conn.setReadTimeout(timeoutMs);
+            conn.setInstanceFollowRedirects(false);
             conn.setRequestProperty("Accept", ACCEPT);
             conn.setRequestProperty("Accept-Language", "pt-BR,pt;q=0.9,en;q=0.8");
             if (userAgent != null && !userAgent.isEmpty()) {

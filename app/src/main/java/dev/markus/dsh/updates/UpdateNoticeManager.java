@@ -10,6 +10,7 @@ import java.util.List;
 
 import dev.markus.dsh.config.AppModules;
 import dev.markus.dsh.config.ModuleId;
+import dev.markus.dsh.main.MainActivityRef;
 
 /**
  * Coordena o estado do aviso de atualizacao: verificacao automatica com
@@ -34,7 +35,7 @@ public final class UpdateNoticeManager {
             scheduledContext = new WeakReference<>(null);
             return;
         }
-        check(app, null);
+        check(app, MainActivityRef::refreshUpdateBadge);
         schedulePeriodicCheck(app);
     };
 
@@ -92,7 +93,11 @@ public final class UpdateNoticeManager {
                 public void onUpdate(UpdateRelease release) {
                     finish(holder[0], false);
                     recordUpdateAvailable(app, release);
+                    synchronized (LOCK) {
+                        lastAttemptMs = 0L;
+                    }
                     UpdateNotifier.notifyIfNeeded(app, release.version);
+                    rescheduleIfScheduled(app);
                     runCallbacks();
                 }
 
@@ -100,12 +105,17 @@ public final class UpdateNoticeManager {
                 public void onUpToDate(String currentVersion) {
                     finish(holder[0], false);
                     recordUpToDate(app);
+                    synchronized (LOCK) {
+                        lastAttemptMs = 0L;
+                    }
+                    rescheduleIfScheduled(app);
                     runCallbacks();
                 }
 
                 @Override
                 public void onError(int messageRes) {
                     finish(holder[0], true);
+                    rescheduleIfScheduled(app);
                 }
             });
             holder[0] = inFlight;
@@ -136,12 +146,17 @@ public final class UpdateNoticeManager {
         MAIN.removeCallbacks(PERIODIC_CHECK);
         scheduledContext = new WeakReference<>(app);
         // O relógio de referência é a última checagem concluída (ou a última
-        // tentativa, para um erro não virar laço de um segundo). Reagendar no
-        // onResume recalcula o restante sem mover a janela de 12 horas.
-        long anchor = Math.max(UpdateNoticeStore.lastCheckMs(app), lastAttemptMs);
+        // tentativa que falhou, que usa o retry curto de 15 minutos).
         long delay = UpdateNoticeRules.nextScheduleDelayMs(
-                anchor, System.currentTimeMillis());
+                UpdateNoticeStore.lastCheckMs(app), lastAttemptMs,
+                System.currentTimeMillis());
         MAIN.postDelayed(PERIODIC_CHECK, delay);
+    }
+
+    private static void rescheduleIfScheduled(Context app) {
+        if (scheduledContext.get() == app) {
+            schedulePeriodicCheck(app);
+        }
     }
 
     /**

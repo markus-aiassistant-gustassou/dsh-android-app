@@ -2,6 +2,7 @@ package dev.markus.dsh.web;
 
 import android.graphics.Bitmap;
 import android.net.Uri;
+import android.os.SystemClock;
 import android.webkit.HttpAuthHandler;
 import android.webkit.RenderProcessGoneDetail;
 import android.webkit.WebResourceError;
@@ -9,6 +10,7 @@ import android.webkit.WebResourceRequest;
 import android.webkit.WebResourceResponse;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
+import dev.markus.dsh.connection.ServerRules;
 import dev.markus.dsh.main.MainActivity;
 
 
@@ -28,6 +30,7 @@ public final class DshWebViewClient extends WebViewClient {
 
     public void resetAuthFailures() {
         authFailures = 0;
+        lastAuthMs = 0L;
     }
 
     @Override
@@ -43,31 +46,30 @@ public final class DshWebViewClient extends WebViewClient {
     @Override
     public void onReceivedHttpAuthRequest(WebView view, HttpAuthHandler handler,
                                           String hostName, String realm) {
-        long now = System.currentTimeMillis();
+        long now = SystemClock.elapsedRealtime();
         if (now - lastAuthMs > 15000L) {
             authFailures = 0;
         }
         lastAuthMs = now;
 
-        // Antes do primeiro commit view.getUrl() pode ser nulo ou vazio; nesse
-        // caso o host configurado é a única verificação possível. Depois do
-        // commit, mantém a exigência de mesmo servidor e mesmo host.
+        // view.getUrl() só muda depois do commit. Numa troca de servidor ou
+        // failover, a URL do pedido atual é a navegação principal que está
+        // sendo carregada, não a página anterior.
         if (!activity.isAllowedAuthHost(hostName)) {
             handler.cancel();
             return;
         }
-        String currentUrl = view.getUrl();
-        if (currentUrl != null && !currentUrl.isEmpty()) {
-            Uri current;
+        String targetUrl = activity.authNavigationUrl();
+        if (targetUrl != null && !targetUrl.isEmpty()) {
+            Uri target;
             try {
-                current = Uri.parse(currentUrl);
+                target = Uri.parse(targetUrl);
             } catch (RuntimeException error) {
                 handler.cancel();
                 return;
             }
-            if (!activity.isSameServer(current)
-                    || current.getHost() == null
-                    || !current.getHost().equalsIgnoreCase(hostName)) {
+            if (!activity.isSameServer(target)
+                    || !ServerRules.sameHost(target.getHost(), hostName)) {
                 handler.cancel();
                 return;
             }

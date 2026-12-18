@@ -83,9 +83,16 @@ public class NotifyService extends Service {
 
     @Override
     public int onStartCommand(Intent intent, int flags, int startId) {
-        startForeground(NotificationRules.ID_SERVICE,
-                NotificationCenter.buildServiceNotification(this),
-                ServiceInfo.FOREGROUND_SERVICE_TYPE_DATA_SYNC);
+        try {
+            startForeground(NotificationRules.ID_SERVICE,
+                    NotificationCenter.buildServiceNotification(this),
+                    ServiceInfo.FOREGROUND_SERVICE_TYPE_DATA_SYNC);
+        } catch (RuntimeException error) {
+            Log.w(TAG, "serviço em primeiro plano não iniciou: " + error.getMessage());
+            releaseLocks();
+            stopSelf();
+            return START_NOT_STICKY;
+        }
         if (!NotificationCenter.shouldKeepService(this)) {
             releaseLocks();
             stopForeground(STOP_FOREGROUND_REMOVE);

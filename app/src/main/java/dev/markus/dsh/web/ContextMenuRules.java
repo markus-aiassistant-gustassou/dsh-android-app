@@ -34,4 +34,20 @@ public final class ContextMenuRules {
         return Arrays.asList(Action.COPY_LINK, Action.OPEN_BROWSER,
                 Action.DOWNLOAD_IMAGE);
     }
+
+    public static String urlFor(Action action, Target target,
+                                String linkUrl, String imageUrl) {
+        String link = linkUrl == null ? "" : linkUrl.trim();
+        String image = imageUrl == null ? "" : imageUrl.trim();
+        if (action == Action.DOWNLOAD_IMAGE) {
+            return image.isEmpty() ? link : image;
+        }
+        if (action == Action.COPY_LINK || action == Action.OPEN_BROWSER) {
+            if (target == Target.IMAGE) {
+                return image;
+            }
+            return link.isEmpty() ? image : link;
+        }
+        return "";
+    }
 }

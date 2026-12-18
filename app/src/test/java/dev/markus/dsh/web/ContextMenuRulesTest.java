@@ -33,4 +33,37 @@ public class ContextMenuRulesTest {
     public void unknownTargetHasNoActions() {
         assertTrue(ContextMenuRules.actionsFor(null).isEmpty());
     }
+
+    @Test
+    public void imageLinkUsesLinkForCopyAndOpenAndImageForDownload() {
+        String link = "https://example.test/post";
+        String image = "https://example.test/foto.png";
+        assertEquals(link, ContextMenuRules.urlFor(
+                ContextMenuRules.Action.COPY_LINK,
+                ContextMenuRules.Target.IMAGE_LINK, link, image));
+        assertEquals(link, ContextMenuRules.urlFor(
+                ContextMenuRules.Action.OPEN_BROWSER,
+                ContextMenuRules.Target.IMAGE_LINK, link, image));
+        assertEquals(image, ContextMenuRules.urlFor(
+                ContextMenuRules.Action.DOWNLOAD_IMAGE,
+                ContextMenuRules.Target.IMAGE_LINK, link, image));
+    }
+
+    @Test
+    public void urlSelectionFallsBackWhenOneValueIsMissing() {
+        String link = "https://example.test/post";
+        String image = "https://example.test/foto.png";
+        assertEquals(image, ContextMenuRules.urlFor(
+                ContextMenuRules.Action.COPY_LINK,
+                ContextMenuRules.Target.IMAGE_LINK, "", image));
+        assertEquals(link, ContextMenuRules.urlFor(
+                ContextMenuRules.Action.DOWNLOAD_IMAGE,
+                ContextMenuRules.Target.IMAGE_LINK, link, null));
+        assertEquals(image, ContextMenuRules.urlFor(
+                ContextMenuRules.Action.COPY_LINK,
+                ContextMenuRules.Target.IMAGE, null, image));
+        assertEquals("", ContextMenuRules.urlFor(
+                ContextMenuRules.Action.OPEN_BROWSER,
+                ContextMenuRules.Target.IMAGE_LINK, null, null));
+    }
 }

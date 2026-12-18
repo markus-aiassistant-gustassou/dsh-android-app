@@ -59,6 +59,10 @@ final class SideBarDragController {
     private int dragTouchOffsetX;
     private int dragTouchOffsetY;
     private boolean tapOnly;
+    private View pressButton;
+    private Runnable pressLongPress;
+    private float pressDownX;
+    private float pressDownY;
 
     SideBarDragController(Activity activity, Host host, View sideBar, View content) {
         this.activity = activity;
@@ -107,48 +111,49 @@ final class SideBarDragController {
     @SuppressLint("ClickableViewAccessibility")
     void installSideDrag(View button, String key, Runnable tapAction) {
         final int threshold = host.dp(24);
-        final boolean[] dragging = {false};
-        final float[] downX = {0f};
-        final float[] downY = {0f};
-        final Runnable longPress = () -> {
-            dragging[0] = true;
-            button.setPressed(false);
-            beginSideDrag(button, key, downX[0], downY[0]);
-        };
         button.setOnClickListener(v -> tapAction.run());
-        final View.OnTouchListener[] gesture = new View.OnTouchListener[1];
-        gesture[0] = (view, event) -> {
+        button.setOnTouchListener((view, event) -> {
             switch (event.getActionMasked()) {
                 case MotionEvent.ACTION_DOWN:
-                    downX[0] = event.getX();
-                    downY[0] = event.getY();
-                    dragging[0] = false;
+                    cancelPendingPress();
+                    pressButton = button;
+                    pressDownX = event.getX();
+                    pressDownY = event.getY();
                     view.setPressed(true);
                     // O toque longo para reordenar ícones é independente do
                     // deslize lateral que abre e fecha a barra.
-                    view.postDelayed(longPress, 400);
+                    pressLongPress = () -> {
+                        if (pressButton != button) {
+                            return;
+                        }
+                        pressButton = null;
+                        pressLongPress = null;
+                        button.setPressed(false);
+                        beginSideDrag(button, key, pressDownX, pressDownY);
+                    };
+                    view.postDelayed(pressLongPress, 400);
                     return true;
                 case MotionEvent.ACTION_MOVE: {
-                    float dx = event.getX() - downX[0];
-                    float dy = event.getY() - downY[0];
-                    if (dragging[0]) {
+                    float dx = event.getX() - pressDownX;
+                    float dy = event.getY() - pressDownY;
+                    if (dragActive && dragButton == button) {
                         moveSideDrag(event.getRawX(), event.getRawY());
                     } else if (Math.abs(dx) > threshold || Math.abs(dy) > threshold) {
-                        view.removeCallbacks(longPress);
+                        cancelPendingPress();
                         view.setPressed(false);
                     }
                     return true;
                 }
                 case MotionEvent.ACTION_UP: {
                     view.setPressed(false);
-                    view.removeCallbacks(longPress);
-                    if (dragging[0]) {
+                    cancelPendingPress();
+                    if (dragActive && dragButton == button) {
                         endSideDrag(event.getRawX(), event.getRawY(),
                                 event.getActionMasked() == MotionEvent.ACTION_UP);
                         return true;
                     }
-                    float ux = event.getX() - downX[0];
-                    float uy = event.getY() - downY[0];
+                    float ux = event.getX() - pressDownX;
+                    float uy = event.getY() - pressDownY;
                     if (!tapOnly && host.isHideSwipe(ux, uy, threshold)) {
                         host.setBarHidden(true);
                     } else if (SideBarDragRules.isTap(ux, uy, threshold)) {
@@ -158,16 +163,23 @@ final class SideBarDragController {
                 }
                 case MotionEvent.ACTION_CANCEL:
                     view.setPressed(false);
-                    view.removeCallbacks(longPress);
-                    if (dragging[0]) {
+                    cancelPendingPress();
+                    if (dragActive && dragButton == button) {
                         endSideDrag(event.getRawX(), event.getRawY(), false);
                     }
                     return true;
                 default:
                     return true;
             }
-        };
-        button.setOnTouchListener(gesture[0]);
+        });
+    }
+
+    private void cancelPendingPress() {
+        if (pressButton != null && pressLongPress != null) {
+            pressButton.removeCallbacks(pressLongPress);
+        }
+        pressButton = null;
+        pressLongPress = null;
     }
 
     private void beginSideDrag(View button, String key, float localX, float localY) {
@@ -225,6 +237,7 @@ final class SideBarDragController {
     }
 
     private void endSideDrag(float rawX, float rawY, boolean apply) {
+        cancelPendingPress();
         if (!dragActive) {
             return;
         }
@@ -259,6 +272,7 @@ final class SideBarDragController {
     }
 
     void cancelDrag() {
+        cancelPendingPress();
         if (!dragActive) {
             return;
         }

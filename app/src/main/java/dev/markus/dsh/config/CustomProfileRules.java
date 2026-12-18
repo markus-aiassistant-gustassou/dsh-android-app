@@ -84,6 +84,12 @@ public final class CustomProfileRules {
         }
         for (CustomProfile profile : profiles) {
             ProfileSettings saved = profile.settings();
+            if (!saved.isEmpty() && saved.equals(current)) {
+                return profile;
+            }
+        }
+        for (CustomProfile profile : profiles) {
+            ProfileSettings saved = profile.settings();
             if (saved.isEmpty()) {
                 continue;
             }

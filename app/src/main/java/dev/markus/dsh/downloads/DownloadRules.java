@@ -83,6 +83,24 @@ public final class DownloadRules {
         if (name.isEmpty()) {
             name = fileNameFromUrl(url);
         }
+        return finishName(name, mimeType);
+    }
+
+    /**
+     * Nome sugerido por um arquivo local já conhecido (por exemplo,
+     * a[download] ou um blob). Não passa pela análise de URL.
+     */
+    public static String suggestNameForFile(String fileName, String contentDisposition,
+                                            String mimeType) {
+        String name = fileNameFromDisposition(contentDisposition);
+        if (name.isEmpty()) {
+            name = fileName == null ? "" : fileName;
+        }
+        return finishName(name, mimeType);
+    }
+
+    private static String finishName(String rawName, String mimeType) {
+        String name = rawName == null ? "" : rawName;
         String sanitized = sanitize(name);
         if (sanitized.isEmpty()) {
             sanitized = "download";

@@ -106,6 +106,29 @@ public class UpdateNoticeRulesTest {
     }
 
     @Test
+    public void failedAttemptSchedulesTheFifteenMinuteRetry() {
+        long lastCheck = NOW - 13 * HOUR;
+        long attempt = NOW - 60_000L;
+        assertEquals(UpdateNoticeRules.FAILURE_RETRY_MS - 60_000L,
+                UpdateNoticeRules.nextScheduleDelayMs(lastCheck, attempt, NOW));
+        assertEquals(UpdateNoticeRules.FAILURE_RETRY_MS,
+                UpdateNoticeRules.nextScheduleDelayMs(lastCheck, NOW + HOUR, NOW));
+        assertEquals(UpdateNoticeRules.MIN_SCHEDULE_DELAY_MS,
+                UpdateNoticeRules.nextScheduleDelayMs(
+                        lastCheck, NOW - UpdateNoticeRules.FAILURE_RETRY_MS, NOW));
+    }
+
+    @Test
+    public void successfulCheckKeepsTheTwelveHourWindow() {
+        long lastCheck = NOW - 2 * HOUR;
+        assertEquals(UpdateNoticeRules.CHECK_COOLDOWN_MS - 2 * HOUR,
+                UpdateNoticeRules.nextScheduleDelayMs(lastCheck, lastCheck, NOW));
+        assertEquals(UpdateNoticeRules.CHECK_COOLDOWN_MS - 2 * HOUR,
+                UpdateNoticeRules.nextScheduleDelayMs(
+                        lastCheck, lastCheck - HOUR, NOW));
+    }
+
+    @Test
     public void reschedulingDoesNotMoveTheTwelveHourWindow() {
         long last = NOW - 2 * HOUR;
         long firstDue = NOW + UpdateNoticeRules.nextScheduleDelayMs(last, NOW);

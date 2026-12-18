@@ -267,4 +267,51 @@ public final class SideBarOrder {
         slots.set(to, moved);
         return join(slots);
     }
+
+    /**
+     * Troca duas posições da barra exibida sem descartar os botões
+     * temporariamente ocultos. Eles continuam guardados nas posições
+     * originais da ordem completa; só espaços vazios são reduzidos para
+     * acomodar a troca.
+     */
+    static String swapVisible(String raw, int slots, int fromVisible, int toVisible,
+                              boolean showMute, boolean showReload,
+                              boolean showFullscreen, boolean showServers) {
+        List<String> original = parse(raw);
+        List<String> fitted = split(fitOrder(raw, slots, showMute, showReload,
+                showFullscreen, showServers));
+        List<String> swapped = split(swap(join(fitted), fromVisible, toVisible));
+        int hiddenCount = 0;
+        for (String key : original) {
+            if (isHidden(key, showMute, showReload, showFullscreen, showServers)) {
+                hiddenCount++;
+            }
+        }
+        List<String> visible = new ArrayList<>(swapped);
+        int toRemove = hiddenCount;
+        for (int index = visible.size() - 1; index >= 0 && toRemove > 0; index--) {
+            if (EMPTY.equals(visible.get(index))) {
+                visible.remove(index);
+                toRemove--;
+            }
+        }
+        List<String> result = new ArrayList<>(original);
+        int cursor = 0;
+        for (int index = 0; index < result.size(); index++) {
+            if (isHidden(original.get(index), showMute, showReload,
+                    showFullscreen, showServers)) {
+                continue;
+            }
+            if (cursor < visible.size()) {
+                result.set(index, visible.get(cursor++));
+            }
+        }
+        return join(result);
+    }
+
+    private static boolean isHidden(String key, boolean showMute, boolean showReload,
+                                    boolean showFullscreen, boolean showServers) {
+        return !EMPTY.equals(key)
+                && !isVisible(key, showMute, showReload, showFullscreen, showServers);
+    }
 }

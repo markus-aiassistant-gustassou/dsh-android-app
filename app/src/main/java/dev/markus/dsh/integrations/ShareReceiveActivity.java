@@ -45,27 +45,59 @@ public class ShareReceiveActivity extends Activity {
         if (text != null) {
             forward.putExtra(Intent.EXTRA_TEXT, text.toString());
         }
-        ClipData clip = received.getClipData();
-        if (clip != null) {
-            forward.setClipData(clip);
-        }
+        ArrayList<Uri> streams = new ArrayList<>();
         if (Intent.ACTION_SEND_MULTIPLE.equals(action)) {
-            ArrayList<Uri> streams = received.getParcelableArrayListExtra(
+            ArrayList<Uri> receivedStreams = received.getParcelableArrayListExtra(
                     Intent.EXTRA_STREAM, Uri.class);
-            if (streams != null) {
-                forward.putParcelableArrayListExtra(Intent.EXTRA_STREAM, streams);
+            if (receivedStreams != null) {
+                streams.addAll(receivedStreams);
             }
         } else {
             Uri stream = received.getParcelableExtra(Intent.EXTRA_STREAM, Uri.class);
             if (stream != null) {
-                forward.putExtra(Intent.EXTRA_STREAM, stream);
+                streams.add(stream);
             }
+        }
+        if (Intent.ACTION_SEND_MULTIPLE.equals(action) && !streams.isEmpty()) {
+            forward.putParcelableArrayListExtra(Intent.EXTRA_STREAM, streams);
+        } else if (!streams.isEmpty()) {
+            forward.putExtra(Intent.EXTRA_STREAM, streams.get(0));
+        }
+        ClipData clip = received.getClipData();
+        if (clip == null) {
+            if (text != null) {
+                clip = ClipData.newPlainText("DSH", text);
+            } else if (!streams.isEmpty()) {
+                clip = ClipData.newUri(getContentResolver(), "DSH", streams.get(0));
+            }
+        }
+        if (clip != null) {
+            for (Uri stream : streams) {
+                if (stream != null && !clipHasUri(clip, stream)) {
+                    clip.addItem(new ClipData.Item(stream));
+                }
+            }
+            forward.setClipData(clip);
         }
         forward.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK
                 | Intent.FLAG_ACTIVITY_SINGLE_TOP
                 | Intent.FLAG_ACTIVITY_CLEAR_TOP
                 | Intent.FLAG_GRANT_READ_URI_PERMISSION);
-        startActivity(forward);
+        try {
+            startActivity(forward);
+        } catch (RuntimeException ignored) {
+            // O URI pode ter sido revogado ou não haver destino para a atividade.
+        }
         finish();
+    }
+
+    private static boolean clipHasUri(ClipData clip, Uri uri) {
+        for (int index = 0; index < clip.getItemCount(); index++) {
+            ClipData.Item item = clip.getItemAt(index);
+            if (item != null && uri.equals(item.getUri())) {
+                return true;
+            }
+        }
+        return false;
     }
 }

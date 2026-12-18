@@ -108,6 +108,18 @@ public class CustomProfileRulesTest {
     }
 
     @Test
+    public void exactProfileWinsOverOlderPartialProfile() {
+        Fixture fixture = new Fixture();
+        Map<String, String> onlyTheme = new HashMap<>();
+        onlyTheme.put(ProfileSettings.KEY_THEME, "1");
+        CustomProfile old = new CustomProfile(3, "Antigo",
+                ProfileSettings.from(onlyTheme));
+        fixture.profiles.add(0, old);
+        assertSame(fixture.second, CustomProfileRules.findCurrent(
+                fixture.profiles, settings("1", "4")));
+    }
+
+    @Test
     public void emptySavedSettingsNeverMatch() {
         Fixture fixture = new Fixture();
         fixture.profiles.add(0, new CustomProfile(0, "Vazio",

@@ -13,7 +13,11 @@ import java.io.ByteArrayOutputStream;
 import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
 import java.util.Collections;
+import java.util.LinkedHashSet;
+import java.util.Set;
 import org.json.JSONObject;
+import dev.markus.dsh.config.AppConfig;
+import dev.markus.dsh.connection.ServerAddresses;
 
 
 
@@ -29,7 +33,7 @@ public final class PageScripts {
     private final Context context;
     private final WebView web;
     private ScriptHandler compatHandler;
-    private boolean compatRegistered;
+    private Set<String> compatOrigins = Collections.emptySet();
 
     public PageScripts(Context context, WebView web) {
         this.context = context;
@@ -78,20 +82,14 @@ public final class PageScripts {
     }
 
     public void setCompatEnabled(boolean enabled) {
-        if (enabled) {
-            if (!compatRegistered && compatDocumentStartSupported()) {
-                try {
-                    compatHandler = WebViewCompat.addDocumentStartJavaScript(
-                            web, readRaw(R.raw.compat), Collections.singleton("*"));
-                    compatRegistered = true;
-                } catch (RuntimeException error) {
-                    compatHandler = null;
-                    compatRegistered = false;
-                }
-            }
+        Set<String> desired = enabled
+                ? ServerAddresses.originRules(AppConfig.url(context),
+                        AppConfig.alternativeUrls(context))
+                : Collections.emptySet();
+        if (desired.equals(compatOrigins)) {
             return;
         }
-        if (compatHandler != null && compatDocumentStartSupported()) {
+        if (compatHandler != null) {
             try {
                 compatHandler.remove();
             } catch (RuntimeException ignored) {
@@ -99,7 +97,18 @@ public final class PageScripts {
             }
             compatHandler = null;
         }
-        compatRegistered = false;
+        compatOrigins = Collections.emptySet();
+        if (desired.isEmpty() || !compatDocumentStartSupported()) {
+            return;
+        }
+        try {
+            compatHandler = WebViewCompat.addDocumentStartJavaScript(
+                    web, readRaw(R.raw.compat), desired);
+            compatOrigins = Collections.unmodifiableSet(new LinkedHashSet<>(desired));
+        } catch (RuntimeException error) {
+            compatHandler = null;
+            compatOrigins = Collections.emptySet();
+        }
     }
 
     public void applyCompatNow() {

@@ -57,6 +57,18 @@ public final class MainActivityRef {
         });
     }
 
+    public static void refreshUpdateBadge() {
+        MainActivity activity = current();
+        if (activity == null) {
+            return;
+        }
+        activity.runOnUiThread(() -> {
+            if (!activity.isFinishing() && !activity.isDestroyed()) {
+                activity.refreshUpdateBadge();
+            }
+        });
+    }
+
     public static boolean dispatchApprovalAction(String id, String decision) {
         if (id == null || id.isEmpty()
                 || NotificationRules.approvalButtonIndex(decision) < 0) {

@@ -87,6 +87,8 @@ public class DiagnosticsActivity extends Activity {
         if (!contentReady || lockGuard.blocksWithCover()) {
             return;
         }
+        report = buildReport();
+        render();
     }
 
     @Override

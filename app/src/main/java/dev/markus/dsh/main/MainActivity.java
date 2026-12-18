@@ -14,6 +14,7 @@ import android.net.Uri;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
+import android.os.Message;
 import android.os.SystemClock;
 import android.util.Log;
 import android.view.HapticFeedbackConstants;
@@ -69,8 +70,10 @@ import dev.markus.dsh.web.PageState;
  */
 public class MainActivity extends Activity {
 
+    public static final String EXTRA_SETUP_ACTION = "action";
     private static final String STATE_BASE_URL = "state.baseUrl";
     private static final String STATE_PAGE_URL = "state.pageUrl";
+    private static final String STATE_SETUP_ACTION = "state.setupAction";
     private static final String TAILSCALE_PACKAGE = "com.tailscale.ipn";
     private static final int REQ_SETUP = 1002;
     private static final int REQ_CREDENTIALS = 1003;
@@ -110,7 +113,15 @@ public class MainActivity extends Activity {
     private final Object downloadNameLock = new Object();
     private String pendingDownloadName;
     private long pendingDownloadNameAt;
+    private String pendingSetupAction;
+    private AlertDialog webContextMenuDialog;
+    private AlertDialog serverSelectorDialog;
     private final Handler mainHandler = new Handler(Looper.getMainLooper());
+    private final Runnable relayoutSideBarRunnable = () -> {
+        if (sideBarController != null) {
+            sideBarController.relayout();
+        }
+    };
     private final Runnable updateNoticeCallback = () -> refreshUpdateBadge();
     private final OnBackInvokedCallback backCallback = () -> handleBack();
     private final Runnable recoveryRunnable = new Runnable() {
@@ -140,7 +151,9 @@ public class MainActivity extends Activity {
         if (savedInstanceState != null) {
             restoredBaseUrl = savedInstanceState.getString(STATE_BASE_URL);
             restoredPageUrl = savedInstanceState.getString(STATE_PAGE_URL);
+            pendingSetupAction = savedInstanceState.getString(STATE_SETUP_ACTION);
         }
+        captureSetupAction(getIntent());
         externalIntents.captureIntent(getIntent());
         setIntent(new Intent(Intent.ACTION_MAIN));
         if (!AppConfig.isConfigured(this)) {
@@ -234,7 +247,46 @@ public class MainActivity extends Activity {
         pageScripts.setCompatEnabled(
                 AppModules.isEnabled(this, ModuleId.WEB_COMPAT));
         applySystemBarsAndFullscreen();
-        loadInitialPage(savedPageUrl);
+        if (!consumePendingSetupAction()) {
+            loadInitialPage(savedPageUrl);
+        }
+    }
+
+    private void captureSetupAction(Intent intent) {
+        if (intent == null) {
+            return;
+        }
+        String action = intent.getStringExtra(EXTRA_SETUP_ACTION);
+        if (action != null && !action.isEmpty()) {
+            pendingSetupAction = action;
+        }
+    }
+
+    private boolean consumePendingSetupAction() {
+        if (pendingSetupAction == null || pendingSetupAction.isEmpty()
+                || web == null || sessionRouter == null) {
+            return false;
+        }
+        String action = pendingSetupAction;
+        pendingSetupAction = null;
+        if (!"recovery".equals(action) && !"credentials".equals(action)) {
+            return false;
+        }
+        applySetupAction(action);
+        return true;
+    }
+
+    private void applySetupAction(String action) {
+        if (web == null || sessionRouter == null || action == null) {
+            return;
+        }
+        if ("recovery".equals(action)) {
+            loadPath("/__dsh-recovery");
+        } else if ("credentials".equals(action)) {
+            reloadServerPreferences();
+            sessionRouter.resetToPrimary();
+            loadPath("");
+        }
     }
 
     private void createMainParts(String savedBaseUrl) {
@@ -321,6 +373,8 @@ public class MainActivity extends Activity {
     }
 
     private void loadInitialPage(String savedPageUrl) {
+        pageUrl = null;
+        pageLoaded = false;
         String target = null;
         if (savedPageUrl != null && !savedPageUrl.isEmpty()) {
             try {
@@ -402,7 +456,8 @@ public class MainActivity extends Activity {
             } else if (type == WebView.HitTestResult.IMAGE_TYPE) {
                 target = ContextMenuRules.Target.IMAGE;
             } else if (type == WebView.HitTestResult.SRC_IMAGE_ANCHOR_TYPE) {
-                target = ContextMenuRules.Target.IMAGE_LINK;
+                requestImageLinkMenu(result);
+                return true;
             } else {
                 return false;
             }
@@ -410,12 +465,44 @@ public class MainActivity extends Activity {
             if (url == null || url.trim().isEmpty()) {
                 return false;
             }
-            showWebContextMenu(target, url);
+            if (target == ContextMenuRules.Target.LINK) {
+                showWebContextMenu(target, url, null);
+            } else {
+                showWebContextMenu(target, null, url);
+            }
             return true;
         });
     }
 
-    private void showWebContextMenu(ContextMenuRules.Target target, final String url) {
+    private void requestImageLinkMenu(WebView.HitTestResult result) {
+        final String fallbackImage = result.getExtra();
+        Handler handler = new Handler(Looper.getMainLooper(), message -> {
+            if (isFinishing() || isDestroyed()) {
+                return true;
+            }
+            Bundle data = message.getData();
+            String link = data.getString("url");
+            String image = data.getString("src");
+            if (image == null || image.trim().isEmpty()) {
+                image = fallbackImage;
+            }
+            if ((link == null || link.trim().isEmpty())
+                    && (image == null || image.trim().isEmpty())) {
+                return true;
+            }
+            showWebContextMenu(ContextMenuRules.Target.IMAGE_LINK, link, image);
+            return true;
+        });
+        if (web == null) {
+            showWebContextMenu(ContextMenuRules.Target.IMAGE_LINK, null, fallbackImage);
+            return;
+        }
+        Message message = Message.obtain(handler);
+        web.requestFocusNodeHref(message);
+    }
+
+    private void showWebContextMenu(ContextMenuRules.Target target, final String linkUrl,
+                                   final String imageUrl) {
         final List<ContextMenuRules.Action> actions = ContextMenuRules.actionsFor(target);
         if (actions.isEmpty()) {
             return;
@@ -433,9 +520,19 @@ public class MainActivity extends Activity {
             }
             labels[index] = getString(labelRes);
         }
-        new AlertDialog.Builder(this)
+        if (webContextMenuDialog != null) {
+            webContextMenuDialog.dismiss();
+        }
+        webContextMenuDialog = new AlertDialog.Builder(this)
+                .setOnDismissListener(dialog -> {
+                    if (webContextMenuDialog == dialog) {
+                        webContextMenuDialog = null;
+                    }
+                })
                 .setItems(labels, (dialog, which) ->
-                        runContextMenuAction(actions.get(which), url))
+                        runContextMenuAction(actions.get(which),
+                                ContextMenuRules.urlFor(actions.get(which), target,
+                                        linkUrl, imageUrl)))
                 .show();
     }
 
@@ -525,6 +622,10 @@ public class MainActivity extends Activity {
         if (sessionRouter != null) {
             sessionRouter.reloadPreferences();
         }
+        if (pageScripts != null) {
+            pageScripts.setCompatEnabled(
+                    AppModules.isEnabled(this, ModuleId.WEB_COMPAT));
+        }
         return registerNotifyBridge();
     }
 
@@ -601,9 +702,14 @@ public class MainActivity extends Activity {
         }
     }
 
-    void bridgeDownloadFailed(String token) {
+    void bridgeDownloadFailed(String token, String reason) {
         if (isCurrentPageConfigured() && nativeDownload != null) {
-            nativeDownload.failedBlob(token);
+            if ("too_large".equals(reason)) {
+                nativeDownload.cancelBlob(token);
+                toast(getString(R.string.download_too_large));
+            } else {
+                nativeDownload.failedBlob(token);
+            }
         }
     }
 
@@ -662,8 +768,8 @@ public class MainActivity extends Activity {
                             || scheme == DownloadRules.Scheme.DATA) {
                         String name = hinted == null || hinted.isEmpty()
                                 ? DownloadRules.suggestName(url, contentDisposition, mimeType)
-                                : DownloadRules.suggestName(
-                                        "x/" + hinted, contentDisposition, mimeType);
+                                : DownloadRules.suggestNameForFile(
+                                        hinted, contentDisposition, mimeType);
                         pageScripts.startBlobDownload(url, name);
                         return;
                     }
@@ -691,9 +797,17 @@ public class MainActivity extends Activity {
 
         if (edgeSwipe != null) {
             keyboardWatcher = new KeyboardWatcher(edgeSwipe,
-                    () -> sideBarController.relayout());
+                    this::requestSideBarRelayout);
             keyboardWatcher.install();
         }
+    }
+
+    private void requestSideBarRelayout() {
+        if (edgeSwipe == null) {
+            return;
+        }
+        edgeSwipe.removeCallbacks(relayoutSideBarRunnable);
+        edgeSwipe.post(relayoutSideBarRunnable);
     }
 
     void applyApprovalFromNotification(String id, String decision) {
@@ -720,6 +834,8 @@ public class MainActivity extends Activity {
         hideError();
         views.showLoading();
         resetHorizontalContent();
+        pageUrl = null;
+        pageLoaded = false;
         web.loadUrl(path.isEmpty() ? sessionRouter.baseUrl() : sessionRouter.baseUrl() + path);
     }
 
@@ -770,7 +886,15 @@ public class MainActivity extends Activity {
                 break;
             }
         }
-        new AlertDialog.Builder(this)
+        if (serverSelectorDialog != null) {
+            serverSelectorDialog.dismiss();
+        }
+        serverSelectorDialog = new AlertDialog.Builder(this)
+                .setOnDismissListener(dialog -> {
+                    if (serverSelectorDialog == dialog) {
+                        serverSelectorDialog = null;
+                    }
+                })
                 .setTitle(R.string.server_selector_title)
                 .setSingleChoiceItems(servers.toArray(new String[0]), checked,
                         (dialog, which) -> {
@@ -990,7 +1114,7 @@ public class MainActivity extends Activity {
         refreshAppliedSettings();
     }
 
-    private void refreshUpdateBadge() {
+    void refreshUpdateBadge() {
         if (sideBarController == null || isFinishing() || isDestroyed()) {
             return;
         }
@@ -1016,7 +1140,7 @@ public class MainActivity extends Activity {
             return;
         }
         if (sideBarController != null) {
-            sideBarController.relayout();
+            requestSideBarRelayout();
         }
         applyGestureExclusion();
         reapplyFullscreenIfEnabled();
@@ -1049,6 +1173,9 @@ public class MainActivity extends Activity {
     @Override
     protected void onSaveInstanceState(Bundle outState) {
         super.onSaveInstanceState(outState);
+        if (pendingSetupAction != null && !pendingSetupAction.isEmpty()) {
+            outState.putString(STATE_SETUP_ACTION, pendingSetupAction);
+        }
         String activeBaseUrl = sessionRouter != null ? sessionRouter.baseUrl() : restoredBaseUrl;
         if (activeBaseUrl != null && !activeBaseUrl.isEmpty()) {
             outState.putString(STATE_BASE_URL, activeBaseUrl);
@@ -1085,6 +1212,9 @@ public class MainActivity extends Activity {
             keyboardWatcher.destroy();
             keyboardWatcher = null;
         }
+        if (edgeSwipe != null) {
+            edgeSwipe.removeCallbacks(relayoutSideBarRunnable);
+        }
         if (notifyBridge != null) {
             notifyBridge.shutdown();
             notifyBridge = null;
@@ -1106,6 +1236,18 @@ public class MainActivity extends Activity {
             nativeDownload.shutdown();
             nativeDownload = null;
         }
+        if (webContextMenuDialog != null) {
+            if (webContextMenuDialog.isShowing()) {
+                webContextMenuDialog.dismiss();
+            }
+            webContextMenuDialog = null;
+        }
+        if (serverSelectorDialog != null) {
+            if (serverSelectorDialog.isShowing()) {
+                serverSelectorDialog.dismiss();
+            }
+            serverSelectorDialog = null;
+        }
         super.onDestroy();
     }
 
@@ -1123,6 +1265,7 @@ public class MainActivity extends Activity {
                     externalIntents.applyPendingShare();
                     applyPendingReplyFromQueue();
                 } else {
+                    consumePendingSetupAction();
                     externalIntents.applyPendingShare();
                     externalIntents.applyPendingShortcut();
                     externalIntents.applyPendingApproval();
@@ -1133,13 +1276,17 @@ public class MainActivity extends Activity {
         }
         if (requestCode == REQ_SETUP) {
             if (resultCode == RESULT_OK && data != null) {
-                String action = data.getStringExtra("action");
-                if ("recovery".equals(action)) {
-                    loadPath("/__dsh-recovery");
-                } else if ("credentials".equals(action)) {
-                    reloadServerPreferences();
-                    sessionRouter.resetToPrimary();
-                    loadPath("");
+                String action = data.getStringExtra(EXTRA_SETUP_ACTION);
+                if (action != null && !action.isEmpty()) {
+                    if (web == null || sessionRouter == null) {
+                        pendingSetupAction = action;
+                        showApp();
+                        externalIntents.applyPendingShortcut();
+                        externalIntents.applyPendingShare();
+                        applyPendingReplyFromQueue();
+                    } else {
+                        applySetupAction(action);
+                    }
                 }
             }
             return;
@@ -1171,6 +1318,7 @@ public class MainActivity extends Activity {
     @Override
     protected void onNewIntent(Intent intent) {
         super.onNewIntent(intent);
+        captureSetupAction(intent);
         externalIntents.captureIntent(intent);
         setIntent(new Intent(Intent.ACTION_MAIN));
         if (!AppConfig.isConfigured(this)) {
@@ -1180,6 +1328,7 @@ public class MainActivity extends Activity {
         if (lockGuard != null && lockGuard.blocksWithCover()) {
             return;
         }
+        consumePendingSetupAction();
         externalIntents.applyPendingShare();
         externalIntents.applyPendingShortcut();
         applyPendingReplyFromQueue();
@@ -1366,6 +1515,9 @@ public class MainActivity extends Activity {
         }
         pageUrl = url;
         pageLoaded = true;
+        if (webClient != null) {
+            webClient.resetAuthFailures();
+        }
         sessionRouter.resetReconnectAttempt();
         PageState pageState = pageFeatures.applyAfterLoad(
                 keyboardWatcher != null && keyboardWatcher.isOpen());
@@ -1383,6 +1535,10 @@ public class MainActivity extends Activity {
 
     public String activeBaseUrl() {
         return sessionRouter == null ? null : sessionRouter.baseUrl();
+    }
+
+    public String authNavigationUrl() {
+        return pageUrl;
     }
 
     private String takePendingDownloadName() {
@@ -1429,6 +1585,7 @@ public class MainActivity extends Activity {
             sidebarChatOpen = false;
             resetBackExit();
             pageUrl = null;
+            pageLoaded = false;
             views.showOfflineError(ConnectivityInspector.read(this));
             sessionRouter.scheduleReconnect();
             startFailover();
@@ -1448,6 +1605,7 @@ public class MainActivity extends Activity {
             sidebarChatOpen = false;
             resetBackExit();
             pageUrl = null;
+            pageLoaded = false;
             showError(getString(R.string.error_server), false);
             sessionRouter.scheduleReconnect();
             startFailover();
@@ -1478,6 +1636,8 @@ public class MainActivity extends Activity {
         pageBackAvailable = false;
         sidebarChatOpen = false;
         resetBackExit();
+        pageUrl = null;
+        pageLoaded = false;
         rendererGone = true;
         showError(getString(R.string.error_interface), true);
         if (AppModules.isEnabled(this, ModuleId.WEBVIEW_RECOVERY)

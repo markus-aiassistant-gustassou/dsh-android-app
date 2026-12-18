@@ -50,6 +50,15 @@ public final class SystemBarScrimDrawable extends Drawable {
         invalidateSelf();
     }
 
+    public void setColors(int backgroundColor, int barColor) {
+        if (this.backgroundColor == backgroundColor && this.barColor == barColor) {
+            return;
+        }
+        this.backgroundColor = backgroundColor;
+        this.barColor = barColor;
+        invalidateSelf();
+    }
+
     @Override
     public void draw(Canvas canvas) {
         Rect bounds = getBounds();
