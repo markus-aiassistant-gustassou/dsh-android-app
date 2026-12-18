@@ -679,6 +679,26 @@ public class MainActivity extends Activity {
         promptLibrary.show();
     }
 
+    void bridgePromptLibrarySelect(String token, String id) {
+        if (!isCurrentPageConfigured() || promptLibrary == null) {
+            return;
+        }
+        promptLibrary.selectPrompt(token, id);
+    }
+
+    void bridgePromptLibraryAction(String token, String action, String id) {
+        if (!isCurrentPageConfigured() || promptLibrary == null) {
+            return;
+        }
+        promptLibrary.handleAction(token, action, id);
+    }
+
+    void bridgePromptLibraryDismissed(String token) {
+        if (promptLibrary != null) {
+            promptLibrary.notifyDismissed(token);
+        }
+    }
+
     private PromptLibraryController createPromptLibrary() {
         return new PromptLibraryController(this, new PromptLibraryController.Host() {
             @Override
@@ -1121,6 +1141,9 @@ public class MainActivity extends Activity {
         applyKeepScreen();
         PageState pageState = pageFeatures.applyLive(pageLoaded,
                 keyboardWatcher != null && keyboardWatcher.isOpen());
+        if (!pageState.prompts && promptLibrary != null) {
+            promptLibrary.dismiss();
+        }
         muted = pageState.muted;
         pullRefresh = AppModules.isEnabled(this, ModuleId.PULL_REFRESH);
         if (swipe != null) {
@@ -1525,6 +1548,9 @@ public class MainActivity extends Activity {
 
     public void onPageStarted(String url) {
         clearSessionActive();
+        if (promptLibrary != null) {
+            promptLibrary.dismiss();
+        }
         synchronized (downloadNameLock) {
             pendingDownloadName = null;
             pendingDownloadNameAt = 0L;

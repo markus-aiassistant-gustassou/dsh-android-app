@@ -384,8 +384,23 @@
     <string name="voice_button_label">通过语音听写消息</string>
     <string name="prompt_library_button_label">打开提示词库</string>
     <string name="prompt_library_title">提示词库</string>
+    <string name="prompt_library_empty">尚未保存提示词</string>
+    <string name="prompt_library_add">添加提示词</string>
+    <string name="prompt_library_remove">移除提示词</string>
+    <string name="prompt_library_back">返回</string>
     <string name="prompt_library_unavailable">无法插入提示词。请打开一个对话后再试。</string>
     <string name="prompt_run_tests">运行测试并修复</string>
     <string name="prompt_summarize_diff">总结 diff</string>
     <string name="prompt_explain_before">修改前先解释</string>
+    <string name="prompt_name_label">名称</string>
+    <string name="prompt_text_label">提示词</string>
+    <string name="prompt_save">保存</string>
+    <string name="prompt_name_empty">请输入名称。</string>
+    <string name="prompt_name_too_long">名称过长。</string>
+    <string name="prompt_text_empty">请输入提示词文本。</string>
+    <string name="prompt_text_too_long">提示词文本过长。</string>
+    <string name="prompt_name_duplicate">已存在同名提示词。</string>
+    <string name="prompt_limit_reached">提示词库已满。</string>
+    <string name="prompt_remove_message">移除“%1$s”？此操作无法撤销。</string>
+    <string name="prompt_remove_confirm">移除</string>
 </resources>

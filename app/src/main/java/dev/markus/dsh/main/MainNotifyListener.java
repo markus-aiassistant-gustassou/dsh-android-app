@@ -54,6 +54,21 @@ final class MainNotifyListener implements DshNotifyBridge.Listener {
     }
 
     @Override
+    public void onPromptLibrarySelect(String token, String id) {
+        activity.bridgePromptLibrarySelect(token, id);
+    }
+
+    @Override
+    public void onPromptLibraryAction(String token, String action, String id) {
+        activity.bridgePromptLibraryAction(token, action, id);
+    }
+
+    @Override
+    public void onPromptLibraryDismissed(String token) {
+        activity.bridgePromptLibraryDismissed(token);
+    }
+
+    @Override
     public boolean onDownloadStart(String token, String name, String mime, long size) {
         return activity.bridgeDownloadStart(token, name, mime, size);
     }

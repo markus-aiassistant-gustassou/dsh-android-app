@@ -49,10 +49,14 @@ mostraria, com atalhos e avisos que faltam no navegador.
   campo de mensagem, sem enviar. Se o aparelho não tiver serviço de
   reconhecimento disponível, o app avisa.
 - Com **Biblioteca de prompts no campo de mensagem** ligada, aparece um botão
-  ao lado dos controles do compositor. Ele abre um menu nativo com instruções
-  frequentes; tocar numa delas acrescenta o texto ao campo de mensagem,
-  preserva o que já estava escrito e não envia. A opção vem desligada por
-  padrão.
+  ao lado dos controles do compositor. Ele abre um menu de contexto arredondado
+  no estilo dos menus do DSH, preso ao botão e com o tema claro ou escuro da
+  página. O menu começa com **Prompt 1**, **Prompt 2** e **Prompt 3**; permite
+  adicionar prompts com nome e texto, inclusive com várias linhas, e remover
+  qualquer um com confirmação. Tocar numa opção acrescenta o texto ao campo de
+  mensagem, preserva o rascunho e o teclado e não envia. Os prompts removidos
+  não voltam sozinhos e não há opção de restaurar padrões. A opção vem
+  desligada por padrão.
 - Com **Downloads nativos do DSH** ligado, arquivos baixados pela página usam
   o gerenciador do Android e vão para `Downloads/DSH`. Links `blob:` e `data:`
   também são salvos, com o nome do arquivo quando a página informa. Nomes com

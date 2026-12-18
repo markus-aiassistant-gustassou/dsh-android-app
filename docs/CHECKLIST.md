@@ -554,6 +554,16 @@ Roteiro para conferir uma versão nova no aparelho. Marque cada item.
 - [ ] Trocar o idioma do app e conferir rótulo, menu e instruções nos quatro idiomas, restaurando o idioma e as preferências originais. Conferir o changelog da 0.38.11 nos quatro idiomas.
 - [ ] Pedir ao usuário a conferência visual e de toque no Xiaomi 14T.
 
+## Biblioteca de prompts editável (0.38.12)
+
+- [ ] Abrir o menu pela primeira vez: aparecem **Prompt 1**, **Prompt 2** e **Prompt 3** com os textos antigos de cada um. O cartão tem cantos arredondados, segue o tema claro ou escuro do DSH, abre acima do botão sem cobrir o teclado e fecha ao tocar fora ou apertar Escape.
+- [ ] Tocar num prompt pelo menu com o teclado aberto: o texto entra no rascunho sem enviar, o teclado continua aberto e um segundo prompt acrescenta ao final sem apagar o primeiro. Um prompt com duas linhas mantém a quebra de linha no compositor.
+- [ ] Em **Adicionar prompt**, tentar salvar com nome ou texto vazios e depois com um nome repetido: os erros aparecem sem apagar o que foi digitado. Salvar um prompt novo: ele aparece no menu, continua no mesmo lugar depois de encerrar e abrir o app e pode ser inserido no compositor.
+- [ ] Em **Remover prompt**, cancelar uma remoção: o prompt continua no lugar. Confirmar a remoção de um prompt criado: ele some e não volta depois de encerrar e abrir o app. Remover todos: o menu mostra **Nenhum prompt salvo** e só a ação de adicionar; reabrir o app e usar **Restaurar padrões** não recria os três prompts.
+- [ ] Desligar o módulo com o menu aberto: botão, menu e estilo somem na hora e uma mensagem antiga da ponte não insere prompt nem abre o formulário. Trocar de conversa com o menu aberto não deixa o cartão preso; girar a tela ou recriar a tela não deixa diálogo aberto nem janela vazada no log.
+- [ ] Conferir os textos novos nos quatro idiomas e o changelog da 0.38.12 nos quatro idiomas, restaurando o idioma e as preferências originais.
+- [ ] Pedir ao usuário a conferência visual e de toque no Xiaomi 14T.
+
 ## Release
 
 - [ ] Baixar o APK da release e conferir o status 200 e o sha256.

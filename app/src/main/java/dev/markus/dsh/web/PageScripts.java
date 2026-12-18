@@ -184,6 +184,16 @@ public final class PageScripts {
         web.evaluateJavascript(js.toString(), null);
     }
 
+    public void showPromptLibraryMenu(String token, String payload) {
+        if (token == null || token.isEmpty() || payload == null || payload.isEmpty()) {
+            return;
+        }
+        String js = "(function(){if(window.__dshPrompts){"
+                + "window.__dshPrompts.setMenu(" + JSONObject.quote(token)
+                + ",JSON.parse(" + JSONObject.quote(payload) + "));}})();";
+        web.evaluateJavascript(js, null);
+    }
+
     public void startBlobDownload(String url, String suggestedName) {
         String script = readRaw(R.raw.download);
         String js = "(function(){if(!window.__dshDownload){" + script + "}"
@@ -238,7 +248,13 @@ public final class PageScripts {
                 + "var before=el.textContent||'';var sel=window.getSelection();"
                 + "var range=document.createRange();range.selectNodeContents(el);"
                 + "range.collapse(false);sel.removeAllRanges();sel.addRange(range);"
-                + "var ok=document.execCommand('insertText',false,text);"
+                + "var lines=text.split(/\\r\\n|\\r|\\n/);var ok=false;"
+                + "for(var i=0;i<lines.length;i++){"
+                + "if(i>0){var synthetic=new KeyboardEvent('keydown',{"
+                + "key:'Enter',code:'Enter',keyCode:13,which:13,shiftKey:true,"
+                + "bubbles:true,cancelable:true});el.dispatchEvent(synthetic);}"
+                + "if(lines[i].length>0){var partOk=document.execCommand("
+                + "'insertText',false,lines[i]);ok=ok||partOk;}}"
                 + "var after=el.textContent||'';"
                 + "if(!ok && after===before)return 'missing';return 'ok';"
                 + "}catch(e){return 'error';}})()";

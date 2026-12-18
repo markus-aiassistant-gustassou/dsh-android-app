@@ -20,6 +20,14 @@ public class ScriptBehaviorTest {
         return new String(Files.readAllBytes(path), StandardCharsets.UTF_8);
     }
 
+    private static String javaSource(String name) throws IOException {
+        Path path = Paths.get("src/main/java/dev/markus/dsh/web/" + name);
+        if (!Files.exists(path)) {
+            path = Paths.get("app/src/main/java/dev/markus/dsh/web/" + name);
+        }
+        return new String(Files.readAllBytes(path), StandardCharsets.UTF_8);
+    }
+
     @Test
     public void notifyThrottlesMutationBurstsWithoutDroppingTheTail() throws IOException {
         String js = raw("notify.js");
@@ -93,12 +101,55 @@ public class ScriptBehaviorTest {
     }
 
     @Test
+    public void promptLibraryBuildsAccessibleDshMenuAndNeverReceivesPromptText()
+            throws IOException {
+        String js = raw("prompts.js");
+        assertTrue(js.contains("card.setAttribute('role', 'menu')"));
+        assertTrue(js.contains("button.setAttribute('role', 'menuitem')"));
+        assertTrue(js.contains("aria-expanded"));
+        assertTrue(js.contains("aria-haspopup"));
+        assertTrue(js.contains("var(--dsw-radius-lg, 16px)"));
+        assertTrue(js.contains("var(--dsw-menu-surface-fill, Canvas)"));
+        assertTrue(js.contains("var(--dsw-elevation-prominent"));
+        assertTrue(js.contains("promptLibrarySelect"));
+        assertTrue(js.contains("promptLibraryAction"));
+        assertTrue(js.contains("promptLibraryDismissed"));
+        assertTrue(js.contains("entries.push({ id: entry.id, name: entry.name })"));
+        assertFalse(js.contains("entry.text"));
+        assertFalse(js.contains("text: source"));
+        assertTrue(js.contains("window.visualViewport"));
+        assertTrue(js.contains("pointerdown"));
+        assertTrue(js.contains("Escape"));
+        assertTrue(js.contains("data-dsh-prompts-menu"));
+        assertTrue(js.contains("window.__dshPrompts"));
+        assertTrue(js.contains("setMenu: setMenu"));
+    }
+
+    @Test
     public void injectedUiCopyComesFromResources() throws IOException {
         String notifyJs = raw("notify.js");
         assertFalse(notifyJs.contains("O DSH pede"));
         assertFalse(notifyJs.contains("Abra o DSH"));
         String voiceJs = raw("voice.js");
         assertFalse(voiceJs.contains("Ditar mensagem"));
+        String promptsJs = raw("prompts.js");
+        assertFalse(promptsJs.contains("Add prompt"));
+        assertFalse(promptsJs.contains("Remove prompt"));
+        assertFalse(promptsJs.contains("No prompts saved"));
+        assertFalse(promptsJs.contains("Prompt library"));
+        assertFalse(promptsJs.contains("Voltar"));
+        assertFalse(promptsJs.contains("Prompt 1"));
+    }
+
+    @Test
+    public void promptInsertionPreservesMultiLineTextWithoutInsertLineBreak()
+            throws IOException {
+        String source = javaSource("PageScripts.java");
+        assertTrue(source.contains("text.split("));
+        assertTrue(source.contains("lines[i].length>0"));
+        assertTrue(source.contains("shiftKey:true"));
+        assertTrue(source.contains("el.dispatchEvent(synthetic)"));
+        assertFalse(source.contains("insertLineBreak"));
     }
 
     @Test

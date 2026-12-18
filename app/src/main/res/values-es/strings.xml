@@ -388,8 +388,23 @@
     <string name="voice_button_label">Dictar mensaje por voz</string>
     <string name="prompt_library_button_label">Abrir biblioteca de prompts</string>
     <string name="prompt_library_title">Biblioteca de prompts</string>
+    <string name="prompt_library_empty">No hay prompts guardados</string>
+    <string name="prompt_library_add">Añadir prompt</string>
+    <string name="prompt_library_remove">Quitar prompt</string>
+    <string name="prompt_library_back">Volver</string>
     <string name="prompt_library_unavailable">No se pudo insertar el prompt. Abre un chat e inténtalo de nuevo.</string>
     <string name="prompt_run_tests">Ejecuta las pruebas y corrige</string>
     <string name="prompt_summarize_diff">Resume el diff</string>
     <string name="prompt_explain_before">Explica antes de cambiar</string>
+    <string name="prompt_name_label">Nombre</string>
+    <string name="prompt_text_label">Prompt</string>
+    <string name="prompt_save">Guardar</string>
+    <string name="prompt_name_empty">Escribe un nombre.</string>
+    <string name="prompt_name_too_long">El nombre es demasiado largo.</string>
+    <string name="prompt_text_empty">Escribe el texto del prompt.</string>
+    <string name="prompt_text_too_long">El texto del prompt es demasiado largo.</string>
+    <string name="prompt_name_duplicate">Ya existe un prompt con este nombre.</string>
+    <string name="prompt_limit_reached">La biblioteca de prompts está llena.</string>
+    <string name="prompt_remove_message">¿Quitar “%1$s”? No se puede deshacer.</string>
+    <string name="prompt_remove_confirm">Quitar</string>
 </resources>
