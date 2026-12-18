@@ -331,6 +331,7 @@ public final class SideBarController {
 
     @SuppressLint("RtlHardcoded")
     private void buildLayout() {
+        dragController.cancelDrag();
         cancelBarAnimations();
         // A posição é física (esquerda ou direita), escolhida pelo usuário.
         sideBar.setTranslationX(0f);
@@ -481,6 +482,7 @@ public final class SideBarController {
     }
 
     private void applyBarVisibility() {
+        dragController.cancelDrag();
         cancelBarAnimations();
         sideBar.setVisibility(sidebarEnabled && !barHidden ? View.VISIBLE : View.GONE);
         sideBar.setTranslationX(0f);
@@ -548,6 +550,7 @@ public final class SideBarController {
         return badge;
     }
 
+    @SuppressLint("RtlHardcoded")
     private void positionSideOverflowBadge() {
         if (sideOverflowBadge == null || sideOverflow == null) {
             return;
@@ -564,7 +567,9 @@ public final class SideBarController {
                 (FrameLayout.LayoutParams) sideOverflowBadge.getLayoutParams();
         int gearWidth = gear.width > 0 ? gear.width : dp(48);
         int barWidth = dp(SideBarLayout.BAR_WIDTH_DP);
-        badge.gravity = Gravity.TOP | Gravity.END;
+        // O ponto é um adorno físico do canto superior direito do ícone; a
+        // posição da barra também é física, então não deve espelhar em RTL.
+        badge.gravity = Gravity.TOP | Gravity.RIGHT;
         badge.topMargin = gear.topMargin + dp(6);
         badge.rightMargin = Math.max(0, (barWidth - gearWidth) / 2) + dp(4);
         badge.leftMargin = 0;

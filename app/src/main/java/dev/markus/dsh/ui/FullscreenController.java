@@ -55,7 +55,6 @@ public final class FullscreenController {
         SystemBarScrimDrawable scrim =
                 new SystemBarScrimDrawable(backgroundColor, barColor);
         content.setBackground(scrim);
-        final boolean[] lastKeyboardOpen = { false };
         ViewCompat.setOnApplyWindowInsetsListener(content, (view, insets) -> {
             Insets systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars());
             Insets cutout = insets.getInsets(WindowInsetsCompat.Type.displayCutout());
@@ -89,10 +88,11 @@ public final class FullscreenController {
             if (listener != null) {
                 boolean open = insets.isVisible(WindowInsetsCompat.Type.ime())
                         || ime.bottom > 0;
-                if (lastKeyboardOpen[0] != open) {
-                    lastKeyboardOpen[0] = open;
-                    listener.onKeyboardChanged(open);
-                }
+                // O listener é recriado a cada onResume/configuração. Não
+                // guarde o último estado aqui: um cache local com false
+                // suprimia o aviso de fechamento e deixava o KeyboardWatcher
+                // com o estado antigo. Quem deduplica é o próprio watcher.
+                listener.onKeyboardChanged(open);
             }
             return insets;
         });

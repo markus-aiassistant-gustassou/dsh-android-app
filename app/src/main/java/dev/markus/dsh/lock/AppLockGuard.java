@@ -91,8 +91,15 @@ public final class AppLockGuard {
         boolean locked = LockRules.shouldLock(enabled, secure, DshApp.isUnlocked(),
                 DshApp.backgroundSince(), SystemClock.elapsedRealtime(),
                 AppConfig.lockTimeout(activity));
-        if (!locked && (!enabled || !secure)) {
-            DshApp.markUnlocked();
+        if (!locked) {
+            // Qualquer tela que passou pelo porteiro sem bloquear encerra a
+            // contagem de segundo plano. Sem isso, voltar para uma tela
+            // secundária dentro do timeout deixava o timestamp antigo e uma
+            // tela interna posterior podia bloquear o app no meio do uso.
+            DshApp.clearBackgroundSince();
+            if (!enabled || !secure) {
+                DshApp.markUnlocked();
+            }
         }
         return locked;
     }

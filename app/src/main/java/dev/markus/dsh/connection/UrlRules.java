@@ -2,6 +2,7 @@ package dev.markus.dsh.connection;
 
 import java.net.URI;
 import java.net.URISyntaxException;
+import java.util.Locale;
 
 
 
@@ -19,6 +20,11 @@ public final class UrlRules {
         if (!url.isEmpty() && !url.contains("://")) {
             // Aceita "100.x.y.z:3080" e também "meu-host" sem esquema.
             url = "http://" + url;
+        }
+        int separator = url.indexOf("://");
+        if (separator > 0) {
+            url = url.substring(0, separator).toLowerCase(Locale.ROOT)
+                    + url.substring(separator);
         }
         while (url.endsWith("/")) {
             url = url.substring(0, url.length() - 1);
@@ -48,7 +54,9 @@ public final class UrlRules {
             return Error.INVALID;
         }
         String scheme = uri.getScheme();
-        if (scheme == null || (!"http".equals(scheme) && !"https".equals(scheme))) {
+        if (scheme == null
+                || (!"http".equals(scheme.toLowerCase(Locale.ROOT))
+                && !"https".equals(scheme.toLowerCase(Locale.ROOT)))) {
             return Error.SCHEME;
         }
         String host = uri.getHost();

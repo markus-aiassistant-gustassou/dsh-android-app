@@ -19,6 +19,7 @@ public final class DownloadRules {
     }
 
     static final long MAX_BLOB_BYTES = 100L * 1024L * 1024L;
+    public static final long PENDING_NAME_TTL_MS = 5000L;
     private static final int MAX_NAME_LENGTH = 100;
 
     private DownloadRules() {
@@ -40,6 +41,28 @@ public final class DownloadRules {
 
     public static boolean isAllowedBlobSize(long bytes) {
         return bytes >= 0 && bytes <= MAX_BLOB_BYTES;
+    }
+
+    public static boolean isPendingNameFresh(long savedAtMs, long nowMs) {
+        return savedAtMs > 0L && nowMs >= savedAtMs
+                && nowMs - savedAtMs <= PENDING_NAME_TTL_MS;
+    }
+
+    public static String concreteMime(String mimeType) {
+        String mime = mimeType == null ? "" : mimeType.trim().toLowerCase(Locale.ROOT);
+        int semicolon = mime.indexOf(';');
+        if (semicolon >= 0) {
+            mime = mime.substring(0, semicolon).trim();
+        }
+        if (mime.isEmpty() || mime.indexOf('*') >= 0) {
+            return "";
+        }
+        int slash = mime.indexOf('/');
+        if (slash <= 0 || slash == mime.length() - 1
+                || mime.indexOf('/', slash + 1) >= 0) {
+            return "";
+        }
+        return mime.matches("[a-z0-9.+-]+/[a-z0-9.+-]+") ? mime : "";
     }
 
     public static String suggestBlobName(String url) {
@@ -170,10 +193,9 @@ public final class DownloadRules {
     }
 
     static String extensionForMime(String mimeType) {
-        String mime = mimeType == null ? "" : mimeType.trim().toLowerCase(Locale.ROOT);
-        int semicolon = mime.indexOf(';');
-        if (semicolon >= 0) {
-            mime = mime.substring(0, semicolon);
+        String mime = concreteMime(mimeType);
+        if (mime.isEmpty()) {
+            return "";
         }
         switch (mime) {
             case "image/jpeg":

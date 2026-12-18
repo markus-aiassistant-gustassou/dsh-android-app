@@ -505,6 +505,21 @@ Roteiro para conferir uma versão nova no aparelho. Marque cada item.
 - [ ] Ainda com a página aberta, editar os endereços alternativos em **Conta e recuperação** e salvar: a página recarrega e, depois, abrir e fechar os painéis e conferir que os avisos continuam funcionando.
 - [ ] Conferir o changelog da 0.38.7 nos quatro idiomas.
 
+## Revisão 0.38.8
+
+- [ ] Com **Reconectar sozinho** ligado e o painel de erro visível, desligar e religar o Tailscale/VPN no aparelho: a reconexão tenta de novo depois de a VPN voltar.
+- [ ] Com o bloqueio do app em 1 minuto, minimizar em **Configurar**, voltar em 10 s, esperar o relógio passar de 1 minuto com o app aberto e abrir outra tela interna: o app não bloqueia no meio do uso. Minimizar por mais de 1 minuto e voltar: o app bloqueia.
+- [ ] Com **Shell mobile** ligado, abrir o teclado no compositor, voltar ao app depois de fechar o teclado e conferir em `html` que `dsh-keyboard-open` desapareceu; abrir e fechar o teclado de novo e ver as abas sumirem e voltarem.
+- [ ] Com **Segundo plano só durante a tarefa** ligado, iniciar uma resposta, provocar erro de rede ou recarregar sem carregar a página e confirmar que o serviço deixa de ficar ativo e as travas da tela desligada são liberadas.
+- [ ] Com a página do DSH aberta, criar um `iframe` apontando para outro domínio e confirmar que o navegador externo não abre; tocar num link externo de quadro principal com http/https continua abrindo o navegador.
+- [ ] Segurar um toque longo num ícone da barra lateral e, sem soltar, puxar a gaveta de notificações para cancelar o gesto: o botão não é clicado e a barra não é escondida.
+- [ ] Em idioma com layout RTL, a bolinha de atualização continua no canto superior direito da engrenagem.
+- [ ] Baixar uma imagem do menu de contexto cujo endereço não termina em extensão: o arquivo não é salvo como `.bin` por causa de um MIME curinga.
+- [ ] Cancelar um download de atualização e iniciar outro em seguida: os dois arquivos temporários são distintos e o cancelamento não apaga o download novo.
+- [ ] Simular falha na verificação automática de atualização (modo avião) e retomar o app algumas vezes na mesma sessão: não há nova consulta ao GitHub a cada retomada; a verificação manual continua funcionando.
+- [ ] Exportar e importar perfis: o resultado é o mesmo de antes e a tela não congela durante o diálogo do provedor de arquivos.
+- [ ] Conferir o changelog da 0.38.8 nos quatro idiomas.
+
 ## Release
 
 - [ ] Baixar o APK da release e conferir o status 200 e o sha256.

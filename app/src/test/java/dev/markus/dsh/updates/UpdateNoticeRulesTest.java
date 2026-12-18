@@ -95,6 +95,17 @@ public class UpdateNoticeRulesTest {
     }
 
     @Test
+    public void failureBackoffPreventsRequestStorm() {
+        assertFalse(UpdateNoticeRules.failureBackoffActive(0L, NOW));
+        assertTrue(UpdateNoticeRules.failureBackoffActive(NOW, NOW));
+        assertTrue(UpdateNoticeRules.failureBackoffActive(
+                NOW - UpdateNoticeRules.FAILURE_RETRY_MS + 1L, NOW));
+        assertFalse(UpdateNoticeRules.failureBackoffActive(
+                NOW - UpdateNoticeRules.FAILURE_RETRY_MS, NOW));
+        assertTrue(UpdateNoticeRules.failureBackoffActive(NOW + HOUR, NOW));
+    }
+
+    @Test
     public void reschedulingDoesNotMoveTheTwelveHourWindow() {
         long last = NOW - 2 * HOUR;
         long firstDue = NOW + UpdateNoticeRules.nextScheduleDelayMs(last, NOW);

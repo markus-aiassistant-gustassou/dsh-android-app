@@ -79,7 +79,8 @@ final class SideBarDragController {
         dropLine = new View(activity);
         applyDropLineColor();
         FrameLayout.LayoutParams lp = new FrameLayout.LayoutParams(
-                host.dp(44), host.dp(44));
+                host.dp(SideBarLayout.DROP_LINE_DP),
+                host.dp(SideBarLayout.DROP_LINE_DP));
         lp.gravity = Gravity.TOP | Gravity.CENTER_HORIZONTAL;
         dropLine.setLayoutParams(lp);
         dropLine.setVisibility(View.GONE);
@@ -138,8 +139,7 @@ final class SideBarDragController {
                     }
                     return true;
                 }
-                case MotionEvent.ACTION_UP:
-                case MotionEvent.ACTION_CANCEL: {
+                case MotionEvent.ACTION_UP: {
                     view.setPressed(false);
                     view.removeCallbacks(longPress);
                     if (dragging[0]) {
@@ -156,6 +156,13 @@ final class SideBarDragController {
                     }
                     return true;
                 }
+                case MotionEvent.ACTION_CANCEL:
+                    view.setPressed(false);
+                    view.removeCallbacks(longPress);
+                    if (dragging[0]) {
+                        endSideDrag(event.getRawX(), event.getRawY(), false);
+                    }
+                    return true;
                 default:
                     return true;
             }
@@ -251,6 +258,24 @@ final class SideBarDragController {
         host.onDragEnded();
     }
 
+    void cancelDrag() {
+        if (!dragActive) {
+            return;
+        }
+        hideDropLine();
+        if (dragIcon != null) {
+            ((FrameLayout) content).removeView(dragIcon);
+            dragIcon = null;
+        }
+        if (dragButton != null) {
+            dragButton.setAlpha(1f);
+            dragButton = null;
+        }
+        dragActive = false;
+        draggedKey = null;
+        host.onDragEnded();
+    }
+
     private void showDropLine(float y) {
         if (dropLine == null) {
             return;
@@ -264,7 +289,7 @@ final class SideBarDragController {
         int centerY = SideBarLayout.slotCenter(target, host.barHeight(), slots,
                 above, host.density());
         FrameLayout.LayoutParams lp = (FrameLayout.LayoutParams) dropLine.getLayoutParams();
-        lp.topMargin = centerY - host.dp(22);
+        lp.topMargin = centerY - host.dp(SideBarLayout.DROP_LINE_DP / 2);
         dropLine.setLayoutParams(lp);
         dropLine.setVisibility(View.VISIBLE);
     }

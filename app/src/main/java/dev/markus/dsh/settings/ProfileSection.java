@@ -23,6 +23,9 @@ import java.io.InputStream;
 import java.io.OutputStream;
 import java.nio.charset.StandardCharsets;
 import java.util.List;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.RejectedExecutionException;
 import dev.markus.dsh.config.AppProfiles;
 import dev.markus.dsh.config.CustomProfile;
 import dev.markus.dsh.config.CustomProfileBundleCodec;
@@ -61,6 +64,11 @@ public final class ProfileSection {
     private final TextView profileStatus;
     private final TextView profileEmpty;
     private final Listener listener;
+    private final ExecutorService ioExecutor = Executors.newSingleThreadExecutor(r -> {
+        Thread thread = new Thread(r, "dsh-profile-io");
+        thread.setDaemon(true);
+        return thread;
+    });
 
     ProfileSection(Activity activity, LinearLayout profileList,
                    TextView profileStatus, TextView profileEmpty, Listener listener) {
@@ -115,6 +123,10 @@ public final class ProfileSection {
             profileStatus.setText(activity.getString(R.string.profile_current,
                     activity.getString(R.string.profile_custom)));
         }
+    }
+
+    void shutdown() {
+        ioExecutor.shutdownNow();
     }
 
     void showSaveDialog() {
@@ -197,49 +209,67 @@ public final class ProfileSection {
     }
 
     private void exportTo(Uri uri) {
-        try (OutputStream output = activity.getContentResolver()
-                .openOutputStream(uri, "wt")) {
-            if (output == null) {
-                throw new java.io.IOException("sem fluxo de saída");
-            }
-            String encoded = CustomProfileBundleCodec.encode(
-                    CustomProfileStore.loadAll(activity));
-            output.write(encoded.getBytes(StandardCharsets.UTF_8));
-            output.flush();
-        } catch (Exception error) {
-            Toast.makeText(activity, R.string.profile_export_failed,
-                    Toast.LENGTH_SHORT).show();
-            return;
+        try {
+            ioExecutor.execute(() -> {
+                boolean success = true;
+                try (OutputStream output = activity.getContentResolver()
+                        .openOutputStream(uri, "wt")) {
+                    if (output == null) {
+                        throw new java.io.IOException("sem fluxo de saída");
+                    }
+                    String encoded = CustomProfileBundleCodec.encode(
+                            CustomProfileStore.loadAll(activity));
+                    output.write(encoded.getBytes(StandardCharsets.UTF_8));
+                    output.flush();
+                } catch (Exception error) {
+                    success = false;
+                }
+                showToast(success
+                        ? R.string.profile_export_saved
+                        : R.string.profile_export_failed);
+            });
+        } catch (RejectedExecutionException ignored) {
+            // A tela já foi encerrada.
         }
-        Toast.makeText(activity, R.string.profile_export_saved,
-                Toast.LENGTH_SHORT).show();
     }
 
     private void importFrom(Uri uri) {
-        String raw;
-        try (InputStream input = activity.getContentResolver().openInputStream(uri)) {
-            if (input == null) {
-                throw new java.io.IOException("sem fluxo de entrada");
-            }
-            ByteArrayOutputStream output = new ByteArrayOutputStream();
-            byte[] buffer = new byte[8192];
-            int total = 0;
-            int read;
-            while ((read = input.read(buffer)) >= 0) {
-                total += read;
-                if (total > CustomProfileBundleCodec.MAX_BUNDLE_CHARS) {
-                    throw new java.io.IOException("arquivo grande demais");
+        try {
+            ioExecutor.execute(() -> {
+                CustomProfileBundleCodec.Decoded decoded = null;
+                try (InputStream input = activity.getContentResolver()
+                        .openInputStream(uri)) {
+                    if (input == null) {
+                        throw new java.io.IOException("sem fluxo de entrada");
+                    }
+                    ByteArrayOutputStream output = new ByteArrayOutputStream();
+                    byte[] buffer = new byte[8192];
+                    int total = 0;
+                    int read;
+                    while ((read = input.read(buffer)) >= 0) {
+                        total += read;
+                        if (total > CustomProfileBundleCodec.MAX_BUNDLE_CHARS) {
+                            throw new java.io.IOException("arquivo grande demais");
+                        }
+                        output.write(buffer, 0, read);
+                    }
+                    String raw = new String(output.toByteArray(), StandardCharsets.UTF_8);
+                    decoded = CustomProfileBundleCodec.decode(raw);
+                } catch (Exception error) {
+                    decoded = null;
                 }
-                output.write(buffer, 0, read);
-            }
-            raw = new String(output.toByteArray(), StandardCharsets.UTF_8);
-        } catch (Exception error) {
-            Toast.makeText(activity, R.string.profile_import_failed,
-                    Toast.LENGTH_SHORT).show();
+                final CustomProfileBundleCodec.Decoded result = decoded;
+                activity.runOnUiThread(() -> finishImport(result));
+            });
+        } catch (RejectedExecutionException ignored) {
+            // A tela já foi encerrada.
+        }
+    }
+
+    private void finishImport(CustomProfileBundleCodec.Decoded decoded) {
+        if (activity.isFinishing() || activity.isDestroyed()) {
             return;
         }
-        CustomProfileBundleCodec.Decoded decoded =
-                CustomProfileBundleCodec.decode(raw);
         if (decoded == null) {
             Toast.makeText(activity, R.string.profile_import_failed,
                     Toast.LENGTH_SHORT).show();
@@ -259,6 +289,15 @@ public final class ProfileSection {
         Toast.makeText(activity, importedText + ", " + ignoredText + ".",
                 Toast.LENGTH_LONG).show();
         listener.onProfilesChanged();
+    }
+
+    private void showToast(int messageRes) {
+        activity.runOnUiThread(() -> {
+            if (activity.isFinishing() || activity.isDestroyed()) {
+                return;
+            }
+            Toast.makeText(activity, messageRes, Toast.LENGTH_SHORT).show();
+        });
     }
 
     private void applyCustomProfile(long id) {

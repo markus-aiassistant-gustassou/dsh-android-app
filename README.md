@@ -81,14 +81,16 @@ mostraria, com atalhos e avisos que faltam no navegador.
   sessão/monitoramento e atalhos opcionais no ícone para **Ditar para o DSH**
   e **Nova conversa**.
 - Os scripts injetados no WebView economizam trabalho durante respostas em
-  streaming: observadores ficam desligados quando o recurso está inativo, a
-  atualização dos painéis é agrupada por frame e os toques só verificam
-  conteúdo horizontal quando há um painel do DSH aberto.
+  streaming: o mudo reage a eventos de reprodução em vez de manter um
+  observador no documento, observadores ficam desligados quando o recurso
+  está inativo, a atualização dos painéis é agrupada por frame e os toques só
+  verificam conteúdo horizontal quando há um painel do DSH aberto.
 - A lista de perfis permite **Exportar perfis** e **Importar perfis** por um
   arquivo de texto versionado. A importação valida nomes, configurações
   repetidas, perfis iguais ao **Padrão** e o limite de 20 perfis, renomeia
   conflitos de nome com segurança e mostra quantos entraram e quantos foram
   ignorados. O arquivo nunca inclui credenciais, endereços ou senhas.
+  A leitura e a gravação do arquivo acontecem fora da thread da interface.
 - A barra lateral protege os gestos do sistema nas bordas dentro do limite de
   200 dp. A alça de restaurar usa ícone de cor contrastante com o tema e, por
   padrão, fundo transparente; a opção **Seta da barra oculta com fundo
@@ -149,7 +151,8 @@ mostraria, com atalhos e avisos que faltam no navegador.
   atualização** desliga apenas a notificação do Android. A verificação
   automática acontece ao abrir o app e a cada 12 horas enquanto ele está em
   execução, respeitando o intervalo: voltar ao app antes de 12 horas não dispara
-  nova consulta. Falha de rede não ocupa o intervalo nem gera aviso.
+  nova consulta. Falha de rede não ocupa o intervalo nem gera aviso; dentro da
+  mesma sessão, uma nova tentativa automática espera 15 minutos.
 - Avisa quando o Tailscale está desligado e oferece um botão para abrir o app do
   Tailscale.
 - A engrenagem da barra abre **Configurar**, que reúne tema, posição, altura
@@ -385,6 +388,12 @@ adb install -r app/build/outputs/apk/debug/app-debug.apk
   ele falhar sem cancelamento do usuário, o botão **Desbloquear** reabre o
   pedido. Os botões **Permitir** e **Rejeitar** da notificação continuam
   funcionando sem desbloquear o aparelho.
+- Ao voltar de uma tela secundária dentro do tempo configurado, o app encerra
+  a contagem de segundo plano, então abrir outra tela interna depois não
+  provoca bloqueio inesperado.
+- Links externos só são entregues ao Android com esquemas http, https, mailto
+  ou tel. Navegações de iframes externos ficam dentro do WebView e não abrem o
+  navegador por conta própria.
 - As ações da notificação dependem dos atributos internos do cartão de
   autorização do DSH. Se o cartão não estiver disponível, o app avisa para
   abrir o DSH e responder manualmente.
@@ -399,8 +408,10 @@ adb install -r app/build/outputs/apk/debug/app-debug.apk
 - Os downloads HTTP usam o gerenciador do Android e ficam em `Downloads/DSH`.
   Arquivos `blob:` e `data:` passam pela ponte da página, têm limite de
   100 MB e vão para a mesma pasta, inclusive quando a imagem é baixada pelo
-  menu de contexto, com a extensão derivada do tipo real do arquivo. Arquivos
-  temporários órfãos de downloads interrompidos são limpos ao abrir o app.
+  menu de contexto, com a extensão derivada do tipo real do arquivo. MIME
+  ausente ou curinga não inventa a extensão `.bin`; downloads sem resposta da
+  ponte expiram e mostram aviso. Arquivos temporários órfãos de downloads
+  interrompidos são limpos ao abrir o app.
 - O ditado por voz depende do serviço de reconhecimento do aparelho. O app não
   grava áudio; a gravação acontece na atividade do serviço de voz do sistema.
 - A compatibilidade com WebView antiga define `crypto.randomUUID` e

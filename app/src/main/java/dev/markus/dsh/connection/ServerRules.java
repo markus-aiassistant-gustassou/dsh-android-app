@@ -2,6 +2,7 @@ package dev.markus.dsh.connection;
 
 import java.nio.charset.StandardCharsets;
 import java.util.Base64;
+import java.util.Locale;
 
 
 
@@ -15,20 +16,29 @@ public final class ServerRules {
 
     static boolean isSameServer(String baseScheme, String baseHost, int basePort,
                                 String scheme, String host, int port) {
-        if (!"http".equals(scheme) && !"https".equals(scheme)) {
+        if (baseScheme == null || scheme == null) {
+            return false;
+        }
+        String normalizedScheme = scheme.toLowerCase(Locale.ROOT);
+        String normalizedBaseScheme = baseScheme.toLowerCase(Locale.ROOT);
+        if (!"http".equals(normalizedScheme) && !"https".equals(normalizedScheme)) {
+            return false;
+        }
+        if (!normalizedBaseScheme.equals(normalizedScheme)) {
             return false;
         }
         if (baseHost == null || !baseHost.equalsIgnoreCase(host)) {
             return false;
         }
-        return effectivePort(baseScheme, basePort) == effectivePort(scheme, port);
+        return effectivePort(normalizedBaseScheme, basePort)
+                == effectivePort(normalizedScheme, port);
     }
 
     static int effectivePort(String scheme, int port) {
         if (port != -1) {
             return port;
         }
-        return "https".equals(scheme) ? 443 : 80;
+        return "https".equalsIgnoreCase(scheme) ? 443 : 80;
     }
 
     static boolean isSameServerUrl(String first, String second) {

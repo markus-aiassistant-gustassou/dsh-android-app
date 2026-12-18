@@ -46,6 +46,7 @@ public final class DshNotifyBridge implements WebViewCompat.WebMessageListener {
     private final Activity activity;
     private final Listener listener;
     private final Host host;
+    private volatile boolean destroyed;
     private final ExecutorService downloadExecutor = Executors.newSingleThreadExecutor(r -> {
         Thread thread = new Thread(r, "dsh-notify-download");
         thread.setDaemon(true);
@@ -61,7 +62,7 @@ public final class DshNotifyBridge implements WebViewCompat.WebMessageListener {
     @Override
     public void onPostMessage(WebView view, WebMessageCompat message, Uri sourceOrigin,
                               boolean isMainFrame, JavaScriptReplyProxy replyProxy) {
-        if (!isMainFrame || !isSameServer(sourceOrigin)) {
+        if (destroyed || !isMainFrame || !isSameServer(sourceOrigin)) {
             return;
         }
         if (message == null || message.getType() != WebMessageCompat.TYPE_STRING) {
@@ -78,8 +79,7 @@ public final class DshNotifyBridge implements WebViewCompat.WebMessageListener {
             return;
         }
         String type = string(json, "type");
-        if ("downloadStart".equals(type) || "downloadChunk".equals(type)
-                || "downloadFinish".equals(type)) {
+        if (isDownloadType(type)) {
             submitDownload(type, json, string(json, "reqId"), replyProxy);
             return;
         }
@@ -87,6 +87,7 @@ public final class DshNotifyBridge implements WebViewCompat.WebMessageListener {
     }
 
     public void shutdown() {
+        destroyed = true;
         downloadExecutor.shutdownNow();
     }
 
@@ -111,10 +112,6 @@ public final class DshNotifyBridge implements WebViewCompat.WebMessageListener {
             listener.onSessionState(json.optBoolean("active"));
         } else if ("startVoice".equals(type)) {
             listener.onStartVoice();
-        } else if ("downloadCancel".equals(type)) {
-            listener.onDownloadCancel(string(json, "token"));
-        } else if ("downloadFailed".equals(type)) {
-            listener.onDownloadFailed(string(json, "token"));
         } else if ("downloadName".equals(type)) {
             listener.onDownloadName(string(json, "name"));
         } else if ("horizontalScroll".equals(type)) {
@@ -124,10 +121,24 @@ public final class DshNotifyBridge implements WebViewCompat.WebMessageListener {
         }
     }
 
+    private static boolean isDownloadType(String type) {
+        return "downloadStart".equals(type) || "downloadChunk".equals(type)
+                || "downloadFinish".equals(type) || "downloadCancel".equals(type)
+                || "downloadFailed".equals(type);
+    }
+
+    private static boolean needsReply(String type) {
+        return "downloadStart".equals(type) || "downloadChunk".equals(type)
+                || "downloadFinish".equals(type);
+    }
+
     private void submitDownload(final String type, final JSONObject json,
                                 final String reqId, final JavaScriptReplyProxy replyProxy) {
         try {
             downloadExecutor.execute(() -> {
+                if (destroyed) {
+                    return;
+                }
                 boolean ok = false;
                 try {
                     if ("downloadStart".equals(type)) {
@@ -142,20 +153,28 @@ public final class DshNotifyBridge implements WebViewCompat.WebMessageListener {
                                 string(json, "base64"));
                     } else if ("downloadFinish".equals(type)) {
                         ok = listener.onDownloadFinish(string(json, "token"));
+                    } else if ("downloadCancel".equals(type)) {
+                        listener.onDownloadCancel(string(json, "token"));
+                    } else if ("downloadFailed".equals(type)) {
+                        listener.onDownloadFailed(string(json, "token"));
                     }
                 } catch (RuntimeException error) {
                     ok = false;
                 }
-                replyDownload(replyProxy, reqId, ok);
+                if (needsReply(type)) {
+                    replyDownload(replyProxy, reqId, ok);
+                }
             });
         } catch (RejectedExecutionException error) {
-            replyDownload(replyProxy, reqId, false);
+            if (needsReply(type)) {
+                replyDownload(replyProxy, reqId, false);
+            }
         }
     }
 
     private void replyDownload(final JavaScriptReplyProxy replyProxy,
                                final String reqId, final boolean ok) {
-        if (replyProxy == null) {
+        if (replyProxy == null || destroyed) {
             return;
         }
         final String payload;
@@ -168,6 +187,9 @@ public final class DshNotifyBridge implements WebViewCompat.WebMessageListener {
             return;
         }
         activity.runOnUiThread(() -> {
+            if (destroyed || activity.isDestroyed()) {
+                return;
+            }
             try {
                 replyProxy.postMessage(payload);
             } catch (RuntimeException ignored) {

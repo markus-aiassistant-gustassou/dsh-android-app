@@ -44,6 +44,8 @@ public class ScriptBehaviorTest {
         int pagehide = js.indexOf("window.addEventListener('pagehide'");
         assertTrue(pagehide >= 0);
         assertTrue(js.substring(pagehide).contains("clearTimeout(scanTimer)"));
+        assertTrue(js.substring(pagehide).contains("type: 'sessionState'"));
+        assertTrue(js.substring(pagehide).contains("active: false"));
     }
 
     @Test
@@ -91,6 +93,14 @@ public class ScriptBehaviorTest {
         assertTrue(js.contains("downloadFailed"));
         assertFalse(js.contains("blobToBase64(blob)"));
         assertFalse(js.contains("readAsDataURL(blob)"));
+        assertTrue(js.contains("REQUEST_TIMEOUT_MS = 15000"));
+        assertTrue(js.contains("clearTimeout"));
+        assertTrue(js.contains("tempo esgotado"));
+        int pagehide = js.indexOf("window.addEventListener('pagehide'");
+        assertTrue(pagehide >= 0);
+        assertTrue(js.substring(pagehide).contains("settle("));
+        assertTrue(js.contains("function settle("));
+        assertTrue(js.contains("clearTimeout(entry.timer)"));
     }
 
     @Test
@@ -145,15 +155,14 @@ public class ScriptBehaviorTest {
         assertFalse(js.contains("window.__dshMuted && destination"));
         assertTrue(js.contains("window.__dshMuted ? 0 : 1"));
         assertTrue(js.contains("window.__dshSyncAudioGains();"));
-        assertTrue(js.contains("MutationObserver"));
+        assertFalse(js.contains("MutationObserver"));
         assertTrue(js.contains("audio,video"));
-        assertTrue(js.contains("window.__dshSyncMuteObserver"));
-        assertTrue(js.contains("getElementsByTagName('audio')"));
-        assertTrue(js.contains("getElementsByTagName('video')"));
-        assertTrue(js.contains("observer.disconnect()"));
+        assertFalse(js.contains("window.__dshSyncMuteObserver"));
+        assertFalse(js.contains("getElementsByTagName"));
+        assertTrue(js.contains("addEventListener('play'"));
+        assertTrue(js.contains("removeEventListener('play'"));
         assertTrue(js.contains("pagehide"));
-        assertTrue(js.contains("MEDIA_REFRESH_MS = 150"));
-        assertFalse(js.contains("addedNodes"));
-        assertFalse(js.contains("mutations"));
+        assertTrue(js.contains("window.__dshMutePlayHook"));
+        assertFalse(js.contains("MEDIA_REFRESH_MS"));
     }
 }

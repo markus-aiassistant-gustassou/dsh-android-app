@@ -221,6 +221,9 @@
         clearTimeout(scanTimer);
         scanTimer = null;
       }
+      running = false;
+      lastActivity = false;
+      send({ type: 'sessionState', active: false });
     });
     console.log('[DSHNotify] pronto');
     scan();

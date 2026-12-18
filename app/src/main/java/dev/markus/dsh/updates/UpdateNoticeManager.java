@@ -81,6 +81,9 @@ public final class UpdateNoticeManager {
                 addCallbackLocked(onStateChanged);
                 return;
             }
+            if (UpdateNoticeRules.failureBackoffActive(lastAttemptMs, now)) {
+                return;
+            }
             CALLBACKS.clear();
             addCallbackLocked(onStateChanged);
             lastAttemptMs = System.currentTimeMillis();

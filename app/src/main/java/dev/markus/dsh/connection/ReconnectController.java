@@ -219,6 +219,7 @@ public final class ReconnectController {
         if (!vpnCallbackRegistered) {
             try {
                 NetworkRequest request = new NetworkRequest.Builder()
+                        .removeCapability(NetworkCapabilities.NET_CAPABILITY_NOT_VPN)
                         .addTransportType(NetworkCapabilities.TRANSPORT_VPN)
                         .build();
                 manager.registerNetworkCallback(request, vpnCallback);

@@ -8,6 +8,7 @@
   var MAX_BYTES = 100 * 1024 * 1024;
   // Múltiplo de 3 bytes: cada bloco vira Base64 sem padding no meio do arquivo.
   var CHUNK_BYTES = 96 * 1024;
+  var REQUEST_TIMEOUT_MS = 15000;
   var pending = {};
   var requestSeq = 0;
 
@@ -39,6 +40,24 @@
     }
   }
 
+  function settle(reqId, ok, error) {
+    var key = String(reqId);
+    var entry = pending[key];
+    if (!entry) {
+      return;
+    }
+    delete pending[key];
+    if (entry.timer !== null) {
+      clearTimeout(entry.timer);
+      entry.timer = null;
+    }
+    if (error) {
+      entry.reject(error);
+    } else {
+      entry.resolve(!!ok);
+    }
+  }
+
   function handleReply(event) {
     var data = event && event.data;
     if (!data) {
@@ -56,12 +75,10 @@
       return;
     }
     var key = String(message.reqId);
-    var resolve = pending[key];
-    if (!resolve) {
+    if (!pending[key]) {
       return;
     }
-    delete pending[key];
-    resolve(!!message.ok);
+    settle(key, !!message.ok, null);
   }
 
   function ensureOnMessage() {
@@ -79,18 +96,20 @@
   function request(message) {
     if (!window.DSHNotify
         || typeof window.DSHNotify.postMessage !== 'function') {
-      return Promise.resolve(false);
+      return Promise.reject(new Error('ponte ausente'));
     }
     ensureOnMessage();
     var reqId = nextReqId();
     message.reqId = reqId;
-    return new Promise(function (resolve) {
-      pending[reqId] = resolve;
+    return new Promise(function (resolve, reject) {
+      var timer = setTimeout(function () {
+        settle(reqId, false, new Error('tempo esgotado'));
+      }, REQUEST_TIMEOUT_MS);
+      pending[reqId] = { resolve: resolve, reject: reject, timer: timer };
       try {
         window.DSHNotify.postMessage(JSON.stringify(message));
       } catch (error) {
-        delete pending[reqId];
-        resolve(false);
+        settle(reqId, false, new Error('post falhou'));
       }
     });
   }
@@ -171,6 +190,18 @@
   window.__dshDownload = {
     start: start
   };
+
+  window.addEventListener('pagehide', function () {
+    var keys = [];
+    for (var key in pending) {
+      if (Object.prototype.hasOwnProperty.call(pending, key)) {
+        keys.push(key);
+      }
+    }
+    for (var i = 0; i < keys.length; i += 1) {
+      settle(keys[i], false, new Error('página fechada'));
+    }
+  });
 
   document.addEventListener('click', function (event) {
     var target = event.target;

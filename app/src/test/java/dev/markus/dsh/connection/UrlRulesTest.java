@@ -29,6 +29,12 @@ public class UrlRulesTest {
     }
 
     @Test
+    public void normalizaEsquemaEmMaiusculasSemAlterarOCaminho() {
+        assertEquals("https://Host/Caminho", UrlRules.normalize("HTTPS://Host/Caminho"));
+        assertNull(UrlRules.validate("HTTPS://Host/Caminho"));
+    }
+
+    @Test
     public void recusaVazio() {
         assertEquals("", UrlRules.normalize("   "));
         assertNotNull(UrlRules.validate("   "));

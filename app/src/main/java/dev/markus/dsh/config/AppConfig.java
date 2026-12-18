@@ -34,7 +34,6 @@ public final class AppConfig {
     private static final String KEY_BAR_SLOTS = "barSlots";
     private static final String KEY_SIDE_ORDER = "sideOrder";
     private static final String KEY_NOTIFY_ASKED = "notifyAsked";
-    private static final String KEY_APP_LOCK = "appLock";
     private static final String KEY_LOCK_TIMEOUT = "lockTimeout";
     private static final String KEY_TEXT_SIZE = "textSize";
 
@@ -79,6 +78,9 @@ public final class AppConfig {
         if (CredentialFormat.decode(stored) != null) {
             String plain = CredentialCipher.decrypt(context, stored);
             if (plain != null) {
+                if (prefs.getBoolean(KEY_PASS_UNREADABLE, false)) {
+                    prefs.edit().putBoolean(KEY_PASS_UNREADABLE, false).apply();
+                }
                 return plain;
             }
             // Envelope válido sem chave/referência para decifrar: não devolve

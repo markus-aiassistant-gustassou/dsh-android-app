@@ -36,9 +36,8 @@ public class NotifyBridgeRulesTest {
         Set<String> next = origins("http://192.0.2.1:3080", "http://192.0.2.2:3080");
         assertTrue(NotifyBridgeRules.needsRegistration(current, next));
         assertTrue(NotifyBridgeRules.needsRemoval(current));
-        assertTrue(NotifyBridgeRules.shouldReload(true, true));
-        assertFalse(NotifyBridgeRules.shouldReload(true, false));
-        assertFalse(NotifyBridgeRules.shouldReload(false, true));
+        assertTrue(NotifyBridgeRules.shouldReload(true));
+        assertFalse(NotifyBridgeRules.shouldReload(false));
     }
 
     @Test

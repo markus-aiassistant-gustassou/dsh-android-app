@@ -24,7 +24,7 @@ public final class NotifyBridgeRules {
         return registeredOrigins != null;
     }
 
-    public static boolean shouldReload(boolean reRegistered, boolean pageLoaded) {
-        return reRegistered && pageLoaded;
+    public static boolean shouldReload(boolean reRegistered) {
+        return reRegistered;
     }
 }

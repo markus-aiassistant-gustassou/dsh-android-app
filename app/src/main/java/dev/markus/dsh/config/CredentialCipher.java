@@ -48,7 +48,10 @@ public final class CredentialCipher {
             return null;
         }
         try {
-            SecretKey key = getOrCreateKey();
+            SecretKey key = getExistingKey();
+            if (key == null) {
+                return null;
+            }
             Cipher cipher = Cipher.getInstance(TRANSFORMATION);
             cipher.init(Cipher.DECRYPT_MODE, key,
                     new GCMParameterSpec(GCM_TAG_BITS, parsed.iv));
@@ -60,13 +63,9 @@ public final class CredentialCipher {
     }
 
     private static SecretKey getOrCreateKey() throws Exception {
-        KeyStore keyStore = KeyStore.getInstance(KEYSTORE);
-        keyStore.load(null);
-        if (keyStore.containsAlias(KEY_ALIAS)) {
-            Object key = keyStore.getKey(KEY_ALIAS, null);
-            if (key instanceof SecretKey) {
-                return (SecretKey) key;
-            }
+        SecretKey existing = getExistingKey();
+        if (existing != null) {
+            return existing;
         }
         KeyGenerator generator = KeyGenerator.getInstance(
                 KeyProperties.KEY_ALGORITHM_AES, KEYSTORE);
@@ -77,5 +76,17 @@ public final class CredentialCipher {
                 .setKeySize(256)
                 .build());
         return generator.generateKey();
+    }
+
+    private static SecretKey getExistingKey() throws Exception {
+        KeyStore keyStore = KeyStore.getInstance(KEYSTORE);
+        keyStore.load(null);
+        if (keyStore.containsAlias(KEY_ALIAS)) {
+            Object key = keyStore.getKey(KEY_ALIAS, null);
+            if (key instanceof SecretKey) {
+                return (SecretKey) key;
+            }
+        }
+        return null;
     }
 }

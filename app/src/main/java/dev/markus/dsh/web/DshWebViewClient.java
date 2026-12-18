@@ -80,6 +80,11 @@ public final class DshWebViewClient extends WebViewClient {
             activity.openCredentials();
             return;
         }
+        if (activity.hasPasswordError()) {
+            handler.cancel();
+            activity.showAuthError();
+            return;
+        }
         if (authFailures >= 2) {
             handler.cancel();
             activity.showAuthError();
@@ -104,8 +109,14 @@ public final class DshWebViewClient extends WebViewClient {
     @Override
     public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest request) {
         Uri uri = request.getUrl();
+        if (!request.isForMainFrame()) {
+            return false;
+        }
         if (activity.isSameServer(uri)) {
             return false;
+        }
+        if (!ExternalLinkRules.isAllowedScheme(uri.getScheme())) {
+            return true;
         }
         activity.openExternal(uri);
         return true;

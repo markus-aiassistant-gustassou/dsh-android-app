@@ -281,6 +281,9 @@ public class SetupActivity extends AppCompatActivity {
         if (updateFlow != null) {
             updateFlow.onDestroy();
         }
+        if (profileSection != null) {
+            profileSection.shutdown();
+        }
         super.onDestroy();
     }
 

@@ -328,7 +328,10 @@ public final class PageScripts {
                 + "var card=null;for(var i=0;i<cards.length;i++){"
                 + "if(cards[i].getAttribute('data-approval-key')===id){card=cards[i];break;}}"
                 + "if(!card)return 'missing';var buttons=card.querySelectorAll('button');"
-                + "if(buttons.length<2)return 'missing';var button=buttons[" + buttonIndex + "];"
+                + "if(buttons.length<2)return 'missing';"
+                + "var index=buttons.length-2+" + buttonIndex + ";"
+                + "if(index<0||index>=buttons.length)return 'missing';"
+                + "var button=buttons[index];"
                 + "if(button.disabled)return 'disabled';button.click();return 'ok';})()";
         web.evaluateJavascript(script, callback);
     }

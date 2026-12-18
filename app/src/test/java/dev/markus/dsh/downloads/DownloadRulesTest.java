@@ -45,6 +45,32 @@ public class DownloadRulesTest {
     }
 
     @Test
+    public void doesNotInventBinForMissingOrWildcardMime() {
+        assertEquals("baixar", DownloadRules.suggestName(
+                "http://192.0.2.10/baixar", null, null));
+        assertEquals("baixar", DownloadRules.suggestName(
+                "http://192.0.2.10/baixar", null, "image/*"));
+        assertEquals("baixar.bin", DownloadRules.suggestName(
+                "http://192.0.2.10/baixar", null, "application/octet-stream"));
+        assertEquals("download.bin", DownloadRules.suggestName(
+                "data:;base64,b2s=", null, null));
+        assertEquals("", DownloadRules.concreteMime("image/*"));
+        assertEquals("", DownloadRules.concreteMime(null));
+        assertEquals("image/png", DownloadRules.concreteMime("image/png; charset=utf-8"));
+    }
+
+    @Test
+    public void pendingDownloadNameExpires() {
+        assertTrue(DownloadRules.isPendingNameFresh(1000L, 1000L));
+        assertTrue(DownloadRules.isPendingNameFresh(
+                1000L, 1000L + DownloadRules.PENDING_NAME_TTL_MS));
+        assertFalse(DownloadRules.isPendingNameFresh(
+                1000L, 1000L + DownloadRules.PENDING_NAME_TTL_MS + 1L));
+        assertFalse(DownloadRules.isPendingNameFresh(0L, 2000L));
+        assertFalse(DownloadRules.isPendingNameFresh(2000L, 1000L));
+    }
+
+    @Test
     public void suggestsBlobNameWithoutForcingBin() {
         assertEquals("123e4567-e89b-12d3-a456-426614174000",
                 DownloadRules.suggestBlobName(

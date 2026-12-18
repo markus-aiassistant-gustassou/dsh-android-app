@@ -55,6 +55,7 @@ import dev.markus.dsh.web.DshNotifyBridge;
 import dev.markus.dsh.web.DshWebViewClient;
 import dev.markus.dsh.web.EdgeSwipeLayout;
 import dev.markus.dsh.web.EdgeSwipeRules;
+import dev.markus.dsh.web.ExternalLinkRules;
 import dev.markus.dsh.web.HapticRules;
 import dev.markus.dsh.web.NotifyBridgeRules;
 import dev.markus.dsh.web.ContextMenuRules;
@@ -108,6 +109,7 @@ public class MainActivity extends Activity {
     private volatile NativeDownload nativeDownload;
     private final Object downloadNameLock = new Object();
     private String pendingDownloadName;
+    private long pendingDownloadNameAt;
     private final Handler mainHandler = new Handler(Looper.getMainLooper());
     private final Runnable updateNoticeCallback = () -> refreshUpdateBadge();
     private final OnBackInvokedCallback backCallback = () -> handleBack();
@@ -457,7 +459,7 @@ public class MainActivity extends Activity {
             if (scheme == DownloadRules.Scheme.HTTP) {
                 Uri uri = Uri.parse(url);
                 nativeDownload.startHttp(url, UserAgent.defaultUserAgent(this),
-                        null, "image/*", null, username(), password(), isSameServer(uri));
+                        null, null, null, username(), password(), isSameServer(uri));
             } else if (scheme == DownloadRules.Scheme.BLOB) {
                 if (pageScripts == null) {
                     toast(getString(R.string.download_failed));
@@ -541,6 +543,14 @@ public class MainActivity extends Activity {
         notifyServiceStarted = NotifyService.sync(this);
     }
 
+    private void clearSessionActive() {
+        if (!NotificationCenter.isSessionActive()) {
+            return;
+        }
+        NotificationCenter.setSessionActive(false);
+        notifyServiceStarted = NotifyService.sync(this);
+    }
+
     void onNotifyServiceStopped() {
         notifyServiceStarted = false;
         if (!activityResumed && web != null) {
@@ -560,13 +570,19 @@ public class MainActivity extends Activity {
     boolean bridgeDownloadStart(String token, String name, String mime, long size) {
         if (!isCurrentPageConfigured()
                 || !AppModules.isEnabled(this, ModuleId.NATIVE_DOWNLOAD)) {
+            toast(getString(R.string.download_failed));
             return false;
         }
         if (!DownloadRules.isAllowedBlobSize(size)) {
             toast(getString(R.string.download_too_large));
             return false;
         }
-        return nativeDownload != null && nativeDownload.startBlob(token, name, mime, size);
+        boolean started = nativeDownload != null
+                && nativeDownload.startBlob(token, name, mime, size);
+        if (!started) {
+            toast(getString(R.string.download_failed));
+        }
+        return started;
     }
 
     boolean bridgeDownloadChunk(String token, String base64) {
@@ -598,6 +614,7 @@ public class MainActivity extends Activity {
         }
         synchronized (downloadNameLock) {
             pendingDownloadName = name;
+            pendingDownloadNameAt = SystemClock.elapsedRealtime();
         }
     }
 
@@ -652,7 +669,12 @@ public class MainActivity extends Activity {
                     }
                 }
                 try {
-                    startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(url)));
+                    Uri uri = Uri.parse(url);
+                    if (ExternalLinkRules.isAllowedScheme(uri.getScheme())) {
+                        startActivity(new Intent(Intent.ACTION_VIEW, uri));
+                    } else {
+                        toast(getString(R.string.toast_download));
+                    }
                 } catch (Exception e) {
                     toast(getString(R.string.toast_download));
                 }
@@ -924,9 +946,8 @@ public class MainActivity extends Activity {
             return true;
         }
         boolean bridgeChanged = reloadServerPreferences();
-        if (sessionRouter.resetActiveUrlIfNeeded() && pageLoaded) {
-            loadPath("");
-        } else if (NotifyBridgeRules.shouldReload(bridgeChanged, pageLoaded)) {
+        boolean activeUrlReset = sessionRouter.resetActiveUrlIfNeeded();
+        if (bridgeChanged || (activeUrlReset && pageLoaded)) {
             loadPath("");
         }
         sideBarController.refresh();
@@ -951,6 +972,7 @@ public class MainActivity extends Activity {
         if (!pageState.nativeDownload) {
             synchronized (downloadNameLock) {
                 pendingDownloadName = null;
+                pendingDownloadNameAt = 0L;
             }
         }
         boolean fullscreen = AppModules.isEnabled(this, ModuleId.FULLSCREEN);
@@ -1315,6 +1337,11 @@ public class MainActivity extends Activity {
     }
 
     public void onPageStarted(String url) {
+        clearSessionActive();
+        synchronized (downloadNameLock) {
+            pendingDownloadName = null;
+            pendingDownloadNameAt = 0L;
+        }
         pageBackAvailable = false;
         sidebarChatOpen = false;
         resetBackExit();
@@ -1361,8 +1388,11 @@ public class MainActivity extends Activity {
     private String takePendingDownloadName() {
         synchronized (downloadNameLock) {
             String name = pendingDownloadName;
+            long savedAt = pendingDownloadNameAt;
             pendingDownloadName = null;
-            return name;
+            pendingDownloadNameAt = 0L;
+            return DownloadRules.isPendingNameFresh(
+                    savedAt, SystemClock.elapsedRealtime()) ? name : null;
         }
     }
 
@@ -1379,6 +1409,7 @@ public class MainActivity extends Activity {
     }
 
     public void showAuthError() {
+        clearSessionActive();
         String message = AppConfig.hasPasswordError(this)
                 ? getString(R.string.error_pass_unreadable)
                 : getString(R.string.error_auth);
@@ -1393,6 +1424,7 @@ public class MainActivity extends Activity {
             swipe.setRefreshing(false);
         }
         if (mainFrame) {
+            clearSessionActive();
             pageBackAvailable = false;
             sidebarChatOpen = false;
             resetBackExit();
@@ -1411,6 +1443,7 @@ public class MainActivity extends Activity {
             swipe.setRefreshing(false);
         }
         if (mainFrame && statusCode >= 500) {
+            clearSessionActive();
             pageBackAvailable = false;
             sidebarChatOpen = false;
             resetBackExit();
@@ -1425,6 +1458,10 @@ public class MainActivity extends Activity {
     }
 
     public void openExternal(Uri uri) {
+        if (uri == null || !ExternalLinkRules.isAllowedScheme(uri.getScheme())) {
+            toast(getString(R.string.toast_link));
+            return;
+        }
         try {
             startActivity(new Intent(Intent.ACTION_VIEW, uri));
         } catch (Exception e) {
@@ -1432,7 +1469,12 @@ public class MainActivity extends Activity {
         }
     }
 
+    public boolean hasPasswordError() {
+        return AppConfig.hasPasswordError(this);
+    }
+
     public void onRendererGone() {
+        clearSessionActive();
         pageBackAvailable = false;
         sidebarChatOpen = false;
         resetBackExit();

@@ -17,6 +17,7 @@ public final class UpdateNoticeRules {
      * negativo quando o cooldown já venceu.
      */
     public static final long MIN_SCHEDULE_DELAY_MS = 1_000L;
+    public static final long FAILURE_RETRY_MS = 15L * 60L * 1000L;
 
     private UpdateNoticeRules() {
     }
@@ -57,6 +58,16 @@ public final class UpdateNoticeRules {
             return false;
         }
         return nowMs - lastCheckMs >= CHECK_COOLDOWN_MS;
+    }
+
+    public static boolean failureBackoffActive(long lastAttemptMs, long nowMs) {
+        if (lastAttemptMs <= 0L) {
+            return false;
+        }
+        if (nowMs <= lastAttemptMs) {
+            return true;
+        }
+        return nowMs - lastAttemptMs < FAILURE_RETRY_MS;
     }
 
     public static boolean hasPendingUpdate(String availableVersion,

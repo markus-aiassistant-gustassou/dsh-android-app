@@ -21,6 +21,8 @@ import java.util.Locale;
  */
 public final class UpdateDownloader {
 
+    static final long STALE_UPDATE_MS = 24L * 60L * 60L * 1000L;
+
     interface Listener {
         void onProgress(int percent);
 
@@ -65,9 +67,8 @@ public final class UpdateDownloader {
             main.post(() -> listener.onError(R.string.update_error_download));
             return;
         }
-        cleanup(directory);
-        File target = new File(directory,
-                "dsh-update-" + release.version + ".apk");
+        cleanup(directory, System.currentTimeMillis());
+        File target = new File(directory, fileName(release.version, System.nanoTime()));
         HttpURLConnection connection = null;
         InputStream input = null;
         FileOutputStream output = null;
@@ -171,13 +172,27 @@ public final class UpdateDownloader {
         }
     }
 
-    private static void cleanup(File directory) {
+    static String fileName(String version, long nonce) {
+        String safe = version == null ? "" : version.replaceAll("[^A-Za-z0-9._-]", "_");
+        if (safe.isEmpty()) {
+            safe = "update";
+        }
+        return "dsh-update-" + safe + "-" + nonce + ".apk";
+    }
+
+    static boolean isStale(long lastModified, long now) {
+        return lastModified <= 0L || now > lastModified
+                && now - lastModified >= STALE_UPDATE_MS;
+    }
+
+    private static void cleanup(File directory, long now) {
         File[] files = directory.listFiles();
         if (files == null) {
             return;
         }
         for (File file : files) {
-            if (file.isFile() && file.getName().startsWith("dsh-update-")) {
+            if (file.isFile() && file.getName().startsWith("dsh-update-")
+                    && isStale(file.lastModified(), now)) {
                 delete(file);
             }
         }

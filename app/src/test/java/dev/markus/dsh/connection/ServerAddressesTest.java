@@ -51,6 +51,15 @@ public class ServerAddressesTest {
     }
 
     @Test
+    public void parseForSaveKeepsHttpAndHttpsOnTheSameCustomPort() {
+        ServerAddresses.SaveResult result = ServerAddresses.parseForSave(
+                "http://192.0.2.10:8080",
+                "https://192.0.2.10:8080\n");
+        assertEquals(ServerAddresses.Error.NONE, result.error);
+        assertEquals(Collections.singletonList("https://192.0.2.10:8080"), result.urls);
+    }
+
+    @Test
     public void parseForSaveLimitsAlternatives() {
         StringBuilder raw = new StringBuilder();
         for (int i = 1; i <= 6; i++) {

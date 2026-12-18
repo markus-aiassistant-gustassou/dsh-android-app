@@ -84,17 +84,18 @@ public final class NativeDownload {
                    String mimeType, String preferredName, String user, String pass,
                    boolean sameServer) {
         try {
+            String concreteMime = DownloadRules.concreteMime(mimeType);
             String name = preferredName == null || preferredName.isEmpty()
-                    ? DownloadRules.suggestName(url, contentDisposition, mimeType)
-                    : DownloadRules.suggestName("x/" + preferredName, null, mimeType);
+                    ? DownloadRules.suggestName(url, contentDisposition, concreteMime)
+                    : DownloadRules.suggestName("x/" + preferredName, null, concreteMime);
             DownloadManager.Request request = new DownloadManager.Request(Uri.parse(url));
             request.setDestinationInExternalPublicDir(
                     Environment.DIRECTORY_DOWNLOADS, FOLDER + "/" + name);
             request.setNotificationVisibility(
                     DownloadManager.Request.VISIBILITY_VISIBLE_NOTIFY_COMPLETED);
             request.setTitle(name);
-            if (mimeType != null && !mimeType.trim().isEmpty()) {
-                request.setMimeType(mimeType.trim());
+            if (!concreteMime.isEmpty()) {
+                request.setMimeType(concreteMime);
             }
             if (sameServer) {
                 String authorization = ServerRules.optionalAuthorization(user, pass);
@@ -309,7 +310,18 @@ public final class NativeDownload {
         }
         ContentValues done = new ContentValues();
         done.put(MediaStore.MediaColumns.IS_PENDING, 0);
-        resolver.update(uri, done, null, null);
+        try {
+            if (resolver.update(uri, done, null, null) <= 0) {
+                throw new IOException("pendência não removida");
+            }
+        } catch (Exception error) {
+            try {
+                resolver.delete(uri, null, null);
+            } catch (Exception ignored) {
+                // A entrada pendente não pôde ser removida; não há mais o que fazer.
+            }
+            return false;
+        }
         toastMessage(context.getString(R.string.download_saved, name));
         return true;
     }

@@ -37,6 +37,7 @@ public final class UpdateFlow {
     private File pendingUpdateFile;
     private boolean updateChecking;
     private boolean updateCancelled;
+    private int updateGeneration;
 
     public UpdateFlow(Activity activity, String currentVersion) {
         this(activity, currentVersion, null);
@@ -117,6 +118,7 @@ public final class UpdateFlow {
 
     public void onDestroy() {
         updateCancelled = true;
+        updateGeneration++;
         if (checkTask != null) {
             checkTask.cancel();
             checkTask = null;
@@ -166,13 +168,15 @@ public final class UpdateFlow {
 
     private void downloadUpdate(UpdateRelease release) {
         updateCancelled = false;
+        final int generation = ++updateGeneration;
         showUpdateProgress(activity.getString(R.string.update_downloading, release.version),
                 false, true);
         updateTask = UpdateDownloader.start(activity, release,
                 new UpdateDownloader.Listener() {
                     @Override
                     public void onProgress(int percent) {
-                        if (updateCancelled || updateProgressBar == null) {
+                        if (generation != updateGeneration || updateCancelled
+                                || updateProgressBar == null) {
                             return;
                         }
                         if (percent < 0) {
@@ -190,10 +194,10 @@ public final class UpdateFlow {
 
                     @Override
                     public void onComplete(File file) {
-                        updateTask = null;
-                        if (updateCancelled) {
+                        if (generation != updateGeneration || updateCancelled) {
                             return;
                         }
+                        updateTask = null;
                         if (activity.isFinishing() || activity.isDestroyed()) {
                             return;
                         }
@@ -204,10 +208,10 @@ public final class UpdateFlow {
 
                     @Override
                     public void onError(int messageRes) {
-                        updateTask = null;
-                        if (updateCancelled) {
+                        if (generation != updateGeneration || updateCancelled) {
                             return;
                         }
+                        updateTask = null;
                         if (activity.isFinishing() || activity.isDestroyed()) {
                             return;
                         }
@@ -240,6 +244,7 @@ public final class UpdateFlow {
 
     private void cancelUpdateDownload() {
         updateCancelled = true;
+        updateGeneration++;
         if (updateTask != null) {
             updateTask.cancel();
             updateTask = null;

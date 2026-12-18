@@ -44,6 +44,14 @@ public class ServerRulesTest {
         assertFalse(ServerRules.isSameServer(
                 "http", "192.0.2.10", 3080,
                 "http", "192.0.2.10", 3081));
+        assertFalse("http e https na mesma porta customizada são servidores diferentes",
+                ServerRules.isSameServer(
+                        "http", "192.0.2.10", 8080,
+                        "https", "192.0.2.10", 8080));
+        assertTrue("esquema é comparado sem diferenciar maiúsculas",
+                ServerRules.isSameServer(
+                        "HTTPS", "192.0.2.10", -1,
+                        "https", "192.0.2.10", 443));
     }
 
     @Test

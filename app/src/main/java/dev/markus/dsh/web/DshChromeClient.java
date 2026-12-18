@@ -1,6 +1,7 @@
 package dev.markus.dsh.web;
 
 import android.net.Uri;
+import android.content.pm.ApplicationInfo;
 import android.util.Log;
 import android.webkit.ConsoleMessage;
 import android.webkit.ValueCallback;
@@ -30,7 +31,11 @@ public final class DshChromeClient extends WebChromeClient {
 
     @Override
     public boolean onConsoleMessage(ConsoleMessage message) {
-        Log.d(TAG, "console: " + message.message() + " (" + message.lineNumber() + ")");
+        boolean debuggable = (activity.getApplicationInfo().flags
+                & ApplicationInfo.FLAG_DEBUGGABLE) != 0;
+        if (debuggable) {
+            Log.d(TAG, "console: " + message.message() + " (" + message.lineNumber() + ")");
+        }
         return true;
     }
 
