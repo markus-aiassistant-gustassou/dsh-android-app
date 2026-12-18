@@ -138,6 +138,8 @@
     <string name="summary_enter_newline">Enter 换行而不是提交。发送按钮保持不变。</string>
     <string name="label_voice_input">消息字段中的语音听写</string>
     <string name="summary_voice_input">在编辑器中显示麦克风按钮并使用设备的语音服务。</string>
+    <string name="label_prompt_library">消息输入框中的提示词库</string>
+    <string name="summary_prompt_library">在编辑器中显示一个按钮，用于将常用指令插入消息输入框。</string>
     <string name="label_notify_approval">关于授权的通知</string>
     <string name="label_notify_question">通知有关问题</string>
     <string name="label_notify_plan">关于计划修改的通知</string>
@@ -380,4 +382,10 @@
     <string name="notify_fallback_plan">打开 DSH 进行检查。</string>
     <string name="notify_fallback_turn">打开 DSH 查看响应。</string>
     <string name="voice_button_label">通过语音听写消息</string>
+    <string name="prompt_library_button_label">打开提示词库</string>
+    <string name="prompt_library_title">提示词库</string>
+    <string name="prompt_library_unavailable">无法插入提示词。请打开一个对话后再试。</string>
+    <string name="prompt_run_tests">运行测试并修复</string>
+    <string name="prompt_summarize_diff">总结 diff</string>
+    <string name="prompt_explain_before">修改前先解释</string>
 </resources>

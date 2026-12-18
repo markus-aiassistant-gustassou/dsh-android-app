@@ -171,6 +171,19 @@ public final class PageScripts {
         web.evaluateJavascript(js.toString(), null);
     }
 
+    public void applyPromptLibrary(boolean enabled) {
+        String script = readRaw(R.raw.prompts);
+        String label = context.getString(R.string.prompt_library_button_label);
+        StringBuilder js = new StringBuilder("(function(){");
+        if (enabled && !script.isEmpty()) {
+            js.append("if(!window.__dshPrompts){").append(script).append("}");
+        }
+        js.append("if(window.__dshPrompts){window.__dshPrompts.setEnabled(")
+                .append(enabled ? "true" : "false").append(",")
+                .append(JSONObject.quote(label)).append(");}})();");
+        web.evaluateJavascript(js.toString(), null);
+    }
+
     public void startBlobDownload(String url, String suggestedName) {
         String script = readRaw(R.raw.download);
         String js = "(function(){if(!window.__dshDownload){" + script + "}"
@@ -230,6 +243,12 @@ public final class PageScripts {
                 + "if(!ok && after===before)return 'missing';return 'ok';"
                 + "}catch(e){return 'error';}})()";
         web.evaluateJavascript(script, callback);
+    }
+
+    public void focusComposer() {
+        String script = "(function(){var el=document.querySelector('[data-composer-input]');"
+                + "if(!el)return;try{el.focus();}catch(e){}})()";
+        web.evaluateJavascript(script, null);
     }
 
     public void insertReplyAndSend(String text, ValueCallback<String> callback) {

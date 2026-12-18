@@ -140,6 +140,8 @@
     <string name="summary_enter_newline">Enter breaks the line instead of submitting. The send button remains the same.</string>
     <string name="label_voice_input">Voice dictation in the message field</string>
     <string name="summary_voice_input">Shows a microphone button in the composer and uses the device\'s voice service.</string>
+    <string name="label_prompt_library">Prompt library in the message field</string>
+    <string name="summary_prompt_library">Shows a button in the composer to insert frequent instructions into the message field.</string>
     <string name="label_notify_approval">Notify about authorizations</string>
     <string name="label_notify_question">Notify about questions</string>
     <string name="label_notify_plan">Notify about plan revision</string>
@@ -382,4 +384,10 @@
     <string name="notify_fallback_plan">Open DSH to review.</string>
     <string name="notify_fallback_turn">Open DSH to see the response.</string>
     <string name="voice_button_label">Dictate message by voice</string>
+    <string name="prompt_library_button_label">Open prompt library</string>
+    <string name="prompt_library_title">Prompt library</string>
+    <string name="prompt_library_unavailable">Could not insert the prompt. Open a chat and try again.</string>
+    <string name="prompt_run_tests">Run the tests and fix failures</string>
+    <string name="prompt_summarize_diff">Summarize the diff</string>
+    <string name="prompt_explain_before">Explain before changing</string>
 </resources>

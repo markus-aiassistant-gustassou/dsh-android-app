@@ -76,6 +76,23 @@ public class ScriptBehaviorTest {
     }
 
     @Test
+    public void promptLibraryOnlyAsksAndroidToOpenTheMenu() throws IOException {
+        String js = raw("prompts.js");
+        assertTrue(js.contains("window.__dshPrompts"));
+        assertTrue(js.contains("[data-composer-seat]"));
+        assertTrue(js.contains("[data-slot=\"conversation.input.left\"]"));
+        assertTrue(js.contains("type: 'openPromptLibrary'"));
+        assertTrue(js.contains("window.DSHNotify.postMessage"));
+        assertFalse(js.contains("insertText"));
+        assertFalse(js.contains("Rode os testes"));
+        assertFalse(js.contains("execCommand"));
+        assertTrue(js.contains("observer.disconnect()"));
+        assertTrue(js.contains("removeButton()"));
+        assertTrue(js.contains("clearTimeout(ensureTimer)"));
+        assertTrue(js.contains("pagehide"));
+    }
+
+    @Test
     public void injectedUiCopyComesFromResources() throws IOException {
         String notifyJs = raw("notify.js");
         assertFalse(notifyJs.contains("O DSH pede"));

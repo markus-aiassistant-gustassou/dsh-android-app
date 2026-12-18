@@ -98,6 +98,8 @@ public final class SettingsCatalog {
                 R.string.label_enter_newline, R.string.summary_enter_newline));
         appearance.add(toggle(ModuleId.VOICE_INPUT,
                 R.string.label_voice_input, R.string.summary_voice_input));
+        appearance.add(toggle(ModuleId.PROMPT_LIBRARY,
+                R.string.label_prompt_library, R.string.summary_prompt_library));
         cards.add(card(CARD_APPEARANCE, R.string.section_appearance, null, appearance));
 
         List<Row> sidebar = new ArrayList<>();

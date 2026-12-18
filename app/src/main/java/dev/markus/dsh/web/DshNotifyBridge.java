@@ -29,6 +29,7 @@ public final class DshNotifyBridge implements WebViewCompat.WebMessageListener {
         void onSidebarChatOpen(boolean open);
         void onSessionState(boolean active);
         void onStartVoice();
+        void onOpenPromptLibrary();
         boolean onDownloadStart(String token, String name, String mime, long size);
         boolean onDownloadChunk(String token, String base64);
         boolean onDownloadFinish(String token);
@@ -112,6 +113,8 @@ public final class DshNotifyBridge implements WebViewCompat.WebMessageListener {
             listener.onSessionState(json.optBoolean("active"));
         } else if ("startVoice".equals(type)) {
             listener.onStartVoice();
+        } else if ("openPromptLibrary".equals(type)) {
+            listener.onOpenPromptLibrary();
         } else if ("downloadName".equals(type)) {
             listener.onDownloadName(string(json, "name"));
         } else if ("horizontalScroll".equals(type)) {

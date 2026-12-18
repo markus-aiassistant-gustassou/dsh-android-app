@@ -43,6 +43,7 @@ public enum ModuleId {
     MOBILE_SHELL("mobileShell", false, null),
     ENTER_NEWLINE("enterNewline", true, null),
     VOICE_INPUT("voiceInput", false, null),
+    PROMPT_LIBRARY("promptLibrary", false, null),
     WEB_COMPAT("webCompat", true, null),
     NATIVE_DOWNLOAD("nativeDownload", false, null),
     SERVER_FAILOVER("serverFailover", false, null),

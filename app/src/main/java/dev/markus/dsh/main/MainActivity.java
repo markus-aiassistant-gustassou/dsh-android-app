@@ -87,6 +87,7 @@ public class MainActivity extends Activity {
     private SideBarController sideBarController;
     private volatile ServerSessionRouter sessionRouter;
     private ExternalIntentsCoordinator externalIntents;
+    private PromptLibraryController promptLibrary;
     private DshNotifyBridge notifyBridge;
     private Set<String> registeredBridgeOrigins;
     private DshWebViewClient webClient;
@@ -147,6 +148,7 @@ public class MainActivity extends Activity {
         ThemeUtil.applySystemBars(this);
         MainActivityRef.attach(this);
         externalIntents = createExternalIntents();
+        promptLibrary = createPromptLibrary();
         lockGuard = new AppLockGuard(this);
         if (savedInstanceState != null) {
             restoredBaseUrl = savedInstanceState.getString(STATE_BASE_URL);
@@ -666,6 +668,38 @@ public class MainActivity extends Activity {
         if (externalIntents != null) {
             externalIntents.startVoiceInput();
         }
+    }
+
+    void bridgeOpenPromptLibrary() {
+        if (!isCurrentPageConfigured()
+                || !AppModules.isEnabled(this, ModuleId.PROMPT_LIBRARY)
+                || promptLibrary == null) {
+            return;
+        }
+        promptLibrary.show();
+    }
+
+    private PromptLibraryController createPromptLibrary() {
+        return new PromptLibraryController(this, new PromptLibraryController.Host() {
+            @Override
+            public PageScripts pageScripts() {
+                return pageScripts;
+            }
+
+            @Override
+            public boolean canUsePromptLibrary() {
+                return pageScripts != null && pageLoaded && web != null
+                        && isCurrentPageConfigured()
+                        && AppModules.isEnabled(MainActivity.this, ModuleId.PROMPT_LIBRARY);
+            }
+
+            @Override
+            public void showPromptLibraryUnavailable() {
+                if (!isFinishing() && !isDestroyed()) {
+                    toast(getString(R.string.prompt_library_unavailable));
+                }
+            }
+        });
     }
 
     boolean bridgeDownloadStart(String token, String name, String mime, long size) {
@@ -1202,6 +1236,10 @@ public class MainActivity extends Activity {
         mainHandler.removeCallbacks(recoveryRunnable);
         if (externalIntents != null) {
             externalIntents.shutdown();
+        }
+        if (promptLibrary != null) {
+            promptLibrary.dismiss();
+            promptLibrary = null;
         }
         MainActivityRef.detach(this);
         UpdateNoticeManager.cancelPendingCheck();

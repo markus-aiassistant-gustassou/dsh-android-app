@@ -545,6 +545,15 @@ Roteiro para conferir uma versão nova no aparelho. Marque cada item.
 - [ ] Pedir a confirmação dos três primeiros itens no Xiaomi 14T, aparelho do usuário.
 - [ ] Conferir o changelog da 0.38.10 nos quatro idiomas.
 
+## Biblioteca de prompts (0.38.11)
+
+- [ ] Com o teclado fechado e o campo de mensagem vazio, ligar **Biblioteca de prompts no campo de mensagem** em **Configurar > Aparência e toque**. O botão de lista aparece numa única vez na linha dos controles do compositor, entre o modo de acesso e o seletor de modelo, e some ao desligar a opção sem recarregar a página.
+- [ ] Tocar no botão e escolher cada uma das três instruções: o texto aparece no campo de mensagem, o que já estava escrito é preservado e nada é enviado. O primeiro toque deve funcionar com o teclado fechado.
+- [ ] Cancelar o menu ou voltar pelo botão do Android não altera o campo de mensagem. Com a opção desligada, uma mensagem antiga da ponte não abre o menu.
+- [ ] Religar a opção e trocar de conversa: há um só botão e ele abre o menu no chat atual. Com o menu aberto, sair da tela não deixa janela presa nem aviso.
+- [ ] Trocar o idioma do app e conferir rótulo, menu e instruções nos quatro idiomas, restaurando o idioma e as preferências originais. Conferir o changelog da 0.38.11 nos quatro idiomas.
+- [ ] Pedir ao usuário a conferência visual e de toque no Xiaomi 14T.
+
 ## Release
 
 - [ ] Baixar o APK da release e conferir o status 200 e o sha256.

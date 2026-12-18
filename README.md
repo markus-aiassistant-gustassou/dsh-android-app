@@ -48,6 +48,11 @@ mostraria, com atalhos e avisos que faltam no navegador.
   Ele abre o serviço de reconhecimento de voz do aparelho e insere o texto no
   campo de mensagem, sem enviar. Se o aparelho não tiver serviço de
   reconhecimento disponível, o app avisa.
+- Com **Biblioteca de prompts no campo de mensagem** ligada, aparece um botão
+  ao lado dos controles do compositor. Ele abre um menu nativo com instruções
+  frequentes; tocar numa delas acrescenta o texto ao campo de mensagem,
+  preserva o que já estava escrito e não envia. A opção vem desligada por
+  padrão.
 - Com **Downloads nativos do DSH** ligado, arquivos baixados pela página usam
   o gerenciador do Android e vão para `Downloads/DSH`. Links `blob:` e `data:`
   também são salvos, com o nome do arquivo quando a página informa. Nomes com
