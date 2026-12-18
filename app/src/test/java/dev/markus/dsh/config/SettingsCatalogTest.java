@@ -161,7 +161,6 @@ public class SettingsCatalogTest {
         assertEquals(true, hasRow(SettingsCatalog.CARD_APPEARANCE, ModuleId.MOBILE_SHELL));
         assertEquals(true, hasRow(SettingsCatalog.CARD_APPEARANCE, ModuleId.ENTER_NEWLINE));
         assertEquals(true, hasRow(SettingsCatalog.CARD_APPEARANCE, ModuleId.VOICE_INPUT));
-        assertEquals(true, hasRow(SettingsCatalog.CARD_APPEARANCE, ModuleId.PROMPT_LIBRARY));
         assertEquals(true, hasRow(SettingsCatalog.CARD_INTEGRATIONS, ModuleId.NATIVE_DOWNLOAD));
         assertEquals(true, hasRow(SettingsCatalog.CARD_ACCOUNT, ModuleId.SERVER_FAILOVER));
         assertEquals(true, hasRow(SettingsCatalog.CARD_ACCOUNT, ModuleId.WEB_COMPAT));

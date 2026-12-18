@@ -84,65 +84,16 @@ public class ScriptBehaviorTest {
     }
 
     @Test
-    public void promptLibraryOnlyAsksAndroidToOpenTheMenu() throws IOException {
-        String js = raw("prompts.js");
-        assertTrue(js.contains("window.__dshPrompts"));
-        assertTrue(js.contains("[data-composer-seat]"));
-        assertTrue(js.contains("[data-slot=\"conversation.input.left\"]"));
-        assertTrue(js.contains("type: 'openPromptLibrary'"));
-        assertTrue(js.contains("window.DSHNotify.postMessage"));
-        assertFalse(js.contains("insertText"));
-        assertFalse(js.contains("Rode os testes"));
-        assertFalse(js.contains("execCommand"));
-        assertTrue(js.contains("observer.disconnect()"));
-        assertTrue(js.contains("removeButton()"));
-        assertTrue(js.contains("clearTimeout(ensureTimer)"));
-        assertTrue(js.contains("pagehide"));
-    }
-
-    @Test
-    public void promptLibraryBuildsAccessibleDshMenuAndNeverReceivesPromptText()
-            throws IOException {
-        String js = raw("prompts.js");
-        assertTrue(js.contains("card.setAttribute('role', 'menu')"));
-        assertTrue(js.contains("button.setAttribute('role', 'menuitem')"));
-        assertTrue(js.contains("aria-expanded"));
-        assertTrue(js.contains("aria-haspopup"));
-        assertTrue(js.contains("var(--dsw-radius-lg, 16px)"));
-        assertTrue(js.contains("var(--dsw-menu-surface-fill, Canvas)"));
-        assertTrue(js.contains("var(--dsw-elevation-prominent"));
-        assertTrue(js.contains("promptLibrarySelect"));
-        assertTrue(js.contains("promptLibraryAction"));
-        assertTrue(js.contains("promptLibraryDismissed"));
-        assertTrue(js.contains("entries.push({ id: entry.id, name: entry.name })"));
-        assertFalse(js.contains("entry.text"));
-        assertFalse(js.contains("text: source"));
-        assertTrue(js.contains("window.visualViewport"));
-        assertTrue(js.contains("pointerdown"));
-        assertTrue(js.contains("Escape"));
-        assertTrue(js.contains("data-dsh-prompts-menu"));
-        assertTrue(js.contains("window.__dshPrompts"));
-        assertTrue(js.contains("setMenu: setMenu"));
-    }
-
-    @Test
     public void injectedUiCopyComesFromResources() throws IOException {
         String notifyJs = raw("notify.js");
         assertFalse(notifyJs.contains("O DSH pede"));
         assertFalse(notifyJs.contains("Abra o DSH"));
         String voiceJs = raw("voice.js");
         assertFalse(voiceJs.contains("Ditar mensagem"));
-        String promptsJs = raw("prompts.js");
-        assertFalse(promptsJs.contains("Add prompt"));
-        assertFalse(promptsJs.contains("Remove prompt"));
-        assertFalse(promptsJs.contains("No prompts saved"));
-        assertFalse(promptsJs.contains("Prompt library"));
-        assertFalse(promptsJs.contains("Voltar"));
-        assertFalse(promptsJs.contains("Prompt 1"));
     }
 
     @Test
-    public void promptInsertionPreservesMultiLineTextWithoutInsertLineBreak()
+    public void sharedAndVoiceInsertionPreservesMultiLineTextWithoutInsertLineBreak()
             throws IOException {
         String source = javaSource("PageScripts.java");
         assertTrue(source.contains("text.split("));
@@ -153,17 +104,15 @@ public class ScriptBehaviorTest {
     }
 
     @Test
-    public void promptMenuPreservesKeyboardAndFocusUntilAChoiceIsMade()
-            throws IOException {
-        String js = raw("prompts.js");
-        assertTrue(js.contains("button.addEventListener('pointerdown'"));
-        assertTrue(js.contains("pressHadFocus = isComposerFocused()"));
-        assertTrue(js.contains("hadFocus && !isComposerFocused()"));
-        assertTrue(js.contains("if (!input || focused)"));
-        assertTrue(js.contains("setTimeout(function ()"));
-        assertTrue(js.contains("}, 300);"));
-        String scripts = javaSource("PageScripts.java");
-        assertFalse(scripts.contains("focusComposer"));
+    public void legacyPromptsAreSentOnceOnlyAfterThePluginAnswers() throws IOException {
+        String source = javaSource("PageScripts.java");
+        assertTrue(source.contains("migrateLegacyPrompts"));
+        assertTrue(source.contains("skill-hub/prompt-library"));
+        assertTrue(source.contains("d.version===1"));
+        assertTrue(source.contains("Array.isArray(d.prompts)"));
+        assertTrue(source.contains("legacyPromptImport"));
+        assertFalse(source.contains("__dshPrompts"));
+        assertFalse(source.contains("promptLibrarySelect"));
     }
 
     @Test

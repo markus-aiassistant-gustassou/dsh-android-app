@@ -140,8 +140,6 @@
     <string name="summary_enter_newline">Enter breaks the line instead of submitting. The send button remains the same.</string>
     <string name="label_voice_input">Voice dictation in the message field</string>
     <string name="summary_voice_input">Shows a microphone button in the composer and uses the device\'s voice service.</string>
-    <string name="label_prompt_library">Prompt library in the message field</string>
-    <string name="summary_prompt_library">Shows a button in the composer to insert frequent instructions into the message field.</string>
     <string name="label_notify_approval">Notify about authorizations</string>
     <string name="label_notify_question">Notify about questions</string>
     <string name="label_notify_plan">Notify about plan revision</string>
@@ -384,28 +382,4 @@
     <string name="notify_fallback_plan">Open DSH to review.</string>
     <string name="notify_fallback_turn">Open DSH to see the response.</string>
     <string name="voice_button_label">Dictate message by voice</string>
-    <string name="prompt_library_button_label">Open prompt library</string>
-    <string name="prompt_library_title">Prompt library</string>
-    <string name="prompt_library_empty">No prompts saved</string>
-    <string name="prompt_library_add">Add prompt</string>
-    <string name="prompt_library_remove">Remove prompt</string>
-    <string name="prompt_library_back">Back</string>
-    <string name="prompt_library_unavailable">Could not insert the prompt. Open a chat and try again.</string>
-    <string name="prompt_default_1" translatable="false">Prompt 1</string>
-    <string name="prompt_default_2" translatable="false">Prompt 2</string>
-    <string name="prompt_default_3" translatable="false">Prompt 3</string>
-    <string name="prompt_run_tests">Run the tests and fix failures</string>
-    <string name="prompt_summarize_diff">Summarize the diff</string>
-    <string name="prompt_explain_before">Explain before changing</string>
-    <string name="prompt_name_label">Name</string>
-    <string name="prompt_text_label">Prompt</string>
-    <string name="prompt_save">Save</string>
-    <string name="prompt_name_empty">Enter a name.</string>
-    <string name="prompt_name_too_long">The name is too long.</string>
-    <string name="prompt_text_empty">Enter the prompt text.</string>
-    <string name="prompt_text_too_long">The prompt text is too long.</string>
-    <string name="prompt_name_duplicate">A prompt with this name already exists.</string>
-    <string name="prompt_limit_reached">The prompt library is full.</string>
-    <string name="prompt_remove_message">Remove “%1$s”? This cannot be undone.</string>
-    <string name="prompt_remove_confirm">Remove</string>
 </resources>

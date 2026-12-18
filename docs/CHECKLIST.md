@@ -572,6 +572,15 @@ Roteiro para conferir uma versão nova no aparelho. Marque cada item.
 - [ ] Com o teclado aberto e um rascunho já preenchido, escolher um prompt: o teclado continua aberto e o texto é acrescentado na hora, sem apagar o rascunho. Repetir com um prompt de duas linhas.
 - [ ] Conferir o changelog da 0.38.13 nos quatro idiomas e pedir ao usuário a confirmação visual e de toque no Xiaomi 14T.
 
+## Biblioteca no plugin central (0.38.14)
+
+- [ ] Em **Configurar > Aparência e toque**, confirmar que **Biblioteca de prompts no campo de mensagem** não aparece mais. No compositor do DSH não existe botão nativo antigo; o único botão da biblioteca vem do plugin **Central de Skills**, igual no navegador e no app.
+- [ ] Com um prompt criado no menu antigo do app salvo no aparelho, atualizar para a 0.38.14 e abrir o DSH com o plugin Central de Skills atualizado: o prompt criado aparece uma vez na biblioteca do plugin. **Prompt 1**, **Prompt 2** e **Prompt 3** não são reimportados.
+- [ ] Apagar esse prompt no plugin, fechar e abrir o app de novo: ele não volta. Abrir o navegador: os prompts são os mesmos do app.
+- [ ] Desligar temporariamente o plugin ou deixá-lo indisponível e abrir o app: nenhum aviso aparece e a migração continua pendente. Religar o plugin e abrir o app de novo: os prompts criados no app são importados uma única vez.
+- [ ] Abrir o menu da biblioteca no app com o teclado fechado e aberto: o botão do plugin não abre nem fecha o teclado ao abrir ou fechar o menu, e escolher um prompt preserva o comportamento já validado. Conferir também a janela de escolha de skills.
+- [ ] Conferir o changelog da 0.38.14 nos quatro idiomas, incluindo a frase sobre a remoção e a integração ao plugin central, e pedir ao usuário a confirmação visual e de toque no Xiaomi 14T.
+
 ## Release
 
 - [ ] Baixar o APK da release e conferir o status 200 e o sha256.

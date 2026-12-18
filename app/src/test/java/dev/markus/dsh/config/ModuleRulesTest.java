@@ -123,7 +123,6 @@ public class ModuleRulesTest {
         assertFalse(ModuleId.MOBILE_SHELL.defaultEnabled());
         assertTrue(ModuleId.ENTER_NEWLINE.defaultEnabled());
         assertFalse(ModuleId.VOICE_INPUT.defaultEnabled());
-        assertFalse(ModuleId.PROMPT_LIBRARY.defaultEnabled());
         assertFalse(ModuleId.NATIVE_DOWNLOAD.defaultEnabled());
         assertFalse(ModuleId.SERVER_FAILOVER.defaultEnabled());
 

@@ -31,7 +31,6 @@ public final class PageFeatures {
         scripts.setCompatEnabled(state.compat);
         scripts.applyMobileShell(state.mobileShell, state.enterNewline, state.keyboardOpen);
         scripts.applyVoice(state.voice);
-        scripts.applyPromptLibrary(state.prompts);
         if (state.compat) {
             scripts.applyCompatNow();
         }
@@ -57,7 +56,6 @@ public final class PageFeatures {
         }
         scripts.applyMobileShell(state.mobileShell, state.enterNewline, state.keyboardOpen);
         scripts.applyVoice(state.voice);
-        scripts.applyPromptLibrary(state.prompts);
         if (state.compat) {
             scripts.applyCompatNow();
         }

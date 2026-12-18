@@ -48,18 +48,12 @@ mostraria, com atalhos e avisos que faltam no navegador.
   Ele abre o serviço de reconhecimento de voz do aparelho e insere o texto no
   campo de mensagem, sem enviar. Se o aparelho não tiver serviço de
   reconhecimento disponível, o app avisa.
-- Com **Biblioteca de prompts no campo de mensagem** ligada, aparece um botão
-  ao lado dos controles do compositor. Ele abre um menu de contexto arredondado
-  no estilo dos menus do DSH, preso ao botão e com o tema claro ou escuro da
-  página. O menu começa com **Prompt 1**, **Prompt 2** e **Prompt 3**; permite
-  adicionar prompts com nome e texto, inclusive com várias linhas, e remover
-  qualquer um com confirmação. Tocar numa opção acrescenta o texto ao campo de
-  mensagem, preserva o rascunho e não envia. Os prompts removidos
-  não voltam sozinhos e não há opção de restaurar padrões. A opção vem
-  desligada por padrão.
-  Abrir ou fechar o menu não mexe no teclado. Ao escolher um prompt com o
-  teclado fechado, o campo de mensagem é focado só nesse momento e o teclado
-  abre para a inserção; com o teclado aberto, ele continua aberto.
+- A biblioteca de prompts agora vive no plugin **Central de Skills** e funciona
+  em qualquer acesso ao DSH, inclusive no navegador, com os mesmos prompts e as
+  skills escolhidas. O menu antigo e sua opção em Configurar foram removidos.
+  Na primeira abertura desta versão, os prompts criados no aparelho são
+  enviados uma vez ao plugin central; os três prompts iniciais não são
+  reexportados.
 - Com **Downloads nativos do DSH** ligado, arquivos baixados pela página usam
   o gerenciador do Android e vão para `Downloads/DSH`. Links `blob:` e `data:`
   também são salvos, com o nome do arquivo quando a página informa. Nomes com

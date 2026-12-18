@@ -1,79 +1,85 @@
 package dev.markus.dsh.prompts;
 
 import android.content.SharedPreferences;
+import java.io.IOException;
+import java.io.StringWriter;
 import java.util.ArrayList;
-import java.util.Arrays;
-import java.util.Collections;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Properties;
 import java.util.Set;
 import org.junit.Test;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
-import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertTrue;
 
-public class PromptLibraryStoreTest {
+public class LegacyPromptMigrationTest {
 
-    private static List<PromptItem> initial() {
-        return Arrays.asList(
-                new PromptItem(1L, "Prompt 1", "Rode os testes e corrija"),
-                new PromptItem(2L, "Prompt 2", "Resuma o diff"),
-                new PromptItem(3L, "Prompt 3", "Explique antes de alterar"));
+    private static String encoded(String name, String text) {
+        Properties properties = new Properties();
+        properties.setProperty("version", "1");
+        properties.setProperty("name", name);
+        properties.setProperty("text", text);
+        StringWriter writer = new StringWriter();
+        try {
+            properties.store(writer, null);
+        } catch (IOException impossible) {
+            throw new IllegalStateException(impossible);
+        }
+        return writer.toString();
     }
 
     @Test
-    public void seedsThreePromptsOnlyOnceAndNeverAfterDeletingThem() {
+    public void returnsOnlyCustomPromptsInCreationOrder() {
         FakePreferences prefs = new FakePreferences();
-        List<PromptItem> seeded = PromptLibraryStore.loadAll(prefs, initial());
-        assertEquals(initial(), seeded);
+        prefs.put("initialized", true);
+        prefs.put("prompt.1", encoded("Prompt 1", "padrão"));
+        prefs.put("prompt.2", encoded("Prompt 2", "padrão"));
+        prefs.put("prompt.3", encoded("Prompt 3", "padrão"));
+        prefs.put("prompt.5", encoded("  Segundo  ", "  linha 1\nlinha 2  "));
+        prefs.put("prompt.4", encoded("Primeiro", "texto"));
 
-        assertTrue(PromptLibraryStore.delete(prefs, 1L));
-        assertTrue(PromptLibraryStore.delete(prefs, 2L));
-        assertTrue(PromptLibraryStore.delete(prefs, 3L));
-        assertTrue(PromptLibraryStore.loadAll(prefs, initial()).isEmpty());
-        assertTrue(PromptLibraryStore.loadAll(prefs, initial()).isEmpty());
-        assertFalse(PromptLibraryStore.delete(prefs, 1L));
+        List<LegacyPromptMigration.Entry> pending = LegacyPromptMigration.pending(prefs);
+        assertEquals(2, pending.size());
+        assertEquals("Primeiro", pending.get(0).name());
+        assertEquals("texto", pending.get(0).text());
+        assertEquals("Segundo", pending.get(1).name());
+        assertEquals("linha 1\nlinha 2", pending.get(1).text());
     }
 
     @Test
-    public void addsPersistsAndKeepsCreationOrder() {
+    public void skipsInvalidEntriesAndNonPromptKeys() {
         FakePreferences prefs = new FakePreferences();
-        assertNull(PromptLibraryStore.add(prefs, initial(),
-                "  Revisar  ", "  primeira linha\nsegunda linha  "));
-        List<PromptItem> prompts = PromptLibraryStore.loadAll(prefs, initial());
-        assertEquals(4, prompts.size());
-        PromptItem added = prompts.get(3);
-        assertEquals(4L, added.id());
-        assertEquals("Revisar", added.name());
-        assertEquals("primeira linha\nsegunda linha", added.text());
+        prefs.put("prompt.4", "conteúdo inválido");
+        prefs.put("prompt.x", encoded("Ignorado", "texto"));
+        prefs.put("prompt.5", encoded("", "sem nome"));
+        prefs.put("prompt.6", encoded("Válido", "texto"));
+        prefs.put("outro", "valor");
 
-        assertEquals(PromptLibraryRules.AddError.DUPLICATE,
-                PromptLibraryStore.add(prefs, initial(), "revisar", "outro"));
-        assertTrue(PromptLibraryStore.delete(prefs, 4L));
-        assertNull(PromptLibraryStore.add(prefs, initial(), "Novo", "texto"));
-        assertEquals(5L, PromptLibraryStore.loadAll(prefs, initial())
-                .get(3).id());
+        List<LegacyPromptMigration.Entry> pending = LegacyPromptMigration.pending(prefs);
+        assertEquals(1, pending.size());
+        assertEquals("Válido", pending.get(0).name());
     }
 
     @Test
-    public void invalidStoredPromptIsIgnoredWithoutRestoringDefaults() {
+    public void readingDoesNotMarkDoneAndMarkingStopsFutureImports() {
         FakePreferences prefs = new FakePreferences();
-        PromptLibraryStore.loadAll(prefs, initial());
-        prefs.rawPut("prompt.2", "versao quebrada");
-        List<PromptItem> prompts = PromptLibraryStore.loadAll(prefs, initial());
-        assertEquals(Arrays.asList(1L, 3L),
-                Arrays.asList(prompts.get(0).id(), prompts.get(1).id()));
-        assertFalse(prompts.contains(new PromptItem(2L, "Prompt 2", "Resuma o diff")));
+        prefs.put("prompt.4", encoded("Meu prompt", "texto"));
+        assertFalse(LegacyPromptMigration.pending(prefs).isEmpty());
+        assertFalse(prefs.getBoolean("migratedToHub", false));
+
+        LegacyPromptMigration.markDone(prefs);
+        assertTrue(prefs.getBoolean("migratedToHub", false));
+        assertTrue(LegacyPromptMigration.pending(prefs).isEmpty());
     }
 
     private static final class FakePreferences implements SharedPreferences {
         private final Map<String, Object> values = new HashMap<>();
 
-        void rawPut(String key, Object value) {
+        void put(String key, Object value) {
             values.put(key, value);
         }
 

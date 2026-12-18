@@ -142,8 +142,6 @@
     <string name="summary_enter_newline">Enter quebra a linha em vez de enviar. O botão de enviar continua igual.</string>
     <string name="label_voice_input">Ditado por voz no campo de mensagem</string>
     <string name="summary_voice_input">Mostra um botão de microfone no compositor e usa o serviço de voz do aparelho.</string>
-    <string name="label_prompt_library">Biblioteca de prompts no campo de mensagem</string>
-    <string name="summary_prompt_library">Mostra um botão no compositor para inserir instruções frequentes no campo de mensagem.</string>
     <string name="label_notify_approval">Avisar sobre autorizações</string>
     <string name="label_notify_question">Avisar sobre perguntas</string>
     <string name="label_notify_plan">Avisar sobre revisão de plano</string>
@@ -386,25 +384,4 @@
     <string name="notify_fallback_plan">Abra o DSH para revisar.</string>
     <string name="notify_fallback_turn">Abra o DSH para ver a resposta.</string>
     <string name="voice_button_label">Ditar mensagem por voz</string>
-    <string name="prompt_library_button_label">Abrir biblioteca de prompts</string>
-    <string name="prompt_library_title">Biblioteca de prompts</string>
-    <string name="prompt_library_empty">Nenhum prompt salvo</string>
-    <string name="prompt_library_add">Adicionar prompt</string>
-    <string name="prompt_library_remove">Remover prompt</string>
-    <string name="prompt_library_back">Voltar</string>
-    <string name="prompt_library_unavailable">Não foi possível inserir o prompt. Abra um chat e tente de novo.</string>
-    <string name="prompt_run_tests">Rode os testes e corrija</string>
-    <string name="prompt_summarize_diff">Resuma o diff</string>
-    <string name="prompt_explain_before">Explique antes de alterar</string>
-    <string name="prompt_name_label">Nome</string>
-    <string name="prompt_text_label">Prompt</string>
-    <string name="prompt_save">Salvar</string>
-    <string name="prompt_name_empty">Digite um nome.</string>
-    <string name="prompt_name_too_long">O nome é longo demais.</string>
-    <string name="prompt_text_empty">Digite o texto do prompt.</string>
-    <string name="prompt_text_too_long">O texto do prompt é longo demais.</string>
-    <string name="prompt_name_duplicate">Já existe um prompt com este nome.</string>
-    <string name="prompt_limit_reached">A biblioteca de prompts está cheia.</string>
-    <string name="prompt_remove_message">Remover “%1$s”? Não dá para desfazer.</string>
-    <string name="prompt_remove_confirm">Remover</string>
 </resources>

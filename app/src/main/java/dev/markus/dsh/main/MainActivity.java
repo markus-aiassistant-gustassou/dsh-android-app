@@ -46,6 +46,7 @@ import dev.markus.dsh.downloads.NativeDownload;
 import dev.markus.dsh.lock.AppLockGuard;
 import dev.markus.dsh.notifications.NotificationCenter;
 import dev.markus.dsh.notifications.NotifyService;
+import dev.markus.dsh.prompts.LegacyPromptMigration;
 import dev.markus.dsh.settings.SetupActivity;
 import dev.markus.dsh.sidebar.SideBarController;
 import dev.markus.dsh.ui.FullscreenController;
@@ -87,7 +88,6 @@ public class MainActivity extends Activity {
     private SideBarController sideBarController;
     private volatile ServerSessionRouter sessionRouter;
     private ExternalIntentsCoordinator externalIntents;
-    private PromptLibraryController promptLibrary;
     private DshNotifyBridge notifyBridge;
     private Set<String> registeredBridgeOrigins;
     private DshWebViewClient webClient;
@@ -148,7 +148,6 @@ public class MainActivity extends Activity {
         ThemeUtil.applySystemBars(this);
         MainActivityRef.attach(this);
         externalIntents = createExternalIntents();
-        promptLibrary = createPromptLibrary();
         lockGuard = new AppLockGuard(this);
         if (savedInstanceState != null) {
             restoredBaseUrl = savedInstanceState.getString(STATE_BASE_URL);
@@ -670,56 +669,8 @@ public class MainActivity extends Activity {
         }
     }
 
-    void bridgeOpenPromptLibrary() {
-        if (!isCurrentPageConfigured()
-                || !AppModules.isEnabled(this, ModuleId.PROMPT_LIBRARY)
-                || promptLibrary == null) {
-            return;
-        }
-        promptLibrary.show();
-    }
-
-    void bridgePromptLibrarySelect(String token, String id) {
-        if (!isCurrentPageConfigured() || promptLibrary == null) {
-            return;
-        }
-        promptLibrary.selectPrompt(token, id);
-    }
-
-    void bridgePromptLibraryAction(String token, String action, String id) {
-        if (!isCurrentPageConfigured() || promptLibrary == null) {
-            return;
-        }
-        promptLibrary.handleAction(token, action, id);
-    }
-
-    void bridgePromptLibraryDismissed(String token) {
-        if (promptLibrary != null) {
-            promptLibrary.notifyDismissed(token);
-        }
-    }
-
-    private PromptLibraryController createPromptLibrary() {
-        return new PromptLibraryController(this, new PromptLibraryController.Host() {
-            @Override
-            public PageScripts pageScripts() {
-                return pageScripts;
-            }
-
-            @Override
-            public boolean canUsePromptLibrary() {
-                return pageScripts != null && pageLoaded && web != null
-                        && isCurrentPageConfigured()
-                        && AppModules.isEnabled(MainActivity.this, ModuleId.PROMPT_LIBRARY);
-            }
-
-            @Override
-            public void showPromptLibraryUnavailable() {
-                if (!isFinishing() && !isDestroyed()) {
-                    toast(getString(R.string.prompt_library_unavailable));
-                }
-            }
-        });
+    void bridgeLegacyPromptImport() {
+        LegacyPromptMigration.markDone(this);
     }
 
     boolean bridgeDownloadStart(String token, String name, String mime, long size) {
@@ -1141,9 +1092,6 @@ public class MainActivity extends Activity {
         applyKeepScreen();
         PageState pageState = pageFeatures.applyLive(pageLoaded,
                 keyboardWatcher != null && keyboardWatcher.isOpen());
-        if (!pageState.prompts && promptLibrary != null) {
-            promptLibrary.dismiss();
-        }
         muted = pageState.muted;
         pullRefresh = AppModules.isEnabled(this, ModuleId.PULL_REFRESH);
         if (swipe != null) {
@@ -1259,10 +1207,6 @@ public class MainActivity extends Activity {
         mainHandler.removeCallbacks(recoveryRunnable);
         if (externalIntents != null) {
             externalIntents.shutdown();
-        }
-        if (promptLibrary != null) {
-            promptLibrary.dismiss();
-            promptLibrary = null;
         }
         MainActivityRef.detach(this);
         UpdateNoticeManager.cancelPendingCheck();
@@ -1548,9 +1492,6 @@ public class MainActivity extends Activity {
 
     public void onPageStarted(String url) {
         clearSessionActive();
-        if (promptLibrary != null) {
-            promptLibrary.dismiss();
-        }
         synchronized (downloadNameLock) {
             pendingDownloadName = null;
             pendingDownloadNameAt = 0L;
@@ -1586,11 +1527,22 @@ public class MainActivity extends Activity {
         PageState pageState = pageFeatures.applyAfterLoad(
                 keyboardWatcher != null && keyboardWatcher.isOpen());
         muted = pageState.muted;
+        migrateLegacyPrompts();
         externalIntents.applyPendingShare();
         externalIntents.applyPendingShortcut();
         externalIntents.applyPendingApproval();
         applyPendingReplyFromQueue();
         externalIntents.applyPendingReply();
+    }
+
+    private void migrateLegacyPrompts() {
+        if (!isCurrentPageConfigured() || pageScripts == null) {
+            return;
+        }
+        List<LegacyPromptMigration.Entry> prompts = LegacyPromptMigration.pending(this);
+        if (!prompts.isEmpty()) {
+            pageScripts.migrateLegacyPrompts(prompts);
+        }
     }
 
     Uri baseUri() {

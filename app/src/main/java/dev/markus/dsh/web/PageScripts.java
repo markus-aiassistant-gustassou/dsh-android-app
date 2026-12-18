@@ -14,10 +14,14 @@ import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
 import java.util.Collections;
 import java.util.LinkedHashSet;
+import java.util.List;
 import java.util.Set;
+import org.json.JSONArray;
+import org.json.JSONException;
 import org.json.JSONObject;
 import dev.markus.dsh.config.AppConfig;
 import dev.markus.dsh.connection.ServerAddresses;
+import dev.markus.dsh.prompts.LegacyPromptMigration;
 
 
 
@@ -171,26 +175,39 @@ public final class PageScripts {
         web.evaluateJavascript(js.toString(), null);
     }
 
-    public void applyPromptLibrary(boolean enabled) {
-        String script = readRaw(R.raw.prompts);
-        String label = context.getString(R.string.prompt_library_button_label);
-        StringBuilder js = new StringBuilder("(function(){");
-        if (enabled && !script.isEmpty()) {
-            js.append("if(!window.__dshPrompts){").append(script).append("}");
-        }
-        js.append("if(window.__dshPrompts){window.__dshPrompts.setEnabled(")
-                .append(enabled ? "true" : "false").append(",")
-                .append(JSONObject.quote(label)).append(");}})();");
-        web.evaluateJavascript(js.toString(), null);
-    }
-
-    public void showPromptLibraryMenu(String token, String payload) {
-        if (token == null || token.isEmpty() || payload == null || payload.isEmpty()) {
+    public void migrateLegacyPrompts(List<LegacyPromptMigration.Entry> prompts) {
+        if (prompts == null || prompts.isEmpty()) {
             return;
         }
-        String js = "(function(){if(window.__dshPrompts){"
-                + "window.__dshPrompts.setMenu(" + JSONObject.quote(token)
-                + ",JSON.parse(" + JSONObject.quote(payload) + "));}})();";
+        String payload;
+        try {
+            JSONArray items = new JSONArray();
+            for (LegacyPromptMigration.Entry prompt : prompts) {
+                JSONObject item = new JSONObject();
+                item.put("name", prompt.name());
+                item.put("text", prompt.text());
+                items.put(item);
+            }
+            JSONObject body = new JSONObject();
+            body.put("op", "import");
+            body.put("prompts", items);
+            payload = body.toString();
+        } catch (JSONException impossible) {
+            return;
+        }
+        String js = "(function(){"
+                + "var body=JSON.parse(" + JSONObject.quote(payload) + ");"
+                + "var url=new URL('skill-hub/prompt-library',document.baseURI).toString();"
+                + "fetch(url,{method:'POST',headers:{accept:'application/json',"
+                + "'content-type':'application/json'},credentials:'same-origin',"
+                + "body:JSON.stringify(body)})"
+                + ".then(function(r){if(!r.ok)throw new Error('http');return r.json();})"
+                + ".then(function(d){if(d&&d.version===1&&Array.isArray(d.prompts)"
+                + "&&window.DSHNotify&&typeof window.DSHNotify.postMessage==='function'){"
+                + "window.DSHNotify.postMessage(JSON.stringify("
+                + "{type:'legacyPromptImport',ok:true}));}})"
+                + ".catch(function(){});"
+                + "})();";
         web.evaluateJavascript(js, null);
     }
 
