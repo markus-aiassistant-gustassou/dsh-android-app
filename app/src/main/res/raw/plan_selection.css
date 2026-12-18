@@ -1,0 +1,19 @@
+/* Com o plano em tela cheia sobre a conversa, o WebView ainda enxerga a
+   conversa atras do painel. Desliga a selecao no documento e reabilita so
+   dentro do plano, para o "Selecionar tudo" nativo copiar apenas o plano. */
+html.dsh-plan-preview-fullscreen,
+html.dsh-plan-preview-fullscreen body {
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+html.dsh-plan-preview-fullscreen [data-plan-preview] {
+  -webkit-user-select: text;
+  user-select: text;
+}
+
+html.dsh-plan-preview-fullscreen [data-plan-preview] button,
+html.dsh-plan-preview-fullscreen [data-plan-preview] [role="button"] {
+  -webkit-user-select: none;
+  user-select: none;
+}

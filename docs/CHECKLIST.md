@@ -535,6 +535,16 @@ Roteiro para conferir uma versão nova no aparelho. Marque cada item.
 - [ ] Abrir e fechar diálogos de endereços, perfis, menu de contexto e seletor de servidor e girar ou fechar a tela: não aparece aviso de janela vazada no log.
 - [ ] Conferir o changelog da 0.38.9 nos quatro idiomas.
 
+## Revisão 0.38.10
+
+- [ ] Abrir um plano no celular em retrato, confirmar que a prévia do plano ocupa a tela, segurar uma palavra do plano e escolher **Selecionar tudo**, copiar e colar num local vazio: aparece apenas o texto do plano, sem mensagens da conversa, sem o cartão de revisão e sem rótulos do painel.
+- [ ] Ainda com o plano aberto, arrastar as alças de seleção para cima e para baixo: a seleção não alcança a conversa atrás do painel. Confirmar que o texto do plano continua selecionável e que os botões de copiar dos blocos de código continuam funcionando.
+- [ ] Fechar a prévia do plano, trocar para outra aba da barra lateral direita e abrir outro painel em tela cheia sem plano: a conversa e o campo de texto voltam a permitir seleção normal.
+- [ ] Em modo paisagem ou em tela larga em que o painel direito não fica em tela cheia, confirmar que a conversa continua selecionável ao lado do plano.
+- [ ] Se o painel do plano fechar sozinho durante um arrasto horizontal de alça, registrar o problema no `EdgeSwipeLayout`; a correção da seleção não impede esse acompanhamento.
+- [ ] Pedir a confirmação dos três primeiros itens no Xiaomi 14T, aparelho do usuário.
+- [ ] Conferir o changelog da 0.38.10 nos quatro idiomas.
+
 ## Release
 
 - [ ] Baixar o APK da release e conferir o status 200 e o sha256.

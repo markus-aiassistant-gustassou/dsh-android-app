@@ -7,6 +7,7 @@
   var lastBack = null;
   var lastSidebarChat = null;
   var REFRESH_DELAY_MS = 200;
+  var PANEL_SELECTOR = '[data-sidebar-right-session][data-sidebar-right-open]';
   var refreshTimer = null;
   var refreshFrame = null;
   var isLeftOpen = false;
@@ -33,8 +34,7 @@
 
   function rightPanelState() {
     var state = { open: false, chatOpen: false };
-    var panels = document.querySelectorAll(
-      '[data-sidebar-right-session][data-sidebar-right-open]');
+    var panels = document.querySelectorAll(PANEL_SELECTOR);
     for (var i = 0; i < panels.length; i++) {
       var panel = panels[i];
       if (panel.hidden) {
@@ -162,6 +162,37 @@
     notifySidebarChat(open);
   }
 
+  function hasVisiblePlanPreview() {
+    var previews = document.querySelectorAll(
+      PANEL_SELECTOR +
+      '[data-sidebar-right-panel="fullscreen"] [data-plan-preview]');
+    for (var i = 0; i < previews.length; i += 1) {
+      var preview = previews[i];
+      var rect = preview.getBoundingClientRect();
+      if (rect.width <= 0 || rect.height <= 0) {
+        continue;
+      }
+      var style = window.getComputedStyle(preview);
+      if (!style || style.visibility === 'hidden' || style.display === 'none') {
+        continue;
+      }
+      return true;
+    }
+    return false;
+  }
+
+  function syncPlanSelection() {
+    var root = document.documentElement;
+    if (!root || !root.classList) {
+      return;
+    }
+    if (isRightOpen && hasVisiblePlanPreview()) {
+      root.classList.add('dsh-plan-preview-fullscreen');
+    } else {
+      root.classList.remove('dsh-plan-preview-fullscreen');
+    }
+  }
+
   function refreshPanels() {
     refreshTimer = null;
     refreshFrame = null;
@@ -169,6 +200,7 @@
     report(false, rightState);
     reportBack(false);
     reportSidebarChat(false, rightState);
+    syncPlanSelection();
   }
 
   function scheduleRefresh() {
@@ -257,6 +289,7 @@
     attributeFilter: [
       'aria-modal',
       'data-sidebar-right-open',
+      'data-sidebar-right-panel',
       'hidden',
       'data-conversation-session',
       'aria-haspopup'
@@ -278,6 +311,10 @@
     notifySidebarChat(false);
     isLeftOpen = false;
     isRightOpen = false;
+    var root = document.documentElement;
+    if (root && root.classList) {
+      root.classList.remove('dsh-plan-preview-fullscreen');
+    }
     send({ type: 'panelState', leftOpen: false, rightOpen: false });
     reportHorizontal(false, true);
   });
@@ -285,4 +322,5 @@
   report(true, initialRightState);
   reportBack(true);
   reportSidebarChat(true, initialRightState);
+  syncPlanSelection();
 })();

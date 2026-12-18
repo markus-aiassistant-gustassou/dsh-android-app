@@ -25,6 +25,7 @@ public final class PageFeatures {
         scripts.applyNotify(state.haptic);
         scripts.applyPanelState();
         scripts.applyPanelScrollCss();
+        scripts.applyPlanSelectionCss();
         scripts.applyTouchCss(state.touchMode);
         scripts.applyTextSize(state.touchMode, state.textSize);
         scripts.setCompatEnabled(state.compat);

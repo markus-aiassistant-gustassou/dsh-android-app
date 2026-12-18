@@ -90,6 +90,9 @@ mostraria, com atalhos e avisos que faltam no navegador.
   observador no documento, observadores ficam desligados quando o recurso
   está inativo, a atualização dos painéis é agrupada por frame e os toques só
   verificam conteúdo horizontal quando há um painel do DSH aberto.
+- Com a prévia do plano do DSH ocupando a tela no celular, a seleção de texto
+  fica restrita ao plano, para o **Selecionar tudo** nativo copiar só o plano.
+  Fechar a prévia ou trocar de aba devolve a seleção normal à conversa.
 - A lista de perfis permite **Exportar perfis** e **Importar perfis** por um
   arquivo de texto versionado. A importação valida nomes, configurações
   repetidas, perfis iguais ao **Padrão** e o limite de 20 perfis, renomeia
