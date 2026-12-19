@@ -54,8 +54,10 @@ mostraria, com atalhos e avisos que faltam no navegador.
   Na primeira abertura desta versão, os prompts criados no aparelho são
   enviados uma vez ao plugin central; os três prompts iniciais não são
   reexportados.
-- Com **Downloads nativos do DSH** ligado, arquivos baixados pela página usam
-  o gerenciador do Android e vão para `Downloads/DSH`. Links `blob:` e `data:`
+- Com **Downloads nativos do DSH** ligado (padrão desde a 0.41.0), arquivos
+  baixados pela página usam o gerenciador do Android e vão para
+  `Downloads/DSH`, inclusive os arquivos apresentados no chat com o botão
+  Baixar do plugin `dsh-present-download`. Links `blob:` e `data:`
   também são salvos, com o nome do arquivo quando a página informa. Nomes com
   `?`, `#` ou `%` são mantidos literalmente, no máximo cinco blobs ficam
   abertos ao mesmo tempo e um arquivo acima de 100 MB avisa que é grande
@@ -433,6 +435,8 @@ adb install -r app/build/outputs/apk/debug/app-debug.apk
   no arquivo de texto; credenciais, endereço, senha, bloqueio do app e
   privacidade na tela bloqueada ficam de fora.
 - Os downloads HTTP usam o gerenciador do Android e ficam em `Downloads/DSH`.
+  Arquivos apresentados no chat baixam pela rota autenticada do plugin
+  `dsh-present-download`, com o nome vindo do `Content-Disposition`.
   Arquivos `blob:` e `data:` passam pela ponte da página, têm limite de
   100 MB e vão para a mesma pasta, inclusive quando a imagem é baixada pelo
   menu de contexto, com a extensão derivada do tipo real do arquivo. MIME

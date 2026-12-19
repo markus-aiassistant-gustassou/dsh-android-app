@@ -143,9 +143,10 @@ Roteiro para conferir uma versão nova no aparelho. Marque cada item.
 
 ## Downloads nativos
 
-- [ ] Em **Configurar > Integrações**, conferir **Downloads nativos do DSH** desligado por padrão.
+- [ ] Em **Configurar > Integrações**, conferir **Downloads nativos do DSH** ligado por padrão.
 - [ ] Com o módulo desligado, clicar em um link de download mantém o comportamento anterior de abrir fora.
 - [ ] Ligar o módulo e baixar um arquivo HTTP do mesmo servidor do DSH: o arquivo aparece em `Downloads/DSH`, com nome e conteúdo corretos, e o gerenciador do Android mostra a notificação de conclusão.
+- [ ] Arquivo apresentado no chat: tocar em **Baixar** no cartão (plugin `dsh-present-download`) e conferir o arquivo em `Downloads/DSH` com nome, inclusive com acento, e conteúdo corretos. O botão aparece mesmo sem área de trabalho no servidor.
 - [ ] Baixar um arquivo `blob:` com `download="nome.txt"` na página: o arquivo aparece em `Downloads/DSH` com esse nome e o conteúdo correto.
 - [ ] Baixar um arquivo `data:` com nome sugerido: o arquivo aparece em `Downloads/DSH` com nome seguro e extensão pelo tipo.
 - [ ] Tentar baixar pela página um arquivo acima de 100 MB: o app avisa e não cria arquivo parcial.

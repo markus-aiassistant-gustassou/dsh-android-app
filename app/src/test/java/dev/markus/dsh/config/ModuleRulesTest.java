@@ -123,7 +123,7 @@ public class ModuleRulesTest {
         assertFalse(ModuleId.MOBILE_SHELL.defaultEnabled());
         assertTrue(ModuleId.ENTER_NEWLINE.defaultEnabled());
         assertFalse(ModuleId.VOICE_INPUT.defaultEnabled());
-        assertFalse(ModuleId.NATIVE_DOWNLOAD.defaultEnabled());
+        assertTrue(ModuleId.NATIVE_DOWNLOAD.defaultEnabled());
         assertFalse(ModuleId.SERVER_FAILOVER.defaultEnabled());
 
         Map<ModuleId, Boolean> raw = new EnumMap<>(ModuleId.class);

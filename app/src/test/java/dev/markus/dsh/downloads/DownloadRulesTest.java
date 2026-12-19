@@ -27,6 +27,8 @@ public class DownloadRulesTest {
                 "attachment; filename=relatorio final.pdf"));
         assertEquals("meu arquivo.pdf", DownloadRules.fileNameFromDisposition(
                 "attachment; filename*=UTF-8''meu%20arquivo.pdf"));
+        assertEquals("relatório 2026.xlsx", DownloadRules.fileNameFromDisposition(
+                "attachment; filename*=UTF-8''relat%C3%B3rio%202026.xlsx"));
     }
 
     @Test

@@ -165,7 +165,7 @@
     <string name="label_shortcut_new_chat_module">Atalho Nova conversa no ícone</string>
     <string name="summary_shortcut_new_chat">Abre o app e aciona o botão de nova conversa do DSH.</string>
     <string name="label_native_download">Downloads nativos do DSH</string>
-    <string name="summary_native_download">Baixa arquivos do DSH com o gerenciador do Android, inclusive links blob e data.</string>
+    <string name="summary_native_download">Baixa arquivos do DSH com o gerenciador do Android, inclusive links blob e data e arquivos apresentados no chat.</string>
     <string name="option_requires_parent">Ligue a opção principal acima para usar esta.</string>
     <string name="btn_reset_defaults">Restaurar padrões</string>
     <string name="reset_defaults_title">Restaurar padrões</string>

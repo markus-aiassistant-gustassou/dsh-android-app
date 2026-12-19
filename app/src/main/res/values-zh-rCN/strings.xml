@@ -161,7 +161,7 @@
     <string name="label_shortcut_new_chat_module">图标上的新对话快捷方式</string>
     <string name="summary_shortcut_new_chat">打开应用程序并单击新的 DSH 对话按钮。</string>
     <string name="label_native_download">DSH 本机下载</string>
-    <string name="summary_native_download">使用 Android 管理器从 DSH 下载文件，包括 blob 和数据链接。</string>
+    <string name="summary_native_download">使用 Android 管理器从 DSH 下载文件，包括 blob、数据链接和聊天中呈现的文件。</string>
     <string name="option_requires_parent">打开上面的主选项即可使用此选项。</string>
     <string name="btn_reset_defaults">恢复默认设置</string>
     <string name="reset_defaults_title">恢复默认设置</string>

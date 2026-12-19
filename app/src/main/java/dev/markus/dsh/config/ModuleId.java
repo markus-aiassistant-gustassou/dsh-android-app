@@ -44,7 +44,7 @@ public enum ModuleId {
     ENTER_NEWLINE("enterNewline", true, null),
     VOICE_INPUT("voiceInput", false, null),
     WEB_COMPAT("webCompat", true, null),
-    NATIVE_DOWNLOAD("nativeDownload", false, null),
+    NATIVE_DOWNLOAD("nativeDownload", true, null),
     SERVER_FAILOVER("serverFailover", false, null),
     UPDATE_NOTIFY("updateNotify", true, null),
     UPDATE_BANNER("updateBanner", true, UPDATE_NOTIFY),

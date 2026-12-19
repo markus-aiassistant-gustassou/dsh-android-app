@@ -163,7 +163,7 @@
     <string name="label_shortcut_new_chat_module">New conversation shortcut on icon</string>
     <string name="summary_shortcut_new_chat">Open the app and click on the new DSH conversation button.</string>
     <string name="label_native_download">DSH native downloads</string>
-    <string name="summary_native_download">Downloads files from DSH with the Android manager, including blob and data links.</string>
+    <string name="summary_native_download">Downloads files from DSH with the Android manager, including blob and data links and files presented in the chat.</string>
     <string name="option_requires_parent">Turn on the main option above to use this one.</string>
     <string name="btn_reset_defaults">Restore defaults</string>
     <string name="reset_defaults_title">Restore defaults</string>
