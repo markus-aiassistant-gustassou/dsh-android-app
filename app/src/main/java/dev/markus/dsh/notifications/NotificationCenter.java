@@ -107,7 +107,8 @@ public final class NotificationCenter {
                 SESSION_ACTIVE.get());
     }
 
-    public static void notify(Context context, String kind, String id, String title, String body) {
+    public static void notify(Context context, String kind, String id, String title,
+                              String body, String chat) {
         if (!NotificationRules.isKnownKind(kind) || !canPost(context)) {
             return;
         }
@@ -141,6 +142,12 @@ public final class NotificationCenter {
         String safeTitle = NotificationRules.compact(title, 80);
         if (safeTitle.isEmpty()) {
             safeTitle = titleFor(context, kind);
+            String chatTitle = NotificationRules.titleWithChat(kind, chat, "");
+            if (!chatTitle.isEmpty()) {
+                // O nome já vem cortado em 80; o título formatado pode passar
+                // disso por causa do verbo, e o Android trunca na exibição.
+                safeTitle = context.getString(R.string.notify_title_turn_chat, chatTitle);
+            }
         }
         String safeBody = NotificationRules.compact(body, 180);
         if (safeBody.isEmpty()) {

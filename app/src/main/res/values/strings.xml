@@ -379,6 +379,7 @@
     <string name="notify_title_question">DSH has a question</string>
     <string name="notify_title_plan">DSH wants to review a plan</string>
     <string name="notify_title_turn">DSH has ended</string>
+    <string name="notify_title_turn_chat">%1$s has ended</string>
     <string name="notify_fallback_approval">Open DSH to respond.</string>
     <string name="notify_fallback_question">Open DSH to respond.</string>
     <string name="notify_fallback_plan">Open DSH to review.</string>

@@ -92,6 +92,20 @@ public final class NotificationRules {
         return false;
     }
 
+    /**
+     * No fim de turno, o nome do chat vira o título quando existe; os outros
+     * tipos mantêm o título de reserva mesmo com nome presente.
+     */
+    static String titleWithChat(String kind, String chatName, String fallbackTitle) {
+        if (KIND_TURN.equals(kind)) {
+            String name = compact(chatName, 80);
+            if (!name.isEmpty()) {
+                return name;
+            }
+        }
+        return fallbackTitle;
+    }
+
     static boolean shouldKeepService(boolean notificationsEnabled,
                                      boolean backgroundEnabled,
                                      boolean canPost,

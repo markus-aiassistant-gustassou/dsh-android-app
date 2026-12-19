@@ -60,6 +60,31 @@ public class ScriptBehaviorTest {
     }
 
     @Test
+    public void notifySendsChatNameCapturedWhileRunning() throws IOException {
+        String js = raw("notify.js");
+        assertTrue(js.contains("lastChatName"));
+        assertTrue(js.contains("function chatName(runningElement)"));
+        assertTrue(js.contains("[data-conversation-header-corner]"));
+        assertTrue(js.contains("header[data-window-drag]"));
+        assertTrue(js.contains("document.title"));
+        assertTrue(js.contains("lastChatName = chatName(runningElement)"));
+        assertTrue(js.contains("[data-subagent-action]"));
+        assertTrue(js.contains("[data-sidebar-chat]"));
+        assertTrue(js.contains("chat: chat"));
+        assertTrue(js.contains("post('turn'"));
+        int running = js.indexOf("function scanRunning()");
+        assertTrue(running >= 0);
+        String scan = js.substring(running, js.indexOf("function reportActivity()", running));
+        assertTrue(scan.contains("lastChatName = ''"));
+        int pagehide = js.indexOf("window.addEventListener('pagehide'");
+        assertTrue(pagehide >= 0);
+        assertTrue(js.substring(pagehide).contains("lastChatName = ''"));
+        assertFalse(js.contains("terminou"));
+        String bridge = javaSource("DshNotifyBridge.java");
+        assertTrue(bridge.contains("string(json, \"chat\")"));
+    }
+
+    @Test
     public void voiceDebouncesObserverRepaints() throws IOException {
         String js = raw("voice.js");
         assertTrue(js.contains("function scheduleEnsureButton"));

@@ -1447,11 +1447,11 @@ public class MainActivity extends Activity {
         pageScripts.closePanel(side);
     }
 
-    void notifyPost(String kind, String id, String title, String body) {
+    void notifyPost(String kind, String id, String title, String body, String chat) {
         if (!isCurrentPageConfigured()) {
             return;
         }
-        NotificationCenter.notify(this, kind, id, title, body);
+        NotificationCenter.notify(this, kind, id, title, body, chat);
     }
 
     void notifyPanelState(boolean leftOpen, boolean rightOpen) {

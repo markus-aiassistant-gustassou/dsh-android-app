@@ -110,13 +110,18 @@ Roteiro para conferir uma versão nova no aparelho. Marque cada item.
 - [ ] Tocar na ação depois que o cartão já fechou mostra **Não foi possível responder** e, ao tocar nela, abre o app.
 - [ ] Fazer uma pergunta ao agente e minimizar: a notificação **O DSH tem uma pergunta** aparece.
 - [ ] Pedir revisão de plano e minimizar: a notificação **O DSH quer revisar um plano** aparece.
-- [ ] Pedir uma tarefa longa e minimizar: a notificação **O DSH terminou** aparece ao final.
-- [ ] Pedir uma tarefa longa com streaming contínuo e minimizar: a notificação **O DSH terminou** aparece ao final, sem o debounce adiar indefinidamente a varredura.
+- [ ] Pedir uma tarefa longa e minimizar: a notificação traz no título o nome do chat mais **terminou** (por exemplo, **Nome do chat terminou**) ao final.
+- [ ] Pedir uma tarefa longa com streaming contínuo e minimizar: a notificação aparece ao final com o nome do chat no título, sem o debounce adiar indefinidamente a varredura.
+- [ ] Terminar uma resposta em conversa sem nome legível (conversa nova em branco): o título volta a **O DSH terminou**.
+- [ ] Pedir uma tarefa longa, trocar de conversa ou abrir um painel antes do fim e minimizar: o título traz o nome do chat que estava executando.
+- [ ] Subagente em tela cheia terminando com o app minimizado: o título traz o nome do subagente como aparece no cabeçalho dele.
+- [ ] Subagente na barra lateral direita terminando com o app minimizado: o título volta ao genérico, sem o nome da conversa principal ao redor.
 - [ ] Tocar na notificação abre o app na conversa.
 - [ ] Desmarcar **Avisar quando o agente terminar a resposta**: só autorizações, perguntas e planos notificam.
 - [ ] Desmarcar **Avisar sobre perguntas** e confirmar que autorizações, planos e fim de resposta continuam notificando.
 - [ ] Desmarcar **Mostrar Permitir e Rejeitar na notificação** e confirmar que a notificação de autorização chega sem os botões.
 - [ ] Marcar **Esconder o texto dos avisos na tela bloqueada** e provocar uma autorização: `adb shell dumpsys notification --noredact` mostra a notificação pública com **DSH** e **Toque para abrir o DSH.**, sem o texto sensível.
+- [ ] Com a mesma opção ligada, terminar uma resposta: a versão pública do aviso de fim de turno continua genérica, sem o nome do chat.
 - [ ] Desmarcar **Continuar avisando com o app em segundo plano**: a notificação fixa some e o app deixa de avisar minimizado.
 - [ ] Com **Continuar avisando com o app em segundo plano** ligado e **Segundo plano só durante a tarefa** desligado, o serviço `NotifyService` fica ativo mesmo com o DSH parado.
 - [ ] Ligar **Segundo plano só durante a tarefa**: com o DSH parado, o serviço para; ao aparecer `[data-chat-running]` ou um cartão de autorização, pergunta ou plano, o serviço inicia; ao terminar sem pendência, o serviço para e o aviso de fim de turno já foi postado.

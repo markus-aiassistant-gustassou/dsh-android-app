@@ -123,6 +123,42 @@ public class NotificationRulesTest {
     }
 
     @Test
+    public void turnTitleUsesChatNameWhenPresent() {
+        assertEquals("Plano de estudos 2027",
+                NotificationRules.titleWithChat(
+                        NotificationRules.KIND_TURN, "Plano de estudos 2027", "O DSH terminou"));
+    }
+
+    @Test
+    public void turnTitleFallsBackWithoutChatName() {
+        assertEquals("O DSH terminou",
+                NotificationRules.titleWithChat(
+                        NotificationRules.KIND_TURN, null, "O DSH terminou"));
+        assertEquals("O DSH terminou",
+                NotificationRules.titleWithChat(
+                        NotificationRules.KIND_TURN, "   ", "O DSH terminou"));
+    }
+
+    @Test
+    public void otherKindsKeepTheirTitleEvenWithChatName() {
+        assertEquals("O DSH pede autorização",
+                NotificationRules.titleWithChat(
+                        NotificationRules.KIND_APPROVAL, "Plano de estudos 2027",
+                        "O DSH pede autorização"));
+    }
+
+    @Test
+    public void turnTitleCompactsLongChatName() {
+        String longName = "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+                + "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa";
+        String title = NotificationRules.titleWithChat(
+                NotificationRules.KIND_TURN, longName, "reserva");
+        assertEquals(80, title.length());
+        assertTrue(title.endsWith("…"));
+        assertTrue(title.startsWith("aaaaaaaaaa"));
+    }
+
+    @Test
     public void screenOffLocksRequireAllConditionsAndAnActiveSession() {
         for (int mask = 0; mask < 16; mask++) {
             boolean notifications = (mask & 1) != 0;

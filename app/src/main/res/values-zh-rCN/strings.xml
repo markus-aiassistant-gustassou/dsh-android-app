@@ -377,6 +377,7 @@
     <string name="notify_title_question">DSH 有一个问题</string>
     <string name="notify_title_plan">DSH 希望审查一项计划</string>
     <string name="notify_title_turn">DSH 已结束</string>
+    <string name="notify_title_turn_chat">%1$s 已结束</string>
     <string name="notify_fallback_approval">打开 DSH 进行响应。</string>
     <string name="notify_fallback_question">打开 DSH 进行响应。</string>
     <string name="notify_fallback_plan">打开 DSH 进行检查。</string>

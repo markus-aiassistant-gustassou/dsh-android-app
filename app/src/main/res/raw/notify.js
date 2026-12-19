@@ -15,6 +15,7 @@
   var lastQuestion = null;
   var lastPlan = null;
   var running = false;
+  var lastChatName = '';
   var lastActivity = null;
   var scanTimer = null;
   var scanPending = false;
@@ -48,13 +49,14 @@
     return text;
   }
 
-  function post(kind, id, title, body) {
+  function post(kind, id, title, body, chat) {
     send({
       type: 'post',
       kind: kind,
       id: String(id || ''),
       title: title,
-      body: body
+      body: body,
+      chat: chat || ''
     });
   }
 
@@ -119,6 +121,77 @@
     }
   }
 
+  function titleName() {
+    var title = String(document.title || '').replace(/\s+/g, ' ').trim();
+    var suffix = ' \u2014 DeepSeek Harness';
+    if (title.length > suffix.length
+        && title.slice(title.length - suffix.length) === suffix) {
+      title = title.slice(0, title.length - suffix.length).trim();
+    }
+    var cut = title.lastIndexOf(' \u00b7 ');
+    if (cut >= 0) {
+      title = title.slice(cut + 3).trim();
+    }
+    if (!title || title === 'DeepSeek Harness') {
+      return '';
+    }
+    if (title.length > 80) {
+      title = title.slice(0, 79) + '\u2026';
+    }
+    return title;
+  }
+
+  function chatName(runningElement) {
+    // O chat embutido na barra lateral direita não tem cabeçalho próprio:
+    // o cabeçalho visível seria o da conversa ao redor, então o nome
+    // capturado fica vazio e o aviso usa o título genérico.
+    if (runningElement && runningElement.closest
+        && runningElement.closest('[data-sidebar-chat]')) {
+      return '';
+    }
+    var headers = document.querySelectorAll('header[data-window-drag]');
+    for (var h = 0; h < headers.length; h += 1) {
+      var header = headers[h];
+      if (!header.querySelector('[data-conversation-header-corner]')) {
+        continue;
+      }
+      var rect = header.getBoundingClientRect();
+      if (rect.width <= 0 || rect.height <= 0) {
+        continue;
+      }
+      var style = window.getComputedStyle(header);
+      if (style && (style.visibility === 'hidden' || style.display === 'none')) {
+        continue;
+      }
+      var nav = header.querySelector('nav');
+      if (!nav || !nav.children.length) {
+        continue;
+      }
+      var seg = nav.children[nav.children.length - 1];
+      if (!seg.children || !seg.children.length) {
+        continue;
+      }
+      var subButton = seg.querySelector('[data-subagent-action] > button');
+      if (subButton) {
+        var subText = textOf(subButton, 80);
+        if (subText) {
+          return subText;
+        }
+      }
+      for (var c = 0; c < seg.children.length; c += 1) {
+        var kid = seg.children[c];
+        if (kid.tagName !== 'SPAN' && kid.tagName !== 'BUTTON') {
+          continue;
+        }
+        var text = textOf(kid, 80);
+        if (text && text !== '/') {
+          return text;
+        }
+      }
+    }
+    return titleName();
+  }
+
   function lastAnswerText() {
     var nodes = document.querySelectorAll('[data-chat-flow-kind]');
     for (var index = nodes.length - 1; index >= 0; index -= 1) {
@@ -135,16 +208,19 @@
   }
 
   function scanRunning() {
-    var active = document.querySelector('[data-chat-running]') !== null;
-    if (active) {
+    var runningElement = document.querySelector('[data-chat-running]');
+    if (runningElement !== null) {
       running = true;
+      lastChatName = chatName(runningElement);
       return;
     }
     if (!running) {
       return;
     }
     running = false;
-    post('turn', String(Date.now()), '', lastAnswerText());
+    var finishedChat = lastChatName;
+    lastChatName = '';
+    post('turn', String(Date.now()), '', lastAnswerText(), finishedChat);
     haptic(1);
   }
 
@@ -221,6 +297,7 @@
         scanTimer = null;
       }
       running = false;
+      lastChatName = '';
       lastActivity = false;
       send({ type: 'sessionState', active: false });
     });

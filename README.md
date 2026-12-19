@@ -193,7 +193,8 @@ mostraria, com atalhos e avisos que faltam no navegador.
   normalmente. A opção **Puxar o topo da tela para baixo recarrega o DSH**
   liga ou desliga o gesto em Configurar.
 - Avisa no celular quando o DSH pede autorização, faz uma pergunta, pede
-  revisão de plano ou termina uma resposta. Os avisos são locais e funcionam
+  revisão de plano ou termina uma resposta. No aviso de fim de resposta, o
+  título traz o nome do chat que terminou. Os avisos são locais e funcionam
   com o app aberto ou em segundo plano. Com o app fechado de vez, eles não
   chegam; para isso seria preciso um envio de notificação pelo servidor.
   A tela **Configurar** reúne os controles de aviso, inclusive a opção de

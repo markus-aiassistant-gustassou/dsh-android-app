@@ -14,8 +14,8 @@ final class MainNotifyListener implements DshNotifyBridge.Listener {
     }
 
     @Override
-    public void onPost(String kind, String id, String title, String body) {
-        activity.notifyPost(kind, id, title, body);
+    public void onPost(String kind, String id, String title, String body, String chat) {
+        activity.notifyPost(kind, id, title, body, chat);
     }
 
     @Override

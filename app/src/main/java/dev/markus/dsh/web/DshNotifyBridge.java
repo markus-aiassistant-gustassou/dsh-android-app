@@ -22,7 +22,7 @@ import org.json.JSONObject;
 public final class DshNotifyBridge implements WebViewCompat.WebMessageListener {
 
     public interface Listener {
-        void onPost(String kind, String id, String title, String body);
+        void onPost(String kind, String id, String title, String body, String chat);
         void onDismiss(String kind);
         void onPanelState(boolean leftOpen, boolean rightOpen);
         void onPageBackAvailable(boolean available);
@@ -99,7 +99,7 @@ public final class DshNotifyBridge implements WebViewCompat.WebMessageListener {
     private void dispatch(String type, JSONObject json) {
         if ("post".equals(type)) {
             listener.onPost(string(json, "kind"), string(json, "id"),
-                    string(json, "title"), string(json, "body"));
+                    string(json, "title"), string(json, "body"), string(json, "chat"));
         } else if ("dismiss".equals(type)) {
             listener.onDismiss(string(json, "kind"));
         } else if ("panelState".equals(type)) {
