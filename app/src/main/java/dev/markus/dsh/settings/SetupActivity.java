@@ -9,8 +9,12 @@ import android.content.pm.PackageManager;
 import android.net.Uri;
 import android.os.Bundle;
 import android.provider.Settings;
+import android.text.Editable;
 import android.text.TextUtils;
+import android.text.TextWatcher;
 import android.view.View;
+import android.view.inputmethod.EditorInfo;
+import android.view.inputmethod.InputMethodManager;
 import android.widget.Button;
 import android.widget.EditText;
 import android.widget.LinearLayout;
@@ -27,6 +31,7 @@ import dev.markus.dsh.config.AppProfiles;
 import dev.markus.dsh.config.ModuleId;
 import dev.markus.dsh.config.ProfileSettings;
 import dev.markus.dsh.config.SettingsCatalog;
+import dev.markus.dsh.config.SettingsSearchRules;
 import dev.markus.dsh.connection.ServerAddresses;
 import dev.markus.dsh.credentials.CredentialsActivity;
 import dev.markus.dsh.diagnostics.DiagnosticsActivity;
@@ -55,11 +60,16 @@ public class SetupActivity extends AppCompatActivity {
     private static final int REQ_NOTIF = 2002;
     private static final String STATE_EXPANDED_CARD = "expandedCardId";
     private static final String STATE_SCROLL_Y = "scrollY";
+    private static final String STATE_SEARCH_QUERY = "searchQuery";
 
     private ProfileSection profileSection;
     private SettingsPanel settingsPanel;
     private UpdateFlow updateFlow;
     private ScrollView scrollView;
+    private View profileCard;
+    private EditText settingsSearchInput;
+    private TextView settingsSearchEmpty;
+    private boolean searchActive;
     private View updateBanner;
     private TextView updateBannerText;
     private AlertDialog addressesDialog;
@@ -87,6 +97,7 @@ public class SetupActivity extends AppCompatActivity {
         appliedDark = ThemeUtil.isDark(this);
         setContentView(R.layout.activity_setup);
         scrollView = findViewById(R.id.setupScroll);
+        profileCard = findViewById(R.id.profileCard);
         updateBanner = findViewById(R.id.updateBanner);
         updateBannerText = findViewById(R.id.updateBannerText);
         findViewById(R.id.btnUpdateBannerClose)
@@ -125,6 +136,41 @@ public class SetupActivity extends AppCompatActivity {
             settingsPanel.setExpandedCardId(
                     savedInstanceState.getString(STATE_EXPANDED_CARD));
         }
+        settingsSearchInput = findViewById(R.id.settingsSearchInput);
+        settingsSearchEmpty = findViewById(R.id.settingsSearchEmpty);
+        if (savedInstanceState != null) {
+            String savedQuery = savedInstanceState.getString(STATE_SEARCH_QUERY, "");
+            if (savedQuery != null && !savedQuery.isEmpty()) {
+                settingsSearchInput.setText(savedQuery);
+                settingsSearchInput.setSelection(savedQuery.length());
+            }
+        }
+        settingsSearchInput.addTextChangedListener(new TextWatcher() {
+            @Override
+            public void beforeTextChanged(CharSequence s, int start, int count, int after) {
+            }
+
+            @Override
+            public void onTextChanged(CharSequence s, int start, int before, int count) {
+            }
+
+            @Override
+            public void afterTextChanged(Editable s) {
+                applySettingsSearch(s.toString());
+            }
+        });
+        settingsSearchInput.setOnEditorActionListener((v, actionId, event) -> {
+            if (actionId == EditorInfo.IME_ACTION_SEARCH) {
+                InputMethodManager manager = (InputMethodManager) getSystemService(
+                        INPUT_METHOD_SERVICE);
+                if (manager != null) {
+                    manager.hideSoftInputFromWindow(v.getWindowToken(), 0);
+                }
+                v.clearFocus();
+                return true;
+            }
+            return false;
+        });
         LinearLayout profileList = findViewById(R.id.profileList);
         TextView profileStatus = findViewById(R.id.profileStatus);
         TextView profileEmpty = findViewById(R.id.profileEmpty);
@@ -174,6 +220,49 @@ public class SetupActivity extends AppCompatActivity {
         settingsPanel.updateNotifyUi();
         refreshUpdateBanner();
         UpdateNoticeManager.syncUpdateNotification(this);
+        syncSettingsSearch();
+    }
+
+    private void syncSettingsSearch() {
+        if (settingsSearchInput != null) {
+            applySettingsSearch(settingsSearchInput.getText().toString());
+        }
+    }
+
+    private void applySettingsSearch(String query) {
+        if (settingsPanel == null) {
+            return;
+        }
+        boolean active = !SettingsSearchRules.normalize(query).isEmpty();
+        int visibleCards = settingsPanel.setFilterQuery(query);
+        if (profileCard != null) {
+            profileCard.setVisibility(active ? View.GONE : View.VISIBLE);
+        }
+        if (settingsSearchEmpty != null) {
+            settingsSearchEmpty.setVisibility(
+                    active && visibleCards == 0 ? View.VISIBLE : View.GONE);
+        }
+        if (active && !searchActive && settingsSearchInput != null && scrollView != null) {
+            int top = topInScroll(settingsSearchInput);
+            if (top >= 0) {
+                scrollView.post(() -> scrollView.scrollTo(0, top));
+            }
+        }
+        searchActive = active;
+    }
+
+    private int topInScroll(View view) {
+        if (view == null) {
+            return -1;
+        }
+        int top = 0;
+        View current = view;
+        while (current != null && current != scrollView) {
+            top += current.getTop();
+            Object parent = current.getParent();
+            current = parent instanceof View ? (View) parent : null;
+        }
+        return top;
     }
 
     private void applySettingsProfile(ProfileSettings settings, String name) {
@@ -274,6 +363,10 @@ public class SetupActivity extends AppCompatActivity {
         }
         if (scrollView != null) {
             outState.putInt(STATE_SCROLL_Y, scrollView.getScrollY());
+        }
+        if (settingsSearchInput != null) {
+            outState.putString(STATE_SEARCH_QUERY,
+                    settingsSearchInput.getText().toString());
         }
         super.onSaveInstanceState(outState);
     }

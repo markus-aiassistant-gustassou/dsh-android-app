@@ -5,6 +5,8 @@
     <string name="open_settings">打开设置</string>
     <string name="setup_intro">应用程序显示和行为调整。</string>
     <string name="setup_status">选项会自动应用。</string>
+    <string name="settings_search_hint">搜索设置</string>
+    <string name="settings_search_empty">未找到与此次搜索匹配的设置。</string>
     <string name="section_appearance">外观和感觉</string>
     <string name="section_sidebar">侧边栏</string>
     <string name="section_screen_gestures">屏幕和手势</string>

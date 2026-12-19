@@ -143,6 +143,13 @@ mostraria, com atalhos e avisos que faltam no navegador.
   nem credenciais. Os módulos ficam em sete cartões fechados, com um resumo do
   estado atual. Ao tocar em um cartão, só os detalhes dele aparecem; abrir
   outro fecha o anterior.
+- O campo **Buscar nas configurações**, no topo da lista de cartões, filtra
+  as opções por título, resumo e nome do cartão, ignorando maiúsculas e
+  acentos. Durante a busca os perfis somem e só os cartões com correspondência
+  ficam abertos, com as linhas correspondentes. Limpar a busca devolve os
+  perfis e o cartão que estava aberto antes. Os valores dentro dos seletores,
+  como os nomes dos temas, não entram na busca. Buscar, sozinho, não muda
+  nenhuma configuração.
 - Se a barra lateral for desligada, um botão discreto de engrenagem no canto
   superior direito continua abrindo **Configurar**, para religar a barra sem
   perder o acesso às configurações.

@@ -5,6 +5,8 @@
     <string name="open_settings">Abrir configuración</string>
     <string name="setup_intro">Ajustes de comportamiento y visualización de la aplicación.</string>
     <string name="setup_status">Las opciones se aplican automáticamente.</string>
+    <string name="settings_search_hint">Buscar en los ajustes</string>
+    <string name="settings_search_empty">No se encontró ningún ajuste para esta búsqueda.</string>
     <string name="section_appearance">Apariencia y tacto</string>
     <string name="section_sidebar">Barra lateral</string>
     <string name="section_screen_gestures">Pantalla y gestos</string>

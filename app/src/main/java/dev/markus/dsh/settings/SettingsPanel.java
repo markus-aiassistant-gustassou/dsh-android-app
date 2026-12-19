@@ -26,6 +26,7 @@ import dev.markus.dsh.config.AppModules;
 import dev.markus.dsh.config.ModuleId;
 import dev.markus.dsh.config.SettingOptions;
 import dev.markus.dsh.config.SettingsCatalog;
+import dev.markus.dsh.config.SettingsSearchRules;
 import dev.markus.dsh.notifications.NotificationCenter;
 
 
@@ -56,15 +57,22 @@ public final class SettingsPanel {
         final TextView summary;
         final Spinner spinner;
         final TextView label;
+        final String cardId;
+        final String titleText;
+        final String summaryText;
 
         RowHolder(SettingsCatalog.Row row, View view, Switch toggle,
-                  TextView summary, Spinner spinner, TextView label) {
+                  TextView summary, Spinner spinner, TextView label,
+                  String cardId, String titleText, String summaryText) {
             this.row = row;
             this.view = view;
             this.toggle = toggle;
             this.summary = summary;
             this.spinner = spinner;
             this.label = label;
+            this.cardId = cardId;
+            this.titleText = titleText;
+            this.summaryText = summaryText;
         }
     }
 
@@ -75,16 +83,18 @@ public final class SettingsPanel {
         final Switch toggle;
         final LinearLayout detail;
         final ImageView chevron;
+        final String titleText;
         TextView disabledNote;
 
         CardHolder(SettingsCatalog.Card card, View root, TextView summary,
-                   Switch toggle, LinearLayout detail, ImageView chevron) {
+                   Switch toggle, LinearLayout detail, ImageView chevron, String titleText) {
             this.card = card;
             this.root = root;
             this.summary = summary;
             this.toggle = toggle;
             this.detail = detail;
             this.chevron = chevron;
+            this.titleText = titleText;
         }
     }
 
@@ -95,6 +105,7 @@ public final class SettingsPanel {
     private final List<CardHolder> cards = new ArrayList<>();
     private boolean binding;
     private String expandedCardId;
+    private String filterQuery = "";
     private TextView notifyPermissionStatus;
     private Button btnNotifyPermission;
 
@@ -112,6 +123,54 @@ public final class SettingsPanel {
         expandedCardId = id;
     }
 
+    boolean isFiltering() {
+        return !SettingsSearchRules.normalize(filterQuery).isEmpty();
+    }
+
+    int setFilterQuery(String query) {
+        filterQuery = query == null ? "" : query;
+        return applyFilter();
+    }
+
+    private int applyFilter() {
+        if (!isFiltering()) {
+            for (CardHolder holder : cards) {
+                boolean open = holder.card.id.equals(expandedCardId);
+                holder.root.setVisibility(View.VISIBLE);
+                holder.detail.setVisibility(open ? View.VISIBLE : View.GONE);
+                holder.chevron.setRotation(open ? 180f : 0f);
+            }
+            for (RowHolder holder : rows) {
+                holder.view.setVisibility(View.VISIBLE);
+            }
+            return cards.size();
+        }
+        int visibleCards = 0;
+        for (CardHolder holder : cards) {
+            boolean cardMatches = SettingsSearchRules.matches(filterQuery, holder.titleText);
+            boolean anyRow = false;
+            for (RowHolder row : rows) {
+                if (!holder.card.id.equals(row.cardId)) {
+                    continue;
+                }
+                boolean rowMatches = cardMatches || SettingsSearchRules.matches(
+                        filterQuery, row.titleText, row.summaryText);
+                row.view.setVisibility(rowMatches ? View.VISIBLE : View.GONE);
+                if (rowMatches) {
+                    anyRow = true;
+                }
+            }
+            boolean show = cardMatches || anyRow;
+            holder.root.setVisibility(show ? View.VISIBLE : View.GONE);
+            holder.detail.setVisibility(show ? View.VISIBLE : View.GONE);
+            holder.chevron.setRotation(show ? 180f : 0f);
+            if (show) {
+                visibleCards++;
+            }
+        }
+        return visibleCards;
+    }
+
     void rebuild() {
         binding = true;
         rows.clear();
@@ -126,6 +185,7 @@ public final class SettingsPanel {
         binding = false;
         refreshRows();
         refreshCardState();
+        applyFilter();
     }
 
     private void addCard(LayoutInflater inflater, SettingsCatalog.Card card) {
@@ -143,7 +203,8 @@ public final class SettingsPanel {
         LinearLayout detail = view.findViewById(R.id.cardDetail);
         View header = view.findViewById(R.id.cardHeader);
         title.setText(card.titleRes);
-        CardHolder holder = new CardHolder(card, view, summary, toggle, detail, chevron);
+        CardHolder holder = new CardHolder(card, view, summary, toggle, detail, chevron,
+                activity.getString(card.titleRes));
         if (card.master != null) {
             toggle.setVisibility(View.VISIBLE);
             toggle.setSaveEnabled(false);
@@ -164,7 +225,7 @@ public final class SettingsPanel {
         }
         header.setOnClickListener(v -> toggleCard(card.id));
         for (SettingsCatalog.Row row : card.rows) {
-            addRow(inflater, detail, row);
+            addRow(inflater, detail, card, row);
         }
         boolean open = card.id.equals(expandedCardId);
         detail.setVisibility(open ? View.VISIBLE : View.GONE);
@@ -174,22 +235,22 @@ public final class SettingsPanel {
     }
 
     private void addRow(LayoutInflater inflater, LinearLayout parent,
-                        SettingsCatalog.Row row) {
+                        SettingsCatalog.Card card, SettingsCatalog.Row row) {
         switch (row.type) {
             case MODULE_TOGGLE:
-                addToggle(inflater, parent, row);
+                addToggle(inflater, parent, card, row);
                 break;
             case CHOICE:
-                addChoice(inflater, parent, row);
+                addChoice(inflater, parent, card, row);
                 break;
             case ACTION:
-                addAction(inflater, parent, row);
+                addAction(inflater, parent, card, row);
                 break;
             case PERMISSION:
-                addPermission(inflater, parent);
+                addPermission(inflater, parent, card, row);
                 break;
             case RESET:
-                addReset(inflater, parent);
+                addReset(inflater, parent, card, row);
                 break;
             default:
                 break;
@@ -197,7 +258,7 @@ public final class SettingsPanel {
     }
 
     private void addToggle(LayoutInflater inflater, LinearLayout parent,
-                           SettingsCatalog.Row row) {
+                           SettingsCatalog.Card card, SettingsCatalog.Row row) {
         View view = inflater.inflate(R.layout.item_setting_toggle, parent, false);
         Switch toggle = view.findViewById(R.id.settingToggle);
         TextView label = view.findViewById(R.id.settingToggleLabel);
@@ -215,11 +276,12 @@ public final class SettingsPanel {
             listener.onModuleChanged(row.module);
         });
         parent.addView(view);
-        rows.add(new RowHolder(row, view, toggle, summary, null, null));
+        rows.add(new RowHolder(row, view, toggle, summary, null, null, card.id,
+                textOf(row.titleRes), textOf(row.summaryRes)));
     }
 
     private void addChoice(LayoutInflater inflater, LinearLayout parent,
-                           SettingsCatalog.Row row) {
+                           SettingsCatalog.Card card, SettingsCatalog.Row row) {
         View view = inflater.inflate(R.layout.item_setting_choice, parent, false);
         TextView label = view.findViewById(R.id.settingLabel);
         Spinner spinner = view.findViewById(R.id.settingSpinner);
@@ -227,35 +289,55 @@ public final class SettingsPanel {
         spinner.setSaveEnabled(false);
         label.setText(row.titleRes);
         parent.addView(view);
-        rows.add(new RowHolder(row, view, null, null, spinner, label));
+        rows.add(new RowHolder(row, view, null, null, spinner, label, card.id,
+                textOf(row.titleRes), ""));
         bindChoice(row.id, spinner);
     }
 
     private void addAction(LayoutInflater inflater, LinearLayout parent,
-                           SettingsCatalog.Row row) {
+                           SettingsCatalog.Card card, SettingsCatalog.Row row) {
         View view = inflater.inflate(R.layout.item_setting_action, parent, false);
         Button button = view.findViewById(R.id.settingAction);
         button.setText(row.titleRes);
         button.setOnClickListener(v -> listener.onAction(row.id));
         parent.addView(view);
+        rows.add(new RowHolder(row, view, null, null, null, null, card.id,
+                textOf(row.titleRes), textOf(row.summaryRes)));
     }
 
-    private void addPermission(LayoutInflater inflater, LinearLayout parent) {
+    private void addPermission(LayoutInflater inflater, LinearLayout parent,
+                               SettingsCatalog.Card card, SettingsCatalog.Row row) {
         View view = inflater.inflate(R.layout.item_setting_permission, parent, false);
         notifyPermissionStatus = view.findViewById(R.id.notifyPermissionStatus);
         btnNotifyPermission = view.findViewById(R.id.btnNotifyPermission);
         btnNotifyPermission.setOnClickListener(v -> listener.onPermissionButton());
         parent.addView(view);
+        String title = activity.getString(R.string.btn_notify_permission) + " "
+                + activity.getString(R.string.btn_notify_settings) + " "
+                + activity.getString(R.string.notify_permission_missing) + " "
+                + activity.getString(R.string.notify_permission_ok);
+        rows.add(new RowHolder(row, view, null, null, null, null, card.id,
+                title, ""));
     }
 
-    private void addReset(LayoutInflater inflater, LinearLayout parent) {
+    private void addReset(LayoutInflater inflater, LinearLayout parent,
+                          SettingsCatalog.Card card, SettingsCatalog.Row row) {
         View view = inflater.inflate(R.layout.item_setting_reset, parent, false);
         ((Button) view.findViewById(R.id.btnResetDefaults))
                 .setOnClickListener(v -> listener.onAction(SettingsCatalog.ACTION_RESET));
         parent.addView(view);
+        rows.add(new RowHolder(row, view, null, null, null, null, card.id,
+                textOf(row.titleRes), ""));
+    }
+
+    private String textOf(int resId) {
+        return resId == 0 ? "" : activity.getString(resId);
     }
 
     private void toggleCard(String cardId) {
+        if (isFiltering()) {
+            return;
+        }
         expandedCardId = cardId.equals(expandedCardId) ? null : cardId;
         boolean animate = container.isLaidOut() && ValueAnimator.areAnimatorsEnabled();
         if (animate) {

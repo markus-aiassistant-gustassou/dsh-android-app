@@ -581,6 +581,23 @@ Roteiro para conferir uma versão nova no aparelho. Marque cada item.
 - [ ] Abrir o menu da biblioteca no app com o teclado fechado e aberto: o botão do plugin não abre nem fecha o teclado ao abrir ou fechar o menu, e escolher um prompt preserva o comportamento já validado. Conferir também a janela de escolha de skills.
 - [ ] Conferir o changelog da 0.38.14 nos quatro idiomas, incluindo a frase sobre a remoção e a integração ao plugin central, e pedir ao usuário a confirmação visual e de toque no Xiaomi 14T.
 
+## Busca em Configurar (0.39.0)
+
+- [ ] Abrir Configurar: o campo **Buscar nas configurações** aparece abaixo da introdução, com ícone de lupa, e os perfis continuam visíveis com o campo vazio.
+- [ ] Abrir o cartão Barra lateral, voltar ao topo e digitar `voz` na busca: os perfis somem, só o cartão Aparência e toque fica aberto mostrando **Ditado por voz**, e os demais cartões somem.
+- [ ] Apagar com o botão de limpar do campo: os perfis voltam e o cartão Barra lateral volta aberto, como estava antes da busca.
+- [ ] Digitar `configuracao` sem acento e `NOTIFICACOES` sem acento: as opções correspondentes aparecem igual às formas acentuadas.
+- [ ] Digitar o nome de um cartão, como `barra lateral`: o cartão inteiro aparece, com todas as linhas.
+- [ ] Digitar um termo sem resultado: aparece **Nenhuma configuração encontrada para a busca.** e nenhum cartão fica visível.
+- [ ] Com a busca ativa, mudar um interruptor dentro do resultado e conferir pelo DSH atrás que a mudança foi aplicada na hora, sem recarregar a página.
+- [ ] Com a busca ativa, usar um seletor dentro do resultado, como tema ou tamanho do texto, e conferir o efeito.
+- [ ] Com a busca ativa (`diagnostico`), tocar em **Diagnóstico da conexão**: a tela de diagnóstico abre normalmente.
+- [ ] Com uma opção desligada pelo módulo pai dentro do resultado, conferir que o aviso de precisar ligar a opção principal continua aparecendo e o interruptor continua desabilitado.
+- [ ] Girar a tela e trocar o tema em Configurar com a busca ativa: o texto digitado e o resultado continuam, e limpar depois devolve o cartão aberto antes da busca.
+- [ ] Fechar Configurar e abrir de novo: a busca começa vazia, os perfis aparecem e nenhum cartão fica aberto por padrão.
+- [ ] Conferir o campo de busca, o aviso de nenhum resultado e o botão de limpar nos quatro idiomas, e pedir ao usuário a confirmação visual e de toque no Xiaomi 14T.
+- [ ] Conferir o changelog da 0.39.0 nos quatro idiomas.
+
 ## Release
 
 - [ ] Baixar o APK da release e conferir o status 200 e o sha256.
