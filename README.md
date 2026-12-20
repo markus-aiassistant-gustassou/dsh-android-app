@@ -118,7 +118,8 @@ mostraria, com atalhos e avisos que faltam no navegador.
   devolver o fundo semitransparente.
 - No modo toque, os botões do cabeçalho ficam maiores e continuam alinhados
   com o título do chat. No navegador embutido, o X de fechar a aba mantém o
-  tamanho original para não sair do lugar.
+  tamanho original para não sair do lugar. O tamanho do texto do DSH em
+  Configurar vale na conversa inteira, na hora e ao reabrir o app.
 - Arrastar a partir da borda esquerda para a direita abre o painel esquerdo do
   DSH; da direita para a esquerda abre o direito. A faixa de início tem 48 dp
   de cada lado, então não é preciso começar exatamente no limite da tela. Com

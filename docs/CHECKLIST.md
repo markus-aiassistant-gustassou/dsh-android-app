@@ -618,6 +618,17 @@ Roteiro para conferir uma versão nova no aparelho. Marque cada item.
 - [x] Conferir o changelog da 0.41.1 nos quatro idiomas. Entradas conferidas nos quatro arquivos e a paridade de idiomas passou na suíte.
 - [ ] Pedir ao usuário a confirmação visual no Xiaomi 14T com o modo Plano ligado e as mesmas configurações de tamanho de tela e de fonte da captura original.
 
+## Tamanho do texto do DSH (0.41.2)
+
+- [ ] Com o modo toque ligado, mudar **Tamanho do texto do DSH** para Grande em Configurar, com o chat atrás: a conversa aumenta na hora, sem recarregar.
+- [ ] Com Muito grande: a conversa aumenta mais, sem estourar o layout nem cortar botões.
+- [ ] Voltar para Normal: a conversa volta ao tamanho normal na hora.
+- [ ] Fechar e abrir o app com Grande ou Muito grande salvo: o texto continua no tamanho escolhido depois do carregamento.
+- [ ] Conferir pelo DevTools do WebView que o `body` (e não só o `html`) recebe a variável nova e que o elemento de texto da conversa acompanha.
+- [ ] Desligar e religar o modo toque: os botões voltam ao tamanho padrão e depois ao tamanho maior, na hora.
+- [ ] Conferir o changelog da 0.41.2 nos quatro idiomas.
+- [ ] Pedir ao usuário a confirmação no Xiaomi 14T, nos tamanhos Grande e Muito grande.
+
 ## Release
 
 - [x] Baixar o APK da release e conferir o status 200 e o sha256. Na 0.41.1: status 200, 14943445 bytes e sha256 igual ao arquivo local.
