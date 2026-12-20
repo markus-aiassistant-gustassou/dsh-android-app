@@ -92,6 +92,17 @@ public final class PageScripts {
         web.evaluateJavascript(js, null);
     }
 
+    public void applyComposerRowCss() {
+        String css = readRaw(R.raw.composer_row);
+        String js = "(function(){"
+                + "var id='dsh-composer-row-style';"
+                + "var old=document.getElementById(id);if(old)old.remove();"
+                + (css.isEmpty() ? "" : "var s=document.createElement('style');s.id=id;"
+                        + "s.textContent=" + JSONObject.quote(css) + ";document.head.appendChild(s);")
+                + "})();";
+        web.evaluateJavascript(js, null);
+    }
+
     public boolean compatDocumentStartSupported() {
         return WebViewFeature.isFeatureSupported(WebViewFeature.DOCUMENT_START_SCRIPT);
     }

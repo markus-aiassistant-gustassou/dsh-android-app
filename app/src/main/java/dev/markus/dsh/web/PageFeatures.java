@@ -27,6 +27,7 @@ public final class PageFeatures {
         scripts.applyPanelScrollCss();
         scripts.applyPlanSelectionCss();
         scripts.applyTouchCss(state.touchMode);
+        scripts.applyComposerRowCss();
         scripts.applyTextSize(state.touchMode, state.textSize);
         scripts.setCompatEnabled(state.compat);
         scripts.applyMobileShell(state.mobileShell, state.enterNewline, state.keyboardOpen);

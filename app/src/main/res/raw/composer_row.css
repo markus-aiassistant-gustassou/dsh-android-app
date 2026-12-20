@@ -1,0 +1,36 @@
+/* Linha de controles do compositor em uma linha so. Com o modo Plano ligado,
+   o chip Plano entra no grupo de modos e a soma das larguras passa da largura
+   do cartao em telas estreitas; o grupo da direita caia para a segunda linha.
+   Regra sempre ativa, sem modulo proprio: gaps menores e, ate 460 px de
+   container, o chip Plano vira icone como o seletor de permissao ja faz.
+   Ate 360 px o piso dos botoes da linha cai para 36 px para nao cortar o
+   enviar em telas divididas. A linha e o ultimo filho do cartao. */
+[data-composer-card] > :last-child {
+  flex-wrap: nowrap;
+  gap: 6px;
+  padding-inline: 4px;
+}
+
+[data-composer-card] > :last-child > * {
+  gap: 6px;
+}
+
+[data-composer-card] > :last-child > * > div {
+  gap: 6px;
+}
+
+@container (max-width: 460px) {
+  [data-composer-card] > :last-child > :first-child > div > span > button {
+    font-size: 0;
+    gap: 0;
+    padding-inline: 0;
+    justify-content: center;
+  }
+}
+
+@container (max-width: 360px) {
+  [data-composer-card] > :last-child button {
+    min-width: 36px;
+    min-height: 36px;
+  }
+}
