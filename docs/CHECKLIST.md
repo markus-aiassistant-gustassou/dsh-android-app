@@ -620,13 +620,13 @@ Roteiro para conferir uma versão nova no aparelho. Marque cada item.
 
 ## Tamanho do texto do DSH (0.41.2)
 
-- [ ] Com o modo toque ligado, mudar **Tamanho do texto do DSH** para Grande em Configurar, com o chat atrás: a conversa aumenta na hora, sem recarregar.
-- [ ] Com Muito grande: a conversa aumenta mais, sem estourar o layout nem cortar botões.
-- [ ] Voltar para Normal: a conversa volta ao tamanho normal na hora.
-- [ ] Fechar e abrir o app com Grande ou Muito grande salvo: o texto continua no tamanho escolhido depois do carregamento.
-- [ ] Conferir pelo DevTools do WebView que o `body` (e não só o `html`) recebe a variável nova e que o elemento de texto da conversa acompanha.
-- [ ] Desligar e religar o modo toque: os botões voltam ao tamanho padrão e depois ao tamanho maior, na hora.
-- [ ] Conferir o changelog da 0.41.2 nos quatro idiomas.
+- [x] Com o modo toque ligado, mudar **Tamanho do texto do DSH** para Grande em Configurar, com o chat atrás: a conversa aumenta na hora, sem recarregar. Conferido no Moto G52: o seletor e o interruptor aplicam na hora com o chat atrás, e a troca do estilo em tempo real, sem recarregar a página, levou a variável do `body` e o texto da conversa de 14 px para 18 px e de volta.
+- [x] Com Muito grande: a conversa aumenta mais (18 px medido no `body` e no texto), sem estourar o layout nem cortar botões.
+- [x] Voltar para Normal: a conversa volta ao tamanho normal na hora (14 px medido).
+- [x] Fechar e abrir o app com Grande ou Muito grande salvo: o texto continua no tamanho escolhido depois do carregamento (conferido nos três tamanhos, reabrindo o app no Moto G52).
+- [x] Conferir pelo DevTools do WebView que o `body` (e não só o `html`) recebe a variável nova e que o elemento de texto da conversa acompanha. Antes da correção, o `html` recebia 16 px e o `body` continuava em 14 px inline do DSH, com o texto em 14 px.
+- [x] Desligar e religar o modo toque: os botões voltam ao tamanho padrão (32 px no compositor e 28 px no cabeçalho) e depois ao tamanho maior (44 px e 36 px), na hora.
+- [x] Conferir o changelog da 0.41.2 nos quatro idiomas. Entradas conferidas nos quatro arquivos e a paridade de idiomas passou na suíte.
 - [ ] Pedir ao usuário a confirmação no Xiaomi 14T, nos tamanhos Grande e Muito grande.
 
 ## Release
