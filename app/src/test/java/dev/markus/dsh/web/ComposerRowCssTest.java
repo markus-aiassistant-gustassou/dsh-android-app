@@ -33,6 +33,7 @@ public class ComposerRowCssTest {
         String css = raw("composer_row.css");
         assertTrue(css.contains("[data-composer-card] > :last-child {"));
         assertTrue(css.contains("flex-wrap: nowrap;"));
+        assertTrue(css.contains("flex-shrink: 0;"));
         assertTrue(css.contains("gap: 6px;"));
         assertTrue(css.contains("padding-inline: 4px;"));
     }
@@ -45,7 +46,10 @@ public class ComposerRowCssTest {
         String rule = css.substring(start);
         assertTrue(rule.contains("div > span > button"));
         assertTrue(rule.contains("font-size: 0;"));
-        assertFalse(rule.contains("display: none"));
+        assertTrue(rule.contains("--dsh-composer-model-text-display: none;"));
+        assertTrue(rule.contains("--dsh-composer-model-icon-display: block;"));
+        String chipRule = rule.substring(rule.indexOf("div > span > button"));
+        assertFalse(chipRule.contains("display:"));
     }
 
     @Test
