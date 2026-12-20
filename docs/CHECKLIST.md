@@ -631,11 +631,11 @@ Roteiro para conferir uma versão nova no aparelho. Marque cada item.
 
 ## Botões maiores em tela estreita (0.41.3)
 
-- [ ] Com o modo Plano ligado e largura emulada de 360 px, desligar o modo toque em Configurar: os botões do compositor encolhem para o tamanho padrão do DSH.
-- [ ] Com o modo toque desligado nessas larguras, a linha continua em uma linha só, sem sobreposição e sem cortar o botão enviar.
-- [ ] Religar o modo toque: os botões da linha voltam ao piso de 36 px em até 360 px e a 44 px acima disso.
-- [ ] Em 320 px, com o modo toque nos dois estados: uma linha só e enviar dentro do cartão.
-- [ ] Conferir o changelog da 0.41.3 nos quatro idiomas.
+- [x] Com o modo Plano ligado e largura emulada de 360 px, desligar o modo toque em Configurar: os botões do compositor encolhem para o tamanho padrão do DSH. Conferido no Moto G52 removendo o CSS de toque pelo DevTools, que é o mesmo estado que a troca em Configurar produz: botões de 36 px ligados e 32 px desligados, com os textos de permissão, plano e modelo em 28 px de altura desligados.
+- [x] Com o modo toque desligado nessas larguras, a linha continua em uma linha só, sem sobreposição e sem cortar o botão enviar.
+- [x] Religar o modo toque: os botões da linha voltam ao piso de 36 px em até 360 px e a 44 px acima disso.
+- [x] Em 320 px, com o modo toque nos dois estados: uma linha só e enviar dentro do cartão.
+- [x] Conferir o changelog da 0.41.3 nos quatro idiomas. Entradas conferidas nos quatro arquivos e a paridade de idiomas passou na suíte.
 - [ ] Pedir ao usuário a confirmação no Xiaomi 14T, desligando e religando Botões maiores com telas estreitas.
 
 ## Release
