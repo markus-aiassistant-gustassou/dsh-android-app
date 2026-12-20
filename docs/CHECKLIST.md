@@ -629,6 +629,15 @@ Roteiro para conferir uma versão nova no aparelho. Marque cada item.
 - [x] Conferir o changelog da 0.41.2 nos quatro idiomas. Entradas conferidas nos quatro arquivos e a paridade de idiomas passou na suíte.
 - [ ] Pedir ao usuário a confirmação no Xiaomi 14T, nos tamanhos Grande e Muito grande.
 
+## Botões maiores em tela estreita (0.41.3)
+
+- [ ] Com o modo Plano ligado e largura emulada de 360 px, desligar o modo toque em Configurar: os botões do compositor encolhem para o tamanho padrão do DSH.
+- [ ] Com o modo toque desligado nessas larguras, a linha continua em uma linha só, sem sobreposição e sem cortar o botão enviar.
+- [ ] Religar o modo toque: os botões da linha voltam ao piso de 36 px em até 360 px e a 44 px acima disso.
+- [ ] Em 320 px, com o modo toque nos dois estados: uma linha só e enviar dentro do cartão.
+- [ ] Conferir o changelog da 0.41.3 nos quatro idiomas.
+- [ ] Pedir ao usuário a confirmação no Xiaomi 14T, desligando e religando Botões maiores com telas estreitas.
+
 ## Release
 
 - [x] Baixar o APK da release e conferir o status 200 e o sha256. Na 0.41.1: status 200, 14943445 bytes e sha256 igual ao arquivo local. Na 0.41.2: status 200, 14943263 bytes e sha256 igual ao arquivo local.
