@@ -39,6 +39,22 @@ public class TouchCssTest {
     }
 
     @Test
+    public void narrowComposerButtonsUse36FloorOnlyInTouchMode() throws IOException {
+        // Este arquivo só está na página com o modo toque ligado. Em linha
+        // de até 360 px o piso de 44 px estoura a linha com o chip Plano,
+        // então a linha usa 36 px. Desligar o modo toque remove o arquivo
+        // inteiro e os botões voltam ao tamanho do DSH.
+        String css = css();
+        int start = css.indexOf("@container (max-width: 360px)");
+        assertTrue("regra estreita do compositor não encontrada", start >= 0);
+        String rule = css.substring(start);
+        assertTrue(rule.contains("[data-composer-card] > :last-child button"));
+        assertTrue(rule.contains("min-width: 36px;"));
+        assertTrue(rule.contains("min-height: 36px;"));
+        assertTrue(start > css.indexOf("[data-composer-seat] button"));
+    }
+
+    @Test
     public void tabCloseKeepsItsOwnSizeInsideTheRightSidebar() throws IOException {
         String css = css();
         int start = css.indexOf("[data-sidebar-right-session] button");

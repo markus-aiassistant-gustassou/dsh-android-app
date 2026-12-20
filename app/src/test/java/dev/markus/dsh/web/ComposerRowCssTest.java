@@ -51,15 +51,17 @@ public class ComposerRowCssTest {
     }
 
     @Test
-    public void narrowRowKeeps36FloorAndNothingSmaller() throws IOException {
+    public void narrowRowKeepsCompactGapsWithoutButtonFloor() throws IOException {
+        // O piso de tamanho dos botões mora no touch.css: com o modo toque
+        // desligado, esse arquivo sai da página e os botões voltam ao
+        // tamanho do DSH. Aqui ficam só os gaps, que valem sempre.
         String css = raw("composer_row.css");
         int start = css.indexOf("@container (max-width: 360px)");
         assertTrue(start >= 0);
         String rule = css.substring(start);
-        assertTrue(rule.contains("min-width: 36px;"));
-        assertTrue(rule.contains("min-height: 36px;"));
         assertTrue(rule.contains("gap: 4px;"));
-        assertFalse(css.contains("min-width: 32px"));
+        assertFalse(css.contains("min-width: 36px;"));
+        assertFalse(css.contains("min-height: 36px;"));
         assertFalse(css.contains("data-trigger-menu"));
         assertFalse(css.contains("data-question-key"));
     }
