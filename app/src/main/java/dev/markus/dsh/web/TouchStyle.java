@@ -40,7 +40,9 @@ public final class TouchStyle {
             secondary = 13;
             secondaryDelta = 0;
         }
-        return "html{"
+        // O DSH define o tamanho do texto inline no body e os descendentes
+        // herdam dele, então escrever só no html não muda a conversa.
+        return "html,body{"
                 + "--dsh-content-font-size:" + base + "px !important;"
                 + "--dsh-content-font-delta:" + delta + "px !important;"
                 + "--dsh-content-font-size-secondary:" + secondary + "px !important;"
