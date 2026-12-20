@@ -606,15 +606,16 @@ Roteiro para conferir uma versão nova no aparelho. Marque cada item.
 
 ## Compositor em uma linha (0.41.1)
 
-- [ ] Com o modo Plano desligado, a linha de botões abaixo do campo de mensagem fica em uma linha só, com modelo e enviar à direita.
-- [ ] Com o modo Plano ligado, o chip Plano aparece sem o texto em telas estreitas (ícone colorido) e a linha continua em uma linha só, sem o grupo da direita cair para baixo.
-- [ ] Desligar e religar o modo Plano sem recarregar a página: a linha continua em uma linha nos dois estados.
-- [ ] Em largura emulada de 360 px e de 320 px pelo DevTools do WebView, com o modo Plano ligado: uma linha só, botão enviar dentro do cartão e nenhum botão da linha abaixo de 36 px.
-- [ ] Com o modo toque desligado em Configurar, a linha também fica em uma linha só com o modo Plano ligado. Religar o modo toque ao final.
-- [ ] Abrir os menus de permissão e de modelo a partir da linha: os menus renderizam com largura legível e fecham ao tocar fora.
+- [x] Com o modo Plano desligado, a linha de botões abaixo do campo de mensagem fica em uma linha só, com modelo e enviar à direita. Conferido no Moto G52 pelo DevTools do WebView (432 px), com `sameLine` e sem sobreposição entre botões.
+- [x] Com o modo Plano ligado, o chip Plano aparece sem o texto em telas estreitas (ícone colorido, 44 px na largura nativa e 36 px em 360 px e 320 px) e a linha continua em uma linha só, sem o grupo da direita cair para baixo.
+- [x] Desligar e religar o modo Plano sem recarregar a página: a linha continua em uma linha nos dois estados.
+- [x] Em largura emulada de 360 px e de 320 px pelo DevTools do WebView, com o modo Plano ligado: uma linha só, botão enviar dentro do cartão e nenhum botão da linha abaixo de 36 px, sem sobreposição entre botões.
+- [x] Com o modo toque desligado, a linha também fica em uma linha só com o modo Plano ligado. Na 0.41.1 isso foi conferido removendo o CSS de toque pelo DevTools, sem mudar a preferência no aparelho; o recarregamento devolveu o estilo.
+- [x] Abrir o menu de permissão a partir da linha: o menu renderiza com largura legível (230 px) e fecha ao tocar de novo no botão.
+- [ ] Abrir o menu de modelo a partir da linha: o menu renderiza com largura legível e fecha ao tocar fora.
 - [ ] Com a conversa em andamento, o botão Parar continua visível na mesma linha.
 - [ ] Conferir o compositor embutido na barra lateral direita do DSH, quando disponível: sem corte dos botões.
-- [ ] Conferir o changelog da 0.41.1 nos quatro idiomas.
+- [x] Conferir o changelog da 0.41.1 nos quatro idiomas. Entradas conferidas nos quatro arquivos e a paridade de idiomas passou na suíte.
 - [ ] Pedir ao usuário a confirmação visual no Xiaomi 14T com o modo Plano ligado e as mesmas configurações de tamanho de tela e de fonte da captura original.
 
 ## Release
