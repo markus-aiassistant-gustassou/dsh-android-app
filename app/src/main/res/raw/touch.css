@@ -30,3 +30,14 @@
   min-width: 36px;
   min-height: 36px;
 }
+
+/* Em linha estreita do compositor, o piso de 44 px acima estoura a linha
+   com o chip Plano. Ate 360 px de container, 36 px mantem o alvo tocavel
+   e cabe sem cortar o enviar. Este arquivo so esta na pagina com o modo
+   toque ligado; desligado, os botoes voltam ao tamanho do DSH. */
+@container (max-width: 360px) {
+  [data-composer-card] > :last-child button {
+    min-width: 36px;
+    min-height: 36px;
+  }
+}

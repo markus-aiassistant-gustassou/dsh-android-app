@@ -4,10 +4,10 @@
    Regra sempre ativa, sem modulo proprio: gaps menores e, ate 460 px de
    container, o chip Plano vira icone como o seletor de permissao ja faz.
    Os grupos da linha nao encolhem, para a medicao automatica que recolhe
-   o modelo continuar valendo com o nowrap. Ate 360 px o piso dos botoes
-   da linha cai para 36 px para nao cortar o enviar em telas divididas.
-   A linha e o ultimo filho do cartao e o chip fica no slot
-   conversation.input.plan. */
+   o modelo continuar valendo com o nowrap. O piso menor dos botoes em
+   linha estreita fica no CSS do modo toque, para desligar o modo toque
+   devolver os botoes ao tamanho do DSH. A linha e o ultimo filho do
+   cartao e o chip fica no slot conversation.input.plan. */
 [data-composer-card] > :last-child {
   flex-wrap: nowrap;
   gap: 6px;
@@ -39,10 +39,5 @@
 
   [data-composer-card] > :last-child > * > div {
     gap: 4px;
-  }
-
-  [data-composer-card] > :last-child button {
-    min-width: 36px;
-    min-height: 36px;
   }
 }
