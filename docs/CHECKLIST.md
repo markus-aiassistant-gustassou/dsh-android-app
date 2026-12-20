@@ -620,5 +620,5 @@ Roteiro para conferir uma versão nova no aparelho. Marque cada item.
 
 ## Release
 
-- [ ] Baixar o APK da release e conferir o status 200 e o sha256.
-- [ ] `adb shell dumpsys package dev.markus.dsh | grep versionName` mostra a versão publicada.
+- [x] Baixar o APK da release e conferir o status 200 e o sha256. Na 0.41.1: status 200, 14943445 bytes e sha256 igual ao arquivo local.
+- [x] `adb shell dumpsys package dev.markus.dsh | grep versionName` mostra a versão publicada. Na 0.41.1: `versionName=0.41.1` no Moto G52.
