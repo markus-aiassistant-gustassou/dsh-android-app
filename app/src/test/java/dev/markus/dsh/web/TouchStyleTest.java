@@ -37,6 +37,15 @@ public class TouchStyleTest {
     }
 
     @Test
+    public void cssEscreveAsVariaveisTambemNoBody() {
+        // O DSH define o tamanho do texto inline no body e os descendentes
+        // herdam dele. Escrever só no html não muda o texto da conversa.
+        assertTrue(TouchStyle.fontCss(TouchStyle.TEXT_NORMAL).startsWith("html,body{"));
+        assertTrue(TouchStyle.fontCss(TouchStyle.TEXT_LARGE).startsWith("html,body{"));
+        assertTrue(TouchStyle.fontCss(TouchStyle.TEXT_EXTRA_LARGE).startsWith("html,body{"));
+    }
+
+    @Test
     public void modoInvalidoCaiNoNormal() {
         assertEquals(TouchStyle.TEXT_NORMAL, TouchStyle.clampTextSize(-1));
         assertEquals(TouchStyle.TEXT_NORMAL, TouchStyle.clampTextSize(99));
