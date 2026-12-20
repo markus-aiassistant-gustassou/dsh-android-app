@@ -3,11 +3,11 @@
    do cartao em telas estreitas; o grupo da direita caia para a segunda linha.
    Regra sempre ativa, sem modulo proprio: gaps menores e, ate 460 px de
    container, o chip Plano vira icone como o seletor de permissao ja faz.
-   O modelo tambem recolhe para icone ate 460 px, com as mesmas variaveis
-   que o DSH usa no estado compacto, porque sem o wrap a medicao automatica
-   erra a largura dos grupos e eles se sobrepoem. Ate 360 px o piso dos
-   botoes da linha cai para 36 px para nao cortar o enviar em telas
-   divididas. A linha e o ultimo filho do cartao. */
+   Os grupos da linha nao encolhem, para a medicao automatica que recolhe
+   o modelo continuar valendo com o nowrap. Ate 360 px o piso dos botoes
+   da linha cai para 36 px para nao cortar o enviar em telas divididas.
+   A linha e o ultimo filho do cartao e o chip fica no slot
+   conversation.input.plan. */
 [data-composer-card] > :last-child {
   flex-wrap: nowrap;
   gap: 6px;
@@ -24,12 +24,7 @@
 }
 
 @container (max-width: 460px) {
-  [data-composer-card] > :last-child {
-    --dsh-composer-model-text-display: none;
-    --dsh-composer-model-icon-display: block;
-  }
-
-  [data-composer-card] > :last-child > :first-child > div > span > button {
+  [data-composer-seat] [data-slot="conversation.input.plan"] button {
     font-size: 0;
     gap: 0;
     padding-inline: 0;
@@ -38,6 +33,14 @@
 }
 
 @container (max-width: 360px) {
+  [data-composer-card] > :last-child > * {
+    gap: 4px;
+  }
+
+  [data-composer-card] > :last-child > * > div {
+    gap: 4px;
+  }
+
   [data-composer-card] > :last-child button {
     min-width: 36px;
     min-height: 36px;

@@ -44,11 +44,9 @@ public class ComposerRowCssTest {
         int start = css.indexOf("@container (max-width: 460px)");
         assertTrue(start >= 0);
         String rule = css.substring(start);
-        assertTrue(rule.contains("div > span > button"));
+        assertTrue(rule.contains("[data-slot=\"conversation.input.plan\"] button"));
         assertTrue(rule.contains("font-size: 0;"));
-        assertTrue(rule.contains("--dsh-composer-model-text-display: none;"));
-        assertTrue(rule.contains("--dsh-composer-model-icon-display: block;"));
-        String chipRule = rule.substring(rule.indexOf("div > span > button"));
+        String chipRule = rule.substring(rule.indexOf("[data-slot=\"conversation.input.plan\"] button"));
         assertFalse(chipRule.contains("display:"));
     }
 
@@ -60,6 +58,7 @@ public class ComposerRowCssTest {
         String rule = css.substring(start);
         assertTrue(rule.contains("min-width: 36px;"));
         assertTrue(rule.contains("min-height: 36px;"));
+        assertTrue(rule.contains("gap: 4px;"));
         assertFalse(css.contains("min-width: 32px"));
         assertFalse(css.contains("data-trigger-menu"));
         assertFalse(css.contains("data-question-key"));
