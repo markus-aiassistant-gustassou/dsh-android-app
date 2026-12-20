@@ -36,6 +36,10 @@ mostraria, com atalhos e avisos que faltam no navegador.
   do compositor, como o de habilidades, com o texto completo e quebrando em
   várias linhas quando precisa. O cartão de pergunta do chat também usa a
   largura disponível, com as opções e descrições quebrando em várias linhas.
+- A linha de botões abaixo do campo de mensagem fica em uma linha só, também
+  com o modo Plano ligado. Em telas estreitas, o chip Plano vira só ícone e,
+  em linhas muito estreitas, os botões da linha usam 36 px em vez de 44 px.
+  Isso vale sempre e não tem opção em Configurar.
 - O app fala inglês, português do Brasil, espanhol e chinês simplificado. O
   idioma vem do Android, inclusive do idioma por app nas configurações do
   sistema; o app não tem seletor próprio. Telas, opções, avisos, diagnóstico,

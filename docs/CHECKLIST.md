@@ -604,6 +604,19 @@ Roteiro para conferir uma versão nova no aparelho. Marque cada item.
 - [ ] Conferir o campo de busca, o aviso de nenhum resultado e o botão de limpar nos quatro idiomas, e pedir ao usuário a confirmação visual e de toque no Xiaomi 14T.
 - [ ] Conferir o changelog da 0.39.0 nos quatro idiomas.
 
+## Compositor em uma linha (0.41.1)
+
+- [ ] Com o modo Plano desligado, a linha de botões abaixo do campo de mensagem fica em uma linha só, com modelo e enviar à direita.
+- [ ] Com o modo Plano ligado, o chip Plano aparece sem o texto em telas estreitas (ícone colorido) e a linha continua em uma linha só, sem o grupo da direita cair para baixo.
+- [ ] Desligar e religar o modo Plano sem recarregar a página: a linha continua em uma linha nos dois estados.
+- [ ] Em largura emulada de 360 px e de 320 px pelo DevTools do WebView, com o modo Plano ligado: uma linha só, botão enviar dentro do cartão e nenhum botão da linha abaixo de 36 px.
+- [ ] Com o modo toque desligado em Configurar, a linha também fica em uma linha só com o modo Plano ligado. Religar o modo toque ao final.
+- [ ] Abrir os menus de permissão e de modelo a partir da linha: os menus renderizam com largura legível e fecham ao tocar fora.
+- [ ] Com a conversa em andamento, o botão Parar continua visível na mesma linha.
+- [ ] Conferir o compositor embutido na barra lateral direita do DSH, quando disponível: sem corte dos botões.
+- [ ] Conferir o changelog da 0.41.1 nos quatro idiomas.
+- [ ] Pedir ao usuário a confirmação visual no Xiaomi 14T com o modo Plano ligado e as mesmas configurações de tamanho de tela e de fonte da captura original.
+
 ## Release
 
 - [ ] Baixar o APK da release e conferir o status 200 e o sha256.
