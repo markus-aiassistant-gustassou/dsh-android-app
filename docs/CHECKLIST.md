@@ -640,16 +640,16 @@ Roteiro para conferir uma versão nova no aparelho. Marque cada item.
 
 ## Tela cheia sem faixa no topo (0.41.4)
 
-- [ ] No Moto G52, tema escuro, ligar a tela cheia pelo botão da barra lateral: as barras somem e o cabeçalho do DSH fica encostado na borda superior, sem faixa preta vazia no topo.
-- [ ] No Moto G52, tema claro, mesmo caminho: sem a faixa branca vazia no topo.
-- [ ] Desligar a tela cheia pelo botão: as barras do sistema voltam com ícones e o conteúdo volta ao padding normal.
-- [ ] Com a tela cheia ligada, deslizar da borda superior: as barras aparecem por instantes sem redimensionar o WebView e somem de novo sozinhas.
-- [ ] Com a tela cheia ligada, abrir o teclado: o compositor sobe acima dele e a barra de navegação visível é o comportamento atual do sistema com teclado.
-- [ ] Em paisagem com a tela cheia ligada: o conteúdo se estende ao topo e o recorte lateral continua virando padding.
-- [ ] Conferir o changelog da 0.41.4 nos quatro idiomas.
+- [x] No Moto G52, tema escuro, ligar a tela cheia pelo botão da barra lateral: as barras somem e o cabeçalho do DSH fica encostado na borda superior, sem faixa preta vazia no topo. Conferido por captura e por `dumpsys window displays` com as duas barras em `visible=false`.
+- [x] No Moto G52, tema claro, mesmo caminho: sem a faixa branca vazia no topo. Conferido por captura, com o cabeçalho no topo da tela.
+- [x] Desligar a tela cheia pelo botão: as barras do sistema voltam com ícones e o conteúdo volta ao padding normal. Conferido no Moto G52 com as duas barras de volta em `visible=true`.
+- [x] Com a tela cheia ligada, deslizar da borda superior: as barras aparecem por instantes sem redimensionar o WebView e somem de novo sozinhas. Conferido no Moto G52: `visible=true` logo após o gesto e `visible=false` 4 s depois.
+- [x] Com a tela cheia ligada, abrir o teclado: o compositor sobe acima dele e a barra de navegação visível é o comportamento atual do sistema com teclado. Conferido por captura no Moto G52.
+- [x] Em paisagem com a tela cheia ligada: o conteúdo se estende ao topo e o recorte lateral continua virando padding. Conferido por captura no Moto G52, com a faixa do recorte lateral à esquerda no tema claro.
+- [x] Conferir o changelog da 0.41.4 nos quatro idiomas. Entradas conferidas nos quatro arquivos e a paridade de idiomas passou na suíte.
 - [ ] Pedir ao usuário a confirmação no Xiaomi 14T, ligando a tela cheia pelo botão da barra lateral.
 
 ## Release
 
-- [x] Baixar o APK da release e conferir o status 200 e o sha256. Na 0.41.1: status 200, 14943445 bytes e sha256 igual ao arquivo local. Na 0.41.2: status 200, 14943263 bytes e sha256 igual ao arquivo local. Na 0.41.3: status 200, 14943791 bytes e sha256 igual ao arquivo local.
-- [x] `adb shell dumpsys package dev.markus.dsh | grep versionName` mostra a versão publicada. Na 0.41.1: `versionName=0.41.1` no Moto G52. Na 0.41.2: `versionName=0.41.2` no Moto G52. Na 0.41.3: `versionName=0.41.3` no Moto G52.
+- [x] Baixar o APK da release e conferir o status 200 e o sha256. Na 0.41.1: status 200, 14943445 bytes e sha256 igual ao arquivo local. Na 0.41.2: status 200, 14943263 bytes e sha256 igual ao arquivo local. Na 0.41.3: status 200, 14943791 bytes e sha256 igual ao arquivo local. Na 0.41.4: status 200, 14944315 bytes e sha256 igual ao arquivo local.
+- [x] `adb shell dumpsys package dev.markus.dsh | grep versionName` mostra a versão publicada. Na 0.41.1: `versionName=0.41.1` no Moto G52. Na 0.41.2: `versionName=0.41.2` no Moto G52. Na 0.41.3: `versionName=0.41.3` no Moto G52. Na 0.41.4: `versionName=0.41.4` no Moto G52.
