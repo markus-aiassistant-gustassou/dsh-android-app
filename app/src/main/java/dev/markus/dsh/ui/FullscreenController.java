@@ -18,10 +18,11 @@ import androidx.core.view.WindowInsetsControllerCompat;
  *
  * A janela usa edge-to-edge sempre. Na tela cheia as barras ficam ocultas e
  * os insets delas são ignorados no layout, então mostrá-las temporariamente
- * com o gesto da borda não encolhe nem desloca o WebView. O teclado continua
- * sendo respeitado por meio do inset de IME e o recorte da câmera continua
- * virando padding para não esconder controles atrás dele. Fora da tela cheia,
- * os insets das barras e do recorte da câmera viram padding do conteúdo.
+ * com o gesto da borda não encolhe nem desloca o WebView. O conteúdo se
+ * estende até o topo da tela; só recortes laterais e inferior continuam
+ * virando padding para a câmera não cobrir os controles da borda. O teclado
+ * continua sendo respeitado por meio do inset de IME. Fora da tela cheia, os
+ * insets das barras e do recorte da câmera viram padding do conteúdo.
  */
 public final class FullscreenController {
 
@@ -64,14 +65,16 @@ public final class FullscreenController {
             int bottom;
             if (enabled) {
                 // As barras do sistema podem aparecer por um instante no
-                // gesto da borda; ignorá-las mantém o viewport estável, mas o
-                // recorte da câmera não pode cobrir os controles do topo.
+                // gesto da borda; ignorá-las mantém o viewport estável. O
+                // topo não recebe padding do recorte: o conteúdo se estende
+                // até a borda superior sob a barra oculta. Recortes laterais
+                // e inferior continuam virando padding.
                 left = cutout.left;
-                top = cutout.top;
+                top = 0;
                 right = cutout.right;
                 bottom = Math.max(cutout.bottom, ime.bottom);
                 scrim.configure(backgroundColor, barColor,
-                        cutout.left, cutout.top, cutout.right, cutout.bottom);
+                        cutout.left, 0, cutout.right, cutout.bottom);
             } else {
                 left = Math.max(systemBars.left, cutout.left);
                 top = Math.max(systemBars.top, cutout.top);

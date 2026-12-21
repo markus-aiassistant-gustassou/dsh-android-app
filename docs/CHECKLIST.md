@@ -638,6 +638,17 @@ Roteiro para conferir uma versão nova no aparelho. Marque cada item.
 - [x] Conferir o changelog da 0.41.3 nos quatro idiomas. Entradas conferidas nos quatro arquivos e a paridade de idiomas passou na suíte.
 - [ ] Pedir ao usuário a confirmação no Xiaomi 14T, desligando e religando Botões maiores com telas estreitas.
 
+## Tela cheia sem faixa no topo (0.41.4)
+
+- [ ] No Moto G52, tema escuro, ligar a tela cheia pelo botão da barra lateral: as barras somem e o cabeçalho do DSH fica encostado na borda superior, sem faixa preta vazia no topo.
+- [ ] No Moto G52, tema claro, mesmo caminho: sem a faixa branca vazia no topo.
+- [ ] Desligar a tela cheia pelo botão: as barras do sistema voltam com ícones e o conteúdo volta ao padding normal.
+- [ ] Com a tela cheia ligada, deslizar da borda superior: as barras aparecem por instantes sem redimensionar o WebView e somem de novo sozinhas.
+- [ ] Com a tela cheia ligada, abrir o teclado: o compositor sobe acima dele e a barra de navegação visível é o comportamento atual do sistema com teclado.
+- [ ] Em paisagem com a tela cheia ligada: o conteúdo se estende ao topo e o recorte lateral continua virando padding.
+- [ ] Conferir o changelog da 0.41.4 nos quatro idiomas.
+- [ ] Pedir ao usuário a confirmação no Xiaomi 14T, ligando a tela cheia pelo botão da barra lateral.
+
 ## Release
 
 - [x] Baixar o APK da release e conferir o status 200 e o sha256. Na 0.41.1: status 200, 14943445 bytes e sha256 igual ao arquivo local. Na 0.41.2: status 200, 14943263 bytes e sha256 igual ao arquivo local. Na 0.41.3: status 200, 14943791 bytes e sha256 igual ao arquivo local.
