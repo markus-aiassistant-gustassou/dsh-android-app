@@ -485,7 +485,9 @@ public class SetupActivity extends AppCompatActivity {
         } else if (SettingsCatalog.ACTION_RECOVERY.equals(id)) {
             finishWithAction("recovery");
         } else if (SettingsCatalog.ACTION_UPDATE.equals(id)) {
-            updateFlow.checkForUpdates();
+            if (updateFlow != null) {
+                updateFlow.checkForUpdates();
+            }
         } else if (SettingsCatalog.ACTION_CHANGELOG.equals(id)) {
             startActivity(new Intent(SetupActivity.this, ChangelogActivity.class));
         } else if (SettingsCatalog.ACTION_ADDRESSES.equals(id)) {

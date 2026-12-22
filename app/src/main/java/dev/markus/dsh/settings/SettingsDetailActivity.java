@@ -124,9 +124,11 @@ public class SettingsDetailActivity extends AppCompatActivity {
         settingsPanel.rebuildDetail(card.id);
         contentReady = true;
         String focusKey = getIntent().getStringExtra(EXTRA_FOCUS_KEY);
-        if (focusKey != null && scrollView != null) {
+        boolean restoreScroll = savedInstanceState != null
+                && savedInstanceState.containsKey(STATE_SCROLL_Y);
+        if (focusKey != null && !restoreScroll && scrollView != null) {
             scrollToFocusRow(focusKey);
-        } else if (savedInstanceState != null && scrollView != null) {
+        } else if (restoreScroll && scrollView != null) {
             int scrollY = savedInstanceState.getInt(STATE_SCROLL_Y, 0);
             scrollView.post(() -> scrollView.scrollTo(0, scrollY));
         }
