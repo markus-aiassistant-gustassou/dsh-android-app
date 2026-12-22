@@ -161,7 +161,8 @@ mostraria, com atalhos e avisos que faltam no navegador.
   interruptor principal, ele fica na linha. Ao tocar numa seção, a página dela
   abre com as opções daquela seção; o botão voltar e o voltar do sistema
   retornam à lista no mesmo lugar.
-- O campo **Buscar nas configurações**, no topo da lista de seções, filtra
+- A lupa no canto superior direito da lista inicial abre o campo
+  **Buscar nas configurações**, que filtra
   as opções por título, resumo, nome do cartão e valores dos seletores (como
   os nomes dos temas), ignorando maiúsculas e acentos. Durante a busca os
   perfis somem e só as seções com correspondência aparecem; tocar numa seção

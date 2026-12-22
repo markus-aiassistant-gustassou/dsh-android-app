@@ -691,6 +691,14 @@ Roteiro para conferir uma versão nova no aparelho. Marque cada item.
 - [x] Conferir o changelog da 0.43.0 nos quatro idiomas. Entradas conferidas nos quatro arquivos e a paridade de idiomas passou na suíte.
 - [ ] Pedir ao usuário a confirmação visual e de toque no Xiaomi 14T: três botões na lista inicial, busca por valores nos seletores, botões de painel, plano em tela cheia e abertura do download pela notificação.
 
+## Lupa de busca em Configurar (0.43.1)
+
+- [x] Abrir Configurar: nenhum campo de busca ocupa o topo da lista inicial e a lupa fica no canto superior direito, na linha do título. Tocar na lupa abre o campo já focado, com o teclado aberto, e o ícone vira fechar. Conferido no Moto G52 por captura nos temas claro e escuro.
+- [x] Com o campo aberto, digitar `escuro`: o filtro se comporta como antes (só Aparência e toque). Tocar no ícone de fechar: a consulta é limpa, os perfis e todas as seções voltam, o campo some e o teclado fecha. O botão limpar dentro do campo continua apagando o texto sem fechar. Conferido no Moto G52.
+- [x] Com uma consulta digitada, trocar o tema dentro de uma página de seção e voltar, e girar a tela com a busca aberta: o campo continua aberto com o mesmo texto. Fechar Configurar e abrir de novo sem consulta restaurada: a lupa nasce fechada, sem campo. Conferido no Moto G52: tema Escuro dentro de Aparência e toque manteve o campo aberto com `voz` na raiz escura, a paisagem manteve `escuro`, e a reabertura nasceu fechada.
+- [x] Conferir o changelog da 0.43.1 nos quatro idiomas. Entradas conferidas nos quatro arquivos e a paridade de idiomas passou na suíte.
+- [ ] Pedir ao usuário a confirmação visual no Xiaomi 14T a partir da tela de Configurar no escuro: lupa no canto superior direito, campo ao tocar, teclado sem cobrir o campo e retorno ao estado fechado.
+
 ## Release
 
 - [x] Baixar o APK da release e conferir o status 200 e o sha256. Na 0.41.1: status 200, 14943445 bytes e sha256 igual ao arquivo local. Na 0.41.2: status 200, 14943263 bytes e sha256 igual ao arquivo local. Na 0.41.3: status 200, 14943791 bytes e sha256 igual ao arquivo local. Na 0.41.4: status 200, 14944315 bytes e sha256 igual ao arquivo local. Na 0.42.0: status 200, 14954556 bytes e sha256 igual ao arquivo local. Na 0.42.1: status 200, 14954884 bytes e sha256 igual ao arquivo local. Na 0.43.0: status 200, 15177086 bytes e sha256 igual ao arquivo local.

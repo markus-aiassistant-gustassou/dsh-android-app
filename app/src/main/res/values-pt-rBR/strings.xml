@@ -6,6 +6,8 @@
     <string name="setup_intro">Ajustes de exibição e comportamento do app.</string>
     <string name="setup_status">As opções são aplicadas automaticamente.</string>
     <string name="settings_search_hint">Buscar nas configurações</string>
+    <string name="settings_search_open">Buscar nas configurações</string>
+    <string name="settings_search_close">Fechar busca</string>
     <string name="settings_search_empty">Nenhuma configuração encontrada para a busca.</string>
     <string name="section_appearance">Aparência e toque</string>
     <string name="section_sidebar">Barra lateral</string>

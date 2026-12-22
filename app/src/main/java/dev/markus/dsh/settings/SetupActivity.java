@@ -18,6 +18,7 @@ import android.view.inputmethod.EditorInfo;
 import android.view.inputmethod.InputMethodManager;
 import android.widget.Button;
 import android.widget.EditText;
+import android.widget.ImageButton;
 import android.widget.LinearLayout;
 import android.widget.ScrollView;
 import android.widget.TextView;
@@ -71,6 +72,9 @@ public class SetupActivity extends AppCompatActivity {
     private View rootActions;
     private EditText settingsSearchInput;
     private TextView settingsSearchEmpty;
+    private View settingsSearchLayout;
+    private ImageButton btnSettingsSearchToggle;
+    private boolean searchExpanded;
     private boolean searchActive;
     private View updateBanner;
     private TextView updateBannerText;
@@ -148,13 +152,19 @@ public class SetupActivity extends AppCompatActivity {
         });
         settingsSearchInput = findViewById(R.id.settingsSearchInput);
         settingsSearchEmpty = findViewById(R.id.settingsSearchEmpty);
+        settingsSearchLayout = findViewById(R.id.settingsSearchLayout);
+        btnSettingsSearchToggle = findViewById(R.id.btnSettingsSearchToggle);
+        btnSettingsSearchToggle.setOnClickListener(v -> toggleSettingsSearch());
+        boolean restoredQuery = false;
         if (savedInstanceState != null) {
             String savedQuery = savedInstanceState.getString(STATE_SEARCH_QUERY, "");
             if (savedQuery != null && !savedQuery.isEmpty()) {
                 settingsSearchInput.setText(savedQuery);
                 settingsSearchInput.setSelection(savedQuery.length());
+                restoredQuery = true;
             }
         }
+        setSearchExpanded(restoredQuery, false);
         settingsSearchInput.addTextChangedListener(new TextWatcher() {
             @Override
             public void beforeTextChanged(CharSequence s, int start, int count, int after) {
@@ -245,6 +255,43 @@ public class SetupActivity extends AppCompatActivity {
     private void syncSettingsSearch() {
         if (settingsSearchInput != null) {
             applySettingsSearch(settingsSearchInput.getText().toString());
+        }
+    }
+
+    private void toggleSettingsSearch() {
+        if (!searchExpanded) {
+            setSearchExpanded(true, true);
+        } else {
+            settingsSearchInput.setText("");
+            settingsSearchInput.clearFocus();
+            InputMethodManager manager = (InputMethodManager) getSystemService(
+                    INPUT_METHOD_SERVICE);
+            if (manager != null) {
+                manager.hideSoftInputFromWindow(
+                        settingsSearchInput.getWindowToken(), 0);
+            }
+            setSearchExpanded(false, false);
+        }
+    }
+
+    private void setSearchExpanded(boolean expanded, boolean focusField) {
+        searchExpanded = expanded;
+        if (settingsSearchLayout != null) {
+            settingsSearchLayout.setVisibility(expanded ? View.VISIBLE : View.GONE);
+        }
+        if (btnSettingsSearchToggle != null) {
+            btnSettingsSearchToggle.setImageResource(expanded
+                    ? R.drawable.ic_close : R.drawable.ic_search);
+            btnSettingsSearchToggle.setContentDescription(getString(expanded
+                    ? R.string.settings_search_close : R.string.settings_search_open));
+        }
+        if (expanded && focusField && settingsSearchInput != null) {
+            settingsSearchInput.requestFocus();
+            InputMethodManager manager = (InputMethodManager) getSystemService(
+                    INPUT_METHOD_SERVICE);
+            if (manager != null) {
+                manager.showSoftInput(settingsSearchInput, 0);
+            }
         }
     }
 
