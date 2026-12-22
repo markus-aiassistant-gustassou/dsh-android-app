@@ -19,7 +19,7 @@
     <string name="profile_default">Default</string>
     <string name="profile_custom">Custom</string>
     <string name="profile_current">Current profile: %1$s</string>
-    <string name="profile_hint">The Default profile and saved profiles save appearance, bar, notifications and behavior, without compromising security, privacy or credentials.</string>
+    <string name="profile_hint">Saved profiles save appearance, bar, notifications and behavior, without compromising security, privacy or credentials.</string>
     <string name="profile_saved_empty">No profiles saved yet. Save your current settings to reuse later.</string>
     <string name="btn_save_profile">Save current settings as profile</string>
     <string name="btn_export_profiles">Export profiles</string>

@@ -213,6 +213,8 @@ public class SetupActivity extends AppCompatActivity {
                 });
         Button btnSaveProfile = findViewById(R.id.btnSaveProfile);
         btnSaveProfile.setOnClickListener(v -> profileSection.showSaveDialog());
+        findViewById(R.id.btnProfileResetDefaults).setOnClickListener(
+                v -> handleAction(SettingsCatalog.ACTION_RESET));
         TextView versionInfo = findViewById(R.id.versionInfo);
         String version = "";
         try {

@@ -19,7 +19,7 @@
     <string name="profile_default">Predeterminado</string>
     <string name="profile_custom">Personalizado</string>
     <string name="profile_current">Perfil actual: %1$s</string>
-    <string name="profile_hint">El perfil predeterminado y los perfiles guardados guardan la apariencia, la barra, las notificaciones y el comportamiento, sin comprometer la seguridad, la privacidad o las credenciales.</string>
+    <string name="profile_hint">Los perfiles guardados guardan la apariencia, la barra, las notificaciones y el comportamiento, sin comprometer la seguridad, la privacidad o las credenciales.</string>
     <string name="profile_saved_empty">Aún no se han guardado perfiles. Guarde su configuración actual para reutilizarla más tarde.</string>
     <string name="btn_save_profile">Guardar la configuración actual como perfil</string>
     <string name="btn_export_profiles">Exportar perfiles</string>

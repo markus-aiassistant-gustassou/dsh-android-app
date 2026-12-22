@@ -19,7 +19,7 @@
     <string name="profile_default">Padrão</string>
     <string name="profile_custom">Personalizado</string>
     <string name="profile_current">Perfil atual: %1$s</string>
-    <string name="profile_hint">O perfil Padrão e os perfis salvos guardam aparência, barra, notificações e comportamento, sem mexer em segurança, privacidade nem credenciais.</string>
+    <string name="profile_hint">Os perfis salvos guardam aparência, barra, notificações e comportamento, sem mexer em segurança, privacidade nem credenciais.</string>
     <string name="profile_saved_empty">Nenhum perfil salvo ainda. Guarde as configurações atuais para reutilizar depois.</string>
     <string name="btn_save_profile">Salvar configurações atuais como perfil</string>
     <string name="btn_export_profiles">Exportar perfis</string>
