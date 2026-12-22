@@ -669,7 +669,15 @@ Roteiro para conferir uma versão nova no aparelho. Marque cada item.
 - [ ] Tocar direto em **Credenciais**, **Recuperação** e **Restaurar padrões** na página Conta e recuperação: os três passam pelo mesmo resultado para a raiz já conferido com Endereços alternativos e Verificar atualização, e os diálogos continuam sendo os da raiz; falta a conferência do toque direto.
 - [ ] Pedir ao usuário a confirmação visual e de toque no Xiaomi 14T: lista curta, abertura das sete páginas, interruptores principais na lista e nas páginas, busca com foco e os quatro idiomas.
 
+## Página aberta pela busca ao trocar o tema (0.42.1)
+
+- [x] No Moto G52 em paisagem, abrir Aparência e toque pela busca `voz`, rolar até o seletor de tema no topo e trocar o tema: na 0.42.0 a página saltava de volta para a linha da busca, com o cabeçalho fora da tela. Conferido na 0.42.0 instalada, com o cabeçalho sumido depois da troca.
+- [x] Mesmo caminho na 0.42.1: trocar de Escuro para Claro mantém a página no topo, com cabeçalho e seletor de tema visíveis e o resumo da seção atualizado. Conferido no Moto G52 em paisagem por captura e árvore de acessibilidade.
+- [x] Restaurar o aparelho depois dos testes: rotação automática ligada de novo, retrato, e preferências com `dsh.xml` idêntico ao backup tirado antes da sessão. Conferido no Moto G52.
+- [x] Conferir o changelog da 0.42.1 nos quatro idiomas. Entradas conferidas nos quatro arquivos e a paridade de idiomas passou na suíte.
+- [ ] Pedir ao usuário a confirmação no Xiaomi 14T, trocando o tema dentro de uma seção aberta pela busca.
+
 ## Release
 
-- [x] Baixar o APK da release e conferir o status 200 e o sha256. Na 0.41.1: status 200, 14943445 bytes e sha256 igual ao arquivo local. Na 0.41.2: status 200, 14943263 bytes e sha256 igual ao arquivo local. Na 0.41.3: status 200, 14943791 bytes e sha256 igual ao arquivo local. Na 0.41.4: status 200, 14944315 bytes e sha256 igual ao arquivo local. Na 0.42.0: status 200, 14954556 bytes e sha256 igual ao arquivo local.
-- [x] `adb shell dumpsys package dev.markus.dsh | grep versionName` mostra a versão publicada. Na 0.41.1: `versionName=0.41.1` no Moto G52. Na 0.41.2: `versionName=0.41.2` no Moto G52. Na 0.41.3: `versionName=0.41.3` no Moto G52. Na 0.41.4: `versionName=0.41.4` no Moto G52. Na 0.42.0: `versionName=0.42.0` no Moto G52.
+- [x] Baixar o APK da release e conferir o status 200 e o sha256. Na 0.41.1: status 200, 14943445 bytes e sha256 igual ao arquivo local. Na 0.41.2: status 200, 14943263 bytes e sha256 igual ao arquivo local. Na 0.41.3: status 200, 14943791 bytes e sha256 igual ao arquivo local. Na 0.41.4: status 200, 14944315 bytes e sha256 igual ao arquivo local. Na 0.42.0: status 200, 14954556 bytes e sha256 igual ao arquivo local. Na 0.42.1: status 200, 14954884 bytes e sha256 igual ao arquivo local.
+- [x] `adb shell dumpsys package dev.markus.dsh | grep versionName` mostra a versão publicada. Na 0.41.1: `versionName=0.41.1` no Moto G52. Na 0.41.2: `versionName=0.41.2` no Moto G52. Na 0.41.3: `versionName=0.41.3` no Moto G52. Na 0.41.4: `versionName=0.41.4` no Moto G52. Na 0.42.0: `versionName=0.42.0` no Moto G52. Na 0.42.1: `versionName=0.42.1` no Moto G52.
