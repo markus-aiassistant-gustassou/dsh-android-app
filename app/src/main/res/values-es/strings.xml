@@ -77,7 +77,7 @@
     <string name="summary_card_security_on">En · %1$s</string>
     <string name="summary_card_security_off">Apagado</string>
     <string name="summary_card_integrations">Compartir: %1$s · Acceso directo: %2$s · Descargas: %3$s · Nuevos accesos directos: %4$s</string>
-    <string name="summary_card_account">Credenciales, actualizaciones, recuperación, notas y valores predeterminados</string>
+    <string name="summary_card_account">Credenciales, actualizaciones y recuperación</string>
     <string name="btn_changelog">Notas de actualización</string>
     <string name="changelog_title">Notas de actualización</string>
     <string name="changelog_intro">Historial de versiones de la aplicación. Los más jóvenes aparecen primero.</string>
@@ -178,12 +178,18 @@
     <string name="label_show_fullscreen">Mostrar botón de pantalla completa en la barra</string>
     <string name="label_show_servers">Mostrar selector de servidor en la barra</string>
     <string name="summary_show_servers">Toque para elegir entre la dirección principal y las alternativas configuradas.</string>
+    <string name="label_show_panels">Mostrar botones de paneles del DSH en la barra</string>
+    <string name="summary_show_panels">Toque para abrir o cerrar los paneles laterales del DSH.</string>
     <string name="label_transparent_handle">Flecha de barra oculta con fondo transparente</string>
     <string name="summary_transparent_handle">Cuando la barra está oculta, la flecha tiene solo el icono, sin el fondo redondeado.</string>
     <string name="label_bar_drag">Arrastrar la barra para abrir y cerrar</string>
     <string name="summary_bar_drag">Cuando está activada, arrastra la flecha de la barra oculta para mostrar la barra y desliza la barra, sus botones o la flecha hacia un lado para ocultarla. Desactivada de forma predeterminada: la barra solo se abre y se cierra con un toque.</string>
     <string name="side_servers_desc">Elija servidor. Mantenga presionado y arrastre para cambiar de posición.</string>
     <string name="action_fullscreen">Pantalla completa</string>
+    <string name="action_open_left_panel">Abrir panel izquierdo</string>
+    <string name="action_close_left_panel">Cerrar panel izquierdo</string>
+    <string name="action_open_right_panel">Abrir panel derecho</string>
+    <string name="action_close_right_panel">Cerrar panel derecho</string>
     <string name="action_exit_fullscreen">Salir de pantalla completa</string>
     <string name="label_show_reload">Mostrar botón de recarga en la barra</string>
     <string name="label_pull_refresh">Al bajar la parte superior de la pantalla se recarga DSH.</string>
@@ -215,6 +221,8 @@
     <string name="notify_channel_messages_desc">Advertencias cuando el agente finaliza una respuesta.</string>
     <string name="notify_channel_service">Servicio de aviso</string>
     <string name="notify_channel_service_desc">Notificación fijada que mantiene las advertencias ejecutándose en segundo plano.</string>
+    <string name="notify_channel_downloads">Descargas</string>
+    <string name="notify_channel_downloads_desc">Archivos guardados desde el chat del DSH.</string>
     <string name="notify_service_title">Advertencias activas de DSH</string>
     <string name="notify_service_text">Se le notificará cuando DSH lo necesite.</string>
     <string name="notify_service_timeout_title">La supervisión en segundo plano finalizó</string>
@@ -298,6 +306,8 @@
     <string name="diagnostics_vpn_no_internet">VPN/Tailscale: sin red</string>
     <string name="diagnostics_notifications_on">Advertencias permitidas</string>
     <string name="diagnostics_notifications_off">Advertencias bloqueadas</string>
+    <string name="diagnostics_battery_allowed">Optimización de batería: ignorada (supervisión en segundo plano permitida)</string>
+    <string name="diagnostics_battery_restricted">Optimización de batería: activa (Android puede cerrar la supervisión en segundo plano)</string>
     <string name="diagnostics_active_primary">Dirección activa: %1$s (primaria)</string>
     <string name="diagnostics_active_alternative">Dirección activa: %1$s (alternativa)</string>
     <string name="diagnostics_connect_ok">Conectado. DSH %1$s.</string>
@@ -312,6 +322,7 @@
     <string name="download_failed">No se puede iniciar la descarga.</string>
     <string name="download_too_large">El archivo es demasiado grande para descargarlo de la página.</string>
     <string name="download_saved">Archivo guardado en Descargas/DSH: %1$s</string>
+    <string name="download_saved_title">Archivo descargado</string>
     <string name="download_blob_failed">No se puede descargar el archivo de la página.</string>
     <string name="failover_testing">La dirección actual falló. Probando alternativas…</string>
     <string name="toast_failover_active">Dirección activa alternativa: %1$s</string>

@@ -369,6 +369,11 @@ public class MainActivity extends Activity {
             public void openServerSelector() {
                 MainActivity.this.showServerSelector();
             }
+
+            @Override
+            public void toggleDshPanel(boolean leftSide) {
+                MainActivity.this.toggleDshPanel(leftSide);
+            }
         });
         sideBarController.install();
     }
@@ -1439,6 +1444,20 @@ public class MainActivity extends Activity {
         pageScripts.closePanel(side);
     }
 
+    private void toggleDshPanel(boolean leftSide) {
+        if (web == null || pageScripts == null || isRendererGone()) {
+            return;
+        }
+        EdgeSwipeRules.Side side = leftSide
+                ? EdgeSwipeRules.Side.LEFT : EdgeSwipeRules.Side.RIGHT;
+        boolean open = leftSide ? leftPanelOpen : rightPanelOpen;
+        if (open) {
+            closeDshPanelForBack(side);
+        } else {
+            pageScripts.openPanel(side);
+        }
+    }
+
     private void closeDshPanelForBack(EdgeSwipeRules.Side side) {
         if (web == null || side == null) {
             return;
@@ -1454,7 +1473,7 @@ public class MainActivity extends Activity {
         NotificationCenter.notify(this, kind, id, title, body, chat);
     }
 
-    void notifyPanelState(boolean leftOpen, boolean rightOpen) {
+    void notifyPanelState(boolean leftOpen, boolean rightOpen, boolean planFullscreen) {
         if (!isCurrentPageConfigured()) {
             return;
         }
@@ -1466,8 +1485,12 @@ public class MainActivity extends Activity {
         if (!rightOpen) {
             sidebarChatOpen = false;
         }
+        if (sideBarController != null) {
+            sideBarController.setPanelStates(leftOpen, rightOpen);
+        }
         if (edgeSwipe != null) {
             edgeSwipe.setOpenPanels(leftOpen, rightOpen);
+            edgeSwipe.setPlanFullscreen(rightOpen && planFullscreen);
             if (!leftOpen && !rightOpen) {
                 resetHorizontalContent();
             }

@@ -22,6 +22,23 @@ public class SettingsSearchRulesTest {
     }
 
     @Test
+    public void joinFieldsSkipsNullAndBlankParts() {
+        assertEquals("Tema Sistema Claro Escuro",
+                SettingsSearchRules.joinFields("Tema", null, "", "Sistema Claro Escuro"));
+        assertEquals("", SettingsSearchRules.joinFields(null, "  "));
+        assertEquals("", SettingsSearchRules.joinFields());
+    }
+
+    @Test
+    public void queryMatchesOptionLabelsInJoinedField() {
+        String options = SettingsSearchRules.joinFields("Sistema", "Claro", "Escuro");
+        assertTrue(SettingsSearchRules.matches("escuro", "Tema", options));
+        assertTrue(SettingsSearchRules.matches("MUITO GRANDE", "Tamanho do texto",
+                SettingsSearchRules.joinFields("Normal", "Grande", "Muito grande")));
+        assertFalse(SettingsSearchRules.matches("escuro", "Tema", "Sistema Claro"));
+    }
+
+    @Test
     public void emptyQueryMatchesEverything() {
         assertTrue(SettingsSearchRules.matches("", "Tema"));
         assertTrue(SettingsSearchRules.matches("   ", "Tema"));

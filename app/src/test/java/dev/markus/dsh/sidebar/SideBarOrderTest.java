@@ -138,6 +138,29 @@ public class SideBarOrderTest {
     }
 
     @Test
+    public void paineisEntramEmEspacosVaziosQuandoLigados() {
+        String raw = "reload,mute,gear,empty,empty,empty,empty,empty";
+        String fitted = SideBarOrder.fitOrder(raw, 8, true, true, false, false, true);
+        assertEquals(Arrays.asList("reload", "mute", "gear", "panelLeft",
+                        "panelRight", "empty", "empty", "empty"),
+                SideBarOrder.visibleSlots(SideBarOrder.split(fitted), 8));
+        String fittedTwo = SideBarOrder.fitOrder(raw, 2, true, true, false, false, true);
+        assertEquals(Arrays.asList("reload", "gear"),
+                SideBarOrder.visibleSlots(SideBarOrder.split(fittedTwo), 2));
+        assertEquals(raw, SideBarOrder.fitOrder(raw, 8, true, true, false, false, false));
+    }
+
+    @Test
+    public void paineisSomemQuandoDesligadosSemAlterarOrdemSalva() {
+        String raw = "reload,mute,panelLeft,panelRight,gear,empty,empty,empty";
+        String fitted = SideBarOrder.fitOrder(raw, 8, true, true, false, false, false);
+        assertEquals(Arrays.asList("reload", "mute", "gear", "empty", "empty",
+                        "empty", "empty", "empty"),
+                SideBarOrder.visibleSlots(SideBarOrder.split(fitted), 8));
+        assertEquals(raw, SideBarOrder.fitOrder(raw, 8, true, true, false, false, true));
+    }
+
+    @Test
     public void arrastarVisivelPreservaPosicaoDoBotaoOculto() {
         String raw = "reload,mute,gear,empty,empty,empty,empty,empty";
         String result = SideBarOrder.swapVisible(

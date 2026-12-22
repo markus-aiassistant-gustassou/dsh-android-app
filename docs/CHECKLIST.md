@@ -192,7 +192,7 @@ Roteiro para conferir uma versão nova no aparelho. Marque cada item.
 
 ## Atualização
 
-- [ ] Abrir o cartão **Conta e recuperação** e tocar em **Verificar atualização**.
+- [ ] Na lista inicial de **Configurar**, depois das sete seções, tocar em **Verificar atualização**.
 - [ ] Com a versão instalada igual à release mais nova, aparece o aviso de que o app já está atualizado.
 - [ ] Com uma release mais nova publicada, aparece o diálogo com a versão e o botão **Baixar e instalar**.
 - [ ] Tocar em **Baixar e instalar** mostra a barra de progresso.
@@ -676,6 +676,20 @@ Roteiro para conferir uma versão nova no aparelho. Marque cada item.
 - [x] Restaurar o aparelho depois dos testes: rotação automática ligada de novo, retrato, e preferências com `dsh.xml` idêntico ao backup tirado antes da sessão. Conferido no Moto G52.
 - [x] Conferir o changelog da 0.42.1 nos quatro idiomas. Entradas conferidas nos quatro arquivos e a paridade de idiomas passou na suíte.
 - [ ] Pedir ao usuário a confirmação no Xiaomi 14T, trocando o tema dentro de uma seção aberta pela busca.
+
+## Revisão 0.43.0
+
+- [x] Abrir Configurar: a lista inicial mostra os três botões **Verificar atualização**, **Notas de atualização** e **Restaurar padrões** depois das sete seções e antes da versão, com o mesmo visual de antes. **Verificar atualização** abre o fluxo de atualização, **Notas de atualização** abre o histórico de versões e **Restaurar padrões** pede confirmação e volta aos padrões preservando endereço, credenciais, endereços alternativos, sessão e perfis salvos. Conferido no Moto G52 por captura: os três botões no fim da lista inicial, antes do rodapé Versão 0.43.0.
+- [x] Abrir a página **Conta e recuperação**: os três botões não aparecem mais ali; continuam os interruptores de reconexão, recuperação do WebView, failover, compatibilidade e avisos de atualização, além de Endereços alternativos, Diagnóstico da conexão, Credenciais e Recuperação. Conferido no Moto G52 pela árvore de acessibilidade da página inteira, sem os três botões.
+- [x] Buscar `restaurar padrões` na lista inicial: os perfis somem, nenhuma seção precisa abrir e o bloco com os três botões aparece na própria lista inicial, com os toques funcionando dali. Buscar `escuro`: encontra **Tema** em Aparência e toque. Buscar `muito grande`: encontra o tamanho do texto. Buscar `zzzz`: mostra o aviso de nenhum resultado e esconde o bloco de botões. Limpar a busca devolve perfis, seções e os três botões. Conferido no Moto G52: `escuro` mostrou só Aparência e toque; `restaurar padrões` mostrou só o bloco dos três botões na lista inicial.
+- [ ] Com um plano aberto em tela cheia no celular, deslizar para a direita a partir da área do plano (inclusive arrastando uma alça de seleção): o painel direito não fecha. Fora do plano, o gesto de fechar continua funcionando, e fechar a prévia do plano devolve o gesto ao normal. A regra pura e a classe `dsh-plan-preview-fullscreen` têm testes; o arrasto com o dedo no plano real ficou para o Xiaomi 14T.
+- [x] Em **Configurar > Barra lateral**, ligar **Mostrar botões de painéis do DSH na barra**: os dois ícones novos aparecem na barra; tocar no esquerdo abre o painel esquerdo e tocar de novo fecha; o mesmo para o direito. Segurar e arrastar um deles muda a ordem sem abrir o painel. Desligar Arrasto das bordas mantém os botões abrindo e fechando. Desligar o módulo novo esconde os ícones sem recarregar a página. Conferido no Moto G52: interruptor liga na hora, ícones aparecem na barra com descrição Abrir painel, tocar no direito abre o painel (descrição vira Fechar painel direito) e tocar de novo fecha.
+- [ ] Com **Ditado por voz** ligado no Moto G52, tocar no microfone: aparece o aviso de indisponibilidade, porque o aparelho de desenvolvimento não tem serviço de reconhecimento. Confirmar o ditado no Xiaomi 14T em português e, se der, em outro idioma do app. A troca do idioma fixo para o idioma do app tem teste puro; o reconhecimento em si segue sem exercício no aparelho de desenvolvimento.
+- [x] Baixar um arquivo `blob:` ou `data:` com **Downloads nativos** ligado: aparece a notificação de arquivo baixado e tocar nela abre o arquivo de `Downloads/DSH`. Com a permissão de notificações negada, volta só o aviso curto de arquivo salvo. Conferido no Moto G52: download disparado pela ponte salvou o txt em Downloads/DSH, a notificação 1007 no canal dsh_downloads apareceu na gaveta e o toque abriu o seletor de apps para o arquivo.
+- [ ] Com uma versão nova disponível para o teste, tocar em **Verificar atualização** na lista inicial com Configurar visível: bolinha e banner atualizam juntos ao fim da checagem, sem precisar sair e voltar. Com o botão na raiz, a checagem manual nasce no mesmo lugar do callback do banner; sem release mais nova para testar no aparelho, ficou como conferência de código.
+- [x] Abrir **Diagnóstico da conexão**: o relatório mostra a linha de otimização de bateria coerente com o sistema (permitida ou restrita), sem senha nem cookie. Conferido no Moto G52 por captura: linha de otimização de bateria ativa presente no relatório.
+- [x] Conferir o changelog da 0.43.0 nos quatro idiomas. Entradas conferidas nos quatro arquivos e a paridade de idiomas passou na suíte.
+- [ ] Pedir ao usuário a confirmação visual e de toque no Xiaomi 14T: três botões na lista inicial, busca por valores nos seletores, botões de painel, plano em tela cheia e abertura do download pela notificação.
 
 ## Release
 

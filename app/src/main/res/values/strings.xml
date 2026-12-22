@@ -75,7 +75,7 @@
     <string name="summary_card_security_on">On · %1$s</string>
     <string name="summary_card_security_off">Off</string>
     <string name="summary_card_integrations">Share: %1$s · Shortcut: %2$s · Downloads: %3$s · New shortcuts: %4$s</string>
-    <string name="summary_card_account">Credentials, updates, recovery, notes and defaults</string>
+    <string name="summary_card_account">Credentials, updates and recovery</string>
     <string name="btn_changelog">Update Notes</string>
     <string name="changelog_title">Update Notes</string>
     <string name="changelog_intro">App version history. The youngest appear first.</string>
@@ -176,12 +176,18 @@
     <string name="label_show_fullscreen">Show full screen button on bar</string>
     <string name="label_show_servers">Show server selector in bar</string>
     <string name="summary_show_servers">Tap to choose between the primary address and configured alternates.</string>
+    <string name="label_show_panels">Show DSH panel buttons on bar</string>
+    <string name="summary_show_panels">Tap to open or close the DSH side panels.</string>
     <string name="label_transparent_handle">Hidden bar arrow with transparent background</string>
     <string name="summary_transparent_handle">When the bar is hidden, the arrow has just the icon, without the rounded background.</string>
     <string name="label_bar_drag">Drag on the bar to open and close</string>
     <string name="summary_bar_drag">When on, drag the hidden-bar arrow to show the bar and swipe the bar, its buttons or the arrow sideways to hide it. Off by default: the bar only opens and closes with a tap.</string>
     <string name="side_servers_desc">Choose server. Hold and drag to change position.</string>
     <string name="action_fullscreen">Full screen</string>
+    <string name="action_open_left_panel">Open left panel</string>
+    <string name="action_close_left_panel">Close left panel</string>
+    <string name="action_open_right_panel">Open right panel</string>
+    <string name="action_close_right_panel">Close right panel</string>
     <string name="action_exit_fullscreen">Exit full screen</string>
     <string name="label_show_reload">Show reload button on bar</string>
     <string name="label_pull_refresh">Pulling the top of the screen down reloads DSH</string>
@@ -213,6 +219,8 @@
     <string name="notify_channel_messages_desc">Warnings when the agent finishes a response.</string>
     <string name="notify_channel_service">Notice service</string>
     <string name="notify_channel_service_desc">Pinned notification that keeps warnings running in the background.</string>
+    <string name="notify_channel_downloads">Downloads</string>
+    <string name="notify_channel_downloads_desc">Files saved from the DSH chat.</string>
     <string name="notify_service_title">Active DSH Warnings</string>
     <string name="notify_service_text">You will be notified when DSH needs you.</string>
     <string name="notify_service_timeout_title">Background monitoring ended</string>
@@ -296,6 +304,8 @@
     <string name="diagnostics_vpn_no_internet">VPN/Tailscale: no network</string>
     <string name="diagnostics_notifications_on">Allowed warnings</string>
     <string name="diagnostics_notifications_off">Blocked warnings</string>
+    <string name="diagnostics_battery_allowed">Battery optimization: ignored (background monitoring allowed)</string>
+    <string name="diagnostics_battery_restricted">Battery optimization: active (Android may kill background monitoring)</string>
     <string name="diagnostics_active_primary">Active address: %1$s (primary)</string>
     <string name="diagnostics_active_alternative">Active address: %1$s (alternative)</string>
     <string name="diagnostics_connect_ok">Connected. DSH %1$s.</string>
@@ -310,6 +320,7 @@
     <string name="download_failed">Unable to start download.</string>
     <string name="download_too_large">File too large to download from the page.</string>
     <string name="download_saved">File saved in Downloads/DSH: %1$s</string>
+    <string name="download_saved_title">File downloaded</string>
     <string name="download_blob_failed">Unable to download the file from the page.</string>
     <string name="failover_testing">Current address failed. Testing alternatives…</string>
     <string name="toast_failover_active">Alternative active address: %1$s</string>

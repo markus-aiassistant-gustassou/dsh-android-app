@@ -11,6 +11,7 @@ import android.app.RemoteInput;
 import android.content.Context;
 import android.content.Intent;
 import android.content.pm.PackageManager;
+import android.net.Uri;
 import android.os.PowerManager;
 import android.os.SystemClock;
 import java.util.Arrays;
@@ -86,7 +87,15 @@ public final class NotificationCenter {
         update.setDescription(context.getString(
                 R.string.update_notification_channel_desc));
 
-        manager.createNotificationChannels(Arrays.asList(attention, messages, service, update));
+        NotificationChannel downloads = new NotificationChannel(
+                NotificationRules.CHANNEL_DOWNLOAD,
+                context.getString(R.string.notify_channel_downloads),
+                NotificationManager.IMPORTANCE_DEFAULT);
+        downloads.setDescription(context.getString(
+                R.string.notify_channel_downloads_desc));
+
+        manager.createNotificationChannels(Arrays.asList(
+                attention, messages, service, update, downloads));
     }
 
     public static boolean canPost(Context context) {
@@ -369,6 +378,54 @@ public final class NotificationCenter {
             return false;
         }
         manager.notify(NotificationRules.ID_UPDATE, notification);
+        return true;
+    }
+
+    public static boolean notifyDownloadSaved(Context context, Uri uri,
+                                              String name, String mime) {
+        if (!canPost(context) || uri == null) {
+            return false;
+        }
+        ensureChannels(context);
+        NotificationManager channelManager = manager(context);
+        if (channelManager == null) {
+            return false;
+        }
+        NotificationChannel downloadChannel =
+                channelManager.getNotificationChannel(NotificationRules.CHANNEL_DOWNLOAD);
+        if (downloadChannel != null
+                && downloadChannel.getImportance() == NotificationManager.IMPORTANCE_NONE) {
+            return false;
+        }
+        Intent view = new Intent(Intent.ACTION_VIEW);
+        view.setDataAndType(uri, mime == null || mime.isEmpty()
+                ? "application/octet-stream" : mime);
+        view.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK
+                | Intent.FLAG_GRANT_READ_URI_PERMISSION);
+        PendingIntent open = PendingIntent.getActivity(
+                context,
+                4,
+                view,
+                PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
+        String body = context.getString(R.string.download_saved,
+                NotificationRules.compact(name, 80));
+        Notification notification = new Notification.Builder(context,
+                NotificationRules.CHANNEL_DOWNLOAD)
+                .setSmallIcon(R.drawable.ic_notification)
+                .setContentTitle(context.getString(R.string.download_saved_title))
+                .setContentText(body)
+                .setStyle(new Notification.BigTextStyle().bigText(body))
+                .setContentIntent(open)
+                .setAutoCancel(true)
+                .setCategory(Notification.CATEGORY_STATUS)
+                .setColor(context.getColor(R.color.accent))
+                .setLocalOnly(true)
+                .build();
+        NotificationManager manager = manager(context);
+        if (manager == null) {
+            return false;
+        }
+        manager.notify(NotificationRules.ID_DOWNLOAD, notification);
         return true;
     }
 

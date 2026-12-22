@@ -73,7 +73,7 @@
     <string name="summary_card_security_on">上·%1$s</string>
     <string name="summary_card_security_off">离开</string>
     <string name="summary_card_integrations">分享：%1$s · 快捷方式：%2$s · 下载：%3$s · 新快捷方式：%4$s</string>
-    <string name="summary_card_account">凭证、更新、恢复、注释和默认值</string>
+    <string name="summary_card_account">凭证、更新和恢复</string>
     <string name="btn_changelog">更新说明</string>
     <string name="changelog_title">更新说明</string>
     <string name="changelog_intro">应用程序版本历史记录。最年轻的先出现。</string>
@@ -174,12 +174,18 @@
     <string name="label_show_fullscreen">在栏上显示全屏按钮</string>
     <string name="label_show_servers">在栏中显示服务器选择器</string>
     <string name="summary_show_servers">点击可在主地址和配置的备用地址之间进行选择。</string>
+    <string name="label_show_panels">在栏上显示 DSH 面板按钮</string>
+    <string name="summary_show_panels">点按可打开或关闭 DSH 侧边面板。</string>
     <string name="label_transparent_handle">透明背景隐藏条形箭头</string>
     <string name="summary_transparent_handle">当该栏隐藏时，箭头只有图标，没有圆形背景。</string>
     <string name="label_bar_drag">滑动手势打开和关闭栏</string>
     <string name="summary_bar_drag">开启后，拖动隐藏栏的箭头可显示该栏，向一侧滑动该栏、其按钮或箭头可将其隐藏。默认关闭：该栏只能通过点按打开和关闭。</string>
     <string name="side_servers_desc">选择服务器。按住并拖动以更改位置。</string>
     <string name="action_fullscreen">全屏</string>
+    <string name="action_open_left_panel">打开左侧面板</string>
+    <string name="action_close_left_panel">关闭左侧面板</string>
+    <string name="action_open_right_panel">打开右侧面板</string>
+    <string name="action_close_right_panel">关闭右侧面板</string>
     <string name="action_exit_fullscreen">退出全屏</string>
     <string name="label_show_reload">在栏上显示重新加载按钮</string>
     <string name="label_pull_refresh">向下拉屏幕顶部会重新加载 DSH</string>
@@ -211,6 +217,8 @@
     <string name="notify_channel_messages_desc">代理完成响应时发出警告。</string>
     <string name="notify_channel_service">通知服务</string>
     <string name="notify_channel_service_desc">固定通知使警告在后台运行。</string>
+    <string name="notify_channel_downloads">下载</string>
+    <string name="notify_channel_downloads_desc">从 DSH 聊天保存的文件。</string>
     <string name="notify_service_title">主动 DSH 警告</string>
     <string name="notify_service_text">当 DSH 需要您时，您将会收到通知。</string>
     <string name="notify_service_timeout_title">后台监控结束</string>
@@ -294,6 +302,8 @@
     <string name="diagnostics_vpn_no_internet">VPN/Tailscale：无网络</string>
     <string name="diagnostics_notifications_on">允许的警告</string>
     <string name="diagnostics_notifications_off">阻止警告</string>
+    <string name="diagnostics_battery_allowed">电池优化：已忽略（允许后台监控）</string>
+    <string name="diagnostics_battery_restricted">电池优化：已启用（Android 可能会关闭后台监控）</string>
     <string name="diagnostics_active_primary">活动地址：%1$s（主）</string>
     <string name="diagnostics_active_alternative">有效地址：%1$s（替代）</string>
     <string name="diagnostics_connect_ok">已连接。 DSH %1$s。</string>
@@ -308,6 +318,7 @@
     <string name="download_failed">无法开始下载。</string>
     <string name="download_too_large">文件太大，无法从页面下载。</string>
     <string name="download_saved">文件保存在下载/DSH：%1$s</string>
+    <string name="download_saved_title">文件已下载</string>
     <string name="download_blob_failed">无法从页面下载文件。</string>
     <string name="failover_testing">当前地址失败。测试替代方案…</string>
     <string name="toast_failover_active">替代活动地址：%1$s</string>

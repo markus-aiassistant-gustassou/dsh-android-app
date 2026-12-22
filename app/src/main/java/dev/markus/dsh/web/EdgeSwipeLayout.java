@@ -46,6 +46,7 @@ public final class EdgeSwipeLayout extends FrameLayout {
     private boolean exclusionLeft;
     private boolean exclusionRight;
     private volatile boolean horizontalContent;
+    private volatile boolean planFullscreen;
     private float startX;
     private float startY;
     private int activePointerId = -1;
@@ -77,6 +78,10 @@ public final class EdgeSwipeLayout extends FrameLayout {
 
     public void setHorizontalContent(boolean horizontal) {
         horizontalContent = horizontal;
+    }
+
+    public void setPlanFullscreen(boolean planFullscreen) {
+        this.planFullscreen = planFullscreen;
     }
 
     public void setGestureExclusionSides(boolean left, boolean right) {
@@ -150,7 +155,7 @@ public final class EdgeSwipeLayout extends FrameLayout {
                 EdgeSwipeRules.Side side;
                 if (closingMode) {
                     side = EdgeSwipeRules.closingSide(
-                            leftOpen, rightOpen, dx, dy, closeDistancePx);
+                            leftOpen, rightOpen, planFullscreen, dx, dy, closeDistancePx);
                 } else {
                     boolean leftEdge = startX <= edgeWidthPx;
                     if (leftEdge ? dx < -touchSlopPx : dx > touchSlopPx) {

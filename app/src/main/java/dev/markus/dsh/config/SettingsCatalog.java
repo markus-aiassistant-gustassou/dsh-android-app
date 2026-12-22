@@ -122,6 +122,8 @@ public final class SettingsCatalog {
                 R.string.label_show_fullscreen, 0));
         sidebar.add(toggle(ModuleId.SIDEBAR_SHOW_SERVERS,
                 R.string.label_show_servers, R.string.summary_show_servers));
+        sidebar.add(toggle(ModuleId.SIDEBAR_SHOW_PANELS,
+                R.string.label_show_panels, R.string.summary_show_panels));
         sidebar.add(toggle(ModuleId.SIDEBAR_TRANSPARENT_HANDLE,
                 R.string.label_transparent_handle, R.string.summary_transparent_handle));
         sidebar.add(toggle(ModuleId.SIDEBAR_BAR_DRAG,
@@ -207,9 +209,6 @@ public final class SettingsCatalog {
         account.add(toggle(ModuleId.UPDATE_NOTIFY_ANDROID,
                 R.string.label_update_notify_android,
                 R.string.summary_update_notify_android));
-        account.add(action(ACTION_UPDATE, R.string.btn_check_update));
-        account.add(action(ACTION_CHANGELOG, R.string.btn_changelog));
-        account.add(reset());
         cards.add(card(CARD_ACCOUNT, R.string.section_account, null, account));
 
         return cards;
@@ -234,9 +233,5 @@ public final class SettingsCatalog {
 
     private static Row permission() {
         return new Row(Type.PERMISSION, 0, 0, null, PERMISSION, null);
-    }
-
-    private static Row reset() {
-        return new Row(Type.RESET, R.string.btn_reset_defaults, 0, null, ACTION_RESET, null);
     }
 }

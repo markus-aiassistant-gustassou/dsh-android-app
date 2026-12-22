@@ -38,6 +38,22 @@ public final class SettingsSearchRules {
                 .replaceAll("\\s+", " ");
     }
 
+    public static String joinFields(String... fields) {
+        StringBuilder builder = new StringBuilder();
+        if (fields != null) {
+            for (String field : fields) {
+                if (field == null || field.trim().isEmpty()) {
+                    continue;
+                }
+                if (builder.length() > 0) {
+                    builder.append(' ');
+                }
+                builder.append(field.trim());
+            }
+        }
+        return builder.toString();
+    }
+
     public static boolean matches(String query, String... fields) {
         String normalizedQuery = normalize(query);
         if (normalizedQuery.isEmpty()) {

@@ -13,6 +13,12 @@ import static org.junit.Assert.assertTrue;
 public class NotificationRulesTest {
 
     @Test
+    public void downloadSavedUsesItsOwnChannelAndId() {
+        assertEquals("dsh_downloads", NotificationRules.CHANNEL_DOWNLOAD);
+        assertEquals(1007, NotificationRules.ID_DOWNLOAD);
+    }
+
+    @Test
     public void attentionKindsUseAttentionChannel() {
         assertEquals(NotificationRules.CHANNEL_ATTENTION,
                 NotificationRules.channelFor(NotificationRules.KIND_APPROVAL));

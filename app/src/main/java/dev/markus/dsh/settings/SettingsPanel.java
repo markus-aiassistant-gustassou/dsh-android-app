@@ -6,6 +6,7 @@ import android.annotation.SuppressLint;
 import android.app.Activity;
 import android.app.KeyguardManager;
 import android.content.Context;
+import android.text.TextUtils;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.widget.AdapterView;
@@ -120,6 +121,7 @@ public final class SettingsPanel {
     private final List<RowHolder> rows = new ArrayList<>();
     private final List<CardHolder> cards = new ArrayList<>();
     private final List<SearchEntry> searchIndex = new ArrayList<>();
+    private final List<SearchEntry> rootActionIndex = new ArrayList<>();
     private boolean binding;
     private boolean detailMode;
     private String filterQuery = "";
@@ -134,6 +136,18 @@ public final class SettingsPanel {
 
     boolean isFiltering() {
         return !SettingsSearchRules.normalize(filterQuery).isEmpty();
+    }
+
+    boolean queryMatchesRootAction() {
+        if (!isFiltering()) {
+            return false;
+        }
+        for (SearchEntry entry : rootActionIndex) {
+            if (SettingsSearchRules.matches(filterQuery, entry.titleText, entry.summaryText)) {
+                return true;
+            }
+        }
+        return false;
     }
 
     int setFilterQuery(String query) {
@@ -197,6 +211,7 @@ public final class SettingsPanel {
         rows.clear();
         cards.clear();
         searchIndex.clear();
+        rootActionIndex.clear();
         container.removeAllViews();
         notifyPermissionStatus = null;
         btnNotifyPermission = null;
@@ -210,19 +225,64 @@ public final class SettingsPanel {
             }
             addCard(inflater, card);
         }
+        if (!detailMode) {
+            buildRootActionEntries();
+        }
         binding = false;
         refreshRows();
         refreshCardState();
         applyFilter();
     }
 
+    private void buildRootActionEntries() {
+        rootActionIndex.add(new SearchEntry("", SettingsCatalog.ACTION_UPDATE,
+                textOf(R.string.btn_check_update), ""));
+        rootActionIndex.add(new SearchEntry("", SettingsCatalog.ACTION_CHANGELOG,
+                textOf(R.string.btn_changelog), ""));
+        rootActionIndex.add(new SearchEntry("", SettingsCatalog.ACTION_RESET,
+                textOf(R.string.btn_reset_defaults), ""));
+    }
+
     private void buildSearchEntries(SettingsCatalog.Card card) {
         for (SettingsCatalog.Row row : card.rows) {
             String title = row.type == SettingsCatalog.Type.PERMISSION
                     ? permissionTitleText() : textOf(row.titleRes);
-            searchIndex.add(new SearchEntry(card.id, focusKeyFor(row),
-                    title, textOf(row.summaryRes)));
+            String summary = textOf(row.summaryRes);
+            if (row.type == SettingsCatalog.Type.CHOICE) {
+                summary = SettingsSearchRules.joinFields(summary, choiceLabelsText(row.id));
+            }
+            searchIndex.add(new SearchEntry(card.id, focusKeyFor(row), title, summary));
         }
+    }
+
+    private String choiceLabelsText(String choiceId) {
+        int arrayRes = arrayResForChoice(choiceId);
+        if (arrayRes == 0) {
+            return "";
+        }
+        return TextUtils.join(" ", activity.getResources().getStringArray(arrayRes));
+    }
+
+    private int arrayResForChoice(String choiceId) {
+        if (SettingsCatalog.CHOICE_THEME.equals(choiceId)) {
+            return R.array.theme_modes;
+        }
+        if (SettingsCatalog.CHOICE_BAR_POSITION.equals(choiceId)) {
+            return R.array.bar_positions;
+        }
+        if (SettingsCatalog.CHOICE_BAR_SLOTS.equals(choiceId)) {
+            return R.array.bar_slots;
+        }
+        if (SettingsCatalog.CHOICE_ANIMATION.equals(choiceId)) {
+            return R.array.animation_speeds;
+        }
+        if (SettingsCatalog.CHOICE_TEXT_SIZE.equals(choiceId)) {
+            return R.array.text_sizes;
+        }
+        if (SettingsCatalog.CHOICE_LOCK_TIMEOUT.equals(choiceId)) {
+            return R.array.lock_timeout_options;
+        }
+        return 0;
     }
 
     private String permissionTitleText() {

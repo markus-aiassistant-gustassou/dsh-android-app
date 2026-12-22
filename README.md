@@ -65,7 +65,8 @@ mostraria, com atalhos e avisos que faltam no navegador.
   também são salvos, com o nome do arquivo quando a página informa. Nomes com
   `?`, `#` ou `%` são mantidos literalmente, no máximo cinco blobs ficam
   abertos ao mesmo tempo e um arquivo acima de 100 MB avisa que é grande
-  demais.
+  demais. Ao terminar, um download `blob:` ou `data:` gera uma notificação
+  que abre o arquivo salvo.
 - Com **Trocar de endereço sozinho** ligado, o app guarda até cinco endereços
   alternativos com o mesmo usuário e a mesma senha. Se o endereço atual
   falhar, ele testa os outros e usa o primeiro que responder. Os alternativos
@@ -74,7 +75,8 @@ mostraria, com atalhos e avisos que faltam no navegador.
 - Em **Conta e recuperação**, **Endereços alternativos** abre a lista para
   edição e **Diagnóstico da conexão** mostra versão do app, Android, WebView,
   endereços, estado da rede, avisos, permissões, estado do armazenamento da
-  senha e testa a conexão, sem exibir senha nem cookie.
+  senha, estado da otimização de bateria e testa a conexão, sem exibir senha
+  nem cookie.
 - O diagnóstico também informa se há VPN/Tailscale ativa. A reconexão
   automática escuta a subida de uma rede nova ou da VPN e tenta de novo depois
   de 0,3 s, juntando rede padrão e VPN numa única tentativa e zerando a espera
@@ -141,6 +143,11 @@ mostraria, com atalhos e avisos que faltam no navegador.
   **Configurar > Barra lateral**, a opção **Mostrar botão de tela cheia na
   barra** adiciona um ícone ao lado dos de silenciar e recarregar; ele alterna a
   tela cheia e pode ser arrastado para outro slot.
+- Em **Configurar > Barra lateral**, a opção **Mostrar botões de painéis do
+  DSH na barra** (desligada por padrão) adiciona dois ícones que abrem e
+  fecham o painel esquerdo e o painel direito do DSH com um toque, mesmo com
+  o arrasto das bordas desligado. Os ícones podem ser arrastados para outro
+  slot, como os demais botões da barra.
 - O painel lateral esquerdo usa uma rolagem única para a lista inteira de
   workspaces e conversas; com muitos itens, o app remove o limite de altura
   que escondia os últimos workspaces.
@@ -155,17 +162,20 @@ mostraria, com atalhos e avisos que faltam no navegador.
   abre com as opções daquela seção; o botão voltar e o voltar do sistema
   retornam à lista no mesmo lugar.
 - O campo **Buscar nas configurações**, no topo da lista de seções, filtra
-  as opções por título, resumo e nome do cartão, ignorando maiúsculas e
-  acentos. Durante a busca os perfis somem e só as seções com correspondência
-  aparecem; tocar numa seção abre a página dela já rolada até a linha
-  correspondente, e buscar pelo nome da seção abre o topo da página. Limpar a
-  busca devolve os perfis e todas as seções. Os valores dentro dos seletores,
-  como os nomes dos temas, não entram na busca. Buscar, sozinho, não muda
-  nenhuma configuração.
+  as opções por título, resumo, nome do cartão e valores dos seletores (como
+  os nomes dos temas), ignorando maiúsculas e acentos. Durante a busca os
+  perfis somem e só as seções com correspondência aparecem; tocar numa seção
+  abre a página dela já rolada até a linha correspondente, e buscar pelo nome
+  da seção abre o topo da página. Os botões **Verificar atualização**,
+  **Notas de atualização** e **Restaurar padrões**, no fim da lista inicial,
+  aparecem quando a busca casa com o nome deles e funcionam direto dali.
+  Limpar a busca devolve os perfis e todas as seções. Buscar, sozinho, não
+  muda nenhuma configuração.
 - Se a barra lateral for desligada, um botão discreto de engrenagem no canto
   superior direito continua abrindo **Configurar**, para religar a barra sem
   perder o acesso às configurações.
-- No cartão **Conta e recuperação**, o botão **Verificar atualização** consulta
+- Na lista inicial de **Configurar**, depois das sete seções, o botão
+  **Verificar atualização** consulta
   a release mais nova no GitHub, baixa o APK com progresso, valida o arquivo e
   abre o instalador do Android. A verificação escolhe o APK compatível com a
   build instalada (debug ou release) e exige o SHA-256 completo quando a API
@@ -194,8 +204,10 @@ mostraria, com atalhos e avisos que faltam no navegador.
 - A engrenagem da barra abre **Configurar**, que reúne tema, posição, altura
    e animação da barra, tela ligada, silêncio, visibilidade dos botões,
    credenciais, recuperação, a opção de puxar para atualizar e os avisos. No
-   fim aparecem o botão **Notas de atualização**, com o histórico de versões, e
-   a versão do app. Não há botão de salvar: as opções são aplicadas na hora.
+   fim da lista inicial aparecem os botões **Verificar atualização**,
+   **Notas de atualização**, com o histórico de versões, e
+   **Restaurar padrões**, seguidos da versão do app. Não há botão de salvar:
+   as opções são aplicadas na hora.
 - A tela **Configurar** usa os componentes Material 3 oficiais: cartões
   tonais, botões, diálogos e campos seguem o tema claro e escuro, e os cartões
   das seções ficam nas páginas próprias. Os interruptores, os seletores e a barra
@@ -453,9 +465,13 @@ adb install -r app/build/outputs/apk/debug/app-debug.apk
   menu de contexto, com a extensão derivada do tipo real do arquivo. MIME
   ausente ou curinga não inventa a extensão `.bin`; downloads sem resposta da
   ponte expiram e mostram aviso. Arquivos temporários órfãos de downloads
-  interrompidos são limpos ao abrir o app.
+  interrompidos são limpos ao abrir o app. O arquivo salvo de um download
+  `blob:` ou `data:` gera uma notificação que abre o arquivo; sem permissão
+  de notificações, volta o aviso curto de arquivo salvo.
 - O ditado por voz depende do serviço de reconhecimento do aparelho. O app não
   grava áudio; a gravação acontece na atividade do serviço de voz do sistema.
+  O idioma do reconhecimento segue o idioma do app (inglês, português,
+  espanhol ou chinês).
 - A compatibilidade com WebView antiga define `crypto.randomUUID` e
   `AbortSignal.any` quando faltam. No Android System WebView sem injeção no
   início do documento, o script é aplicado um pouco mais tarde, ao carregar a

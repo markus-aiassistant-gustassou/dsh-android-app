@@ -25,6 +25,7 @@ public final class NotificationRules {
     static final String CHANNEL_MESSAGES = "dsh_mensagens";
     static final String CHANNEL_SERVICE = "dsh_servico";
     static final String CHANNEL_UPDATE = "dsh_atualizacoes";
+    static final String CHANNEL_DOWNLOAD = "dsh_downloads";
 
     static final int ID_APPROVAL = 1001;
     static final int ID_QUESTION = 1002;
@@ -32,6 +33,7 @@ public final class NotificationRules {
     static final int ID_TURN = 1004;
     static final int ID_ACTION_FAILED = 1005;
     static final int ID_UPDATE = 1006;
+    static final int ID_DOWNLOAD = 1007;
     static final int ID_SERVICE = 2001;
     static final int ID_SERVICE_TIMEOUT = 2002;
 

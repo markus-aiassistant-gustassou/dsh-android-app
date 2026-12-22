@@ -37,6 +37,7 @@ public final class SideBarController {
         void toggleMute();
         void toggleFullscreen();
         void openServerSelector();
+        void toggleDshPanel(boolean leftSide);
     }
 
     // A área de toque da alça é mais alta que o desenho para o arrasto pegar
@@ -59,6 +60,8 @@ public final class SideBarController {
     private final ImageButton sideFullscreen;
     private final ImageButton sideReload;
     private final ImageButton sideServers;
+    private final ImageButton sidePanelLeft;
+    private final ImageButton sidePanelRight;
     private final View sideOverflowBadge;
     private final View content;
     private final ImageButton restoreBar;
@@ -70,6 +73,9 @@ public final class SideBarController {
     private boolean showReload;
     private boolean showFullscreen;
     private boolean showServers;
+    private boolean showPanels;
+    private boolean panelLeftOpen;
+    private boolean panelRightOpen;
     private boolean barDragEnabled;
     private boolean isFullscreen;
     private boolean muted;
@@ -93,6 +99,8 @@ public final class SideBarController {
         sideFullscreen = activity.findViewById(R.id.sideFullscreen);
         sideReload = activity.findViewById(R.id.sideReload);
         sideServers = activity.findViewById(R.id.sideServers);
+        sidePanelLeft = activity.findViewById(R.id.sidePanelLeft);
+        sidePanelRight = activity.findViewById(R.id.sidePanelRight);
         sideOverflowBadge = activity.findViewById(R.id.sideOverflowBadge);
         content = activity.findViewById(android.R.id.content);
         restoreBar = activity.findViewById(R.id.restoreBar);
@@ -170,6 +178,7 @@ public final class SideBarController {
         showReload = AppModules.isEnabled(activity, ModuleId.SIDEBAR_SHOW_RELOAD);
         showFullscreen = AppModules.isEnabled(activity, ModuleId.SIDEBAR_SHOW_FULLSCREEN);
         showServers = AppModules.isEnabled(activity, ModuleId.SIDEBAR_SHOW_SERVERS);
+        showPanels = AppModules.isEnabled(activity, ModuleId.SIDEBAR_SHOW_PANELS);
         buildLayout();
         installHideGesture(sideHide);
         installBarGesture();
@@ -181,12 +190,17 @@ public final class SideBarController {
         dragController.installSideDrag(sideReload, SideBarOrder.RELOAD, listener::reloadPage);
         dragController.installSideDrag(sideServers, SideBarOrder.SERVERS,
                 listener::openServerSelector);
+        dragController.installSideDrag(sidePanelLeft, SideBarOrder.PANEL_LEFT,
+                () -> listener.toggleDshPanel(true));
+        dragController.installSideDrag(sidePanelRight, SideBarOrder.PANEL_RIGHT,
+                () -> listener.toggleDshPanel(false));
         dragController.installSideDrag(sideOverflow, SideBarOrder.GEAR, listener::openSettings);
         dragController.createDropLine();
         updateMuteVisibility();
         updateReloadVisibility();
         updateFullscreenVisibility();
         updateServersVisibility();
+        updatePanelsVisibility();
         applyBarVisibility();
         applyTheme();
     }
@@ -201,6 +215,8 @@ public final class SideBarController {
                 activity, ModuleId.SIDEBAR_SHOW_FULLSCREEN);
         boolean newShowServers = AppModules.isEnabled(
                 activity, ModuleId.SIDEBAR_SHOW_SERVERS);
+        boolean newShowPanels = AppModules.isEnabled(
+                activity, ModuleId.SIDEBAR_SHOW_PANELS);
         String newSideOrder = AppConfig.sideOrder(activity);
         boolean layoutChanged = pos != appliedPosition
                 || slots != appliedBarSlots
@@ -209,6 +225,7 @@ public final class SideBarController {
                 || newShowReload != showReload
                 || newShowFullscreen != showFullscreen
                 || newShowServers != showServers
+                || newShowPanels != showPanels
                 || newSidebarEnabled != appliedSidebarEnabled;
         position = pos;
         appliedPosition = pos;
@@ -221,6 +238,7 @@ public final class SideBarController {
         showReload = newShowReload;
         showFullscreen = newShowFullscreen;
         showServers = newShowServers;
+        showPanels = newShowPanels;
         if (layoutChanged) {
             buildLayout();
             applyBarVisibility();
@@ -231,6 +249,7 @@ public final class SideBarController {
         updateReloadVisibility();
         updateFullscreenVisibility();
         updateServersVisibility();
+        updatePanelsVisibility();
         updateBadgeVisibility();
     }
 
@@ -250,6 +269,8 @@ public final class SideBarController {
         sideFullscreen.setImageTintList(tint);
         sideReload.setImageTintList(tint);
         sideServers.setImageTintList(tint);
+        sidePanelLeft.setImageTintList(tint);
+        sidePanelRight.setImageTintList(tint);
         sideOverflow.setImageTintList(tint);
         restoreBar.setImageTintList(tint);
         if (AppModules.isEnabled(activity, ModuleId.SIDEBAR_TRANSPARENT_HANDLE)) {
@@ -298,6 +319,23 @@ public final class SideBarController {
         sideMute.setContentDescription(activity.getString(muted
                 ? R.string.action_unmute : R.string.action_mute)
                 + (barDragEnabled ? ". " + activity.getString(R.string.drag_hint) : ""));
+    }
+
+    public void setPanelStates(boolean leftOpen, boolean rightOpen) {
+        panelLeftOpen = leftOpen;
+        panelRightOpen = rightOpen;
+        refreshPanelDescriptions();
+    }
+
+    private void refreshPanelDescriptions() {
+        if (sidePanelLeft == null || sidePanelRight == null) {
+            return;
+        }
+        String suffix = barDragEnabled ? ". " + activity.getString(R.string.drag_hint) : "";
+        sidePanelLeft.setContentDescription(activity.getString(panelLeftOpen
+                ? R.string.action_close_left_panel : R.string.action_open_left_panel) + suffix);
+        sidePanelRight.setContentDescription(activity.getString(panelRightOpen
+                ? R.string.action_close_right_panel : R.string.action_open_right_panel) + suffix);
     }
 
     public void setUpdateBadgeVisible(boolean visible) {
@@ -355,14 +393,14 @@ public final class SideBarController {
     private List<String> visibleSlots() {
         String fitted = SideBarOrder.fitOrder(
                 AppConfig.sideOrder(activity), barSlots, showMute, showReload,
-                showFullscreen, showServers);
+                showFullscreen, showServers, showPanels);
         return SideBarOrder.visibleSlots(SideBarOrder.split(fitted), barSlots);
     }
 
     private int aboveCountFor(List<String> slots) {
         return SideBarOrder.aboveCount(
                 SideBarOrder.visibleButtonCount(slots, showMute, showReload,
-                        showFullscreen, showServers));
+                        showFullscreen, showServers, showPanels));
     }
 
     private void layoutSideButtons(int barHeight) {
@@ -370,6 +408,8 @@ public final class SideBarController {
         sideMute.setVisibility(View.GONE);
         sideFullscreen.setVisibility(View.GONE);
         sideServers.setVisibility(View.GONE);
+        sidePanelLeft.setVisibility(View.GONE);
+        sidePanelRight.setVisibility(View.GONE);
         sideOverflow.setVisibility(View.GONE);
         List<String> slots = visibleSlots();
         int aboveCount = aboveCountFor(slots);
@@ -402,6 +442,12 @@ public final class SideBarController {
         if (SideBarOrder.SERVERS.equals(key)) {
             return showServers ? sideServers : null;
         }
+        if (SideBarOrder.PANEL_LEFT.equals(key)) {
+            return showPanels ? sidePanelLeft : null;
+        }
+        if (SideBarOrder.PANEL_RIGHT.equals(key)) {
+            return showPanels ? sidePanelRight : null;
+        }
         return sideOverflow;
     }
 
@@ -416,7 +462,7 @@ public final class SideBarController {
         }
         String order = SideBarOrder.swapVisible(
                 AppConfig.sideOrder(activity), barSlots, from, target,
-                showMute, showReload, showFullscreen, showServers);
+                showMute, showReload, showFullscreen, showServers, showPanels);
         AppConfig.setSideOrder(activity, order);
         appliedSideOrder = order;
         layoutSideButtons(sideBar.getHeight());
@@ -522,6 +568,17 @@ public final class SideBarController {
     private void updateServersVisibility() {
         if (sideServers != null && !showServers) {
             sideServers.setVisibility(View.GONE);
+        }
+    }
+
+    private void updatePanelsVisibility() {
+        if (!showPanels) {
+            if (sidePanelLeft != null) {
+                sidePanelLeft.setVisibility(View.GONE);
+            }
+            if (sidePanelRight != null) {
+                sidePanelRight.setVisibility(View.GONE);
+            }
         }
     }
 
@@ -741,6 +798,7 @@ public final class SideBarController {
                 ? R.string.action_unmute : R.string.action_mute) + suffix);
         sideFullscreen.setContentDescription(activity.getString(isFullscreen
                 ? R.string.action_exit_fullscreen : R.string.action_fullscreen) + suffix);
+        refreshPanelDescriptions();
     }
 
     private boolean isBarDragEnabledNow() {

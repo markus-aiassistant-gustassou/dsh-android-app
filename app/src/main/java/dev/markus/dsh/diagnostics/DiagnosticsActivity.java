@@ -11,6 +11,7 @@ import android.os.Build;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
+import android.os.PowerManager;
 import android.webkit.CookieManager;
 import android.widget.Button;
 import android.widget.TextView;
@@ -173,6 +174,13 @@ public class DiagnosticsActivity extends Activity {
         builder.append(NotificationCenter.canPost(this)
                 ? getString(R.string.diagnostics_notifications_on)
                 : getString(R.string.diagnostics_notifications_off)).append('\n');
+        PowerManager powerManager = (PowerManager) getSystemService(POWER_SERVICE);
+        boolean ignoringBattery = powerManager != null
+                && powerManager.isIgnoringBatteryOptimizations(getPackageName());
+        builder.append(getString(ignoringBattery
+                        ? R.string.diagnostics_battery_allowed
+                        : R.string.diagnostics_battery_restricted))
+                .append('\n');
         return builder.toString();
     }
 

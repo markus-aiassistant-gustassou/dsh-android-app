@@ -214,6 +214,44 @@
             android:layout_marginTop="16dp"
             android:orientation="vertical" />
 
+        <LinearLayout
+            android:id="@+id/rootActions"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="20dp"
+            android:orientation="vertical">
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnRootCheckUpdate"
+                style="@style/Widget.Material3.Button.OutlinedButton"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:minHeight="@dimen/settings_touch_min"
+                android:saveEnabled="false"
+                android:text="@string/btn_check_update" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnRootChangelog"
+                style="@style/Widget.Material3.Button.OutlinedButton"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:minHeight="@dimen/settings_touch_min"
+                android:saveEnabled="false"
+                android:text="@string/btn_changelog" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnRootResetDefaults"
+                style="@style/Widget.Material3.Button.OutlinedButton"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:minHeight="@dimen/settings_touch_min"
+                android:saveEnabled="false"
+                android:text="@string/btn_reset_defaults"
+                android:textColor="?attr/colorError" />
+        </LinearLayout>
+
         <TextView
             android:id="@+id/settingsSearchEmpty"
             android:layout_width="match_parent"

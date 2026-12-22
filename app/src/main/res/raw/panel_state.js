@@ -6,6 +6,7 @@
   var last = '';
   var lastBack = null;
   var lastSidebarChat = null;
+  var lastPlanFullscreen = false;
   var REFRESH_DELAY_MS = 200;
   var PANEL_SELECTOR = '[data-sidebar-right-session][data-sidebar-right-open]';
   var refreshTimer = null;
@@ -80,7 +81,8 @@
       return;
     }
     last = key;
-    send({ type: 'panelState', leftOpen: left, rightOpen: right });
+    send({ type: 'panelState', leftOpen: left, rightOpen: right,
+      planFullscreen: !!lastPlanFullscreen });
   }
 
   function conversationBackButton() {
@@ -186,10 +188,16 @@
     if (!root || !root.classList) {
       return;
     }
-    if (isRightOpen && hasVisiblePlanPreview()) {
+    var plan = isRightOpen && hasVisiblePlanPreview();
+    if (plan) {
       root.classList.add('dsh-plan-preview-fullscreen');
     } else {
       root.classList.remove('dsh-plan-preview-fullscreen');
+    }
+    if (plan !== lastPlanFullscreen) {
+      lastPlanFullscreen = plan;
+      send({ type: 'panelState', leftOpen: isLeftOpen, rightOpen: isRightOpen,
+        planFullscreen: !!plan });
     }
   }
 
@@ -311,11 +319,13 @@
     notifySidebarChat(false);
     isLeftOpen = false;
     isRightOpen = false;
+    lastPlanFullscreen = false;
     var root = document.documentElement;
     if (root && root.classList) {
       root.classList.remove('dsh-plan-preview-fullscreen');
     }
-    send({ type: 'panelState', leftOpen: false, rightOpen: false });
+    send({ type: 'panelState', leftOpen: false, rightOpen: false,
+      planFullscreen: false });
     reportHorizontal(false, true);
   });
   var initialRightState = rightPanelState();

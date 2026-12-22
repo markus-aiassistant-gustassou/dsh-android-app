@@ -68,6 +68,7 @@ public class SetupActivity extends AppCompatActivity {
     private UpdateFlow updateFlow;
     private ScrollView scrollView;
     private View profileCard;
+    private View rootActions;
     private EditText settingsSearchInput;
     private TextView settingsSearchEmpty;
     private boolean searchActive;
@@ -106,6 +107,13 @@ public class SetupActivity extends AppCompatActivity {
         findViewById(R.id.btnUpdateBannerUpdate)
                 .setOnClickListener(v -> openUpdateFromBanner());
         updateBanner.setOnClickListener(v -> openUpdateFromBanner());
+        rootActions = findViewById(R.id.rootActions);
+        findViewById(R.id.btnRootCheckUpdate).setOnClickListener(
+                v -> handleAction(SettingsCatalog.ACTION_UPDATE));
+        findViewById(R.id.btnRootChangelog).setOnClickListener(
+                v -> handleAction(SettingsCatalog.ACTION_CHANGELOG));
+        findViewById(R.id.btnRootResetDefaults).setOnClickListener(
+                v -> handleAction(SettingsCatalog.ACTION_RESET));
         LinearLayout container = findViewById(R.id.settingsContainer);
         settingsPanel = new SettingsPanel(this, container, new SettingsPanel.Listener() {
             @Override
@@ -246,12 +254,16 @@ public class SetupActivity extends AppCompatActivity {
         }
         boolean active = !SettingsSearchRules.normalize(query).isEmpty();
         int visibleCards = settingsPanel.setFilterQuery(query);
+        boolean rootMatching = active && settingsPanel.queryMatchesRootAction();
         if (profileCard != null) {
             profileCard.setVisibility(active ? View.GONE : View.VISIBLE);
         }
+        if (rootActions != null) {
+            rootActions.setVisibility(!active || rootMatching ? View.VISIBLE : View.GONE);
+        }
         if (settingsSearchEmpty != null) {
             settingsSearchEmpty.setVisibility(
-                    active && visibleCards == 0 ? View.VISIBLE : View.GONE);
+                    active && visibleCards == 0 && !rootMatching ? View.VISIBLE : View.GONE);
         }
         if (active && !searchActive && settingsSearchInput != null && scrollView != null) {
             int top = topInScroll(settingsSearchInput);

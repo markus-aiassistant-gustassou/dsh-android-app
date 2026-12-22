@@ -22,7 +22,6 @@ import dev.markus.dsh.diagnostics.DiagnosticsActivity;
 import dev.markus.dsh.lock.AppLockGuard;
 import dev.markus.dsh.main.MainActivityRef;
 import dev.markus.dsh.notifications.NotifyService;
-import dev.markus.dsh.ui.ChangelogActivity;
 import dev.markus.dsh.ui.ThemeUtil;
 
 
@@ -169,8 +168,6 @@ public class SettingsDetailActivity extends AppCompatActivity {
     private void handleAction(String actionId) {
         if (SettingsCatalog.ACTION_BATTERY.equals(actionId)) {
             openBatterySettings();
-        } else if (SettingsCatalog.ACTION_CHANGELOG.equals(actionId)) {
-            startActivity(new Intent(this, ChangelogActivity.class));
         } else if (SettingsCatalog.ACTION_DIAGNOSTICS.equals(actionId)) {
             startActivity(new Intent(this, DiagnosticsActivity.class));
         } else {

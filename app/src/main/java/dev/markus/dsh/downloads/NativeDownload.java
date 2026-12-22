@@ -30,6 +30,7 @@ import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.RejectedExecutionException;
 import dev.markus.dsh.connection.ServerRules;
+import dev.markus.dsh.notifications.NotificationCenter;
 
 
 
@@ -200,11 +201,11 @@ public final class NativeDownload {
         // da ponte JavaScript, que pode levar até 100 MB.
         try {
             ioExecutor.execute(() -> {
-                boolean saved = false;
+                Uri savedUri = null;
                 try {
-                    saved = saveFinished(session.temp, session.name, session.mime);
+                    savedUri = saveFinished(session.temp, session.name, session.mime);
                 } catch (Exception error) {
-                    saved = false;
+                    savedUri = null;
                 } finally {
                     //noinspection ResultOfMethodCallIgnored
                     session.temp.delete();
@@ -212,8 +213,11 @@ public final class NativeDownload {
                         finishingTemps.remove(session.temp.getName());
                     }
                 }
-                if (!saved) {
+                if (savedUri == null) {
                     toast(R.string.download_blob_failed);
+                } else if (!NotificationCenter.notifyDownloadSaved(
+                        context, savedUri, session.name, session.mime)) {
+                    toastMessage(context.getString(R.string.download_saved, session.name));
                 }
             });
             return true;
@@ -291,7 +295,7 @@ public final class NativeDownload {
         return false;
     }
 
-    private boolean saveFinished(File temp, String name, String mime) throws IOException {
+    private Uri saveFinished(File temp, String name, String mime) throws IOException {
         ContentResolver resolver = context.getContentResolver();
         ContentValues values = new ContentValues();
         values.put(MediaStore.MediaColumns.DISPLAY_NAME, name);
@@ -301,7 +305,7 @@ public final class NativeDownload {
         values.put(MediaStore.MediaColumns.IS_PENDING, 1);
         Uri uri = resolver.insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, values);
         if (uri == null) {
-            return false;
+            return null;
         }
         try (InputStream input = new FileInputStream(temp);
              OutputStream output = resolver.openOutputStream(uri)) {
@@ -311,7 +315,7 @@ public final class NativeDownload {
             copy(input, output);
         } catch (Exception error) {
             resolver.delete(uri, null, null);
-            return false;
+            return null;
         }
         ContentValues done = new ContentValues();
         done.put(MediaStore.MediaColumns.IS_PENDING, 0);
@@ -325,10 +329,9 @@ public final class NativeDownload {
             } catch (Exception ignored) {
                 // A entrada pendente não pôde ser removida; não há mais o que fazer.
             }
-            return false;
+            return null;
         }
-        toastMessage(context.getString(R.string.download_saved, name));
-        return true;
+        return uri;
     }
 
     private void dispose(Session session) {

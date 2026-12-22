@@ -89,6 +89,15 @@ public class EdgeSwipeRulesTest {
     }
 
     @Test
+    public void planFullscreenBlocksClosingRightPanelButNotLeft() {
+        assertNull(EdgeSwipeRules.closingSide(false, true, true, 60f, 10f, 40f));
+        assertEquals(EdgeSwipeRules.Side.RIGHT,
+                EdgeSwipeRules.closingSide(false, true, false, 60f, 10f, 40f));
+        assertEquals(EdgeSwipeRules.Side.LEFT,
+                EdgeSwipeRules.closingSide(true, true, true, -60f, 10f, 40f));
+    }
+
+    @Test
     public void closingSwipeIgnoresVerticalMovementAndShortDistance() {
         assertNull(EdgeSwipeRules.closingSide(true, false, -39f, 0f, 40f));
         assertNull(EdgeSwipeRules.closingSide(true, false, -60f, 50f, 40f));

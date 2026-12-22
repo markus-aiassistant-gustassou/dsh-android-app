@@ -266,11 +266,10 @@ public class SettingsCatalogTest {
     }
 
     @Test
-    public void updateTogglesAreInTheAccountCardBeforeCheckUpdate() {
+    public void updateTogglesAreInTheAccountCard() {
         int notifyIndex = -1;
         int bannerIndex = -1;
         int androidIndex = -1;
-        int actionIndex = -1;
         for (SettingsCatalog.Card card : SettingsCatalog.cards()) {
             if (!SettingsCatalog.CARD_ACCOUNT.equals(card.id)) {
                 continue;
@@ -288,15 +287,26 @@ public class SettingsCatalogTest {
                     androidIndex = index;
                     assertEquals(SettingsCatalog.Type.MODULE_TOGGLE, row.type);
                     assertEquals(ModuleId.UPDATE_NOTIFY, row.parent);
-                } else if (SettingsCatalog.ACTION_UPDATE.equals(row.id)) {
-                    actionIndex = index;
                 }
             }
         }
         assertEquals(true, notifyIndex >= 0);
         assertEquals(true, bannerIndex > notifyIndex);
         assertEquals(true, androidIndex > bannerIndex);
-        assertEquals(true, actionIndex > androidIndex);
+    }
+
+    @Test
+    public void checkUpdateChangelogAndResetAreNotInTheAccountCard() {
+        for (SettingsCatalog.Card card : SettingsCatalog.cards()) {
+            if (!SettingsCatalog.CARD_ACCOUNT.equals(card.id)) {
+                continue;
+            }
+            for (SettingsCatalog.Row row : card.rows) {
+                assertEquals(false, SettingsCatalog.ACTION_UPDATE.equals(row.id));
+                assertEquals(false, SettingsCatalog.ACTION_CHANGELOG.equals(row.id));
+                assertEquals(false, SettingsCatalog.ACTION_RESET.equals(row.id));
+            }
+        }
     }
 
     private static boolean hasRow(String cardId, ModuleId module) {
