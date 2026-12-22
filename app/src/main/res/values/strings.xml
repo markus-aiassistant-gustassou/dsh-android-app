@@ -76,6 +76,7 @@
     <string name="summary_card_gestures">Pull: %1$s · Edge: %2$s · Silence: %3$s · Screen: %4$s</string>
     <string name="summary_card_security_on">On · %1$s</string>
     <string name="summary_card_security_off">Off</string>
+    <string name="security_backup_off">Android backup: off.</string>
     <string name="summary_card_integrations">Share: %1$s · Shortcut: %2$s · Downloads: %3$s · New shortcuts: %4$s</string>
     <string name="summary_card_account">Credentials, updates and recovery</string>
     <string name="btn_changelog">Update Notes</string>
@@ -83,6 +84,11 @@
     <string name="changelog_intro">App version history. The youngest appear first.</string>
     <string name="credentials_title">Credentials</string>
     <string name="credentials_pass_unreadable">The saved password could not be read on this device. Enter the password again and save.</string>
+    <string name="credentials_password_status">Saved password: %1$s.</string>
+    <string name="credentials_password_encrypted">protected with the device key</string>
+    <string name="credentials_password_plaintext">not protected by the device key</string>
+    <string name="credentials_password_unreadable">unreadable on this device</string>
+    <string name="credentials_password_empty">no password saved</string>
     <string name="credentials_intro">DSH address and proxy credentials. This can be the Tailscale IP, the local network IP, or any host that points to the proxy.</string>
     <string name="label_url">Address</string>
     <string name="hint_url">100.x.y.z:3080</string>
@@ -152,6 +158,12 @@
     <string name="label_notify_actions">Show quick actions in notifications</string>
     <string name="summary_notify_actions">Includes Allow and Reject on authorizations and a quick response on questions, plans and end of response.</string>
     <string name="label_lock_timeout">When to request blocking</string>
+    <string name="label_confirm_disable">Require biometrics to turn off app lock</string>
+    <string name="summary_confirm_disable">Turning off app lock or this option asks for biometrics or the device password.</string>
+    <string name="label_hide_actions_locked">Hide notification action buttons while app lock is on</string>
+    <string name="summary_hide_actions_locked">With app lock on, notifications show no Allow, Reject or reply actions. Tap the notification to open the app.</string>
+    <string name="label_security_warnings">Show security warnings and status</string>
+    <string name="summary_security_warnings">Shows the saved password state and the Android backup state.</string>
     <string-array name="lock_timeout_options">
         <item>1 minute</item>
         <item>Immediately upon leaving</item>
@@ -252,6 +264,8 @@
     <string name="tile_subtitle_active">Active session</string>
     <string name="tile_subtitle_inactive">Tap to open</string>
     <string name="lock_title">DSH blocked</string>
+    <string name="security_confirm_disable_title">Confirm to turn off</string>
+    <string name="security_confirm_disable_subtitle">Use biometrics or the device password to turn off this protection.</string>
     <string name="lock_subtitle">Use the device\'s biometrics or password to open.</string>
     <string name="lock_button">Unlock</string>
     <string name="version_info">Version %1$s</string>

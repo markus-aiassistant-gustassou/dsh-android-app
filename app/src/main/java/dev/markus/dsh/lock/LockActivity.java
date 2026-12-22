@@ -3,10 +3,7 @@ package dev.markus.dsh.lock;
 import dev.markus.dsh.R;
 
 import android.app.Activity;
-import android.hardware.biometrics.BiometricManager;
-import android.hardware.biometrics.BiometricPrompt;
 import android.os.Bundle;
-import android.os.CancellationSignal;
 import android.window.OnBackInvokedCallback;
 import android.window.OnBackInvokedDispatcher;
 import dev.markus.dsh.ui.ThemeUtil;
@@ -19,7 +16,7 @@ import dev.markus.dsh.ui.ThemeUtil;
 public class LockActivity extends Activity {
 
     private boolean prompting;
-    private CancellationSignal cancellationSignal;
+    private StepUpPrompt stepUpPrompt;
     private final OnBackInvokedCallback backCallback = () -> cancelAuth();
 
     @Override
@@ -45,48 +42,41 @@ public class LockActivity extends Activity {
             return;
         }
         prompting = true;
-        final CancellationSignal signal = new CancellationSignal();
-        cancellationSignal = signal;
-        try {
-            BiometricPrompt prompt = new BiometricPrompt.Builder(this)
-                    .setTitle(getString(R.string.lock_title))
-                    .setSubtitle(getString(R.string.lock_subtitle))
-                    .setAllowedAuthenticators(
-                            BiometricManager.Authenticators.BIOMETRIC_WEAK
-                                    | BiometricManager.Authenticators.DEVICE_CREDENTIAL)
-                    .build();
-            prompt.authenticate(signal, getMainExecutor(),
-                    new BiometricPrompt.AuthenticationCallback() {
-                        @Override
-                        public void onAuthenticationSucceeded(
-                                BiometricPrompt.AuthenticationResult result) {
-                            if (signal != cancellationSignal) {
-                                return;
-                            }
-                            cancellationSignal = null;
-                            prompting = false;
-                            succeed();
-                        }
-
-                        @Override
-                        public void onAuthenticationError(int errorCode, CharSequence errString) {
-                            if (signal != cancellationSignal) {
-                                return;
-                            }
-                            cancellationSignal = null;
-                            prompting = false;
-                            if (errorCode == BiometricPrompt.BIOMETRIC_ERROR_USER_CANCELED) {
-                                cancelAuth();
-                            }
-                        }
-                    });
-            return;
-        } catch (Exception ignored) {
-            if (cancellationSignal == signal) {
-                cancelPendingPrompt();
+        final StepUpPrompt[] current = new StepUpPrompt[1];
+        StepUpPrompt prompt = new StepUpPrompt(this, R.string.lock_title,
+                R.string.lock_subtitle, new StepUpPrompt.Callback() {
+            @Override
+            public void onSuccess() {
+                if (stepUpPrompt != current[0]) {
+                    return;
+                }
+                stepUpPrompt = null;
+                prompting = false;
+                succeed();
             }
-            prompting = false;
-        }
+
+            @Override
+            public void onCancel() {
+                if (stepUpPrompt != current[0]) {
+                    return;
+                }
+                stepUpPrompt = null;
+                prompting = false;
+                cancelAuth();
+            }
+
+            @Override
+            public void onError(int errorCode) {
+                if (stepUpPrompt != current[0]) {
+                    return;
+                }
+                stepUpPrompt = null;
+                prompting = false;
+            }
+        });
+        current[0] = prompt;
+        stepUpPrompt = prompt;
+        prompt.start();
     }
 
     private void succeed() {
@@ -108,15 +98,10 @@ public class LockActivity extends Activity {
     }
 
     private void cancelPendingPrompt() {
-        CancellationSignal signal = cancellationSignal;
-        cancellationSignal = null;
-        if (signal == null) {
-            return;
-        }
-        try {
-            signal.cancel();
-        } catch (Exception ignored) {
-            // O prompt pode já ter sido encerrado pelo sistema.
+        StepUpPrompt prompt = stepUpPrompt;
+        stepUpPrompt = null;
+        if (prompt != null) {
+            prompt.cancel();
         }
     }
 

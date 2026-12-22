@@ -78,6 +78,7 @@
     <string name="summary_card_gestures">Puxar: %1$s · Borda: %2$s · Silêncio: %3$s · Tela: %4$s</string>
     <string name="summary_card_security_on">Ligado · %1$s</string>
     <string name="summary_card_security_off">Desligado</string>
+    <string name="security_backup_off">Backup do Android: desligado.</string>
     <string name="summary_card_integrations">Compartilhar: %1$s · Atalho: %2$s · Downloads: %3$s · Novos atalhos: %4$s</string>
     <string name="summary_card_account">Credenciais, atualizações e recuperação</string>
     <string name="btn_changelog">Notas de atualização</string>
@@ -85,6 +86,11 @@
     <string name="changelog_intro">Histórico de versões do app. As mais novas aparecem primeiro.</string>
     <string name="credentials_title">Credenciais</string>
     <string name="credentials_pass_unreadable">A senha salva não pôde ser lida neste aparelho. Digite a senha novamente e salve.</string>
+    <string name="credentials_password_status">Senha salva: %1$s.</string>
+    <string name="credentials_password_encrypted">protegida com a chave do aparelho</string>
+    <string name="credentials_password_plaintext">sem a proteção da chave do aparelho</string>
+    <string name="credentials_password_unreadable">ilegível neste aparelho</string>
+    <string name="credentials_password_empty">não há senha salva</string>
     <string name="credentials_intro">Endereço do DSH e credenciais do proxy. Pode ser o IP do Tailscale, o IP da rede local ou qualquer host que aponte para o proxy.</string>
     <string name="label_url">Endereço</string>
     <string name="hint_url">100.x.y.z:3080</string>
@@ -154,6 +160,12 @@
     <string name="label_notify_actions">Mostrar ações rápidas nas notificações</string>
     <string name="summary_notify_actions">Inclui Permitir e Rejeitar nas autorizações e uma resposta rápida em perguntas, planos e fim de resposta.</string>
     <string name="label_lock_timeout">Quando pedir o bloqueio</string>
+    <string name="label_confirm_disable">Pedir biometria para desligar o bloqueio</string>
+    <string name="summary_confirm_disable">Desligar o bloqueio do app ou esta opção pede a biometria ou a senha do aparelho.</string>
+    <string name="label_hide_actions_locked">Esconder botões de ação dos avisos com o bloqueio ligado</string>
+    <string name="summary_hide_actions_locked">Com o bloqueio ligado, a notificação não mostra Permitir, Rejeitar nem responder. Toque no aviso para abrir o app.</string>
+    <string name="label_security_warnings">Mostrar avisos e estado de segurança</string>
+    <string name="summary_security_warnings">Mostra o estado da senha salva e o estado do backup do Android.</string>
     <string-array name="lock_timeout_options">
         <item>1 minuto</item>
         <item>Imediatamente ao sair</item>
@@ -254,6 +266,8 @@
     <string name="tile_subtitle_active">Sessão ativa</string>
     <string name="tile_subtitle_inactive">Toque para abrir</string>
     <string name="lock_title">DSH bloqueado</string>
+    <string name="security_confirm_disable_title">Confirmar para desligar</string>
+    <string name="security_confirm_disable_subtitle">Use a biometria ou a senha do aparelho para desligar a proteção.</string>
     <string name="lock_subtitle">Use a biometria ou a senha do aparelho para abrir.</string>
     <string name="lock_button">Desbloquear</string>
     <string name="version_info">Versão %1$s</string>

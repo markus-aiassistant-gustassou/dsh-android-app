@@ -94,6 +94,12 @@ public final class NotificationRules {
         return false;
     }
 
+    static boolean shouldAttachQuickActions(boolean actionsEnabled,
+                                            boolean appLockActive,
+                                            boolean hideWhenLocked) {
+        return actionsEnabled && !(hideWhenLocked && appLockActive);
+    }
+
     /**
      * No fim de turno, o nome do chat vira o título quando existe; os outros
      * tipos mantêm o título de reserva mesmo com nome presente.

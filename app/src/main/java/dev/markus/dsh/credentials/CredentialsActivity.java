@@ -17,6 +17,8 @@ import java.util.concurrent.Executors;
 import java.util.concurrent.Future;
 
 import dev.markus.dsh.config.AppConfig;
+import dev.markus.dsh.config.AppModules;
+import dev.markus.dsh.config.ModuleId;
 import dev.markus.dsh.connection.ConnectionMessages;
 import dev.markus.dsh.connection.CredentialsProbe;
 import dev.markus.dsh.connection.ServerRules;
@@ -77,6 +79,10 @@ public class CredentialsActivity extends Activity {
         passField.setText(AppConfig.pass(this));
         if (AppConfig.hasPasswordError(this)) {
             status.setText(R.string.credentials_pass_unreadable);
+        } else if (AppModules.isEnabled(this, ModuleId.SECURITY_WARNINGS)
+                && AppConfig.passwordStorage(this) != AppConfig.PasswordStorage.EMPTY) {
+            status.setText(getString(R.string.credentials_password_status,
+                    AppConfig.passwordStateText(this)));
         }
 
         testButton.setOnClickListener(v -> test());

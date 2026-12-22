@@ -147,4 +147,27 @@ public class ModuleRulesTest {
         assertTrue(ModuleRules.effective(ModuleId.UPDATE_BANNER, raw));
         assertTrue(ModuleRules.effective(ModuleId.UPDATE_NOTIFY_ANDROID, raw));
     }
+
+    @Test
+    public void securityOptionsStartOffAndChildrenDependOnAppLock() {
+        assertFalse(ModuleId.LOCK_CONFIRM_DISABLE.defaultEnabled());
+        assertEquals(ModuleId.APP_LOCK, ModuleId.LOCK_CONFIRM_DISABLE.parent());
+        assertFalse(ModuleId.LOCK_HIDE_NOTIFICATION_ACTIONS.defaultEnabled());
+        assertEquals(ModuleId.APP_LOCK, ModuleId.LOCK_HIDE_NOTIFICATION_ACTIONS.parent());
+        assertFalse(ModuleId.SECURITY_WARNINGS.defaultEnabled());
+        assertEquals(null, ModuleId.SECURITY_WARNINGS.parent());
+
+        Map<ModuleId, Boolean> raw = new EnumMap<>(ModuleId.class);
+        raw.put(ModuleId.APP_LOCK, false);
+        raw.put(ModuleId.LOCK_CONFIRM_DISABLE, true);
+        raw.put(ModuleId.LOCK_HIDE_NOTIFICATION_ACTIONS, true);
+        raw.put(ModuleId.SECURITY_WARNINGS, true);
+        assertFalse(ModuleRules.effective(ModuleId.LOCK_CONFIRM_DISABLE, raw));
+        assertFalse(ModuleRules.effective(ModuleId.LOCK_HIDE_NOTIFICATION_ACTIONS, raw));
+        assertTrue(ModuleRules.effective(ModuleId.SECURITY_WARNINGS, raw));
+
+        raw.put(ModuleId.APP_LOCK, true);
+        assertTrue(ModuleRules.effective(ModuleId.LOCK_CONFIRM_DISABLE, raw));
+        assertTrue(ModuleRules.effective(ModuleId.LOCK_HIDE_NOTIFICATION_ACTIONS, raw));
+    }
 }

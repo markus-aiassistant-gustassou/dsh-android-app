@@ -3,6 +3,7 @@ package dev.markus.dsh.config;
 import android.content.Context;
 import android.content.SharedPreferences;
 import java.util.List;
+import dev.markus.dsh.R;
 import dev.markus.dsh.connection.ServerAddresses;
 import dev.markus.dsh.connection.UrlRules;
 import dev.markus.dsh.lock.LockRules;
@@ -117,6 +118,20 @@ public final class AppConfig {
         }
         return CredentialFormat.decode(stored) != null
                 ? PasswordStorage.ENCRYPTED : PasswordStorage.PLAINTEXT;
+    }
+
+    public static String passwordStateText(Context context) {
+        switch (passwordStorage(context)) {
+            case ENCRYPTED:
+                return context.getString(R.string.credentials_password_encrypted);
+            case PLAINTEXT:
+                return context.getString(R.string.credentials_password_plaintext);
+            case UNREADABLE:
+                return context.getString(R.string.credentials_password_unreadable);
+            case EMPTY:
+            default:
+                return context.getString(R.string.credentials_password_empty);
+        }
     }
 
     public static boolean isConfigured(Context context) {

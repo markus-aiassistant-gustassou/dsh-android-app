@@ -25,6 +25,7 @@ import dev.markus.dsh.config.ModuleId;
 import dev.markus.dsh.config.SettingOptions;
 import dev.markus.dsh.config.SettingsCatalog;
 import dev.markus.dsh.config.SettingsSearchRules;
+import dev.markus.dsh.lock.StepUpPrompt;
 import dev.markus.dsh.notifications.NotificationCenter;
 
 
@@ -101,6 +102,7 @@ public final class SettingsPanel {
         final ImageView chevron;
         final String titleText;
         TextView disabledNote;
+        TextView securityNote;
         String searchFocusKey;
 
         CardHolder(SettingsCatalog.Card card, View root, TextView summary,
@@ -123,6 +125,7 @@ public final class SettingsPanel {
     private final List<SearchEntry> searchIndex = new ArrayList<>();
     private final List<SearchEntry> rootActionIndex = new ArrayList<>();
     private boolean binding;
+    private boolean confirmingDisable;
     private boolean detailMode;
     private String filterQuery = "";
     private TextView notifyPermissionStatus;
@@ -336,13 +339,18 @@ public final class SettingsPanel {
                 if (binding) {
                     return;
                 }
-                AppModules.setEnabled(activity, card.master, isChecked);
-                listener.onModuleChanged(card.master);
+                requestModuleChange(toggle, card.master, isChecked);
             });
             TextView note = (TextView) inflater.inflate(
                     R.layout.item_setting_note, detail, false);
             detail.addView(note);
             holder.disabledNote = note;
+        }
+        if (SettingsCatalog.CARD_SECURITY.equals(card.id)) {
+            TextView note = (TextView) inflater.inflate(
+                    R.layout.item_setting_note, detail, false);
+            detail.addView(note);
+            holder.securityNote = note;
         }
         if (detailMode) {
             chevron.setVisibility(View.GONE);
@@ -406,8 +414,7 @@ public final class SettingsPanel {
             if (binding) {
                 return;
             }
-            AppModules.setEnabled(activity, row.module, isChecked);
-            listener.onModuleChanged(row.module);
+            requestModuleChange(toggle, row.module, isChecked);
         });
         parent.addView(view);
         rows.add(new RowHolder(row, view, toggle, summary, null, null, card.id,
@@ -469,8 +476,13 @@ public final class SettingsPanel {
         for (RowHolder holder : rows) {
             SettingsCatalog.Row row = holder.row;
             if (row.type == SettingsCatalog.Type.MODULE_TOGGLE) {
-                boolean parentOn = row.parent == null
-                        || AppModules.isEnabled(activity, row.parent);
+                boolean parentOn;
+                if (row.parent == ModuleId.APP_LOCK && !isDeviceSecure()) {
+                    parentOn = false;
+                } else {
+                    parentOn = row.parent == null
+                            || AppModules.isEnabled(activity, row.parent);
+                }
                 holder.toggle.setEnabled(parentOn);
                 if (!parentOn) {
                     holder.summary.setText(R.string.option_requires_parent);
@@ -501,6 +513,14 @@ public final class SettingsPanel {
     void refreshCardState() {
         for (CardHolder holder : cards) {
             holder.summary.setText(summaryFor(holder.card.id));
+            if (holder.securityNote != null) {
+                if (AppModules.isEnabled(activity, ModuleId.SECURITY_WARNINGS)) {
+                    holder.securityNote.setText(securityStatusText());
+                    holder.securityNote.setVisibility(View.VISIBLE);
+                } else {
+                    holder.securityNote.setVisibility(View.GONE);
+                }
+            }
             if (holder.card.master == null) {
                 continue;
             }
@@ -532,6 +552,82 @@ public final class SettingsPanel {
         binding = true;
         holder.toggle.setChecked(on);
         binding = wasBinding;
+    }
+
+    private void requestModuleChange(Switch switchView, ModuleId module, boolean isChecked) {
+        if (!isChecked && confirmingDisable) {
+            setSwitchChecked(switchView, true);
+            return;
+        }
+        if (!isChecked && needsDisableConfirmation(module)) {
+            setSwitchChecked(switchView, true);
+            confirmDisable(switchView, module);
+            return;
+        }
+        applyModuleChange(switchView, module, isChecked);
+    }
+
+    private boolean needsDisableConfirmation(ModuleId module) {
+        if (module != ModuleId.APP_LOCK && module != ModuleId.LOCK_CONFIRM_DISABLE) {
+            return false;
+        }
+        if (!isDeviceSecure()) {
+            return false;
+        }
+        return AppModules.isEnabled(activity, ModuleId.LOCK_CONFIRM_DISABLE);
+    }
+
+    private void confirmDisable(final Switch switchView, final ModuleId module) {
+        confirmingDisable = true;
+        StepUpPrompt prompt = new StepUpPrompt(activity,
+                R.string.security_confirm_disable_title,
+                R.string.security_confirm_disable_subtitle,
+                new StepUpPrompt.Callback() {
+                    @Override
+                    public void onSuccess() {
+                        confirmingDisable = false;
+                        applyModuleChange(switchView, module, false);
+                    }
+
+                    @Override
+                    public void onCancel() {
+                        confirmingDisable = false;
+                        setSwitchChecked(switchView, true);
+                        refreshRows();
+                        refreshCardState();
+                    }
+
+                    @Override
+                    public void onError(int errorCode) {
+                        confirmingDisable = false;
+                        setSwitchChecked(switchView, true);
+                        refreshRows();
+                        refreshCardState();
+                    }
+                });
+        prompt.start();
+    }
+
+    private void applyModuleChange(Switch switchView, ModuleId module, boolean enabled) {
+        AppModules.setEnabled(activity, module, enabled);
+        setSwitchChecked(switchView, enabled);
+        listener.onModuleChanged(module);
+    }
+
+    private void setSwitchChecked(Switch switchView, boolean checked) {
+        boolean wasBinding = binding;
+        binding = true;
+        switchView.setChecked(checked);
+        binding = wasBinding;
+    }
+
+    private String securityStatusText() {
+        if (AppConfig.passwordStorage(activity) == AppConfig.PasswordStorage.EMPTY) {
+            return activity.getString(R.string.security_backup_off);
+        }
+        return activity.getString(R.string.credentials_password_status,
+                AppConfig.passwordStateText(activity))
+                + " " + activity.getString(R.string.security_backup_off);
     }
 
     private String summaryFor(String cardId) {

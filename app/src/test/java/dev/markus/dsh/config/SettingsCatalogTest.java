@@ -330,6 +330,45 @@ public class SettingsCatalogTest {
         assertEquals(true, importProfiles);
     }
 
+    @Test
+    public void notifyPrivateIsInTheSecurityCard() {
+        assertEquals(true, hasRow(SettingsCatalog.CARD_SECURITY, ModuleId.NOTIFY_PRIVATE));
+        assertEquals(false, hasRow(SettingsCatalog.CARD_NOTIFICATIONS, ModuleId.NOTIFY_PRIVATE));
+        for (SettingsCatalog.Card card : SettingsCatalog.cards()) {
+            for (SettingsCatalog.Row row : card.rows) {
+                if (row.module == ModuleId.NOTIFY_PRIVATE) {
+                    assertEquals(SettingsCatalog.Type.MODULE_TOGGLE, row.type);
+                    assertEquals(ModuleId.NOTIFICATIONS, row.parent);
+                }
+            }
+        }
+    }
+
+    @Test
+    public void securityOptionsAreInTheSecurityCard() {
+        assertEquals(true, hasRow(SettingsCatalog.CARD_SECURITY, ModuleId.LOCK_CONFIRM_DISABLE));
+        assertEquals(true, hasRow(SettingsCatalog.CARD_SECURITY,
+                ModuleId.LOCK_HIDE_NOTIFICATION_ACTIONS));
+        assertEquals(true, hasRow(SettingsCatalog.CARD_SECURITY, ModuleId.SECURITY_WARNINGS));
+        for (SettingsCatalog.Card card : SettingsCatalog.cards()) {
+            for (SettingsCatalog.Row row : card.rows) {
+                if (row.module == ModuleId.LOCK_CONFIRM_DISABLE
+                        || row.module == ModuleId.LOCK_HIDE_NOTIFICATION_ACTIONS) {
+                    assertEquals(SettingsCatalog.Type.MODULE_TOGGLE, row.type);
+                    assertEquals(ModuleId.APP_LOCK, row.parent);
+                    assertEquals(true, row.titleRes != 0);
+                    assertEquals(true, row.summaryRes != 0);
+                }
+                if (row.module == ModuleId.SECURITY_WARNINGS) {
+                    assertEquals(SettingsCatalog.Type.MODULE_TOGGLE, row.type);
+                    assertEquals(null, row.parent);
+                    assertEquals(true, row.titleRes != 0);
+                    assertEquals(true, row.summaryRes != 0);
+                }
+            }
+        }
+    }
+
     private static boolean hasRow(String cardId, ModuleId module) {
         for (SettingsCatalog.Card card : SettingsCatalog.cards()) {
             if (!cardId.equals(card.id)) {

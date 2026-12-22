@@ -74,6 +74,7 @@
     <string name="summary_card_gestures">拉动：%1$s · 边缘：%2$s · 静音：%3$s · 屏幕：%4$s</string>
     <string name="summary_card_security_on">上·%1$s</string>
     <string name="summary_card_security_off">离开</string>
+    <string name="security_backup_off">Android 备份：关闭。</string>
     <string name="summary_card_integrations">分享：%1$s · 快捷方式：%2$s · 下载：%3$s · 新快捷方式：%4$s</string>
     <string name="summary_card_account">凭证、更新和恢复</string>
     <string name="btn_changelog">更新说明</string>
@@ -81,6 +82,11 @@
     <string name="changelog_intro">应用程序版本历史记录。最年轻的先出现。</string>
     <string name="credentials_title">证书</string>
     <string name="credentials_pass_unreadable">无法在此设备上读取保存的密码。再次输入密码并保存。</string>
+    <string name="credentials_password_status">保存的密码：%1$s。</string>
+    <string name="credentials_password_encrypted">已用设备密钥保护</string>
+    <string name="credentials_password_plaintext">未受设备密钥保护</string>
+    <string name="credentials_password_unreadable">在此设备上不可读</string>
+    <string name="credentials_password_empty">没有保存密码</string>
     <string name="credentials_intro">DSH 地址和代理凭据。这可以是 Tailscale IP、本地网络 IP 或指向代理的任何主机。</string>
     <string name="label_url">地址</string>
     <string name="hint_url">100.x.y.z:3080</string>
@@ -150,6 +156,12 @@
     <string name="label_notify_actions">在通知中显示快速操作</string>
     <string name="summary_notify_actions">包括授权的允许和拒绝以及对问题、计划和响应结束的快速响应。</string>
     <string name="label_lock_timeout">何时请求阻止</string>
+    <string name="label_confirm_disable">关闭锁定需要生物识别</string>
+    <string name="summary_confirm_disable">关闭应用锁定或此选项需要设备生物识别或密码。</string>
+    <string name="label_hide_actions_locked">锁定时隐藏通知操作按钮</string>
+    <string name="summary_hide_actions_locked">开启锁定时，通知不显示允许、拒绝或回复。点按通知打开应用。</string>
+    <string name="label_security_warnings">显示安全警告和状态</string>
+    <string name="summary_security_warnings">显示保存的密码状态和 Android 备份状态。</string>
     <string-array name="lock_timeout_options">
         <item>1分钟</item>
         <item>离开后立即</item>
@@ -250,6 +262,8 @@
     <string name="tile_subtitle_active">活动会话</string>
     <string name="tile_subtitle_inactive">点击打开</string>
     <string name="lock_title">DSH 被阻止</string>
+    <string name="security_confirm_disable_title">确认关闭</string>
+    <string name="security_confirm_disable_subtitle">使用设备生物识别或密码关闭此保护。</string>
     <string name="lock_subtitle">使用设备的生物识别信息或密码打开。</string>
     <string name="lock_button">开锁</string>
     <string name="version_info">版本%1$s</string>

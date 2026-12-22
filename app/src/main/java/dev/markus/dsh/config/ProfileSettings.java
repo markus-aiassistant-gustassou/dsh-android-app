@@ -108,7 +108,7 @@ public final class ProfileSettings {
     private static List<Field> buildFields() {
         List<Field> fields = new ArrayList<>();
         for (ModuleId module : ModuleId.values()) {
-            if (module == ModuleId.APP_LOCK || module == ModuleId.NOTIFY_PRIVATE) {
+            if (isSecurityOnly(module)) {
                 continue;
             }
             fields.add(new Field(module.key(), Kind.BOOLEAN, module));
@@ -120,6 +120,19 @@ public final class ProfileSettings {
         fields.add(new Field(KEY_TEXT_SIZE, Kind.INT, null));
         fields.add(new Field(KEY_SIDE_ORDER, Kind.STRING, null));
         return Collections.unmodifiableList(fields);
+    }
+
+    private static boolean isSecurityOnly(ModuleId module) {
+        ModuleId current = module;
+        while (current != null) {
+            if (current == ModuleId.APP_LOCK
+                    || current == ModuleId.NOTIFY_PRIVATE
+                    || current == ModuleId.SECURITY_WARNINGS) {
+                return true;
+            }
+            current = current.parent();
+        }
+        return false;
     }
 
     private static Map<String, Field> indexFields(List<Field> fields) {

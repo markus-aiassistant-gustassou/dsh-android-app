@@ -177,4 +177,14 @@ public class NotificationRulesTest {
                             notifications, background, screenOff, active));
         }
     }
+
+    @Test
+    public void quickActionsHideOnlyWhenOptedInAndLockIsActive() {
+        assertTrue(NotificationRules.shouldAttachQuickActions(true, false, false));
+        assertTrue(NotificationRules.shouldAttachQuickActions(true, true, false));
+        assertTrue(NotificationRules.shouldAttachQuickActions(true, false, true));
+        assertFalse(NotificationRules.shouldAttachQuickActions(true, true, true));
+        assertFalse(NotificationRules.shouldAttachQuickActions(false, false, false));
+        assertFalse(NotificationRules.shouldAttachQuickActions(false, true, true));
+    }
 }

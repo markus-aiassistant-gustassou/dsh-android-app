@@ -139,7 +139,6 @@ public final class SettingsCatalog {
         notifications.add(toggle(ModuleId.NOTIFY_TURN, R.string.label_notify_turn, 0));
         notifications.add(toggle(ModuleId.NOTIFY_ACTIONS, R.string.label_notify_actions,
                 R.string.summary_notify_actions));
-        notifications.add(toggle(ModuleId.NOTIFY_PRIVATE, R.string.label_notify_private, 0));
         notifications.add(toggle(ModuleId.NOTIFY_BACKGROUND, R.string.label_notify_background, 0));
         notifications.add(toggle(ModuleId.NOTIFY_BACKGROUND_SMART,
                 R.string.label_notify_background_smart,
@@ -173,6 +172,13 @@ public final class SettingsCatalog {
         List<Row> security = new ArrayList<>();
         security.add(choice(CHOICE_LOCK_TIMEOUT, R.string.label_lock_timeout,
                 ModuleId.APP_LOCK));
+        security.add(toggle(ModuleId.LOCK_CONFIRM_DISABLE, R.string.label_confirm_disable,
+                R.string.summary_confirm_disable));
+        security.add(toggle(ModuleId.LOCK_HIDE_NOTIFICATION_ACTIONS,
+                R.string.label_hide_actions_locked, R.string.summary_hide_actions_locked));
+        security.add(toggle(ModuleId.NOTIFY_PRIVATE, R.string.label_notify_private, 0));
+        security.add(toggle(ModuleId.SECURITY_WARNINGS, R.string.label_security_warnings,
+                R.string.summary_security_warnings));
         cards.add(card(CARD_SECURITY, R.string.section_security,
                 ModuleId.APP_LOCK, security));
 

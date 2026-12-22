@@ -48,6 +48,9 @@ public class NotificationActionReceiver extends BroadcastReceiver {
                 || !AppModules.isEnabled(context, ModuleId.NOTIFY_ACTIONS)) {
             return;
         }
+        if (!NotificationCenter.shouldAttachQuickActions(context)) {
+            return;
+        }
         NotificationCenter.dismiss(context, kind);
         if (!MainActivityRef.dispatchApprovalAction(id, decision)) {
             NotificationCenter.actionFailed(context);
@@ -69,6 +72,9 @@ public class NotificationActionReceiver extends BroadcastReceiver {
         }
         if (!AppModules.isEnabled(context, ModuleId.NOTIFICATIONS)
                 || !AppModules.isEnabled(context, ModuleId.NOTIFY_ACTIONS)) {
+            return;
+        }
+        if (!NotificationCenter.shouldAttachQuickActions(context)) {
             return;
         }
         NotificationCenter.dismiss(context, kind);

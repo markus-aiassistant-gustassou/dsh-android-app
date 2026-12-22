@@ -3,6 +3,7 @@ package dev.markus.dsh.notifications;
 import dev.markus.dsh.R;
 
 import android.Manifest;
+import android.app.KeyguardManager;
 import android.app.Notification;
 import android.app.NotificationChannel;
 import android.app.NotificationManager;
@@ -116,6 +117,17 @@ public final class NotificationCenter {
                 SESSION_ACTIVE.get());
     }
 
+    static boolean shouldAttachQuickActions(Context context) {
+        KeyguardManager keyguard = (KeyguardManager) context.getSystemService(
+                Context.KEYGUARD_SERVICE);
+        boolean appLockActive = AppModules.isEnabled(context, ModuleId.APP_LOCK)
+                && keyguard != null && keyguard.isDeviceSecure();
+        return NotificationRules.shouldAttachQuickActions(
+                AppModules.isEnabled(context, ModuleId.NOTIFY_ACTIONS),
+                appLockActive,
+                AppModules.isEnabled(context, ModuleId.LOCK_HIDE_NOTIFICATION_ACTIONS));
+    }
+
     public static void notify(Context context, String kind, String id, String title,
                               String body, String chat) {
         if (!NotificationRules.isKnownKind(kind) || !canPost(context)) {
@@ -175,8 +187,10 @@ public final class NotificationCenter {
                 .setColor(context.getColor(R.color.accent))
                 .setLocalOnly(true);
 
+        boolean attachQuickActions = shouldAttachQuickActions(context);
+
         if (NotificationRules.hasApprovalActions(kind)
-                && AppModules.isEnabled(context, ModuleId.NOTIFY_ACTIONS)
+                && attachQuickActions
                 && id != null && !id.isEmpty()) {
             builder.addAction(0, context.getString(R.string.notify_action_allow),
                     approvalActionIntent(context, kind, id,
@@ -186,7 +200,7 @@ public final class NotificationCenter {
                             NotificationRules.DECISION_REJECT, 11));
         }
         if (NotificationRules.hasReplyAction(kind)
-                && AppModules.isEnabled(context, ModuleId.NOTIFY_ACTIONS)
+                && attachQuickActions
                 && id != null && !id.isEmpty()) {
             RemoteInput remoteInput = new RemoteInput.Builder(
                     NotificationRules.REMOTE_INPUT_KEY)
