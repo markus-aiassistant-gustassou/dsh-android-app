@@ -213,10 +213,6 @@ public class SetupActivity extends AppCompatActivity {
                 });
         Button btnSaveProfile = findViewById(R.id.btnSaveProfile);
         btnSaveProfile.setOnClickListener(v -> profileSection.showSaveDialog());
-        findViewById(R.id.btnExportProfiles).setOnClickListener(
-                v -> profileSection.startExport());
-        findViewById(R.id.btnImportProfiles).setOnClickListener(
-                v -> profileSection.startImport());
         TextView versionInfo = findViewById(R.id.versionInfo);
         String version = "";
         try {
@@ -549,6 +545,14 @@ public class SetupActivity extends AppCompatActivity {
             }
         } else if (SettingsCatalog.ACTION_CHANGELOG.equals(id)) {
             startActivity(new Intent(SetupActivity.this, ChangelogActivity.class));
+        } else if (SettingsCatalog.ACTION_EXPORT_PROFILES.equals(id)) {
+            if (profileSection != null) {
+                profileSection.startExport();
+            }
+        } else if (SettingsCatalog.ACTION_IMPORT_PROFILES.equals(id)) {
+            if (profileSection != null) {
+                profileSection.startImport();
+            }
         } else if (SettingsCatalog.ACTION_ADDRESSES.equals(id)) {
             showAddressesDialog();
         } else if (SettingsCatalog.ACTION_DIAGNOSTICS.equals(id)) {

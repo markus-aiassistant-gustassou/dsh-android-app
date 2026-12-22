@@ -44,6 +44,8 @@ public final class SettingsCatalog {
     public static final String ACTION_ADDRESSES = "addresses";
     public static final String ACTION_DIAGNOSTICS = "diagnostics";
     public static final String ACTION_RESET = "reset";
+    public static final String ACTION_EXPORT_PROFILES = "exportProfiles";
+    public static final String ACTION_IMPORT_PROFILES = "importProfiles";
     static final String PERMISSION = "permission";
 
     public static final class Row {
@@ -202,6 +204,8 @@ public final class SettingsCatalog {
         account.add(action(ACTION_DIAGNOSTICS, R.string.btn_diagnostics));
         account.add(action(ACTION_CREDENTIALS, R.string.btn_credentials));
         account.add(action(ACTION_RECOVERY, R.string.btn_recovery));
+        account.add(action(ACTION_EXPORT_PROFILES, R.string.btn_export_profiles));
+        account.add(action(ACTION_IMPORT_PROFILES, R.string.btn_import_profiles));
         account.add(toggle(ModuleId.UPDATE_NOTIFY,
                 R.string.label_update_notify, R.string.summary_update_notify));
         account.add(toggle(ModuleId.UPDATE_BANNER,

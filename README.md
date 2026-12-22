@@ -107,8 +107,9 @@ mostraria, com atalhos e avisos que faltam no navegador.
 - Com a prévia do plano do DSH ocupando a tela no celular, a seleção de texto
   fica restrita ao plano, para o **Selecionar tudo** nativo copiar só o plano.
   Fechar a prévia ou trocar de aba devolve a seleção normal à conversa.
-- A lista de perfis permite **Exportar perfis** e **Importar perfis** por um
-  arquivo de texto versionado. A importação valida nomes, configurações
+- Em **Conta e recuperação**, os botões **Exportar perfis** e **Importar
+  perfis** levam os perfis salvos para um arquivo de texto versionado e
+  trazem de volta. A importação valida nomes, configurações
   repetidas, perfis iguais ao **Padrão** e o limite de 20 perfis, renomeia
   conflitos de nome com segurança e mostra quantos entraram e quantos foram
   ignorados. O arquivo nunca inclui credenciais, endereços ou senhas.
@@ -345,7 +346,7 @@ Na primeira abertura, a tela **Credenciais** pede:
 
 Toque em **Testar conexão** para conferir antes de salvar. O endereço pode ser
 trocado a qualquer momento pela tela **Credenciais**. A tela **Configurar**
-mostra o perfil **Padrão**, os perfis salvos e sete seções, cada uma na
+mostra os perfis salvos e sete seções, cada uma na
 própria página:
 **Aparência e toque**, **Barra lateral**, **Avisos**, **Tela e gestos**,
 **Segurança**, **Integrações** e **Conta e recuperação**. Cada cartão tem um
@@ -355,9 +356,12 @@ dependentes ficam desabilitadas com uma explicação.
 
 O botão **Salvar configurações atuais como perfil** pede um nome e guarda as
 configurações de uso. O botão **Opções** de cada perfil permite renomear,
-atualizar com as configurações atuais ou excluir. Tocar em **Padrão** ou num
-perfil salvo aplica o conjunto na hora. Se as configurações atuais não
-corresponderem a nenhum deles, a tela mostra **Perfil atual: Personalizado**.
+atualizar com as configurações atuais ou excluir. Tocar num perfil salvo
+aplica o conjunto na hora. Quando as configurações atuais batem com os
+padrões de fábrica, a tela mostra **Perfil atual: Padrão** mesmo sem linha
+para ele na lista, e voltar aos padrões é pelo botão **Restaurar padrões**
+da página inicial. Se as configurações atuais não corresponderem a nenhum
+perfil salvo, a tela mostra **Perfil atual: Personalizado**.
 Os perfis ficam num arquivo de preferências separado e continuam guardados
 depois de **Restaurar padrões**. As opções são aplicadas na hora: o tema
 escolhido muda a própria tela Configurar imediatamente e o DSH recebe as

@@ -89,17 +89,6 @@ public final class ProfileSection {
         profileList.removeAllViews();
         profileEmpty.setVisibility(profiles.isEmpty() ? View.VISIBLE : View.GONE);
         LayoutInflater inflater = LayoutInflater.from(activity);
-        View defaultRow = inflater.inflate(R.layout.item_setting_profile, profileList, false);
-        defaultRow.setSaveFromParentEnabled(false);
-        RadioButton defaultRadio = defaultRow.findViewById(R.id.profileRadio);
-        Button defaultOptions = defaultRow.findViewById(R.id.profileOptions);
-        defaultRadio.setSaveEnabled(false);
-        defaultOptions.setVisibility(View.GONE);
-        defaultRadio.setText(R.string.profile_default);
-        defaultRadio.setChecked(defaultMatched);
-        defaultRadio.setOnClickListener(v -> listener.onApplyProfile(
-                ProfileSettings.defaults(), activity.getString(R.string.profile_default)));
-        profileList.addView(defaultRow);
         for (CustomProfile profile : profiles) {
             View row = inflater.inflate(R.layout.item_setting_profile, profileList, false);
             row.setSaveFromParentEnabled(false);

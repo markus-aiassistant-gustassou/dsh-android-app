@@ -309,6 +309,27 @@ public class SettingsCatalogTest {
         }
     }
 
+    @Test
+    public void exportAndImportAreActionsInTheAccountCard() {
+        boolean exportProfiles = false;
+        boolean importProfiles = false;
+        for (SettingsCatalog.Card card : SettingsCatalog.cards()) {
+            if (!SettingsCatalog.CARD_ACCOUNT.equals(card.id)) {
+                continue;
+            }
+            for (SettingsCatalog.Row row : card.rows) {
+                if (SettingsCatalog.ACTION_EXPORT_PROFILES.equals(row.id)) {
+                    exportProfiles = row.type == SettingsCatalog.Type.ACTION;
+                }
+                if (SettingsCatalog.ACTION_IMPORT_PROFILES.equals(row.id)) {
+                    importProfiles = row.type == SettingsCatalog.Type.ACTION;
+                }
+            }
+        }
+        assertEquals(true, exportProfiles);
+        assertEquals(true, importProfiles);
+    }
+
     private static boolean hasRow(String cardId, ModuleId module) {
         for (SettingsCatalog.Card card : SettingsCatalog.cards()) {
             if (!cardId.equals(card.id)) {

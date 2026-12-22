@@ -699,6 +699,15 @@ Roteiro para conferir uma versão nova no aparelho. Marque cada item.
 - [x] Conferir o changelog da 0.43.1 nos quatro idiomas. Entradas conferidas nos quatro arquivos e a paridade de idiomas passou na suíte.
 - [ ] Pedir ao usuário a confirmação visual no Xiaomi 14T a partir da tela de Configurar no escuro: lupa no canto superior direito, campo ao tocar, teclado sem cobrir o campo e retorno ao estado fechado.
 
+## Cartão de perfis sem Padrão e sem exportar/importar (0.43.2)
+
+- [x] Abrir Configurar: o cartão de perfis não mostra mais a linha **Padrão** nem os botões **Exportar perfis** e **Importar perfis**. Sem perfil salvo, aparecem só o texto de nenhum perfil salvo e o botão de salvar. Com um perfil salvo, ele aparece com o radio e o botão Opções como antes. Conferido no Moto G52 por captura e pela árvore de acessibilidade, sem perfil e com o perfil de teste salvo.
+- [x] Com as configurações nos padrões de fábrica, o estado continua dizendo **Perfil atual: Padrão**, sem radio marcado na lista. Depois de salvar um perfil e aplicar, o estado mostra o nome dele com o radio marcado. Depois de mudar uma configuração salva, o estado volta a **Personalizado**. Conferido no Moto G52.
+- [x] Tocar em **Restaurar padrões** na página inicial e confirmar: as configurações voltam ao padrão e o estado passa a **Padrão**, preservando credenciais, endereços alternativos e perfis salvos. Conferido no Moto G52.
+- [x] Abrir **Conta e recuperação**: aparecem **Exportar perfis** e **Importar perfis** logo depois de Recuperação. Sem perfil salvo, Exportar mostra o aviso de nenhum perfil. Com perfil salvo, exportar gera o arquivo de texto (`dsh-perfis.txt`) sem endereço nem senha, e importar esse arquivo mostra o resumo de importados e ignorados sem duplicar o perfil. Conferido no Moto G52: exportação salvou o arquivo em Downloads sem credenciais, a importação do mesmo arquivo voltou sem duplicar o perfil de teste e os dois arquivos de preferências foram restaurados idênticos ao backup ao fim.
+- [x] Conferir o changelog da 0.43.2 nos quatro idiomas. Entradas conferidas nos quatro arquivos e a paridade de idiomas passou na suíte.
+- [ ] Pedir ao usuário a confirmação visual no Xiaomi 14T: cartão de perfis limpo com o perfil salvo dele marcado e os botões na página Conta e recuperação.
+
 ## Release
 
 - [x] Baixar o APK da release e conferir o status 200 e o sha256. Na 0.41.1: status 200, 14943445 bytes e sha256 igual ao arquivo local. Na 0.41.2: status 200, 14943263 bytes e sha256 igual ao arquivo local. Na 0.41.3: status 200, 14943791 bytes e sha256 igual ao arquivo local. Na 0.41.4: status 200, 14944315 bytes e sha256 igual ao arquivo local. Na 0.42.0: status 200, 14954556 bytes e sha256 igual ao arquivo local. Na 0.42.1: status 200, 14954884 bytes e sha256 igual ao arquivo local. Na 0.43.0: status 200, 15177086 bytes e sha256 igual ao arquivo local. Na 0.43.1: status 200, 14977313 bytes e sha256 igual ao arquivo local.
