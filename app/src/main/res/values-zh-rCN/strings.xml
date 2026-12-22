@@ -60,6 +60,8 @@
     <string name="toast_profile_renamed">配置方案已重命名。</string>
     <string name="toast_profile_deleted">配置方案 \"%1$s\" 已删除。</string>
     <string name="card_switch_desc">打开或关闭 %1$s</string>
+    <string name="settings_back">返回</string>
+    <string name="settings_section_open">打开%1$s</string>
     <string name="state_yes">是的</string>
     <string name="state_no">不</string>
     <string name="summary_card_appearance">%1$s · 触控：%2$s · 文字：%3$s · Shell：%4$s</string>

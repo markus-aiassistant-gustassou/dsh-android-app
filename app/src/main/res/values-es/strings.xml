@@ -64,6 +64,8 @@
     <string name="toast_profile_renamed">Perfil renombrado.</string>
     <string name="toast_profile_deleted">Perfil \"%1$s\" eliminado.</string>
     <string name="card_switch_desc">Activar o desactivar %1$s</string>
+    <string name="settings_back">Volver</string>
+    <string name="settings_section_open">Abrir %1$s</string>
     <string name="state_yes">Sí</string>
     <string name="state_no">No</string>
     <string name="summary_card_appearance">%1$s · Tacto: %2$s · Texto: %3$s · Shell: %4$s</string>

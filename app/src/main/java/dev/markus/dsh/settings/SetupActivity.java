@@ -3,6 +3,7 @@ package dev.markus.dsh.settings;
 import dev.markus.dsh.R;
 
 import android.Manifest;
+import android.content.Context;
 import android.content.DialogInterface;
 import android.content.Intent;
 import android.content.pm.PackageManager;
@@ -58,7 +59,7 @@ public class SetupActivity extends AppCompatActivity {
 
     private static final int REQ_CREDENTIALS = 2001;
     private static final int REQ_NOTIF = 2002;
-    private static final String STATE_EXPANDED_CARD = "expandedCardId";
+    private static final int REQ_SETTINGS_DETAIL = 2004;
     private static final String STATE_SCROLL_Y = "scrollY";
     private static final String STATE_SEARCH_QUERY = "searchQuery";
 
@@ -131,11 +132,12 @@ public class SetupActivity extends AppCompatActivity {
             public void onPermissionButton() {
                 requestNotifyPermission();
             }
+
+            @Override
+            public void onCardOpen(String cardId, String focusKey) {
+                openCard(cardId, focusKey);
+            }
         });
-        if (savedInstanceState != null) {
-            settingsPanel.setExpandedCardId(
-                    savedInstanceState.getString(STATE_EXPANDED_CARD));
-        }
         settingsSearchInput = findViewById(R.id.settingsSearchInput);
         settingsSearchEmpty = findViewById(R.id.settingsSearchEmpty);
         if (savedInstanceState != null) {
@@ -215,12 +217,21 @@ public class SetupActivity extends AppCompatActivity {
     }
 
     private void rebuildUi() {
-        settingsPanel.rebuild();
+        settingsPanel.rebuildRoot();
         profileSection.refresh();
         settingsPanel.updateNotifyUi();
         refreshUpdateBanner();
         UpdateNoticeManager.syncUpdateNotification(this);
         syncSettingsSearch();
+    }
+
+    private void openCard(String cardId, String focusKey) {
+        Intent intent = new Intent(this, SettingsDetailActivity.class);
+        intent.putExtra(SettingsDetailActivity.EXTRA_CARD_ID, cardId);
+        if (focusKey != null) {
+            intent.putExtra(SettingsDetailActivity.EXTRA_FOCUS_KEY, focusKey);
+        }
+        startActivityForResult(intent, REQ_SETTINGS_DETAIL);
     }
 
     private void syncSettingsSearch() {
@@ -280,42 +291,47 @@ public class SetupActivity extends AppCompatActivity {
     }
 
     private void onModuleChanged(ModuleId id) {
-        if (id == ModuleId.UPDATE_NOTIFY) {
-            if (AppModules.isEnabled(this, ModuleId.UPDATE_NOTIFY)) {
-                refreshUpdateBanner();
-                UpdateNoticeManager.checkIfDue(this, this::onUpdateNoticeChanged);
-            } else {
-                UpdateNoticeManager.cancelPendingCheck();
-                refreshUpdateBanner();
-            }
-            UpdateNoticeManager.syncUpdateNotification(this);
-        } else if (id == ModuleId.UPDATE_BANNER) {
-            refreshUpdateBanner();
-        } else if (id == ModuleId.UPDATE_NOTIFY_ANDROID) {
-            UpdateNoticeManager.syncUpdateNotification(this);
-        }
-        if (id == ModuleId.NOTIFICATIONS) {
-            if (!AppModules.isEnabled(this, ModuleId.NOTIFICATIONS)) {
-                NotificationCenter.cancelAll(this);
-            }
-            NotifyService.refresh(this);
-        } else if (id == ModuleId.NOTIFY_BACKGROUND
-                || id == ModuleId.NOTIFY_BACKGROUND_SMART
-                || id == ModuleId.NOTIFY_SCREEN_OFF) {
-            NotifyService.refresh(this);
-        } else if (id == ModuleId.SHARE_TARGET) {
-            AppShareTarget.sync(this);
-        } else if (id == ModuleId.SHORTCUT_RELOAD
-                || id == ModuleId.SHORTCUT_VOICE
-                || id == ModuleId.SHORTCUT_NEW_CHAT) {
-            AppShortcuts.sync(this);
-        }
+        applyModuleSideEffects(this, id, this::onUpdateNoticeChanged);
         MainActivityRef.applySettingsLive();
         settingsPanel.refreshRows();
         settingsPanel.refreshCardState();
         profileSection.refresh();
         settingsPanel.updateNotifyUi();
         refreshUpdateBanner();
+    }
+
+    /**
+     * Efeitos de um módulo que não dependem da tela. A raiz e a página de
+     * detalhes chamam este método; cada uma recarrega as próprias views.
+     */
+    static void applyModuleSideEffects(Context context, ModuleId id,
+                                       Runnable updateNoticeChanged) {
+        if (id == ModuleId.UPDATE_NOTIFY) {
+            if (AppModules.isEnabled(context, ModuleId.UPDATE_NOTIFY)) {
+                UpdateNoticeManager.checkIfDue(context, updateNoticeChanged);
+            } else {
+                UpdateNoticeManager.cancelPendingCheck();
+            }
+            UpdateNoticeManager.syncUpdateNotification(context);
+        } else if (id == ModuleId.UPDATE_NOTIFY_ANDROID) {
+            UpdateNoticeManager.syncUpdateNotification(context);
+        }
+        if (id == ModuleId.NOTIFICATIONS) {
+            if (!AppModules.isEnabled(context, ModuleId.NOTIFICATIONS)) {
+                NotificationCenter.cancelAll(context);
+            }
+            NotifyService.refresh(context);
+        } else if (id == ModuleId.NOTIFY_BACKGROUND
+                || id == ModuleId.NOTIFY_BACKGROUND_SMART
+                || id == ModuleId.NOTIFY_SCREEN_OFF) {
+            NotifyService.refresh(context);
+        } else if (id == ModuleId.SHARE_TARGET) {
+            AppShareTarget.sync(context);
+        } else if (id == ModuleId.SHORTCUT_RELOAD
+                || id == ModuleId.SHORTCUT_VOICE
+                || id == ModuleId.SHORTCUT_NEW_CHAT) {
+            AppShortcuts.sync(context);
+        }
     }
 
     private void onOptionChanged() {
@@ -349,6 +365,10 @@ public class SetupActivity extends AppCompatActivity {
         if (!contentReady || lockGuard.blocksWithCover()) {
             return;
         }
+        if (ThemeUtil.isDark(this) != appliedDark) {
+            DshApp.recreate(this);
+            return;
+        }
         settingsPanel.refreshRows();
         settingsPanel.refreshCardState();
         profileSection.refresh();
@@ -358,9 +378,6 @@ public class SetupActivity extends AppCompatActivity {
 
     @Override
     protected void onSaveInstanceState(Bundle outState) {
-        if (contentReady && settingsPanel != null) {
-            outState.putString(STATE_EXPANDED_CARD, settingsPanel.expandedCardId());
-        }
         if (scrollView != null) {
             outState.putInt(STATE_SCROLL_Y, scrollView.getScrollY());
         }
@@ -622,6 +639,16 @@ public class SetupActivity extends AppCompatActivity {
         }
         if (updateFlow != null
                 && updateFlow.onActivityResult(requestCode, resultCode, data)) {
+            return;
+        }
+        if (requestCode == REQ_SETTINGS_DETAIL) {
+            if (resultCode == RESULT_OK && data != null) {
+                String action = data.getStringExtra(
+                        SettingsDetailActivity.EXTRA_ACTION);
+                if (action != null) {
+                    handleAction(action);
+                }
+            }
             return;
         }
         if (requestCode == REQ_CREDENTIALS) {

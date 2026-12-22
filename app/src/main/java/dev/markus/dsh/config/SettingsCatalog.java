@@ -82,6 +82,18 @@ public final class SettingsCatalog {
     private SettingsCatalog() {
     }
 
+    public static Card cardById(String id) {
+        if (id == null) {
+            return null;
+        }
+        for (Card card : cards()) {
+            if (id.equals(card.id)) {
+                return card;
+            }
+        }
+        return null;
+    }
+
     public static List<Card> cards() {
         List<Card> cards = new ArrayList<>();
 

@@ -149,14 +149,17 @@ mostraria, com atalhos e avisos que faltam no navegador.
 - Para não abrir uma lista enorme de checkboxes, a tela começa com o perfil
   **Padrão** e os perfis salvos pelo usuário. Um perfil salvo guarda tema,
   barra, texto, avisos e comportamento, sem mexer em segurança, privacidade
-  nem credenciais. Os módulos ficam em sete cartões fechados, com um resumo do
-  estado atual. Ao tocar em um cartão, só os detalhes dele aparecem; abrir
-  outro fecha o anterior.
-- O campo **Buscar nas configurações**, no topo da lista de cartões, filtra
+  nem credenciais. Cada seção abre na própria página: a tela inicial mostra
+  sete linhas com um resumo do estado atual e, quando a seção tem um
+  interruptor principal, ele fica na linha. Ao tocar numa seção, a página dela
+  abre com as opções daquela seção; o botão voltar e o voltar do sistema
+  retornam à lista no mesmo lugar.
+- O campo **Buscar nas configurações**, no topo da lista de seções, filtra
   as opções por título, resumo e nome do cartão, ignorando maiúsculas e
-  acentos. Durante a busca os perfis somem e só os cartões com correspondência
-  ficam abertos, com as linhas correspondentes. Limpar a busca devolve os
-  perfis e o cartão que estava aberto antes. Os valores dentro dos seletores,
+  acentos. Durante a busca os perfis somem e só as seções com correspondência
+  aparecem; tocar numa seção abre a página dela já rolada até a linha
+  correspondente, e buscar pelo nome da seção abre o topo da página. Limpar a
+  busca devolve os perfis e todas as seções. Os valores dentro dos seletores,
   como os nomes dos temas, não entram na busca. Buscar, sozinho, não muda
   nenhuma configuração.
 - Se a barra lateral for desligada, um botão discreto de engrenagem no canto
@@ -195,7 +198,7 @@ mostraria, com atalhos e avisos que faltam no navegador.
    a versão do app. Não há botão de salvar: as opções são aplicadas na hora.
 - A tela **Configurar** usa os componentes Material 3 oficiais: cartões
   tonais, botões, diálogos e campos seguem o tema claro e escuro, e os cartões
-  abrem e fecham com animação. Os interruptores, os seletores e a barra
+  das seções ficam nas páginas próprias. Os interruptores, os seletores e a barra
   lateral nativa continuam com o comportamento de sempre.
 - Puxar o topo da tela para baixo recarrega a página, como nos navegadores,
   mas só na faixa superior (a área das abas). No resto da tela, o chat rola
@@ -329,12 +332,13 @@ Na primeira abertura, a tela **Credenciais** pede:
 
 Toque em **Testar conexão** para conferir antes de salvar. O endereço pode ser
 trocado a qualquer momento pela tela **Credenciais**. A tela **Configurar**
-mostra o perfil **Padrão**, os perfis salvos e sete cartões fechados:
+mostra o perfil **Padrão**, os perfis salvos e sete seções, cada uma na
+própria página:
 **Aparência e toque**, **Barra lateral**, **Avisos**, **Tela e gestos**,
 **Segurança**, **Integrações** e **Conta e recuperação**. Cada cartão tem um
-resumo do estado atual e só abre os detalhes quando tocado. Os módulos vêm da
-lista central `ModuleRegistry`; as opções dependentes ficam desabilitadas com
-uma explicação.
+resumo do estado atual na linha da lista e a página correspondente abre ao
+tocar. Os módulos vêm da lista central `ModuleRegistry`; as opções
+dependentes ficam desabilitadas com uma explicação.
 
 O botão **Salvar configurações atuais como perfil** pede um nome e guarda as
 configurações de uso. O botão **Opções** de cada perfil permite renomear,
@@ -547,7 +551,8 @@ app/src/main/
 │   │   └── SideBarOrder.java       slots, ordem, vazios e troca
 │   ├── settings/                   Configurar
 │   │   ├── SetupActivity.java      perfis, permissões, diálogos e atualização
-│   │   ├── SettingsPanel.java      cartões, linhas e resumos
+│   │   ├── SettingsDetailActivity.java página própria de cada seção
+│   │   ├── SettingsPanel.java      lista de seções, linhas e resumos
 │   │   └── ProfileSection.java     lista de perfis e diálogos
 │   ├── credentials/CredentialsActivity.java
 │   ├── diagnostics/                DiagnosticsActivity.java, DiagnosticsRules.java
@@ -559,7 +564,7 @@ app/src/main/
 │   └── ui/                         ChangelogActivity.java, ThemeUtil.java, FullscreenController.java
 └── res/                            layouts, textos, tema, ícones, scripts e estilos injetados e changelog.html
 
-app/src/test/java/dev/markus/dsh/  294 testes JVM das regras puras e dos recursos injetados
+app/src/test/java/dev/markus/dsh/  324 testes JVM das regras puras e dos recursos injetados
 docs/CHECKLIST.md
 ```
 

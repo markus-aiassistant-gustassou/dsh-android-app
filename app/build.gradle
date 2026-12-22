@@ -11,8 +11,8 @@ android {
         applicationId 'dev.markus.dsh'
         minSdk 33
         targetSdk 36
-        versionCode 92
-        versionName '0.41.4'
+        versionCode 93
+        versionName '0.42.0'
     }
 
     buildTypes {

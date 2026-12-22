@@ -6,9 +6,6 @@ import android.annotation.SuppressLint;
 import android.app.Activity;
 import android.app.KeyguardManager;
 import android.content.Context;
-import android.animation.ValueAnimator;
-import android.transition.AutoTransition;
-import android.transition.TransitionManager;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.widget.AdapterView;
@@ -44,6 +41,7 @@ public final class SettingsPanel {
         void onThemeChanged();
         void onAction(String actionId);
         void onPermissionButton();
+        void onCardOpen(String cardId, String focusKey);
     }
 
     private interface ChoiceHandler {
@@ -60,10 +58,12 @@ public final class SettingsPanel {
         final String cardId;
         final String titleText;
         final String summaryText;
+        final String focusKey;
 
         RowHolder(SettingsCatalog.Row row, View view, Switch toggle,
                   TextView summary, Spinner spinner, TextView label,
-                  String cardId, String titleText, String summaryText) {
+                  String cardId, String titleText, String summaryText,
+                  String focusKey) {
             this.row = row;
             this.view = view;
             this.toggle = toggle;
@@ -71,6 +71,21 @@ public final class SettingsPanel {
             this.spinner = spinner;
             this.label = label;
             this.cardId = cardId;
+            this.titleText = titleText;
+            this.summaryText = summaryText;
+            this.focusKey = focusKey;
+        }
+    }
+
+    private static final class SearchEntry {
+        final String cardId;
+        final String focusKey;
+        final String titleText;
+        final String summaryText;
+
+        SearchEntry(String cardId, String focusKey, String titleText, String summaryText) {
+            this.cardId = cardId;
+            this.focusKey = focusKey;
             this.titleText = titleText;
             this.summaryText = summaryText;
         }
@@ -85,6 +100,7 @@ public final class SettingsPanel {
         final ImageView chevron;
         final String titleText;
         TextView disabledNote;
+        String searchFocusKey;
 
         CardHolder(SettingsCatalog.Card card, View root, TextView summary,
                    Switch toggle, LinearLayout detail, ImageView chevron, String titleText) {
@@ -103,8 +119,9 @@ public final class SettingsPanel {
     private final Listener listener;
     private final List<RowHolder> rows = new ArrayList<>();
     private final List<CardHolder> cards = new ArrayList<>();
+    private final List<SearchEntry> searchIndex = new ArrayList<>();
     private boolean binding;
-    private String expandedCardId;
+    private boolean detailMode;
     private String filterQuery = "";
     private TextView notifyPermissionStatus;
     private Button btnNotifyPermission;
@@ -113,14 +130,6 @@ public final class SettingsPanel {
         this.activity = activity;
         this.container = container;
         this.listener = listener;
-    }
-
-    String expandedCardId() {
-        return expandedCardId;
-    }
-
-    void setExpandedCardId(String id) {
-        expandedCardId = id;
     }
 
     boolean isFiltering() {
@@ -135,10 +144,10 @@ public final class SettingsPanel {
     private int applyFilter() {
         if (!isFiltering()) {
             for (CardHolder holder : cards) {
-                boolean open = holder.card.id.equals(expandedCardId);
                 holder.root.setVisibility(View.VISIBLE);
-                holder.detail.setVisibility(open ? View.VISIBLE : View.GONE);
-                holder.chevron.setRotation(open ? 180f : 0f);
+                holder.searchFocusKey = null;
+                holder.detail.setVisibility(
+                        detailMode ? View.VISIBLE : View.GONE);
             }
             for (RowHolder holder : rows) {
                 holder.view.setVisibility(View.VISIBLE);
@@ -148,44 +157,96 @@ public final class SettingsPanel {
         int visibleCards = 0;
         for (CardHolder holder : cards) {
             boolean cardMatches = SettingsSearchRules.matches(filterQuery, holder.titleText);
-            boolean anyRow = false;
-            for (RowHolder row : rows) {
-                if (!holder.card.id.equals(row.cardId)) {
+            boolean any = cardMatches;
+            String focus = null;
+            for (SearchEntry entry : searchIndex) {
+                if (!holder.card.id.equals(entry.cardId)) {
                     continue;
                 }
-                boolean rowMatches = cardMatches || SettingsSearchRules.matches(
-                        filterQuery, row.titleText, row.summaryText);
-                row.view.setVisibility(rowMatches ? View.VISIBLE : View.GONE);
+                boolean rowMatches = SettingsSearchRules.matches(
+                        filterQuery, entry.titleText, entry.summaryText);
                 if (rowMatches) {
-                    anyRow = true;
+                    any = true;
+                    if (focus == null) {
+                        focus = entry.focusKey;
+                    }
                 }
             }
-            boolean show = cardMatches || anyRow;
-            holder.root.setVisibility(show ? View.VISIBLE : View.GONE);
-            holder.detail.setVisibility(show ? View.VISIBLE : View.GONE);
-            holder.chevron.setRotation(show ? 180f : 0f);
-            if (show) {
+            holder.searchFocusKey = cardMatches ? null : focus;
+            holder.root.setVisibility(any ? View.VISIBLE : View.GONE);
+            holder.detail.setVisibility(View.GONE);
+            if (any) {
                 visibleCards++;
             }
         }
         return visibleCards;
     }
 
-    void rebuild() {
+    void rebuildRoot() {
+        detailMode = false;
+        rebuildAll(null);
+    }
+
+    void rebuildDetail(String cardId) {
+        detailMode = true;
+        rebuildAll(cardId);
+    }
+
+    private void rebuildAll(String onlyCardId) {
         binding = true;
         rows.clear();
         cards.clear();
+        searchIndex.clear();
         container.removeAllViews();
         notifyPermissionStatus = null;
         btnNotifyPermission = null;
         LayoutInflater inflater = LayoutInflater.from(activity);
         for (SettingsCatalog.Card card : SettingsCatalog.cards()) {
+            if (onlyCardId != null && !onlyCardId.equals(card.id)) {
+                continue;
+            }
+            if (!detailMode) {
+                buildSearchEntries(card);
+            }
             addCard(inflater, card);
         }
         binding = false;
         refreshRows();
         refreshCardState();
         applyFilter();
+    }
+
+    private void buildSearchEntries(SettingsCatalog.Card card) {
+        for (SettingsCatalog.Row row : card.rows) {
+            String title = row.type == SettingsCatalog.Type.PERMISSION
+                    ? permissionTitleText() : textOf(row.titleRes);
+            searchIndex.add(new SearchEntry(card.id, focusKeyFor(row),
+                    title, textOf(row.summaryRes)));
+        }
+    }
+
+    private String permissionTitleText() {
+        return activity.getString(R.string.btn_notify_permission) + " "
+                + activity.getString(R.string.btn_notify_settings) + " "
+                + activity.getString(R.string.notify_permission_missing) + " "
+                + activity.getString(R.string.notify_permission_ok);
+    }
+
+    private static String focusKeyFor(SettingsCatalog.Row row) {
+        // O id da linha de interruptor já é a chave do módulo no catálogo.
+        return row.id;
+    }
+
+    View rowViewForFocus(String focusKey) {
+        if (focusKey == null) {
+            return null;
+        }
+        for (RowHolder holder : rows) {
+            if (focusKey.equals(holder.focusKey)) {
+                return holder.view;
+            }
+        }
+        return null;
     }
 
     private void addCard(LayoutInflater inflater, SettingsCatalog.Card card) {
@@ -223,13 +284,26 @@ public final class SettingsPanel {
             detail.addView(note);
             holder.disabledNote = note;
         }
-        header.setOnClickListener(v -> toggleCard(card.id));
-        for (SettingsCatalog.Row row : card.rows) {
-            addRow(inflater, detail, card, row);
+        if (detailMode) {
+            chevron.setVisibility(View.GONE);
+            header.setOnClickListener(null);
+        } else {
+            boolean rtl = activity.getResources().getConfiguration()
+                    .getLayoutDirection() == View.LAYOUT_DIRECTION_RTL;
+            chevron.setImageResource(rtl
+                    ? R.drawable.ic_chevron_left : R.drawable.ic_chevron_right);
+            chevron.setRotation(0f);
+            header.setContentDescription(activity.getString(
+                    R.string.settings_section_open, holder.titleText));
+            header.setOnClickListener(v ->
+                    listener.onCardOpen(card.id, holder.searchFocusKey));
         }
-        boolean open = card.id.equals(expandedCardId);
-        detail.setVisibility(open ? View.VISIBLE : View.GONE);
-        chevron.setRotation(open ? 180f : 0f);
+        if (detailMode) {
+            for (SettingsCatalog.Row row : card.rows) {
+                addRow(inflater, detail, card, row);
+            }
+        }
+        detail.setVisibility(detailMode ? View.VISIBLE : View.GONE);
         container.addView(view);
         cards.add(holder);
     }
@@ -277,7 +351,7 @@ public final class SettingsPanel {
         });
         parent.addView(view);
         rows.add(new RowHolder(row, view, toggle, summary, null, null, card.id,
-                textOf(row.titleRes), textOf(row.summaryRes)));
+                textOf(row.titleRes), textOf(row.summaryRes), focusKeyFor(row)));
     }
 
     private void addChoice(LayoutInflater inflater, LinearLayout parent,
@@ -290,7 +364,7 @@ public final class SettingsPanel {
         label.setText(row.titleRes);
         parent.addView(view);
         rows.add(new RowHolder(row, view, null, null, spinner, label, card.id,
-                textOf(row.titleRes), ""));
+                textOf(row.titleRes), "", focusKeyFor(row)));
         bindChoice(row.id, spinner);
     }
 
@@ -302,7 +376,7 @@ public final class SettingsPanel {
         button.setOnClickListener(v -> listener.onAction(row.id));
         parent.addView(view);
         rows.add(new RowHolder(row, view, null, null, null, null, card.id,
-                textOf(row.titleRes), textOf(row.summaryRes)));
+                textOf(row.titleRes), textOf(row.summaryRes), focusKeyFor(row)));
     }
 
     private void addPermission(LayoutInflater inflater, LinearLayout parent,
@@ -312,12 +386,9 @@ public final class SettingsPanel {
         btnNotifyPermission = view.findViewById(R.id.btnNotifyPermission);
         btnNotifyPermission.setOnClickListener(v -> listener.onPermissionButton());
         parent.addView(view);
-        String title = activity.getString(R.string.btn_notify_permission) + " "
-                + activity.getString(R.string.btn_notify_settings) + " "
-                + activity.getString(R.string.notify_permission_missing) + " "
-                + activity.getString(R.string.notify_permission_ok);
+        String title = permissionTitleText();
         rows.add(new RowHolder(row, view, null, null, null, null, card.id,
-                title, ""));
+                title, "", focusKeyFor(row)));
     }
 
     private void addReset(LayoutInflater inflater, LinearLayout parent,
@@ -327,37 +398,11 @@ public final class SettingsPanel {
                 .setOnClickListener(v -> listener.onAction(SettingsCatalog.ACTION_RESET));
         parent.addView(view);
         rows.add(new RowHolder(row, view, null, null, null, null, card.id,
-                textOf(row.titleRes), ""));
+                textOf(row.titleRes), "", focusKeyFor(row)));
     }
 
     private String textOf(int resId) {
         return resId == 0 ? "" : activity.getString(resId);
-    }
-
-    private void toggleCard(String cardId) {
-        if (isFiltering()) {
-            return;
-        }
-        expandedCardId = cardId.equals(expandedCardId) ? null : cardId;
-        boolean animate = container.isLaidOut() && ValueAnimator.areAnimatorsEnabled();
-        if (animate) {
-            AutoTransition transition = new AutoTransition();
-            transition.setDuration(180L);
-            TransitionManager.beginDelayedTransition(container, transition);
-        }
-        for (CardHolder holder : cards) {
-            boolean open = holder.card.id.equals(expandedCardId);
-            holder.detail.setVisibility(open ? View.VISIBLE : View.GONE);
-            holder.chevron.animate().cancel();
-            if (animate) {
-                holder.chevron.animate()
-                        .rotation(open ? 180f : 0f)
-                        .setDuration(180L)
-                        .start();
-            } else {
-                holder.chevron.setRotation(open ? 180f : 0f);
-            }
-        }
     }
 
     void refreshRows() {
@@ -403,6 +448,7 @@ public final class SettingsPanel {
                 boolean secure = isDeviceSecure();
                 boolean on = secure && AppModules.isEnabled(activity, ModuleId.APP_LOCK);
                 holder.toggle.setEnabled(secure);
+                syncMasterToggle(holder, on);
                 if (holder.disabledNote != null) {
                     holder.disabledNote.setText(secure
                             ? R.string.option_requires_parent
@@ -412,12 +458,20 @@ public final class SettingsPanel {
                 }
             } else {
                 boolean on = AppModules.isEnabled(activity, holder.card.master);
+                syncMasterToggle(holder, on);
                 if (holder.disabledNote != null) {
                     holder.disabledNote.setText(R.string.option_requires_parent);
                     holder.disabledNote.setVisibility(on ? View.GONE : View.VISIBLE);
                 }
             }
         }
+    }
+
+    private void syncMasterToggle(CardHolder holder, boolean on) {
+        boolean wasBinding = binding;
+        binding = true;
+        holder.toggle.setChecked(on);
+        binding = wasBinding;
     }
 
     private String summaryFor(String cardId) {

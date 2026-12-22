@@ -39,6 +39,14 @@
             android:windowSoftInputMode="adjustResize" />
 
         <activity
+            android:name=".settings.SettingsDetailActivity"
+            android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboardHidden"
+            android:exported="false"
+            android:label="@string/setup_title"
+            android:theme="@style/AppTheme.Settings"
+            android:windowSoftInputMode="adjustResize" />
+
+        <activity
             android:name=".credentials.CredentialsActivity"
             android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboardHidden"
             android:exported="false"

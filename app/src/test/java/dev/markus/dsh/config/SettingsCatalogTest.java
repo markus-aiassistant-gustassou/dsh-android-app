@@ -39,6 +39,34 @@ public class SettingsCatalogTest {
     }
 
     @Test
+    public void cardByIdFindsEverySectionInOrder() {
+        String[] expected = {
+                SettingsCatalog.CARD_APPEARANCE,
+                SettingsCatalog.CARD_SIDEBAR,
+                SettingsCatalog.CARD_NOTIFICATIONS,
+                SettingsCatalog.CARD_SCREEN_GESTURES,
+                SettingsCatalog.CARD_SECURITY,
+                SettingsCatalog.CARD_INTEGRATIONS,
+                SettingsCatalog.CARD_ACCOUNT
+        };
+        List<SettingsCatalog.Card> cards = SettingsCatalog.cards();
+        assertEquals(expected.length, cards.size());
+        for (int i = 0; i < expected.length; i++) {
+            assertEquals(expected[i], cards.get(i).id);
+            SettingsCatalog.Card found = SettingsCatalog.cardById(expected[i]);
+            assertNotNull("cartão ausente: " + expected[i], found);
+            assertEquals(expected[i], found.id);
+        }
+    }
+
+    @Test
+    public void cardByIdReturnsNullForUnknownOrNull() {
+        assertEquals(null, SettingsCatalog.cardById(null));
+        assertEquals(null, SettingsCatalog.cardById(""));
+        assertEquals(null, SettingsCatalog.cardById("desconhecido"));
+    }
+
+    @Test
     public void masterCardsAreTheExpectedOnes() {
         for (SettingsCatalog.Card card : SettingsCatalog.cards()) {
             if (SettingsCatalog.CARD_SIDEBAR.equals(card.id)) {
