@@ -615,7 +615,7 @@ public class MainActivity extends Activity {
         if (!isCurrentPageConfigured()) {
             return;
         }
-        NotificationCenter.setSessionActive(active);
+        NotificationCenter.setSessionActive(this, active);
         notifyServiceStarted = NotifyService.sync(this);
     }
 
@@ -623,7 +623,7 @@ public class MainActivity extends Activity {
         if (!NotificationCenter.isSessionActive()) {
             return;
         }
-        NotificationCenter.setSessionActive(false);
+        NotificationCenter.setSessionActive(this, false);
         notifyServiceStarted = NotifyService.sync(this);
     }
 
@@ -1130,7 +1130,7 @@ public class MainActivity extends Activity {
         boolean changingConfigurations = isChangingConfigurations()
                 || DshApp.isInternalRecreation(this);
         if (!changingConfigurations) {
-            NotificationCenter.setSessionActive(false);
+            NotificationCenter.setSessionActive(this, false);
         }
         if (sessionRouter != null) {
             sessionRouter.shutdown();

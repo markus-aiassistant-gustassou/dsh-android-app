@@ -124,12 +124,20 @@ public final class UpdateNoticeManager {
 
     public static void cancelPendingCheck() {
         cancelScheduledCheck();
+        cancelInFlightCheck();
+    }
+
+    /**
+     * Interrompe só a consulta em andamento, sem remover o timer periódico nem
+     * apagar a marca de tentativa falha: a verificação manual não pode zerar
+     * o retry de 15 minutos nem destruir o agendamento do aviso no Android.
+     */
+    public static void cancelInFlightCheck() {
         UpdateChecker.Task task;
         synchronized (LOCK) {
             task = inFlight;
             inFlight = null;
             CALLBACKS.clear();
-            lastAttemptMs = 0L;
         }
         if (task != null) {
             task.cancel();

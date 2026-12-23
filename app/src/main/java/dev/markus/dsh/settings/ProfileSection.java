@@ -65,6 +65,7 @@ public final class ProfileSection {
     private final TextView profileEmpty;
     private final Listener listener;
     private AlertDialog activeDialog;
+    private PopupMenu activePopup;
     private final ExecutorService ioExecutor = Executors.newSingleThreadExecutor(r -> {
         Thread thread = new Thread(r, "dsh-profile-io");
         thread.setDaemon(true);
@@ -116,6 +117,10 @@ public final class ProfileSection {
     }
 
     void shutdown() {
+        if (activePopup != null) {
+            activePopup.dismiss();
+            activePopup = null;
+        }
         if (activeDialog != null) {
             if (activeDialog.isShowing()) {
                 activeDialog.dismiss();
@@ -205,6 +210,14 @@ public final class ProfileSection {
     }
 
     private void exportTo(Uri uri) {
+        final String encoded;
+        try {
+            encoded = CustomProfileBundleCodec.encode(
+                    CustomProfileStore.loadAll(activity));
+        } catch (Exception error) {
+            showToast(R.string.profile_export_failed);
+            return;
+        }
         try {
             ioExecutor.execute(() -> {
                 boolean success = true;
@@ -213,8 +226,6 @@ public final class ProfileSection {
                     if (output == null) {
                         throw new java.io.IOException("sem fluxo de saída");
                     }
-                    String encoded = CustomProfileBundleCodec.encode(
-                            CustomProfileStore.loadAll(activity));
                     output.write(encoded.getBytes(StandardCharsets.UTF_8));
                     output.flush();
                 } catch (Exception error) {
@@ -384,7 +395,16 @@ public final class ProfileSection {
     }
 
     private void showProfileOptions(View anchor, CustomProfile profile) {
+        if (activePopup != null) {
+            activePopup.dismiss();
+        }
         PopupMenu popup = new PopupMenu(activity, anchor);
+        activePopup = popup;
+        popup.setOnDismissListener(dismissed -> {
+            if (activePopup == popup) {
+                activePopup = null;
+            }
+        });
         popup.getMenu().add(0, PROFILE_MENU_RENAME, 0, R.string.profile_action_rename);
         popup.getMenu().add(0, PROFILE_MENU_UPDATE, 1, R.string.profile_action_update);
         popup.getMenu().add(0, PROFILE_MENU_DELETE, 2, R.string.profile_action_delete);
@@ -451,6 +471,10 @@ public final class ProfileSection {
     }
 
     private AlertDialog showTracked(MaterialAlertDialogBuilder builder) {
+        if (activePopup != null) {
+            activePopup.dismiss();
+            activePopup = null;
+        }
         if (activeDialog != null) {
             activeDialog.dismiss();
         }

@@ -63,7 +63,49 @@ public final class UrlRules {
         if (host == null || host.isEmpty()) {
             return Error.HOST;
         }
+        // A autenticação usa os campos próprios de usuário e senha; jamais
+        // aceitar credenciais embutidas na URL, que vazariam no Diagnóstico.
+        if (uri.getRawUserInfo() != null) {
+            return Error.HOST;
+        }
         return null;
+    }
+
+    /**
+     * Remove usuário e senha embutidos num endereço para exibição e cópia.
+     */
+    public static String redactUserInfo(String raw) {
+        if (raw == null || raw.trim().isEmpty()) {
+            return raw;
+        }
+        try {
+            URI uri = new URI(raw.trim());
+            if (uri.getRawUserInfo() == null) {
+                return raw;
+            }
+            StringBuilder builder = new StringBuilder();
+            builder.append(uri.getScheme()).append("://");
+            if (uri.getHost() != null && uri.getHost().indexOf(':') >= 0) {
+                builder.append('[').append(uri.getHost()).append(']');
+            } else {
+                builder.append(uri.getHost());
+            }
+            if (uri.getPort() >= 0) {
+                builder.append(':').append(uri.getPort());
+            }
+            if (uri.getRawPath() != null) {
+                builder.append(uri.getRawPath());
+            }
+            if (uri.getRawQuery() != null) {
+                builder.append('?').append(uri.getRawQuery());
+            }
+            if (uri.getRawFragment() != null) {
+                builder.append('#').append(uri.getRawFragment());
+            }
+            return builder.toString();
+        } catch (URISyntaxException error) {
+            return raw;
+        }
     }
 
     /**

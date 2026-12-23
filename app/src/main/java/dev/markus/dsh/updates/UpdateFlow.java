@@ -54,7 +54,7 @@ public final class UpdateFlow {
         if (updateChecking || updateTask != null) {
             return;
         }
-        UpdateNoticeManager.cancelPendingCheck();
+        UpdateNoticeManager.cancelInFlightCheck();
         updateChecking = true;
         showUpdateProgress(activity.getString(R.string.update_checking), true, false);
         checkTask = UpdateChecker.check(activity, new UpdateChecker.Callback() {
@@ -63,6 +63,7 @@ public final class UpdateFlow {
                 checkTask = null;
                 updateChecking = false;
                 UpdateNoticeManager.recordUpdateAvailable(activity, release);
+                UpdateNoticeManager.syncUpdateNotification(activity);
                 notifyNoticeChanged();
                 if (activity.isFinishing() || activity.isDestroyed()) {
                     return;

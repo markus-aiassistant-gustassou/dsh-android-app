@@ -21,6 +21,7 @@ import java.util.Map;
 import java.util.concurrent.atomic.AtomicBoolean;
 import dev.markus.dsh.config.AppModules;
 import dev.markus.dsh.config.ModuleId;
+import dev.markus.dsh.integrations.DshTileService;
 import dev.markus.dsh.main.MainActivity;
 import dev.markus.dsh.settings.SetupActivity;
 
@@ -49,7 +50,12 @@ public final class NotificationCenter {
     }
 
     public static void setSessionActive(boolean active) {
+        setSessionActive(null, active);
+    }
+
+    public static void setSessionActive(Context context, boolean active) {
         SESSION_ACTIVE.set(active);
+        DshTileService.refresh(context);
     }
 
     public static boolean isSessionActive() {
@@ -312,6 +318,26 @@ public final class NotificationCenter {
             manager.cancel(NotificationRules.ID_SERVICE);
             manager.cancel(NotificationRules.ID_SERVICE_TIMEOUT);
         }
+        synchronized (LAST_SEEN) {
+            LAST_SEEN.clear();
+        }
+    }
+
+    /**
+     * Remove só os avisos do DSH para que privacidade e ações rápidas voltem a
+     * valer em notificações já visíveis, sem tocar na notificação do serviço em
+     * primeiro plano nem no aviso independente de atualização.
+     */
+    public static void refreshVisibleAlerts(Context context) {
+        NotificationManager manager = manager(context);
+        if (manager == null) {
+            return;
+        }
+        manager.cancel(NotificationRules.ID_APPROVAL);
+        manager.cancel(NotificationRules.ID_QUESTION);
+        manager.cancel(NotificationRules.ID_PLAN);
+        manager.cancel(NotificationRules.ID_TURN);
+        manager.cancel(NotificationRules.ID_ACTION_FAILED);
         synchronized (LAST_SEEN) {
             LAST_SEEN.clear();
         }

@@ -64,7 +64,7 @@ public final class UpdateDownloader {
                                  Handler main, Listener listener) {
         File directory = new File(context.getCacheDir(), "updates");
         if (!directory.exists() && !directory.mkdirs()) {
-            main.post(() -> listener.onError(R.string.update_error_download));
+            post(main, task, () -> listener.onError(R.string.update_error_download));
             return;
         }
         cleanup(directory, System.currentTimeMillis());
@@ -119,7 +119,7 @@ public final class UpdateDownloader {
                         : -1;
                 if (percent != lastPercent) {
                     lastPercent = percent;
-                    main.post(() -> listener.onProgress(percent));
+                    post(main, task, () -> listener.onProgress(percent));
                 }
             }
             output.flush();
@@ -131,29 +131,29 @@ public final class UpdateDownloader {
             }
             if (release.asset.size > 0 && readTotal != release.asset.size) {
                 delete(target);
-                main.post(() -> listener.onError(R.string.update_error_length));
+                post(main, task, () -> listener.onError(R.string.update_error_length));
                 return;
             }
             String actual = hex(digest.digest());
             if (release.asset.sha256 != null
                     && !release.asset.sha256.equalsIgnoreCase(actual)) {
                 delete(target);
-                main.post(() -> listener.onError(R.string.update_error_digest));
+                post(main, task, () -> listener.onError(R.string.update_error_digest));
                 return;
             }
             int verification = ApkUpdateVerifier.verify(context, target);
             if (verification != 0) {
                 delete(target);
-                main.post(() -> listener.onError(verification));
+                post(main, task, () -> listener.onError(verification));
                 return;
             }
             if (!task.isCancelled()) {
-                main.post(() -> listener.onComplete(target));
+                post(main, task, () -> listener.onComplete(target));
             }
         } catch (Exception error) {
             delete(target);
             if (!task.isCancelled()) {
-                main.post(() -> listener.onError(R.string.update_error_download));
+                post(main, task, () -> listener.onError(R.string.update_error_download));
             }
         } finally {
             if (input != null) {
@@ -174,6 +174,13 @@ public final class UpdateDownloader {
                 connection.disconnect();
             }
         }
+    }
+
+    private static void post(Handler main, Task task, Runnable action) {
+        main.post(() -> {
+            if (task.isCancelled()) return;
+            action.run();
+        });
     }
 
     static String fileName(String version, long nonce) {

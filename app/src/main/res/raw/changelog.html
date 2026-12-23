@@ -1,3 +1,6 @@
+<h2>Version 0.51.3</h2>
+<p>Fixes from the final batch of the code review. Changing privacy or notification action options now clears alerts already visible, and turning off notifications stops the foreground service before removing its notification. A failed update check no longer loses its 15 minute retry when the app closes, and a manual check keeps the periodic timer and posts the Android update notice when a new version is found. Settings, credentials and profile import got stricter validation and lifecycle cleanup, and the quick settings tile updates when the session state changes.</p>
+
 <h2>Version 0.51.2</h2>
 <p>Fixes in the scripts injected into the DSH page. Restoring a page from the browser cache now resends the panel state, dismisses old alerts and rescans the page; update, voice and mute listeners are no longer duplicated on each injection, and muting no longer resets the volume of page media. An oversized shared file chunk is rejected before it is added to the transfer.</p>
 

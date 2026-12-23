@@ -126,6 +126,7 @@ public final class SettingsPanel {
     private final List<SearchEntry> rootActionIndex = new ArrayList<>();
     private boolean binding;
     private boolean confirmingDisable;
+    private StepUpPrompt pendingStepUp;
     private boolean detailMode;
     private String filterQuery = "";
     private TextView notifyPermissionStatus;
@@ -579,19 +580,24 @@ public final class SettingsPanel {
 
     private void confirmDisable(final Switch switchView, final ModuleId module) {
         confirmingDisable = true;
-        StepUpPrompt prompt = new StepUpPrompt(activity,
+        pendingStepUp = new StepUpPrompt(activity,
                 R.string.security_confirm_disable_title,
                 R.string.security_confirm_disable_subtitle,
                 new StepUpPrompt.Callback() {
                     @Override
                     public void onSuccess() {
                         confirmingDisable = false;
+                        pendingStepUp = null;
+                        if (activity.isFinishing() || activity.isDestroyed()) {
+                            return;
+                        }
                         applyModuleChange(switchView, module, false);
                     }
 
                     @Override
                     public void onCancel() {
                         confirmingDisable = false;
+                        pendingStepUp = null;
                         setSwitchChecked(switchView, true);
                         refreshRows();
                         refreshCardState();
@@ -600,12 +606,21 @@ public final class SettingsPanel {
                     @Override
                     public void onError(int errorCode) {
                         confirmingDisable = false;
+                        pendingStepUp = null;
                         setSwitchChecked(switchView, true);
                         refreshRows();
                         refreshCardState();
                     }
                 });
-        prompt.start();
+        pendingStepUp.start();
+    }
+
+    void shutdown() {
+        if (pendingStepUp != null) {
+            pendingStepUp.cancel();
+            pendingStepUp = null;
+        }
+        confirmingDisable = false;
     }
 
     private void applyModuleChange(Switch switchView, ModuleId module, boolean enabled) {

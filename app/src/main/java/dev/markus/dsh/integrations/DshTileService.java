@@ -2,6 +2,8 @@ package dev.markus.dsh.integrations;
 
 import android.annotation.SuppressLint;
 import android.app.PendingIntent;
+import android.content.ComponentName;
+import android.content.Context;
 import android.content.Intent;
 import android.os.Build;
 import android.service.quicksettings.Tile;
@@ -16,6 +18,18 @@ import dev.markus.dsh.notifications.NotifyService;
  * app quando tocado.
  */
 public class DshTileService extends TileService {
+
+    public static void refresh(Context context) {
+        if (context == null) {
+            return;
+        }
+        try {
+            TileService.requestListeningState(context,
+                    new ComponentName(context, DshTileService.class));
+        } catch (Exception ignored) {
+            // O bloco pode não estar disponível neste Android.
+        }
+    }
 
     @Override
     public void onStartListening() {

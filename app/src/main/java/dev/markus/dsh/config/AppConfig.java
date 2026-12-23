@@ -105,11 +105,8 @@ public final class AppConfig {
                             legacy.getBoolean(KEY_PASS_UNREADABLE, false));
                     remove.remove(KEY_PASS_UNREADABLE);
                 }
-                if (copy.commit()) {
-                    remove.apply();
-                }
+                credentialsMigrated = copy.commit() && remove.commit();
             }
-            credentialsMigrated = true;
         }
     }
 

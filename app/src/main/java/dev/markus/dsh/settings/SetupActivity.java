@@ -70,6 +70,9 @@ public class SetupActivity extends AppCompatActivity {
     private ScrollView scrollView;
     private View profileCard;
     private View rootActions;
+    private View btnRootCheckUpdate;
+    private View btnRootChangelog;
+    private View btnRootResetDefaults;
     private EditText settingsSearchInput;
     private TextView settingsSearchEmpty;
     private View settingsSearchLayout;
@@ -112,11 +115,14 @@ public class SetupActivity extends AppCompatActivity {
                 .setOnClickListener(v -> openUpdateFromBanner());
         updateBanner.setOnClickListener(v -> openUpdateFromBanner());
         rootActions = findViewById(R.id.rootActions);
-        findViewById(R.id.btnRootCheckUpdate).setOnClickListener(
+        btnRootCheckUpdate = findViewById(R.id.btnRootCheckUpdate);
+        btnRootChangelog = findViewById(R.id.btnRootChangelog);
+        btnRootResetDefaults = findViewById(R.id.btnRootResetDefaults);
+        btnRootCheckUpdate.setOnClickListener(
                 v -> handleAction(SettingsCatalog.ACTION_UPDATE));
-        findViewById(R.id.btnRootChangelog).setOnClickListener(
+        btnRootChangelog.setOnClickListener(
                 v -> handleAction(SettingsCatalog.ACTION_CHANGELOG));
-        findViewById(R.id.btnRootResetDefaults).setOnClickListener(
+        btnRootResetDefaults.setOnClickListener(
                 v -> handleAction(SettingsCatalog.ACTION_RESET));
         LinearLayout container = findViewById(R.id.settingsContainer);
         settingsPanel = new SettingsPanel(this, container, new SettingsPanel.Listener() {
@@ -299,7 +305,22 @@ public class SetupActivity extends AppCompatActivity {
         }
         boolean active = !SettingsSearchRules.normalize(query).isEmpty();
         int visibleCards = settingsPanel.setFilterQuery(query);
-        boolean rootMatching = active && settingsPanel.queryMatchesRootAction();
+        boolean rootMatching = false;
+        if (btnRootCheckUpdate != null && btnRootChangelog != null
+                && btnRootResetDefaults != null) {
+            boolean checkMatch = SettingsSearchRules.matches(query,
+                    getString(R.string.btn_check_update));
+            boolean changelogMatch = SettingsSearchRules.matches(query,
+                    getString(R.string.btn_changelog));
+            boolean resetMatch = SettingsSearchRules.matches(query,
+                    getString(R.string.btn_reset_defaults));
+            btnRootCheckUpdate.setVisibility(checkMatch ? View.VISIBLE : View.GONE);
+            btnRootChangelog.setVisibility(changelogMatch ? View.VISIBLE : View.GONE);
+            btnRootResetDefaults.setVisibility(resetMatch ? View.VISIBLE : View.GONE);
+            rootMatching = checkMatch || changelogMatch || resetMatch;
+        } else {
+            rootMatching = active && settingsPanel.queryMatchesRootAction();
+        }
         if (profileCard != null) {
             profileCard.setVisibility(active ? View.GONE : View.VISIBLE);
         }
@@ -375,9 +396,14 @@ public class SetupActivity extends AppCompatActivity {
         }
         if (id == ModuleId.NOTIFICATIONS) {
             if (!AppModules.isEnabled(context, ModuleId.NOTIFICATIONS)) {
+                NotifyService.refresh(context);
                 NotificationCenter.cancelAll(context);
+            } else {
+                NotifyService.refresh(context);
             }
-            NotifyService.refresh(context);
+        } else if (id == ModuleId.NOTIFY_PRIVATE
+                || id == ModuleId.LOCK_HIDE_NOTIFICATION_ACTIONS) {
+            NotificationCenter.refreshVisibleAlerts(context);
         } else if (id == ModuleId.NOTIFY_BACKGROUND
                 || id == ModuleId.NOTIFY_BACKGROUND_SMART
                 || id == ModuleId.NOTIFY_SCREEN_OFF) {
@@ -456,6 +482,9 @@ public class SetupActivity extends AppCompatActivity {
         }
         if (profileSection != null) {
             profileSection.shutdown();
+        }
+        if (settingsPanel != null) {
+            settingsPanel.shutdown();
         }
         super.onDestroy();
     }

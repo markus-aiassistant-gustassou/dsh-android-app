@@ -43,6 +43,20 @@ public class UrlRulesTest {
     }
 
     @Test
+    public void recusaUsuarioESenhaDentroDoEndereco() {
+        assertEquals(UrlRules.Error.HOST,
+                UrlRules.validate("http://user:secret@192.0.2.10:3080"));
+    }
+
+    @Test
+    public void redactUserInfoRemoveCredenciaisDoEndereco() {
+        assertEquals("http://192.0.2.10:3080/dsh",
+                UrlRules.redactUserInfo("http://user:secret@192.0.2.10:3080/dsh"));
+        assertEquals("http://192.0.2.10:3080",
+                UrlRules.redactUserInfo("http://192.0.2.10:3080"));
+    }
+
+    @Test
     public void recusaEsquemaInvalido() {
         assertNotNull(UrlRules.validate("ftp://host"));
     }

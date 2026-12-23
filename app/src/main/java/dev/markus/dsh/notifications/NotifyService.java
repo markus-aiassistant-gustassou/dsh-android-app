@@ -11,6 +11,7 @@ import android.util.Log;
 import java.util.concurrent.atomic.AtomicBoolean;
 import dev.markus.dsh.config.AppModules;
 import dev.markus.dsh.config.ModuleId;
+import dev.markus.dsh.integrations.DshTileService;
 import dev.markus.dsh.main.MainActivityRef;
 
 
@@ -39,6 +40,7 @@ public class NotifyService extends Service {
     static boolean start(Context context) {
         try {
             context.startForegroundService(new Intent(context, NotifyService.class));
+            DshTileService.refresh(context);
             return true;
         } catch (Exception error) {
             Log.w(TAG, "aviso: serviço não iniciou: " + error.getMessage());
@@ -49,6 +51,7 @@ public class NotifyService extends Service {
     public static void stop(Context context) {
         try {
             context.stopService(new Intent(context, NotifyService.class));
+            DshTileService.refresh(context);
         } catch (Exception ignored) {
             // O serviço já pode estar parado.
         }
@@ -79,6 +82,7 @@ public class NotifyService extends Service {
         super.onCreate();
         RUNNING.set(true);
         NotificationCenter.ensureChannels(this);
+        DshTileService.refresh(this);
     }
 
     @Override
@@ -151,13 +155,18 @@ public class NotifyService extends Service {
             wakeLock.acquire(WAKE_LOCK_TIMEOUT_MS);
         }
         if (wifiLock == null) {
-            WifiManager wifi = (WifiManager) getApplicationContext()
-                    .getSystemService(Context.WIFI_SERVICE);
-            if (wifi != null) {
-                wifiLock = wifi.createWifiLock(
-                        WifiManager.WIFI_MODE_FULL_LOW_LATENCY, LOCK_TAG);
-                wifiLock.setReferenceCounted(false);
-                wifiLock.acquire();
+            try {
+                WifiManager wifi = (WifiManager) getApplicationContext()
+                        .getSystemService(Context.WIFI_SERVICE);
+                if (wifi != null) {
+                    wifiLock = wifi.createWifiLock(
+                            WifiManager.WIFI_MODE_FULL_LOW_LATENCY, LOCK_TAG);
+                    wifiLock.setReferenceCounted(false);
+                    wifiLock.acquire();
+                }
+            } catch (RuntimeException error) {
+                wifiLock = null;
+                releaseLocks();
             }
         }
     }

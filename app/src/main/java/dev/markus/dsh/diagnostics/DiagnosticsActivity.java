@@ -16,6 +16,7 @@ import android.webkit.CookieManager;
 import android.widget.Button;
 import android.widget.TextView;
 import android.widget.Toast;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
@@ -29,6 +30,7 @@ import dev.markus.dsh.connection.ConnectivityRules;
 import dev.markus.dsh.connection.ConnectionMessages;
 import dev.markus.dsh.connection.ServerRules;
 import dev.markus.dsh.connection.UserAgent;
+import dev.markus.dsh.connection.UrlRules;
 import dev.markus.dsh.lock.AppLockGuard;
 import dev.markus.dsh.lock.SecureScreen;
 import dev.markus.dsh.main.MainActivity;
@@ -115,6 +117,14 @@ public class DiagnosticsActivity extends Activity {
         text.setText(combined);
     }
 
+    private static List<String> redactAll(List<String> urls) {
+        List<String> result = new ArrayList<>(urls.size());
+        for (String url : urls) {
+            result.add(UrlRules.redactUserInfo(url));
+        }
+        return result;
+    }
+
     private String buildReport() {
         StringBuilder builder = new StringBuilder();
         builder.append(getString(R.string.diagnostics_report_app, versionName())).append('\n');
@@ -139,18 +149,20 @@ public class DiagnosticsActivity extends Activity {
 
         String primary = AppConfig.url(this);
         List<String> alternatives = AppConfig.alternativeUrls(this);
-        builder.append(getString(R.string.diagnostics_report_primary, primary)).append('\n');
+        String safePrimary = UrlRules.redactUserInfo(primary);
+        builder.append(getString(R.string.diagnostics_report_primary, safePrimary)).append('\n');
         String alternateList = alternatives.isEmpty()
                 ? getString(R.string.diagnostics_report_none)
-                : String.join(", ", alternatives);
+                : String.join(", ", redactAll(alternatives));
         builder.append(getString(R.string.diagnostics_report_alternatives, alternateList))
                 .append('\n');
         MainActivity current = MainActivityRef.current();
-        String active = current == null ? primary : current.activeBaseUrl();
+        String active = current == null ? safePrimary : current.activeBaseUrl();
         if (active == null || active.isEmpty()) {
-            active = primary;
+            active = safePrimary;
         }
-        builder.append(active.equals(primary)
+        active = UrlRules.redactUserInfo(active);
+        builder.append(active.equals(safePrimary)
                 ? getString(R.string.diagnostics_active_primary, active)
                 : getString(R.string.diagnostics_active_alternative, active));
         builder.append('\n');

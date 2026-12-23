@@ -228,6 +228,10 @@ public class SettingsDetailActivity extends AppCompatActivity {
     protected void onResume() {
         super.onResume();
         ThemeUtil.applySystemBars(this);
+        if (contentReady && ThemeUtil.isDark(this) != appliedDark) {
+            DshApp.recreate(this);
+            return;
+        }
         if (!contentReady || lockGuard.blocksWithCover()) {
             return;
         }
@@ -252,6 +256,9 @@ public class SettingsDetailActivity extends AppCompatActivity {
             scrollView.getViewTreeObserver()
                     .removeOnGlobalLayoutListener(focusLayoutListener);
             focusLayoutListener = null;
+        }
+        if (settingsPanel != null) {
+            settingsPanel.shutdown();
         }
         super.onDestroy();
     }
