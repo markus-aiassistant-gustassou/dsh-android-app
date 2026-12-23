@@ -765,7 +765,7 @@ public final class SettingsPanel {
         int safe = Math.max(0, Math.min(selected, adapter.getCount() - 1));
         spinner.setSelection(safe, false);
         final int[] current = { safe };
-        spinner.post(() -> spinner.setOnItemSelectedListener(
+        spinner.setOnItemSelectedListener(
                 new AdapterView.OnItemSelectedListener() {
                     @Override
                     public void onItemSelected(AdapterView<?> parent, View view,
@@ -780,7 +780,7 @@ public final class SettingsPanel {
                     @Override
                     public void onNothingSelected(AdapterView<?> parent) {
                     }
-                }));
+                });
     }
 
     void updateNotifyUi() {

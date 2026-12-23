@@ -54,6 +54,10 @@ public class DownloadRulesTest {
                 "http://192.0.2.10/baixar", null, "image/*"));
         assertEquals("baixar.bin", DownloadRules.suggestName(
                 "http://192.0.2.10/baixar", null, "application/octet-stream"));
+        assertEquals("baixar", DownloadRules.suggestName(
+                "http://192.0.2.10/baixar", null, "text/javascript"));
+        assertEquals("baixar", DownloadRules.suggestName(
+                "http://192.0.2.10/baixar", null, "application/sql"));
         assertEquals("download.txt", DownloadRules.suggestName(
                 "data:;base64,b2s=", null, null));
         assertEquals("", DownloadRules.concreteMime("image/*"));

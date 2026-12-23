@@ -57,6 +57,22 @@ public final class UpdateAssetSelector {
         }
     }
 
+    static boolean isAllowedRedirectUrl(String url) {
+        if (url == null) {
+            return false;
+        }
+        try {
+            URI uri = new URI(url);
+            String host = uri.getHost();
+            return "https".equalsIgnoreCase(uri.getScheme())
+                    && host != null
+                    && (OFFICIAL_HOST.equalsIgnoreCase(host)
+                    || host.toLowerCase(Locale.ROOT).endsWith(".githubusercontent.com"));
+        } catch (Exception ignored) {
+            return false;
+        }
+    }
+
     static String normalizeDigest(String raw) {
         if (raw == null) {
             return null;

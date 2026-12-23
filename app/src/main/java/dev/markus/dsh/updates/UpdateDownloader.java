@@ -93,6 +93,10 @@ public final class UpdateDownloader {
             if (status < 200 || status >= 300) {
                 throw new IllegalStateException("HTTP " + status);
             }
+            if (!UpdateAssetSelector.isAllowedRedirectUrl(
+                    connection.getURL().toString())) {
+                throw new IllegalStateException("redirect nao permitido");
+            }
             long total = release.asset.size > 0
                     ? release.asset.size : connection.getContentLengthLong();
             MessageDigest digest = MessageDigest.getInstance("SHA-256");

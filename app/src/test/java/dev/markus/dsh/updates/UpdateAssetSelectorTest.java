@@ -6,6 +6,7 @@ import java.util.List;
 import java.util.Locale;
 import org.junit.Test;
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertTrue;
 
@@ -93,5 +94,17 @@ public class UpdateAssetSelectorTest {
     @Test
     public void acceptsTheOfficialReleaseUrl() {
         assertTrue(UpdateAssetSelector.isAllowedDownloadUrl(VALID_URL));
+    }
+
+    @Test
+    public void acceptsGithubRedirectHostsOnly() {
+        assertTrue(UpdateAssetSelector.isAllowedRedirectUrl(
+                "https://objects.githubusercontent.com/github-production-release-asset-2e65be/1"));
+        assertTrue(UpdateAssetSelector.isAllowedRedirectUrl(VALID_URL));
+        assertFalse(UpdateAssetSelector.isAllowedRedirectUrl(
+                "https://example.com/dsh-android-0.21.0-debug.apk"));
+        assertFalse(UpdateAssetSelector.isAllowedRedirectUrl(
+                "http://objects.githubusercontent.com/asset"));
+        assertFalse(UpdateAssetSelector.isAllowedRedirectUrl(null));
     }
 }

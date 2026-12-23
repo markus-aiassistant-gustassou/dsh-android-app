@@ -817,6 +817,18 @@ Roteiro para conferir uma versão nova no aparelho. Marque cada item.
 - [x] Conferência no Moto G52 nos três idiomas traduzidos com `cmd locale set-app-locales`: a descrição do atalho Recarregar apareceu corrigida em inglês, espanhol e chinês, sem crash, e o idioma foi restaurado ao padrão do sistema ao fim.
 - [x] Conferir o changelog da 0.48.0 nos quatro idiomas. Entradas conferidas nos quatro arquivos.
 
+## Revisão completa da 0.47.0: refinamentos (0.48.1)
+
+- [x] `SettingsPanel.bindSpinner` registra o listener na hora, sem `spinner.post`, confiando na guarda da seleção inicial que já existia. No Moto G52 a página Aparência abriu com o seletor de tema mostrando Seguir o sistema, o dropdown abriu as três opções e tocar na opção atual manteve a escolha sem recriar a tela.
+- [x] `UpdateChecker` não segue mais redirecionamentos, e `UpdateDownloader` só aceita URL final em `github.com` ou em host terminado em `.githubusercontent.com` sobre HTTPS, conferida antes de salvar. As threads avulsas das duas classes ficam como estão, porque o cancelamento já é tratado e a frequência é baixa.
+- [x] `AppShortcuts` define rank por posição e compara os atalhos publicados por mapa de id, com rank na comparação, então reordenação do launcher não força regravações à toa nem perde a ordem pretendida.
+- [x] `DownloadRules.extensionForMime` devolve vazio para MIME concreto fora do mapa e mantém `bin` só para `application/octet-stream`. Casos novos no `DownloadRulesTest` para tipos de texto e SQL sem extensão inventada.
+- [x] `CredentialsProbe` normaliza a base uma vez (barra final não duplica o caminho do status) e monta o `Accept-Language` a partir do idioma recebido, sem duplicar o fallback. Casos novos no `CredentialsProbeTest`.
+- [x] Suíte completa, lint e builds: 356 testes JVM sem falhas. `versionName=0.48.1` no Moto G52, instalado por cima da 0.48.0, abrindo normal.
+- [x] Conferir o changelog da 0.48.1 nos quatro idiomas. Entradas conferidas nos quatro arquivos.
+- [ ] Conferir no aparelho o toque muito rápido num seletor logo ao abrir a página em aparelho mais lento, trocando de fato a opção e conferindo a gravação.
+- [ ] Depois de publicar a 0.48.1, conferir em Conta e recuperação o Verificar atualização contra o GitHub de verdade, e se houver versão nova, o download dela até antes do instalador.
+
 ## Release
 
 - [x] Baixar o APK da release e conferir o status 200 e o sha256. Na 0.41.1: status 200, 14943445 bytes e sha256 igual ao arquivo local. Na 0.41.2: status 200, 14943263 bytes e sha256 igual ao arquivo local. Na 0.41.3: status 200, 14943791 bytes e sha256 igual ao arquivo local. Na 0.41.4: status 200, 14944315 bytes e sha256 igual ao arquivo local. Na 0.42.0: status 200, 14954556 bytes e sha256 igual ao arquivo local. Na 0.42.1: status 200, 14954884 bytes e sha256 igual ao arquivo local. Na 0.43.0: status 200, 15177086 bytes e sha256 igual ao arquivo local. Na 0.43.1: status 200, 14977313 bytes e sha256 igual ao arquivo local. Na 0.43.2: status 200, 14976189 bytes e sha256 igual ao arquivo local. Na 0.44.0: status 200, 14993429 bytes e sha256 igual ao arquivo local. Na 0.44.1: status 200, 14994361 bytes e sha256 igual ao arquivo local. Na 0.44.2: status 200, 14995277 bytes e sha256 igual ao arquivo local. Na 0.44.3: status 200, 14995605 bytes e sha256 igual ao arquivo local. Na 0.44.4: status 200, 15003037 bytes e sha256 igual ao arquivo local. Na 0.45.0: status 200, 15008709 bytes e sha256 igual ao arquivo local. Na 0.46.0: status 200, 15010141 bytes e sha256 igual ao arquivo local. Na 0.47.0: status 200, 15016893 bytes e sha256 igual ao arquivo local. Na 0.47.1: status 200, 15022041 bytes e sha256 igual ao arquivo local. Na 0.48.0: status 200, 15022369 bytes e sha256 igual ao arquivo local.

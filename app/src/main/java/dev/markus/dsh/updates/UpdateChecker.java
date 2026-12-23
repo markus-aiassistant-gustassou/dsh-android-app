@@ -125,6 +125,7 @@ public final class UpdateChecker {
             }
             connection.setConnectTimeout(10000);
             connection.setReadTimeout(20000);
+            connection.setInstanceFollowRedirects(false);
             connection.setRequestProperty("Accept", "application/vnd.github+json");
             connection.setRequestProperty("X-GitHub-Api-Version", "2022-11-28");
             connection.setRequestProperty("User-Agent", "DSH-Android/" + currentVersion);

@@ -5,6 +5,9 @@ import java.io.InputStream;
 import java.net.HttpURLConnection;
 import java.net.URL;
 import java.nio.charset.StandardCharsets;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Locale;
 
 
 
@@ -47,14 +50,22 @@ public final class CredentialsProbe {
 
     public static Result test(String baseUrl, String authorization,
                        String cookie, String userAgent) {
-        return test(baseUrl, authorization, cookie, userAgent, TIMEOUT_MS);
+        return test(baseUrl, authorization, cookie, userAgent, TIMEOUT_MS,
+                Locale.getDefault());
     }
 
     public static Result test(String baseUrl, String authorization,
                        String cookie, String userAgent, int timeoutMs) {
+        return test(baseUrl, authorization, cookie, userAgent, timeoutMs,
+                Locale.getDefault());
+    }
+
+    public static Result test(String baseUrl, String authorization,
+                       String cookie, String userAgent, int timeoutMs, Locale locale) {
         try {
-            Probe status = probe(baseUrl + "/__dsh-status",
-                    authorization, cookie, userAgent, timeoutMs);
+            String base = UrlRules.normalize(baseUrl);
+            Probe status = probe(base + "/__dsh-status",
+                    authorization, cookie, userAgent, timeoutMs, locale);
             if (status.code == 200) {
                 return new Result(Outcome.STATUS_OK, 200, status.body);
             }
@@ -62,7 +73,7 @@ public final class CredentialsProbe {
                 return new Result(Outcome.UNAUTHORIZED, 401, "");
             }
             if (status.code == 404) {
-                Probe root = probe(baseUrl, authorization, cookie, userAgent, timeoutMs);
+                Probe root = probe(base, authorization, cookie, userAgent, timeoutMs, locale);
                 if (root.code >= 200 && root.code < 400) {
                     return new Result(Outcome.ROOT_OK, root.code, "");
                 }
@@ -77,6 +88,22 @@ public final class CredentialsProbe {
         }
     }
 
+    static String acceptLanguage(Locale locale) {
+        String tag = locale == null ? "" : locale.toLanguageTag();
+        if (tag.isEmpty() || "und".equals(tag)) {
+            tag = "pt-BR";
+        }
+        List<String> parts = new ArrayList<>();
+        parts.add(tag);
+        if (!tag.startsWith("pt") || tag.equals("pt-BR")) {
+            parts.add("pt;q=0.9");
+        }
+        if (!tag.startsWith("en")) {
+            parts.add("en;q=0.8");
+        }
+        return String.join(",", parts);
+    }
+
     private static final class Probe {
         final int code;
         final String body;
@@ -88,7 +115,7 @@ public final class CredentialsProbe {
     }
 
     private static Probe probe(String target, String authorization,
-                               String cookie, String userAgent, int timeoutMs)
+                               String cookie, String userAgent, int timeoutMs, Locale locale)
             throws Exception {
         HttpURLConnection conn = null;
         try {
@@ -97,7 +124,7 @@ public final class CredentialsProbe {
             conn.setReadTimeout(timeoutMs);
             conn.setInstanceFollowRedirects(false);
             conn.setRequestProperty("Accept", ACCEPT);
-            conn.setRequestProperty("Accept-Language", "pt-BR,pt;q=0.9,en;q=0.8");
+            conn.setRequestProperty("Accept-Language", acceptLanguage(locale));
             if (userAgent != null && !userAgent.isEmpty()) {
                 conn.setRequestProperty("User-Agent", userAgent);
             }

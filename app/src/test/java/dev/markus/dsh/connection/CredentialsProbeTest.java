@@ -281,4 +281,31 @@ public class CredentialsProbeTest {
             assertTrue(result.body.startsWith("{\"dsh\":\"1.2.3\"}"));
         }
     }
+
+    @Test
+    public void trailingSlashDoesNotDuplicateInStatusPath() throws IOException {
+        try (LocalHttpServer server = new LocalHttpServer((request, response) -> {
+            if ("/__dsh-status".equals(request.path)) {
+                response.send(200, "{\"dsh\":\"1.2.3\"}");
+            } else {
+                response.send(404, "");
+            }
+        })) {
+            CredentialsProbe.Result result = CredentialsProbe.test(
+                    server.baseUrl() + "/", "Basic abc", "", "Mozilla/5.0");
+            assertEquals(CredentialsProbe.Outcome.STATUS_OK, result.outcome);
+        }
+    }
+
+    @Test
+    public void acceptLanguageUsesGivenLocaleWithoutDuplicatingFallback() {
+        assertEquals("es,pt;q=0.9,en;q=0.8",
+                CredentialsProbe.acceptLanguage(Locale.forLanguageTag("es")));
+        assertEquals("pt-BR,pt;q=0.9,en;q=0.8",
+                CredentialsProbe.acceptLanguage(Locale.forLanguageTag("pt-BR")));
+        assertEquals("en,pt;q=0.9",
+                CredentialsProbe.acceptLanguage(Locale.forLanguageTag("en")));
+        assertEquals("pt-BR,pt;q=0.9,en;q=0.8",
+                CredentialsProbe.acceptLanguage(null));
+    }
 }

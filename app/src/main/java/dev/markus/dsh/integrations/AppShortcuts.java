@@ -8,7 +8,9 @@ import android.content.pm.ShortcutInfo;
 import android.content.pm.ShortcutManager;
 import android.graphics.drawable.Icon;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import dev.markus.dsh.config.AppModules;
 import dev.markus.dsh.config.ModuleId;
 import dev.markus.dsh.main.MainActivity;
@@ -36,16 +38,19 @@ public final class AppShortcuts {
             return;
         }
         List<ShortcutInfo> shortcuts = new ArrayList<>();
-        for (String id : ShortcutCatalog.active(
+        List<String> activeIds = ShortcutCatalog.active(
                 AppModules.isEnabled(context, ModuleId.SHORTCUT_RELOAD),
                 AppModules.isEnabled(context, ModuleId.SHORTCUT_VOICE),
-                AppModules.isEnabled(context, ModuleId.SHORTCUT_NEW_CHAT))) {
+                AppModules.isEnabled(context, ModuleId.SHORTCUT_NEW_CHAT));
+        for (int index = 0; index < activeIds.size(); index++) {
+            String id = activeIds.get(index);
             if (ShortcutCatalog.ID_RELOAD.equals(id)) {
                 shortcuts.add(new ShortcutInfo.Builder(context, id)
                         .setShortLabel(context.getString(R.string.shortcut_reload_short))
                         .setLongLabel(context.getString(R.string.shortcut_reload_long))
                         .setIcon(Icon.createWithResource(context, R.drawable.ic_refresh))
                         .setIntent(intent(context, ACTION_RELOAD))
+                        .setRank(index)
                         .build());
             } else if (ShortcutCatalog.ID_SETTINGS.equals(id)) {
                 shortcuts.add(new ShortcutInfo.Builder(context, id)
@@ -53,6 +58,7 @@ public final class AppShortcuts {
                         .setLongLabel(context.getString(R.string.shortcut_settings_long))
                         .setIcon(Icon.createWithResource(context, R.drawable.ic_gear))
                         .setIntent(intent(context, ACTION_SETTINGS))
+                        .setRank(index)
                         .build());
             } else if (ShortcutCatalog.ID_VOICE.equals(id)) {
                 shortcuts.add(new ShortcutInfo.Builder(context, id)
@@ -60,6 +66,7 @@ public final class AppShortcuts {
                         .setLongLabel(context.getString(R.string.shortcut_voice_long))
                         .setIcon(Icon.createWithResource(context, R.drawable.ic_mic))
                         .setIntent(intent(context, ACTION_VOICE))
+                        .setRank(index)
                         .build());
             } else if (ShortcutCatalog.ID_NEW_CHAT.equals(id)) {
                 shortcuts.add(new ShortcutInfo.Builder(context, id)
@@ -67,6 +74,7 @@ public final class AppShortcuts {
                         .setLongLabel(context.getString(R.string.shortcut_new_chat_long))
                         .setIcon(Icon.createWithResource(context, R.drawable.ic_new_chat))
                         .setIntent(intent(context, ACTION_NEW_CHAT))
+                        .setRank(index)
                         .build());
             }
         }
@@ -85,9 +93,15 @@ public final class AppShortcuts {
         if (current == null || current.size() != desired.size()) {
             return false;
         }
-        for (int index = 0; index < desired.size(); index++) {
-            ShortcutInfo published = current.get(index);
-            ShortcutInfo next = desired.get(index);
+        Map<String, ShortcutInfo> publishedById = new HashMap<>();
+        for (ShortcutInfo publishedInfo : current) {
+            publishedById.put(publishedInfo.getId(), publishedInfo);
+        }
+        for (ShortcutInfo next : desired) {
+            ShortcutInfo published = publishedById.get(next.getId());
+            if (published == null || published.getRank() != next.getRank()) {
+                return false;
+            }
             if (!next.getId().equals(published.getId())
                     || !label(next.getShortLabel()).equals(label(published.getShortLabel()))
                     || !label(next.getLongLabel()).equals(label(published.getLongLabel()))) {

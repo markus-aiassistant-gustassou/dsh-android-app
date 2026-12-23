@@ -284,8 +284,10 @@ public final class DownloadRules {
                 return "ods";
             case "application/vnd.oasis.opendocument.presentation":
                 return "odp";
-            default:
+            case "application/octet-stream":
                 return "bin";
+            default:
+                return "";
         }
     }
 
