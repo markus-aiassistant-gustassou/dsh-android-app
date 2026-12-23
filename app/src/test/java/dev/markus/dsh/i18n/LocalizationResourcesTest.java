@@ -170,6 +170,42 @@ public class LocalizationResourcesTest {
     }
 
     @Test
+    public void reviewedLabelsKeepCorrectedTranslations() throws Exception {
+        Path res = resRoot();
+        Resources en = readStrings(res.resolve("values").resolve("strings.xml"));
+        assertEquals("Light", en.strings.get("theme_light"));
+        assertEquals("Update", en.strings.get("profile_btn_update"));
+        assertEquals("Update", en.strings.get("update_banner_action"));
+        assertEquals("Reply", en.strings.get("notify_action_reply"));
+        assertEquals("Reload", en.strings.get("shortcut_reload_short"));
+        assertEquals("No", en.strings.get("state_no"));
+        assertEquals("DSH locked", en.strings.get("lock_title"));
+
+        Resources es = readStrings(res.resolve("values-es").resolve("strings.xml"));
+        assertEquals("Claro", es.strings.get("theme_light"));
+        assertEquals("Derecha", es.arrays.get("bar_positions").get(1));
+        assertEquals("Abrir Tailscale", es.strings.get("btn_open_tailscale"));
+        assertEquals("Desbloquear", es.strings.get("lock_button"));
+        assertEquals("Credenciales", es.strings.get("credentials_title"));
+        assertEquals("Responder", es.strings.get("notify_action_reply"));
+
+        Resources zh = readStrings(res.resolve("values-zh-rCN").resolve("strings.xml"));
+        assertEquals("浅色", zh.strings.get("theme_light"));
+        assertEquals("右侧", zh.arrays.get("bar_positions").get(1));
+        assertEquals("打开 Tailscale", zh.strings.get("btn_open_tailscale"));
+        assertEquals("重新加载", zh.strings.get("shortcut_reload_short"));
+        assertEquals("关闭", zh.strings.get("summary_card_sidebar_off"));
+        assertEquals("凭据", zh.strings.get("credentials_title"));
+
+        String zhChangelog = new String(Files.readAllBytes(
+                res.resolve("raw-zh-rCN").resolve("changelog.html")),
+                StandardCharsets.UTF_8);
+        assertFalse(zhChangelog.contains("ç½®"));
+        assertFalse(zhChangelog.contains("è‡³"));
+        assertFalse(zhChangelog.contains("团点"));
+    }
+
+    @Test
     public void changelogAndLocaleConfigCoverAllLocales() throws Exception {
         Path res = resRoot();
         String[] rawDirs = {"raw", "raw-pt-rBR", "raw-es", "raw-zh-rCN"};

@@ -67,20 +67,20 @@
     <string name="state_yes">是的</string>
     <string name="state_no">不</string>
     <string name="summary_card_appearance">%1$s · 触控：%2$s · 文字：%3$s · Shell：%4$s</string>
-    <string name="summary_card_sidebar_on">上·%1$s·快捷键：%2$d</string>
-    <string name="summary_card_sidebar_off">离开</string>
-    <string name="summary_card_notifications_on">上·背景：%2$s·类型：%1$d</string>
-    <string name="summary_card_notifications_off">离开</string>
+    <string name="summary_card_sidebar_on">开启·%1$s·快捷方式：%2$d</string>
+    <string name="summary_card_sidebar_off">关闭</string>
+    <string name="summary_card_notifications_on">开启·背景：%2$s·类型：%1$d</string>
+    <string name="summary_card_notifications_off">关闭</string>
     <string name="summary_card_gestures">拉动：%1$s · 边缘：%2$s · 静音：%3$s · 屏幕：%4$s</string>
-    <string name="summary_card_security_on">上·%1$s</string>
-    <string name="summary_card_security_off">离开</string>
+    <string name="summary_card_security_on">开启·%1$s</string>
+    <string name="summary_card_security_off">关闭</string>
     <string name="security_backup_off">Android 备份：关闭。</string>
     <string name="summary_card_integrations">分享：%1$s · 快捷方式：%2$s · 下载：%3$s · 新快捷方式：%4$s</string>
     <string name="summary_card_account">凭证、更新和恢复</string>
     <string name="btn_changelog">更新说明</string>
     <string name="changelog_title">更新说明</string>
-    <string name="changelog_intro">应用程序版本历史记录。最年轻的先出现。</string>
-    <string name="credentials_title">证书</string>
+    <string name="changelog_intro">应用版本历史记录。最新版本先显示。</string>
+    <string name="credentials_title">凭据</string>
     <string name="credentials_pass_unreadable">无法在此设备上读取保存的密码。再次输入密码并保存。</string>
     <string name="credentials_password_status">保存的密码：%1$s。</string>
     <string name="credentials_http_warning">此地址在专用网络之外使用 HTTP。路径上的任何人都可以读取流量，请优先使用 HTTPS 或 Tailscale。</string>
@@ -105,7 +105,7 @@
     <string name="label_bar_position">吧台位置</string>
     <string-array name="bar_positions">
         <item>左边</item>
-        <item>正确的</item>
+        <item>右侧</item>
     </string-array>
     <string name="label_bar_slots">酒吧高度</string>
     <string-array name="bar_slots">
@@ -123,7 +123,7 @@
     <string name="menu_keep_screen">保持屏幕开启</string>
     <string name="menu_theme">主题</string>
     <string name="theme_system">遵循系统</string>
-    <string name="theme_light">当然</string>
+    <string name="theme_light">浅色</string>
     <string name="theme_dark">黑暗的</string>
     <string-array name="theme_modes">
         <item>@string/theme_system</item>
@@ -244,7 +244,7 @@
     <string name="notify_private_body">点击打开 DSH。</string>
     <string name="notify_action_allow">允许</string>
     <string name="notify_action_reject">拒绝</string>
-    <string name="notify_action_reply">回应</string>
+    <string name="notify_action_reply">回复</string>
     <string name="notify_reply_hint">输入对 DSH 的回复</string>
     <string name="notify_action_failed_title">无法回复</string>
     <string name="notify_action_failed_body">打开 DSH 并手动响应。</string>
@@ -252,7 +252,7 @@
     <string name="toast_share_file_failed">无法将文件附加到 DSH。</string>
     <string name="toast_share_file_too_large">共享文件太大。</string>
     <string name="toast_share_unsupported">DSH 不支持的文件类型。</string>
-    <string name="shortcut_reload_short">充值</string>
+    <string name="shortcut_reload_short">重新加载</string>
     <string name="shortcut_reload_long">重新加载 DSH</string>
     <string name="shortcut_settings_short">配置</string>
     <string name="shortcut_settings_long">配置 DSH</string>
@@ -264,7 +264,7 @@
     <string name="tile_label">打开 DSH</string>
     <string name="tile_subtitle_active">活动会话</string>
     <string name="tile_subtitle_inactive">点击打开</string>
-    <string name="lock_title">DSH 被阻止</string>
+    <string name="lock_title">DSH 已锁定</string>
     <string name="security_confirm_disable_title">确认关闭</string>
     <string name="security_confirm_disable_subtitle">使用设备生物识别或密码关闭此保护。</string>
     <string name="lock_subtitle">使用设备的生物识别信息或密码打开。</string>
@@ -273,7 +273,7 @@
     <string name="action_mute">将页面静音</string>
     <string name="action_unmute">取消页面静音</string>
     <string name="drag_hint">按住并拖动以更改位置。</string>
-    <string name="side_reload_desc">充电。按住并拖动以更改位置。</string>
+    <string name="side_reload_desc">重新加载。按住并拖动以更改位置。</string>
     <string name="side_gear_desc">菜单。按住并拖动以更改位置。</string>
     <string name="error_offline">没有连接到 DSH。确保 Tailscale 已打开。</string>
     <string name="error_no_internet">没有互联网连接。检查 Wi-Fi 或移动数据。</string>
@@ -283,14 +283,14 @@
     <string name="error_server">DSH 没有响应。使用恢复页面。</string>
     <string name="error_interface">接口已停止响应。点击重试。</string>
     <string name="btn_retry">再试一次</string>
-    <string name="btn_open_tailscale">开尾秤</string>
+    <string name="btn_open_tailscale">打开 Tailscale</string>
     <string name="btn_recovery">恢复</string>
-    <string name="btn_credentials">证书</string>
-    <string name="label_auto_reconnect">单独重新连接</string>
+    <string name="btn_credentials">凭据</string>
+    <string name="label_auto_reconnect">自动重新连接</string>
     <string name="summary_auto_reconnect">当网络恢复或连接失败时重新加载页面，尝试之间的等待时间会增加。</string>
     <string name="label_webview_recovery">自己恢复WebView</string>
     <string name="summary_webview_recovery">如果 WebView 崩溃，则重新创建界面，最多 60 秒内 3 次。</string>
-    <string name="label_server_failover">单独更改地址</string>
+    <string name="label_server_failover">自动切换地址</string>
     <string name="summary_server_failover">如果当前地址失败，它将测试替代地址并使用第一个响应的地址。</string>
     <string name="btn_addresses">替代地址</string>
     <string name="label_web_compat">与旧 WebView 的兼容性</string>
@@ -298,7 +298,7 @@
     <string name="btn_diagnostics">连接诊断</string>
     <string name="addresses_title">替代地址</string>
     <string name="addresses_primary">主地址：%1$s</string>
-    <string name="addresses_help">每行输入一个地址。这些地址使用与主地址相同的用户名和密码，并且仅在打开单独切换地址的情况下使用。</string>
+    <string name="addresses_help">每行输入一个地址。这些地址使用与主地址相同的用户名和密码，并且仅在打开自动切换地址的情况下使用。</string>
     <string name="addresses_hint">http://192.0.2.10:3080</string>
     <string name="addresses_error_line">%1$s（线路%2$d）</string>
     <string name="addresses_error_invalid">地址无效。</string>
@@ -316,8 +316,8 @@
     <string name="diagnostics_webview_unknown">WebView 版本未知。</string>
     <string name="diagnostics_network_on">连接网络</string>
     <string name="diagnostics_network_off">无网络</string>
-    <string name="diagnostics_vpn_active">VPN/Tailscale：活动</string>
-    <string name="diagnostics_vpn_inactive">VPN/Tailscale：关闭</string>
+    <string name="diagnostics_vpn_active">VPN/Tailscale：已启用</string>
+    <string name="diagnostics_vpn_inactive">VPN/Tailscale：未启用</string>
     <string name="diagnostics_vpn_no_internet">VPN/Tailscale：无网络</string>
     <string name="diagnostics_notifications_on">允许的警告</string>
     <string name="diagnostics_notifications_off">阻止警告</string>

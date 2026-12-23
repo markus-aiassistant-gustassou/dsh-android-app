@@ -83,8 +83,8 @@
     <string name="summary_card_account">Credenciales, actualizaciones y recuperación</string>
     <string name="btn_changelog">Notas de actualización</string>
     <string name="changelog_title">Notas de actualización</string>
-    <string name="changelog_intro">Historial de versiones de la aplicación. Los más jóvenes aparecen primero.</string>
-    <string name="credentials_title">Cartas credenciales</string>
+    <string name="changelog_intro">Historial de versiones de la aplicación. Las más recientes aparecen primero.</string>
+    <string name="credentials_title">Credenciales</string>
     <string name="credentials_pass_unreadable">La contraseña guardada no se pudo leer en este dispositivo. Ingrese la contraseña nuevamente y guárdela.</string>
     <string name="credentials_password_status">Contraseña guardada: %1$s.</string>
     <string name="credentials_http_warning">Esta dirección usa HTTP fuera de una red privada. Quien esté en el camino puede leer el tráfico. Prefiere HTTPS o Tailscale.</string>
@@ -109,7 +109,7 @@
     <string name="label_bar_position">Posición de la barra</string>
     <string-array name="bar_positions">
         <item>Izquierda</item>
-        <item>Bien</item>
+        <item>Derecha</item>
     </string-array>
     <string name="label_bar_slots">Altura de la barra</string>
     <string-array name="bar_slots">
@@ -127,7 +127,7 @@
     <string name="menu_keep_screen">Mantener la pantalla encendida</string>
     <string name="menu_theme">Tema</string>
     <string name="theme_system">Sigue el sistema</string>
-    <string name="theme_light">Por supuesto</string>
+    <string name="theme_light">Claro</string>
     <string name="theme_dark">Oscuro</string>
     <string-array name="theme_modes">
         <item>@string/theme_system</item>
@@ -141,7 +141,7 @@
     <string name="summary_pull">Al tirar de la tira superior de la pantalla se recarga el DSH.</string>
     <string name="label_panel_swipe">Arrastrar el borde para abrir paneles DSH</string>
     <string name="summary_panel_swipe">Desliza el dedo desde el borde izquierdo o derecho para abrir el panel lateral. En la flecha de la barra, al tocar continúa para abrir la barra nativa.</string>
-    <string name="label_back_closes_panels">Atrás cierra los paneles DSH</string>
+    <string name="label_back_closes_panels">Atrás cierra los paneles del DSH</string>
     <string name="summary_back_closes_panels">Con un panel lateral abierto, el botón Atrás cierra el panel antes de navegar.</string>
     <string name="label_confirm_exit">Pulsar Atrás dos veces para salir</string>
     <string name="summary_confirm_exit">Cuando no haya nada más para volver en el chat, el primer toque en Atrás muestra un aviso abajo y el segundo toque, en hasta 2 segundos, cierra la aplicación.</string>
@@ -248,7 +248,7 @@
     <string name="notify_private_body">Toque para abrir DSH.</string>
     <string name="notify_action_allow">Permitir</string>
     <string name="notify_action_reject">Rechazar</string>
-    <string name="notify_action_reply">para responder</string>
+    <string name="notify_action_reply">Responder</string>
     <string name="notify_reply_hint">Ingrese una respuesta a DSH</string>
     <string name="notify_action_failed_title">No puedo responder</string>
     <string name="notify_action_failed_body">Abra DSH y responda manualmente.</string>
@@ -272,7 +272,7 @@
     <string name="security_confirm_disable_title">Confirmar para apagar</string>
     <string name="security_confirm_disable_subtitle">Utilice la biometría o la contraseña del dispositivo para apagar esta protección.</string>
     <string name="lock_subtitle">Utilice los datos biométricos o la contraseña del dispositivo para abrir.</string>
-    <string name="lock_button">Descubrir</string>
+    <string name="lock_button">Desbloquear</string>
     <string name="version_info">Versión %1$s</string>
     <string name="action_mute">Silenciar la página</string>
     <string name="action_unmute">Dejar de silenciar la página</string>
@@ -287,14 +287,14 @@
     <string name="error_server">DSH no responde. Utilice la página de recuperación.</string>
     <string name="error_interface">La interfaz ha dejado de responder. Toca Intentar de nuevo.</string>
     <string name="btn_retry">Intentar otra vez</string>
-    <string name="btn_open_tailscale">Escala trasera abierta</string>
+    <string name="btn_open_tailscale">Abrir Tailscale</string>
     <string name="btn_recovery">Recuperación</string>
-    <string name="btn_credentials">Cartas credenciales</string>
-    <string name="label_auto_reconnect">Reconectarse solo</string>
+    <string name="btn_credentials">Credenciales</string>
+    <string name="label_auto_reconnect">Reconectar automáticamente</string>
     <string name="summary_auto_reconnect">Recarga la página cuando la red regresa o la conexión falla, con una espera cada vez mayor entre intentos.</string>
     <string name="label_webview_recovery">Recupere WebView usted mismo</string>
     <string name="summary_webview_recovery">Recrea la interfaz si WebView falla, hasta 3 veces en 60 segundos.</string>
-    <string name="label_server_failover">Cambiar dirección solo</string>
+    <string name="label_server_failover">Cambiar de dirección automáticamente</string>
     <string name="summary_server_failover">Si la dirección actual falla, prueba direcciones alternativas y utiliza la primera que responde.</string>
     <string name="btn_addresses">Direcciones alternativas</string>
     <string name="label_web_compat">Compatibilidad con el antiguo WebView</string>
@@ -302,7 +302,7 @@
     <string name="btn_diagnostics">Diagnóstico de conexión</string>
     <string name="addresses_title">Direcciones alternativas</string>
     <string name="addresses_primary">Dirección principal: %1$s</string>
-    <string name="addresses_help">Introduzca una dirección por línea. Estas direcciones utilizan el mismo nombre de usuario y contraseña que la dirección principal y solo se utilizan con la opción Cambiar dirección sola activada.</string>
+    <string name="addresses_help">Introduzca una dirección por línea. Estas direcciones utilizan el mismo nombre de usuario y contraseña que la dirección principal y solo se utilizan con la opción Cambiar de dirección automáticamente activada.</string>
     <string name="addresses_hint">http://192.0.2.10:3080</string>
     <string name="addresses_error_line">%1$s (línea %2$d)</string>
     <string name="addresses_error_invalid">Dirección no válida.</string>
@@ -320,8 +320,8 @@
     <string name="diagnostics_webview_unknown">Versión de WebView desconocida.</string>
     <string name="diagnostics_network_on">Red conectada</string>
     <string name="diagnostics_network_off">Sin red</string>
-    <string name="diagnostics_vpn_active">VPN/Escala trasera: activo</string>
-    <string name="diagnostics_vpn_inactive">VPN/Escala trasera: desactivado</string>
+    <string name="diagnostics_vpn_active">VPN/Tailscale: activa</string>
+    <string name="diagnostics_vpn_inactive">VPN/Tailscale: inactiva</string>
     <string name="diagnostics_vpn_no_internet">VPN/Tailscale: sin red</string>
     <string name="diagnostics_notifications_on">Advertencias permitidas</string>
     <string name="diagnostics_notifications_off">Advertencias bloqueadas</string>
@@ -364,7 +364,7 @@
     <string name="update_notification_title">Actualización disponible</string>
     <string name="update_notification_body">La versión %1$s está disponible. Toca para abrir los ajustes y actualizar.</string>
     <string name="update_banner_version">La versión %1$s ya está disponible para descargar.</string>
-    <string name="update_banner_action">Para actualizar</string>
+    <string name="update_banner_action">Actualizar</string>
     <string name="update_banner_close">Cerrar aviso de actualización</string>
     <string name="update_checking">Buscando actualizaciones…</string>
     <string name="update_progress_title">Actualizando la aplicación</string>
