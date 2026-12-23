@@ -300,6 +300,23 @@
       lastChatName = '';
       lastActivity = false;
       send({ type: 'sessionState', active: false });
+      if (lastApproval !== null) {
+        lastApproval = null;
+        dismiss('approval');
+      }
+      if (lastQuestion !== null) {
+        lastQuestion = null;
+        dismiss('question');
+      }
+      if (lastPlan !== null) {
+        lastPlan = null;
+        dismiss('plan');
+      }
+    });
+    window.addEventListener('pageshow', function (event) {
+      if (event.persisted) {
+        scan();
+      }
     });
     window.__dshNotifyHooks = true;
     console.log('[DSHNotify] pronto');

@@ -360,8 +360,8 @@ public final class PageScripts {
                 + JSONObject.quote(base64) + ");"
                 + "var bytes=new Uint8Array(bin.length);"
                 + "for(var i=0;i<bin.length;i++)bytes[i]=bin.charCodeAt(i);"
-                + "f.parts.push(bytes);f.received+=bytes.length;"
-                + "if(f.received>f.size)return 'error';return 'ok';"
+                + "if(f.received+bytes.length>f.size)return 'error';"
+                + "f.parts.push(bytes);f.received+=bytes.length;return 'ok';"
                 + "}catch(e){return 'error';}})()";
         web.evaluateJavascript(js, callback);
     }

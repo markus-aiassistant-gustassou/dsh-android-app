@@ -6,7 +6,6 @@
     function muteElement(el) {
       try {
         el.muted = true;
-        el.volume = 0;
         if (el.pause) el.pause();
       } catch (e) {}
     }
@@ -14,7 +13,6 @@
     function unmuteElement(el) {
       try {
         el.muted = false;
-        el.volume = 1;
       } catch (e) {}
     }
 
@@ -48,11 +46,14 @@
     }
 
     installPlayHook();
-    window.addEventListener('pagehide', function () {
-      document.removeEventListener('play', handlePlay, true);
-      window.__dshMutePlayHook = false;
-    });
-    window.addEventListener('pageshow', installPlayHook);
+    if (!window.__dshMuteLifecycle) {
+      window.__dshMuteLifecycle = true;
+      window.addEventListener('pagehide', function () {
+        document.removeEventListener('play', handlePlay, true);
+        window.__dshMutePlayHook = false;
+      });
+      window.addEventListener('pageshow', installPlayHook);
+    }
 
     if (!window.__dshMuteHooks) {
       window.__dshMuteHooks = true;

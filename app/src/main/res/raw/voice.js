@@ -90,6 +90,13 @@
       clearTimeout(ensureTimer);
       ensureTimer = null;
     }
+    observer.disconnect();
+    observing = false;
+  });
+  window.addEventListener('pageshow', function (event) {
+    if (event.persisted && enabled) {
+      window.__dshVoice.setEnabled(true, label);
+    }
   });
 
   function updateButtonLabel() {

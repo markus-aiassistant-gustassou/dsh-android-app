@@ -367,6 +367,7 @@
     notifySidebarChat(false);
     isLeftOpen = false;
     isRightOpen = false;
+    last = '00';
     lastPlanFullscreen = false;
     var root = document.documentElement;
     if (root && root.classList) {
@@ -375,6 +376,16 @@
     send({ type: 'panelState', leftOpen: false, rightOpen: false });
     reportHorizontal(false, true);
     reportPlanHandle(false, true);
+  });
+  window.addEventListener('pageshow', function (event) {
+    if (!event.persisted) {
+      return;
+    }
+    var rightState = rightPanelState();
+    report(true, rightState);
+    reportBack(true);
+    reportSidebarChat(true, rightState);
+    syncPlanSelection();
   });
   var initialRightState = rightPanelState();
   report(true, initialRightState);
