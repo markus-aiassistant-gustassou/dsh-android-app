@@ -453,6 +453,16 @@ public final class SideBarController {
         sideBar.setAlpha(1f);
         content.setTranslationX(0f);
         content.setTranslationY(0f);
+        // A translação posiciona a bolinha no modo flutuante. Sem zerar
+        // aqui, a alça antiga nasce deslocada para fora da tela ao voltar
+        // do modo flutuante; o ramo flutuante logo abaixo reaplica a
+        // posição em layoutFloatingBar.
+        restoreBar.setTranslationX(0f);
+        restoreBar.setTranslationY(0f);
+        floatingGrip.setTranslationX(0f);
+        floatingGrip.setTranslationY(0f);
+        restoreBarBadge.setTranslationX(0f);
+        restoreBarBadge.setTranslationY(0f);
 
         if (floatingEnabled) {
             int floatingHeight = SideBarLayout.barHeightPx(
@@ -655,6 +665,11 @@ public final class SideBarController {
         floatingGrip.setVisibility(View.GONE);
         restoreBarBadge.setVisibility(View.GONE);
         sideHide.setVisibility(View.VISIBLE);
+        restoreBar.setTranslationX(0f);
+        restoreBar.setTranslationY(0f);
+        restoreBar.setContentDescription(activity.getString(R.string.restore_bar));
+        floatingGrip.setTranslationX(0f);
+        floatingGrip.setTranslationY(0f);
         sideBar.setVisibility(sidebarEnabled && !barHidden ? View.VISIBLE : View.GONE);
         sideBar.setTranslationX(0f);
         sideBar.setTranslationY(0f);
@@ -887,6 +902,10 @@ public final class SideBarController {
         gripLp.rightMargin = 0;
         gripLp.bottomMargin = 0;
         floatingGrip.setLayoutParams(gripLp);
+        // A barra expandida tem elevation de 4 dp no XML e cobre a alça
+        // central no desenho e no toque; elevation maior mantém a alça
+        // visível e tocável sobre a barra nos dois formulários.
+        floatingGrip.setElevation(dp(8));
         float[] bounds = floatingBounds();
         float formW = floatingCollapsed ? dp(FLOATING_BALL_DP) : dp(SideBarLayout.BAR_WIDTH_DP);
         float formH = floatingCollapsed ? dp(FLOATING_BALL_DP) : barHeight;

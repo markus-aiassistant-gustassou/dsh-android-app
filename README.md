@@ -315,7 +315,8 @@ mostraria, com atalhos e avisos que faltam no navegador.
   encaixada na borda mais próxima, o toque expande os mesmos botões na mesma
   ordem e, sem tocar na barra por 3 segundos, ela volta sozinha para a
   bolinha. A posição fica salva e se ajusta quando o teclado abre. Desligar a
-  opção devolve a barra ao encaixe fixo na borda, como hoje.
+  opção devolve a barra ao encaixe fixo na borda, como hoje. A alça central
+  da forma expandida fica sobre a barra e o toque nela recolhe para a bolinha.
 - A barra lateral flutua sobre o DSH, sem diminuir a largura do navegador. Em
   **Configurar**, a seção **Toque** liga ou desliga os botões maiores e escolhe
   o tamanho do texto do DSH: Normal, Grande ou Muito grande. A barra também se
