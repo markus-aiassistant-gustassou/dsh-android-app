@@ -255,6 +255,10 @@
   }
 
   function hasHorizontalContent(target) {
+    if (target && typeof target.closest === 'function'
+        && target.closest('[data-review-view]')) {
+      return false;
+    }
     var node = target;
     while (node && node !== document.documentElement) {
       if (isWideElement(node)) {

@@ -114,6 +114,19 @@ public class PanelScrollGuardTest {
     }
 
     @Test
+    public void panelScriptExemptsDiffViewFromHorizontalContent() throws IOException {
+        String js = raw("panel_state.js");
+        int fn = js.indexOf("function hasHorizontalContent");
+        int exempt = js.indexOf("[data-review-view]");
+        int walk = js.indexOf("while (node && node !== document.documentElement)", fn);
+        assertTrue(fn >= 0);
+        assertTrue(exempt > fn);
+        assertTrue(walk > exempt);
+        assertTrue(js.contains("isWideElement(node)"));
+        assertTrue(js.contains("scrollWidth > node.clientWidth"));
+    }
+
+    @Test
     public void panelCssLetsTheWholeWorkspaceListUseTheOuterScroll() throws IOException {
         String css = raw("panel_scroll.css");
         assertTrue(css.contains("[data-slot=\"sidebar.workspaces\"]"));

@@ -739,6 +739,16 @@ Roteiro para conferir uma versão nova no aparelho. Marque cada item.
 - [x] Conferir o changelog da 0.44.2 nos quatro idiomas. Entradas conferidas nos quatro arquivos.
 - [ ] Pedir ao usuário a confirmação com o dedo no Xiaomi 14T: com um plano aberto no painel direito, arrastar o texto da esquerda para a direita fecha o painel, e arrastar a alça de uma seleção no plano ajusta a seleção sem fechar. A alça de seleção é do WebView e do sistema, então o aparelho do usuário é a conferência final.
 
+## Diff no painel direito fecha pelo arrasto (0.44.3)
+
+- [x] Com um diff aberto no painel direito em modo unificado e linhas longas cortadas na direita, arrastar da esquerda para a direita sobre as linhas fecha o painel. Reproduzido antes da correção no Moto G52 com a 0.44.1 e a 0.44.2: o painel continuava aberto. A causa é a detecção de conteúdo horizontal do `panel_state.js`: as colunas do diff têm `overflow-x: scroll` com linhas de largura intrínseca, então todo toque sobre as linhas era tratado como rolagem horizontal e o gesto de fechar era abandonado. Agora o corpo do diff (`[data-review-view]`) é isento dessa detecção.
+- [x] No modo dividido do mesmo diff (arquivo com adições e remoções, duas colunas com barras horizontais próprias), arrastar sobre uma coluna fecha o painel. Conferido no Moto G52 com `activity_setup.xml` (+23 -4): a vista virou `split` com 2 colunas `[data-diff-side]` e o arrasto sobre a coluna esquerda fechou o painel.
+- [x] Fora do diff, a prioridade de rolagem horizontal continua: com o painel esquerdo aberto, arrastar sobre um elemento largo sintético inserido na conversa rolou o elemento (`scrollLeft` de 0 para 80 com arrasto de 200 px) e o painel continuou aberto. O elemento de teste foi removido da página ao fim.
+- [x] Regressão do plano (0.44.2): com o plano aberto no painel direito, arrastar a alça de uma seleção continua sem fechar o painel (a seleção cresceu) e arrastar pelo texto sem seleção continua fechando. Conferido no Moto G52.
+- [x] Suíte completa, lint e build de debug: 345 testes JVM sem falhas.
+- [x] Conferir o changelog da 0.44.3 nos quatro idiomas. Entradas conferidas nos quatro arquivos.
+- [ ] Pedir ao usuário a confirmação com o dedo no Xiaomi 14T: abrir um diff no painel direito, nos modos unificado e dividido, e fechar arrastando da esquerda para a direita sobre as linhas. A captura do relato veio de lá.
+
 ## Release
 
 - [x] Baixar o APK da release e conferir o status 200 e o sha256. Na 0.41.1: status 200, 14943445 bytes e sha256 igual ao arquivo local. Na 0.41.2: status 200, 14943263 bytes e sha256 igual ao arquivo local. Na 0.41.3: status 200, 14943791 bytes e sha256 igual ao arquivo local. Na 0.41.4: status 200, 14944315 bytes e sha256 igual ao arquivo local. Na 0.42.0: status 200, 14954556 bytes e sha256 igual ao arquivo local. Na 0.42.1: status 200, 14954884 bytes e sha256 igual ao arquivo local. Na 0.43.0: status 200, 15177086 bytes e sha256 igual ao arquivo local. Na 0.43.1: status 200, 14977313 bytes e sha256 igual ao arquivo local. Na 0.43.2: status 200, 14976189 bytes e sha256 igual ao arquivo local. Na 0.44.0: status 200, 14993429 bytes e sha256 igual ao arquivo local. Na 0.44.1: status 200, 14994361 bytes e sha256 igual ao arquivo local. Na 0.44.2: status 200, 14995277 bytes e sha256 igual ao arquivo local.
