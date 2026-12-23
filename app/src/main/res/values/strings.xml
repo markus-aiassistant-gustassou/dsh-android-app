@@ -85,6 +85,7 @@
     <string name="credentials_title">Credentials</string>
     <string name="credentials_pass_unreadable">The saved password could not be read on this device. Enter the password again and save.</string>
     <string name="credentials_password_status">Saved password: %1$s.</string>
+    <string name="credentials_http_warning">This address uses HTTP outside a private network. Anyone on the path can read the traffic. Prefer HTTPS or Tailscale.</string>
     <string name="credentials_password_encrypted">protected with the device key</string>
     <string name="credentials_password_plaintext">not protected by the device key</string>
     <string name="credentials_password_unreadable">unreadable on this device</string>
@@ -162,6 +163,8 @@
     <string name="summary_confirm_disable">Turning off app lock or this option asks for biometrics or the device password.</string>
     <string name="label_hide_actions_locked">Hide notification action buttons while app lock is on</string>
     <string name="summary_hide_actions_locked">With app lock on, notifications show no Allow, Reject or reply actions. Tap the notification to open the app.</string>
+    <string name="label_secure_screen">Block screen capture while app lock is on</string>
+    <string name="summary_secure_screen">Recent apps shows a blank card and screenshots stay empty for the main, connection settings and diagnostics screens. Nothing changes while it is off.</string>
     <string name="label_security_warnings">Show security warnings and status</string>
     <string name="summary_security_warnings">Shows the saved password state and the Android backup state.</string>
     <string-array name="lock_timeout_options">

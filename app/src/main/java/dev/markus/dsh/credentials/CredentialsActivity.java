@@ -11,7 +11,9 @@ import android.webkit.CookieManager;
 import android.widget.Button;
 import android.widget.EditText;
 import android.widget.TextView;
+import android.widget.Toast;
 
+import java.util.Locale;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.Future;
@@ -25,6 +27,7 @@ import dev.markus.dsh.connection.ServerRules;
 import dev.markus.dsh.connection.UserAgent;
 import dev.markus.dsh.connection.UrlRules;
 import dev.markus.dsh.lock.AppLockGuard;
+import dev.markus.dsh.lock.SecureScreen;
 import dev.markus.dsh.ui.ThemeUtil;
 
 
@@ -67,6 +70,7 @@ public class CredentialsActivity extends Activity {
 
     private void buildContent() {
         setContentView(R.layout.activity_credentials);
+        SecureScreen.apply(this);
 
         urlField = findViewById(R.id.fieldUrl);
         userField = findViewById(R.id.fieldUser);
@@ -77,6 +81,7 @@ public class CredentialsActivity extends Activity {
         urlField.setText(AppConfig.url(this));
         userField.setText(AppConfig.user(this));
         passField.setText(AppConfig.pass(this));
+        String httpWarning = httpWarning(AppConfig.url(this));
         if (AppConfig.hasPasswordError(this)) {
             status.setText(R.string.credentials_pass_unreadable);
         } else if (AppConfig.passwordStorage(this) == AppConfig.PasswordStorage.PLAINTEXT
@@ -84,6 +89,8 @@ public class CredentialsActivity extends Activity {
                 && AppConfig.passwordStorage(this) != AppConfig.PasswordStorage.EMPTY)) {
             status.setText(getString(R.string.credentials_password_status,
                     AppConfig.passwordStateText(this)));
+        } else if (httpWarning != null) {
+            status.setText(httpWarning);
         }
 
         testButton.setOnClickListener(v -> test());
@@ -119,6 +126,7 @@ public class CredentialsActivity extends Activity {
             status.setText(errorMessage(error));
             return;
         }
+        final String httpWarning = httpWarning(url);
         final String user = userField.getText().toString().trim();
         final String pass = passField.getText().toString();
         status.setText(R.string.test_connecting);
@@ -137,6 +145,9 @@ public class CredentialsActivity extends Activity {
                     return;
                 }
                 status.setText(ConnectionMessages.credentialsMessage(this, result));
+                if (httpWarning != null) {
+                    status.append("\n" + httpWarning);
+                }
                 testButton.setEnabled(true);
             });
         });
@@ -160,6 +171,10 @@ public class CredentialsActivity extends Activity {
             status.setText(errorMessage(error));
             return;
         }
+        String warning = httpWarning(url);
+        if (warning != null) {
+            Toast.makeText(this, warning, Toast.LENGTH_LONG).show();
+        }
         String previous = AppConfig.url(this);
         AppConfig.save(this, url, userField.getText().toString().trim(), passField.getText().toString());
         if (!url.equals(previous)) {
@@ -169,6 +184,14 @@ public class CredentialsActivity extends Activity {
         CookieManager.getInstance().flush();
         setResult(RESULT_OK, new Intent());
         finish();
+    }
+
+    private String httpWarning(String url) {
+        if (url == null || !url.toLowerCase(Locale.ROOT).startsWith("http://")) {
+            return null;
+        }
+        return UrlRules.isPrivateOrLocalHost(url)
+                ? null : getString(R.string.credentials_http_warning);
     }
 
     private int errorMessage(UrlRules.Error error) {

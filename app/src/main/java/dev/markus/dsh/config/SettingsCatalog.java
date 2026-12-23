@@ -176,6 +176,8 @@ public final class SettingsCatalog {
                 R.string.summary_confirm_disable));
         security.add(toggle(ModuleId.LOCK_HIDE_NOTIFICATION_ACTIONS,
                 R.string.label_hide_actions_locked, R.string.summary_hide_actions_locked));
+        security.add(toggle(ModuleId.LOCK_SECURE_SCREEN,
+                R.string.label_secure_screen, R.string.summary_secure_screen));
         security.add(toggle(ModuleId.NOTIFY_PRIVATE, R.string.label_notify_private, 0));
         security.add(toggle(ModuleId.SECURITY_WARNINGS, R.string.label_security_warnings,
                 R.string.summary_security_warnings));

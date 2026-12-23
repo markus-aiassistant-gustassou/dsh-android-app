@@ -154,6 +154,8 @@ public class ModuleRulesTest {
         assertEquals(ModuleId.APP_LOCK, ModuleId.LOCK_CONFIRM_DISABLE.parent());
         assertFalse(ModuleId.LOCK_HIDE_NOTIFICATION_ACTIONS.defaultEnabled());
         assertEquals(ModuleId.APP_LOCK, ModuleId.LOCK_HIDE_NOTIFICATION_ACTIONS.parent());
+        assertFalse(ModuleId.LOCK_SECURE_SCREEN.defaultEnabled());
+        assertEquals(ModuleId.APP_LOCK, ModuleId.LOCK_SECURE_SCREEN.parent());
         assertFalse(ModuleId.SECURITY_WARNINGS.defaultEnabled());
         assertEquals(null, ModuleId.SECURITY_WARNINGS.parent());
 
@@ -161,13 +163,16 @@ public class ModuleRulesTest {
         raw.put(ModuleId.APP_LOCK, false);
         raw.put(ModuleId.LOCK_CONFIRM_DISABLE, true);
         raw.put(ModuleId.LOCK_HIDE_NOTIFICATION_ACTIONS, true);
+        raw.put(ModuleId.LOCK_SECURE_SCREEN, true);
         raw.put(ModuleId.SECURITY_WARNINGS, true);
         assertFalse(ModuleRules.effective(ModuleId.LOCK_CONFIRM_DISABLE, raw));
         assertFalse(ModuleRules.effective(ModuleId.LOCK_HIDE_NOTIFICATION_ACTIONS, raw));
+        assertFalse(ModuleRules.effective(ModuleId.LOCK_SECURE_SCREEN, raw));
         assertTrue(ModuleRules.effective(ModuleId.SECURITY_WARNINGS, raw));
 
         raw.put(ModuleId.APP_LOCK, true);
         assertTrue(ModuleRules.effective(ModuleId.LOCK_CONFIRM_DISABLE, raw));
         assertTrue(ModuleRules.effective(ModuleId.LOCK_HIDE_NOTIFICATION_ACTIONS, raw));
+        assertTrue(ModuleRules.effective(ModuleId.LOCK_SECURE_SCREEN, raw));
     }
 }

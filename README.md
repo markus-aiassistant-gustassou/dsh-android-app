@@ -267,7 +267,10 @@ mostraria, com atalhos e avisos que faltam no navegador.
   desligado em Integrações; o DSH some da lista de destinos do Android.
 - Em **Segurança**, a opção **Pedir desbloqueio ao abrir o app** usa biometria
   ou a senha do aparelho na abertura e depois do tempo escolhido: 1 minuto,
-  imediatamente ao sair, 5 minutos ou somente ao abrir.
+  imediatamente ao sair, 5 minutos ou somente ao abrir. Uma opção separada e
+  desligada por padrão nessa mesma seção impede captura de tela e esconde o
+  conteúdo do cartão de apps recentes nas telas principal, de conexão e de
+  diagnóstico enquanto o bloqueio está ligado.
 - No toque longo no ícone do app aparecem os atalhos opcionais **Recarregar**,
   **Ditar para o DSH** e **Nova conversa**, além de **Configurar**, que fica
   sempre disponível para servir de porta de entrada às configurações.
@@ -420,7 +423,8 @@ adb install -r app/build/outputs/apk/debug/app-debug.apk
 
 - O app fala HTTP puro com o proxy. Quem protege o caminho é o Tailscale
   (WireGuard). Se o endereço for usado fora de uma rede confiável, os dados
-  trafegam sem TLS.
+  trafegam sem TLS. A tela de conexão avisa quando o endereço HTTP está fora
+  de uma rede privada ou do Tailscale, sem impedir o salvamento.
 - A senha fica no sandbox do aplicativo, cifrada com AES/GCM em uma chave do
   AndroidKeyStore, e o valor antigo em texto é migrado automaticamente na
   primeira leitura. Se o keystore do aparelho estiver indisponível, o app
@@ -442,7 +446,9 @@ adb install -r app/build/outputs/apk/debug/app-debug.apk
   notificação. Enquanto o desbloqueio está pendente, o conteúdo sensível fica
   coberto e as credenciais só são preenchidas depois da autenticação. No
   primeiro uso, sem endereço configurado, Credenciais abre sem pedir
-  desbloqueio. O pedido de desbloqueio reúne biometria e senha do aparelho; se
+  desbloqueio. O pedido de desbloqueio prefere a biometria forte quando o
+  aparelho a tem, cai para a mais fraca quando não tem, e reúne a senha do
+  aparelho; se
   ele falhar sem cancelamento do usuário, o botão **Desbloquear** reabre o
   pedido. Os botões **Permitir** e **Rejeitar** da notificação continuam
   funcionando sem desbloquear o aparelho.

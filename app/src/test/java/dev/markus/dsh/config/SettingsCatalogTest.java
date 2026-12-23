@@ -349,11 +349,14 @@ public class SettingsCatalogTest {
         assertEquals(true, hasRow(SettingsCatalog.CARD_SECURITY, ModuleId.LOCK_CONFIRM_DISABLE));
         assertEquals(true, hasRow(SettingsCatalog.CARD_SECURITY,
                 ModuleId.LOCK_HIDE_NOTIFICATION_ACTIONS));
+        assertEquals(true, hasRow(SettingsCatalog.CARD_SECURITY,
+                ModuleId.LOCK_SECURE_SCREEN));
         assertEquals(true, hasRow(SettingsCatalog.CARD_SECURITY, ModuleId.SECURITY_WARNINGS));
         for (SettingsCatalog.Card card : SettingsCatalog.cards()) {
             for (SettingsCatalog.Row row : card.rows) {
                 if (row.module == ModuleId.LOCK_CONFIRM_DISABLE
-                        || row.module == ModuleId.LOCK_HIDE_NOTIFICATION_ACTIONS) {
+                        || row.module == ModuleId.LOCK_HIDE_NOTIFICATION_ACTIONS
+                        || row.module == ModuleId.LOCK_SECURE_SCREEN) {
                     assertEquals(SettingsCatalog.Type.MODULE_TOGGLE, row.type);
                     assertEquals(ModuleId.APP_LOCK, row.parent);
                     assertEquals(true, row.titleRes != 0);

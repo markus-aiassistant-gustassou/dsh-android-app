@@ -763,6 +763,17 @@ Roteiro para conferir uma versão nova no aparelho. Marque cada item.
 - [ ] Conferir no Moto G52 os fluxos manuais desta leva: failover com todos os endereços mortos mostrando o painel novo, compartilhamento de um arquivo grande pelo fallback de seletor, arquivo com MIME genérico resolvido pela extensão, resposta de notificação após recriação por troca de tema e aviso de senha em texto plano com fixture controlada.
 - [ ] Pedir ao usuário a confirmação no Xiaomi 14T do aviso de senha em texto plano e do failover sem resposta. O aparelho de desenvolvimento não tem trava de tela nem o cenário de Keystore indisponível.
 
+## Segurança opcional e avisos (0.45.0)
+
+- [x] Módulo novo de tela segura em **Segurança**, desligado por padrão, filho de **Pedir desbloqueio ao abrir o app** e fora dos perfis salvos. Catálogo, regras de módulo e exclusão de perfil cobertos pelos testes existentes atualizados.
+- [x] `FLAG_SECURE` aplicado nas telas principal, de conexão e de diagnóstico só com o módulo ligado. Conferido no Moto G52 com o módulo desligado: a captura da abertura do DSH saiu normal, com a tela de carregamento visível.
+- [x] Aviso de HTTP fora de rede privada ou do Tailscale na tela de configurações de conexão, sem bloquear o salvamento. A regra pura das faixas (loopback, faixas privadas usuais de rede local, faixa CGNAT do Tailscale e `*.ts.net`) está testada em `UrlRulesTest`.
+- [x] Pedido de desbloqueio prefere biometria forte quando o aparelho a aceita via `canAuthenticate`, com reserva para a biometria fraca atual.
+- [x] Suíte completa, lint e build de debug: 350 testes JVM sem falhas. APK de teste instalado por cima no Moto G52: abertura em 908 ms e `versionName=0.45.0`.
+- [x] Conferir o changelog da 0.45.0 nos quatro idiomas. Entradas conferidas nos quatro arquivos.
+- [ ] Pedir ao usuário a confirmação no Xiaomi 14T: com **Pedir desbloqueio ao abrir o app** e a nova opção de captura ligados, o cartão do app nos recentes fica em branco e a captura de tela falha; desligar a opção devolve a captura normal.
+- [ ] Pedir ao usuário a confirmação no Xiaomi 14T do pedido de desbloqueio com biometria forte. O Moto G52 de desenvolvimento não tem trava de tela, então o prompt real não foi exercitado aqui.
+
 ## Release
 
 - [x] Baixar o APK da release e conferir o status 200 e o sha256. Na 0.41.1: status 200, 14943445 bytes e sha256 igual ao arquivo local. Na 0.41.2: status 200, 14943263 bytes e sha256 igual ao arquivo local. Na 0.41.3: status 200, 14943791 bytes e sha256 igual ao arquivo local. Na 0.41.4: status 200, 14944315 bytes e sha256 igual ao arquivo local. Na 0.42.0: status 200, 14954556 bytes e sha256 igual ao arquivo local. Na 0.42.1: status 200, 14954884 bytes e sha256 igual ao arquivo local. Na 0.43.0: status 200, 15177086 bytes e sha256 igual ao arquivo local. Na 0.43.1: status 200, 14977313 bytes e sha256 igual ao arquivo local. Na 0.43.2: status 200, 14976189 bytes e sha256 igual ao arquivo local. Na 0.44.0: status 200, 14993429 bytes e sha256 igual ao arquivo local. Na 0.44.1: status 200, 14994361 bytes e sha256 igual ao arquivo local. Na 0.44.2: status 200, 14995277 bytes e sha256 igual ao arquivo local. Na 0.44.3: status 200, 14995605 bytes e sha256 igual ao arquivo local. Na 0.44.4: status 200, 15003037 bytes e sha256 igual ao arquivo local.

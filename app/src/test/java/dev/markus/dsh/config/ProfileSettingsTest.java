@@ -27,7 +27,7 @@ public class ProfileSettingsTest {
                 modules++;
             }
         }
-        assertEquals(ModuleId.values().length - 5, modules);
+        assertEquals(ModuleId.values().length - 6, modules);
         assertNotNull(ProfileSettings.field(ModuleId.SIDEBAR.key()));
         assertNotNull(ProfileSettings.field(ModuleId.SIDEBAR_SHOW_RELOAD.key()));
         assertNotNull(ProfileSettings.field(ModuleId.NOTIFY_BACKGROUND.key()));
@@ -45,7 +45,7 @@ public class ProfileSettingsTest {
         for (String key : new String[]{
                 "appLock", "lockTimeout", "notifyPrivate", "url", "user", "pass",
                 "barHidden", "notifyAsked", "notifyAttention",
-                "confirmDisableLock", "hideActionsWhenLocked", "securityWarnings"}) {
+                "confirmDisableLock", "hideActionsWhenLocked", "securityWarnings", "secureScreen"}) {
             assertNull("campo proibido: " + key, ProfileSettings.field(key));
         }
     }

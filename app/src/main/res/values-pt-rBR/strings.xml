@@ -87,6 +87,7 @@
     <string name="credentials_title">Credenciais</string>
     <string name="credentials_pass_unreadable">A senha salva não pôde ser lida neste aparelho. Digite a senha novamente e salve.</string>
     <string name="credentials_password_status">Senha salva: %1$s.</string>
+    <string name="credentials_http_warning">Este endereço usa HTTP fora de uma rede privada. Quem estiver no caminho pode ler o tráfego. Prefira HTTPS ou Tailscale.</string>
     <string name="credentials_password_encrypted">protegida com a chave do aparelho</string>
     <string name="credentials_password_plaintext">sem a proteção da chave do aparelho</string>
     <string name="credentials_password_unreadable">ilegível neste aparelho</string>
@@ -164,6 +165,8 @@
     <string name="summary_confirm_disable">Desligar o bloqueio do app ou esta opção pede a biometria ou a senha do aparelho.</string>
     <string name="label_hide_actions_locked">Esconder botões de ação dos avisos com o bloqueio ligado</string>
     <string name="summary_hide_actions_locked">Com o bloqueio ligado, a notificação não mostra Permitir, Rejeitar nem responder. Toque no aviso para abrir o app.</string>
+    <string name="label_secure_screen">Bloquear captura de tela com o bloqueio ligado</string>
+    <string name="summary_secure_screen">Os apps recentes mostram um cartão em branco e as capturas ficam vazias nas telas principal, de conexão e de diagnóstico. Sem ligar, nada muda.</string>
     <string name="label_security_warnings">Mostrar avisos e estado de segurança</string>
     <string name="summary_security_warnings">Mostra o estado da senha salva e o estado do backup do Android.</string>
     <string-array name="lock_timeout_options">

@@ -45,6 +45,7 @@ import dev.markus.dsh.credentials.CredentialsActivity;
 import dev.markus.dsh.downloads.DownloadRules;
 import dev.markus.dsh.downloads.NativeDownload;
 import dev.markus.dsh.lock.AppLockGuard;
+import dev.markus.dsh.lock.SecureScreen;
 import dev.markus.dsh.notifications.NotificationCenter;
 import dev.markus.dsh.notifications.NotifyService;
 import dev.markus.dsh.prompts.LegacyPromptMigration;
@@ -147,6 +148,7 @@ public class MainActivity extends Activity {
         getOnBackInvokedDispatcher().registerOnBackInvokedCallback(
                 OnBackInvokedDispatcher.PRIORITY_DEFAULT, backCallback);
         ThemeUtil.applySystemBars(this);
+        SecureScreen.apply(this);
         MainActivityRef.attach(this);
         externalIntents = createExternalIntents();
         lockGuard = new AppLockGuard(this);
@@ -1107,6 +1109,7 @@ public class MainActivity extends Activity {
         applyGestureExclusion();
         keepScreenOn = AppModules.isEnabled(this, ModuleId.KEEP_SCREEN);
         applyKeepScreen();
+        SecureScreen.apply(this);
         PageState pageState = pageFeatures.applyLive(pageLoaded,
                 keyboardWatcher != null && keyboardWatcher.isOpen());
         muted = pageState.muted;

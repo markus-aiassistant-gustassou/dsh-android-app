@@ -83,6 +83,7 @@
     <string name="credentials_title">证书</string>
     <string name="credentials_pass_unreadable">无法在此设备上读取保存的密码。再次输入密码并保存。</string>
     <string name="credentials_password_status">保存的密码：%1$s。</string>
+    <string name="credentials_http_warning">此地址在专用网络之外使用 HTTP。路径上的任何人都可以读取流量，请优先使用 HTTPS 或 Tailscale。</string>
     <string name="credentials_password_encrypted">已用设备密钥保护</string>
     <string name="credentials_password_plaintext">未受设备密钥保护</string>
     <string name="credentials_password_unreadable">在此设备上不可读</string>
@@ -160,6 +161,8 @@
     <string name="summary_confirm_disable">关闭应用锁定或此选项需要设备生物识别或密码。</string>
     <string name="label_hide_actions_locked">锁定时隐藏通知操作按钮</string>
     <string name="summary_hide_actions_locked">开启锁定时，通知不显示允许、拒绝或回复。点按通知打开应用。</string>
+    <string name="label_secure_screen">开启锁定时阻止屏幕捕获</string>
+    <string name="summary_secure_screen">开启后，最近使用的应用显示空白卡片，主界面、连接设置和诊断界面的截图为空。关闭时没有任何变化。</string>
     <string name="label_security_warnings">显示安全警告和状态</string>
     <string name="summary_security_warnings">显示保存的密码状态和 Android 备份状态。</string>
     <string-array name="lock_timeout_options">

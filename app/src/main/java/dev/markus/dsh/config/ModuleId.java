@@ -35,6 +35,7 @@ public enum ModuleId {
     APP_LOCK("appLock", false, null),
     LOCK_CONFIRM_DISABLE("confirmDisableLock", false, APP_LOCK),
     LOCK_HIDE_NOTIFICATION_ACTIONS("hideActionsWhenLocked", false, APP_LOCK),
+    LOCK_SECURE_SCREEN("secureScreen", false, APP_LOCK),
     SECURITY_WARNINGS("securityWarnings", false, null),
     SHARE_TARGET("moduleShare", true, null),
     SHORTCUT_RELOAD("moduleShortcutReload", true, null),

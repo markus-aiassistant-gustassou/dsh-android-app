@@ -66,6 +66,51 @@ public final class UrlRules {
         return null;
     }
 
+    /**
+     * Verdadeiro quando o endereço aponta para a própria máquina, para a rede
+     * local ou para a faixa CGNAT usada pelo Tailscale. Nomes públicos e IPs
+     * de internet voltam falso.
+     */
+    public static boolean isPrivateOrLocalHost(String raw) {
+        if (raw == null || raw.trim().isEmpty()) {
+            return false;
+        }
+        URI uri;
+        try {
+            uri = new URI(normalize(raw));
+        } catch (URISyntaxException e) {
+            return false;
+        }
+        String host = uri.getHost();
+        if (host == null || host.isEmpty()) {
+            return false;
+        }
+        host = host.toLowerCase(Locale.ROOT);
+        if ("localhost".equals(host) || "::1".equals(host) || host.endsWith(".ts.net")) {
+            return true;
+        }
+        String[] parts = host.split("\\.");
+        if (parts.length != 4) {
+            return false;
+        }
+        int[] octets = new int[4];
+        try {
+            for (int index = 0; index < parts.length; index++) {
+                octets[index] = Integer.parseInt(parts[index]);
+                if (octets[index] < 0 || octets[index] > 255) {
+                    return false;
+                }
+            }
+        } catch (NumberFormatException e) {
+            return false;
+        }
+        return octets[0] == 10
+                || octets[0] == 127
+                || (octets[0] == 172 && octets[1] >= 16 && octets[1] <= 31)
+                || (octets[0] == 192 && octets[1] == 168)
+                || (octets[0] == 100 && octets[1] >= 64 && octets[1] <= 127);
+    }
+
     static boolean hasValidScheme(String raw) {
         return validate(raw) == null;
     }

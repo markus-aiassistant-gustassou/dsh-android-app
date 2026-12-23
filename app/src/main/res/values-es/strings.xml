@@ -87,6 +87,7 @@
     <string name="credentials_title">Cartas credenciales</string>
     <string name="credentials_pass_unreadable">La contraseña guardada no se pudo leer en este dispositivo. Ingrese la contraseña nuevamente y guárdela.</string>
     <string name="credentials_password_status">Contraseña guardada: %1$s.</string>
+    <string name="credentials_http_warning">Esta dirección usa HTTP fuera de una red privada. Quien esté en el camino puede leer el tráfico. Prefiere HTTPS o Tailscale.</string>
     <string name="credentials_password_encrypted">protegida con la clave del dispositivo</string>
     <string name="credentials_password_plaintext">sin la protección de la clave del dispositivo</string>
     <string name="credentials_password_unreadable">ilegible en este dispositivo</string>
@@ -164,6 +165,8 @@
     <string name="summary_confirm_disable">Apagar el bloqueo de la aplicación o esta opción solicita la biometría o la contraseña del dispositivo.</string>
     <string name="label_hide_actions_locked">Ocultar botones de acción de los avisos con el bloqueo activado</string>
     <string name="summary_hide_actions_locked">Con el bloqueo activado, la notificación no muestra Permitir, Rechazar ni responder. Toque el aviso para abrir la aplicación.</string>
+    <string name="label_secure_screen">Bloquear captura de pantalla con el bloqueo activado</string>
+    <string name="summary_secure_screen">Las aplicaciones recientes muestran una tarjeta en blanco y las capturas quedan vacías en las pantallas principal, de conexión y de diagnóstico. Sin activarlo, nada cambia.</string>
     <string name="label_security_warnings">Mostrar avisos y estado de seguridad</string>
     <string name="summary_security_warnings">Muestra el estado de la contraseña guardada y el estado de la copia de seguridad de Android.</string>
     <string-array name="lock_timeout_options">

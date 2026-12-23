@@ -47,8 +47,7 @@ public final class StepUpPrompt {
                     .setTitle(activity.getString(titleRes))
                     .setSubtitle(activity.getString(subtitleRes))
                     .setAllowedAuthenticators(
-                            BiometricManager.Authenticators.BIOMETRIC_WEAK
-                                    | BiometricManager.Authenticators.DEVICE_CREDENTIAL)
+                            allowedAuthenticators())
                     .build();
             prompt.authenticate(signal, activity.getMainExecutor(),
                     new BiometricPrompt.AuthenticationCallback() {
@@ -71,6 +70,25 @@ public final class StepUpPrompt {
         } catch (Exception ignored) {
             finishError(-1);
         }
+    }
+
+    private int allowedAuthenticators() {
+        try {
+            BiometricManager manager =
+                    activity.getSystemService(BiometricManager.class);
+            if (manager != null
+                    && manager.canAuthenticate(
+                            BiometricManager.Authenticators.BIOMETRIC_STRONG
+                                    | BiometricManager.Authenticators.DEVICE_CREDENTIAL)
+                    == BiometricManager.BIOMETRIC_SUCCESS) {
+                return BiometricManager.Authenticators.BIOMETRIC_STRONG
+                        | BiometricManager.Authenticators.DEVICE_CREDENTIAL;
+            }
+        } catch (RuntimeException ignored) {
+            // Sem consulta disponível: fica o conjunto fraco atual.
+        }
+        return BiometricManager.Authenticators.BIOMETRIC_WEAK
+                | BiometricManager.Authenticators.DEVICE_CREDENTIAL;
     }
 
     public void cancel() {

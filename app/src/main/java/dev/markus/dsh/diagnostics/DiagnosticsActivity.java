@@ -30,6 +30,7 @@ import dev.markus.dsh.connection.ConnectionMessages;
 import dev.markus.dsh.connection.ServerRules;
 import dev.markus.dsh.connection.UserAgent;
 import dev.markus.dsh.lock.AppLockGuard;
+import dev.markus.dsh.lock.SecureScreen;
 import dev.markus.dsh.main.MainActivity;
 import dev.markus.dsh.main.MainActivityRef;
 import dev.markus.dsh.notifications.NotificationCenter;
@@ -72,6 +73,7 @@ public class DiagnosticsActivity extends Activity {
 
     private void buildContent() {
         setContentView(R.layout.activity_diagnostics);
+        SecureScreen.apply(this);
         text = findViewById(R.id.diagnosticsText);
         testButton = findViewById(R.id.btnDiagnosticsTest);
         testButton.setOnClickListener(v -> testConnection());

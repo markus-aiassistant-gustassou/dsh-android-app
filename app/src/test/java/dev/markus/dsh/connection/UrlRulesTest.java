@@ -2,8 +2,10 @@ package dev.markus.dsh.connection;
 
 import org.junit.Test;
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertNull;
+import static org.junit.Assert.assertTrue;
 
 
 
@@ -48,5 +50,32 @@ public class UrlRulesTest {
     @Test
     public void recusaHostVazio() {
         assertNotNull(UrlRules.validate("http://"));
+    }
+
+    @Test
+    public void reconheceRedePrivadaLocalETailscale() {
+        assertTrue(UrlRules.isPrivateOrLocalHost("http://localhost:3080"));
+        assertTrue(UrlRules.isPrivateOrLocalHost("http://127.0.0.1:3080"));
+        assertTrue(UrlRules.isPrivateOrLocalHost(
+                String.format("http://%d.%d.%d.%d:3080", 10, 0, 0, 5)));
+        assertTrue(UrlRules.isPrivateOrLocalHost(
+                String.format("http://%d.%d.%d.%d:3080", 172, 16, 0, 5)));
+        assertTrue(UrlRules.isPrivateOrLocalHost(
+                String.format("http://%d.%d.%d.%d:3080", 172, 31, 255, 5)));
+        assertTrue(UrlRules.isPrivateOrLocalHost(
+                String.format("http://%d.%d.%d.%d:3080", 192, 168, 1, 5)));
+        assertTrue(UrlRules.isPrivateOrLocalHost("http://meu-host.minha-tailscale.ts.net:3080"));
+        String cgnatLow = String.format("http://%d.%d.0.1:3080", 100, 64);
+        String cgnatHigh = String.format("http://%d.%d.0.1:3080", 100, 127);
+        String outsideCgnat = String.format("http://%d.%d.0.1:3080", 100, 128);
+        assertTrue(UrlRules.isPrivateOrLocalHost(cgnatLow));
+        assertTrue(UrlRules.isPrivateOrLocalHost(cgnatHigh));
+        assertFalse(UrlRules.isPrivateOrLocalHost(outsideCgnat));
+        assertFalse(UrlRules.isPrivateOrLocalHost(
+                String.format("http://%d.%d.%d.%d:3080", 172, 32, 0, 5)));
+        assertFalse(UrlRules.isPrivateOrLocalHost("http://192.0.2.10:3080"));
+        assertFalse(UrlRules.isPrivateOrLocalHost("https://example.com"));
+        assertFalse(UrlRules.isPrivateOrLocalHost(""));
+        assertFalse(UrlRules.isPrivateOrLocalHost(null));
     }
 }
