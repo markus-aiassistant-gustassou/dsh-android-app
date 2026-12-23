@@ -34,8 +34,10 @@ public final class ConnectivityInspector {
             }
             if (!hasVpn && VpnNetworkTracker.hasActiveVpn()) {
                 hasVpn = true;
-                if (!hasInternet) {
-                    for (Network vpn : VpnNetworkTracker.snapshot()) {
+            }
+            if (!hasInternet) {
+                for (Network vpn : VpnNetworkTracker.snapshot()) {
+                    try {
                         NetworkCapabilities vpnCapabilities =
                                 manager.getNetworkCapabilities(vpn);
                         if (vpnCapabilities != null && vpnCapabilities.hasCapability(
@@ -43,6 +45,8 @@ public final class ConnectivityInspector {
                             hasInternet = true;
                             break;
                         }
+                    } catch (RuntimeException ignored) {
+                        // Uma rede rastreada pode ter sumido; tentar as demais.
                     }
                 }
             }

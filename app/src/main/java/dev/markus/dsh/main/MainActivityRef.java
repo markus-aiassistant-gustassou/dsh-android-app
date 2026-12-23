@@ -79,8 +79,8 @@ public final class MainActivityRef {
             return false;
         }
         MainActivity activity = current();
-        if (activity == null || activity.webView() == null
-                || activity.isRendererGone()) {
+        if (activity == null || activity.isFinishing() || activity.isDestroyed()
+                || activity.webView() == null || activity.isRendererGone()) {
             return false;
         }
         activity.runOnUiThread(() -> activity.applyApprovalFromNotification(id, decision));

@@ -114,6 +114,8 @@ final class ExternalIntentsCoordinator {
     private final WebActionRetrier replyRetrier = new WebActionRetrier();
     private final WebActionRetrier newChatRetrier = new WebActionRetrier();
     private ValueCallback<Uri[]> fileCallback;
+    private boolean resumeForReplyPending;
+    private boolean resumeForApprovalPending;
 
     private final List<SharedFile> pendingShareFiles = new ArrayList<>();
     private final List<SharedFile> activeTransferFiles = new ArrayList<>();
@@ -750,7 +752,13 @@ final class ExternalIntentsCoordinator {
             pendingReplyText = text;
             return;
         }
-        if (!isPageOnServer(web)) {
+        boolean sameServer;
+        try {
+            sameServer = host.isSameServer(Uri.parse(currentUrl));
+        } catch (RuntimeException error) {
+            sameServer = false;
+        }
+        if (!sameServer) {
             pendingReplyKind = null;
             pendingReplyId = null;
             pendingReplyText = null;
@@ -763,6 +771,7 @@ final class ExternalIntentsCoordinator {
         final boolean resumeForReply = !host.isActivityResumed()
                 && !host.isNotifyServiceStarted();
         if (resumeForReply) {
+            resumeForReplyPending = true;
             web.onResume();
         }
         replyRetrier.run(callback -> pageScripts.insertReplyAndSend(text, callback),
@@ -842,6 +851,7 @@ final class ExternalIntentsCoordinator {
         final boolean resumeForApproval = !host.isActivityResumed()
                 && !host.isNotifyServiceStarted();
         if (resumeForApproval) {
+            resumeForApprovalPending = true;
             web.onResume();
         }
         approvalRetrier.run(callback -> pageScripts.clickApprovalButton(id, index, callback),
@@ -864,6 +874,10 @@ final class ExternalIntentsCoordinator {
     }
 
     private void pauseWebIfStillBackground(boolean resumeForApproval) {
+        if (resumeForApproval) {
+            resumeForReplyPending = false;
+            resumeForApprovalPending = false;
+        }
         WebView web = host.webView();
         if (resumeForApproval && web != null
                 && !host.isActivityResumed()
@@ -907,6 +921,10 @@ final class ExternalIntentsCoordinator {
             replyRetrier.cancel();
             NotificationCenter.actionFailed(activity);
         }
+        shareRetrier.cancel();
+        approvalRetrier.cancel();
+        newChatRetrier.cancel();
+        pauseWebIfStillBackground(resumeForReplyPending || resumeForApprovalPending);
     }
 
     void startVoiceInput() {
@@ -1006,6 +1024,8 @@ final class ExternalIntentsCoordinator {
         shareRetrier.cancel();
         approvalRetrier.cancel();
         replyRetrier.cancel();
+        resumeForReplyPending = false;
+        resumeForApprovalPending = false;
         boolean recreating = activity.isChangingConfigurations()
                 || DshApp.isInternalRecreation(activity);
         if (recreating && pendingReplyKind != null && pendingReplyId != null

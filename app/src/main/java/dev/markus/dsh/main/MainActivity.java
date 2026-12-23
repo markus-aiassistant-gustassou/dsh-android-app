@@ -1520,8 +1520,17 @@ public class MainActivity extends Activity {
         startActivityForResult(new Intent(this, CredentialsActivity.class), REQ_CREDENTIALS);
     }
 
+    private void clearPageState() {
+        pageBackAvailable = false;
+        sidebarChatOpen = false;
+        resetBackExit();
+        pageUrl = null;
+        pageLoaded = false;
+    }
+
     public void showAuthError() {
         clearSessionActive();
+        clearPageState();
         String message = AppConfig.hasPasswordError(this)
                 ? getString(R.string.error_pass_unreadable)
                 : getString(R.string.error_auth);
@@ -1537,11 +1546,7 @@ public class MainActivity extends Activity {
         }
         if (mainFrame) {
             clearSessionActive();
-            pageBackAvailable = false;
-            sidebarChatOpen = false;
-            resetBackExit();
-            pageUrl = null;
-            pageLoaded = false;
+            clearPageState();
             views.showOfflineError(ConnectivityInspector.read(this));
             sessionRouter.scheduleReconnect();
             startFailover();
@@ -1557,11 +1562,7 @@ public class MainActivity extends Activity {
         }
         if (mainFrame && statusCode >= 500) {
             clearSessionActive();
-            pageBackAvailable = false;
-            sidebarChatOpen = false;
-            resetBackExit();
-            pageUrl = null;
-            pageLoaded = false;
+            clearPageState();
             showError(getString(R.string.error_server), false);
             sessionRouter.scheduleReconnect();
             startFailover();
@@ -1589,13 +1590,14 @@ public class MainActivity extends Activity {
 
     public void onRendererGone() {
         clearSessionActive();
-        pageBackAvailable = false;
-        sidebarChatOpen = false;
-        resetBackExit();
-        pageUrl = null;
-        pageLoaded = false;
+        clearPageState();
         rendererGone = true;
-        showError(getString(R.string.error_interface), true);
+        showError(getString(R.string.error_interface),
+                ConnectivityRules.shouldOfferTailscale(
+                        ConnectivityInspector.read(this)));
+        if (externalIntents != null) {
+            externalIntents.onMainFrameError();
+        }
         if (AppModules.isEnabled(this, ModuleId.WEBVIEW_RECOVERY)
                 && DshApp.allowRendererRecovery()) {
             sessionRouter.cancelReconnect();

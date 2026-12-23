@@ -1,3 +1,6 @@
+<h2>Version 0.51.0</h2>
+<p>Fixes from a code review. Authentication errors and a dead WebView now reset the page state just like other main frame errors, and cancel pending notification or share actions instead of retrying against an invalid page. An interrupted blob download no longer leaves an open session that blocks later downloads. Network detection now checks VPN connectivity even when Android reports the active VPN without an internet capability, addressing the stuck Disconnected state reported on another phone.</p>
+
 <h2>Version 0.50.2</h2>
 <p>Fixes for a stuck Disconnected state and a sidebar height that would not change. Settings choices register right after the initial binding again, so picking a height such as 4 shortcuts is no longer overwritten back to the previous value on some phones. The main screen also syncs the WebView network state with Android connectivity, including the VPN, before loading and when returning to the app, so the DSH page no longer stays Disconnected after a reload or an app switch when the browser had started out seeing no network.</p>
 

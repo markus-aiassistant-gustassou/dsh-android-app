@@ -75,20 +75,19 @@ final class DownloadBridgeController {
 
     boolean downloadFinish(String token) {
         NativeDownload download = host.nativeDownload();
-        return host.isCurrentPageConfigured()
-                && download != null && download.finishBlob(token);
+        return download != null && download.finishBlob(token);
     }
 
     void downloadCancel(String token) {
         NativeDownload download = host.nativeDownload();
-        if (host.isCurrentPageConfigured() && download != null) {
+        if (download != null) {
             download.cancelBlob(token);
         }
     }
 
     void downloadFailed(String token, String reason) {
         NativeDownload download = host.nativeDownload();
-        if (host.isCurrentPageConfigured() && download != null) {
+        if (download != null) {
             if ("too_large".equals(reason)) {
                 download.cancelBlob(token);
                 host.toast(activity.getString(R.string.download_too_large));

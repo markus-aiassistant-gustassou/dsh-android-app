@@ -10,6 +10,7 @@ import android.net.Uri;
 import android.os.Environment;
 import android.os.Handler;
 import android.os.Looper;
+import android.os.SystemClock;
 import android.provider.MediaStore;
 import android.util.Base64;
 import android.webkit.CookieManager;
@@ -23,6 +24,7 @@ import java.io.OutputStream;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.HashSet;
+import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -43,6 +45,8 @@ public final class NativeDownload {
 
     private static final int MAX_SESSIONS = 5;
 
+    private static final long SESSION_TTL_MS = 5L * 60L * 1000L;
+
     private static final String FOLDER = "DSH";
 
     private static final class Session {
@@ -52,6 +56,7 @@ public final class NativeDownload {
         final File temp;
         FileOutputStream output;
         long written;
+        final long createdAtMs;
 
         Session(String token, String name, String mime, File temp, FileOutputStream output) {
             this.token = token;
@@ -59,6 +64,7 @@ public final class NativeDownload {
             this.mime = mime;
             this.temp = temp;
             this.output = output;
+            this.createdAtMs = SystemClock.elapsedRealtime();
         }
     }
 
@@ -132,6 +138,7 @@ public final class NativeDownload {
         if (!validToken(token) || !DownloadRules.isAllowedBlobSize(size)) {
             return false;
         }
+        expireStaleSessions();
         if (sessions.containsKey(token)) {
             return false;
         }
@@ -254,6 +261,18 @@ public final class NativeDownload {
             dispose(session);
         }
         ioExecutor.shutdown();
+    }
+
+    private void expireStaleSessions() {
+        long now = SystemClock.elapsedRealtime();
+        Iterator<Map.Entry<String, Session>> iterator = sessions.entrySet().iterator();
+        while (iterator.hasNext()) {
+            Session session = iterator.next().getValue();
+            if (now - session.createdAtMs > SESSION_TTL_MS) {
+                iterator.remove();
+                dispose(session);
+            }
+        }
     }
 
     private void cleanupOrphanTemps() {

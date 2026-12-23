@@ -50,6 +50,11 @@ final class WebContextMenuController {
     private final Host host;
     private WebView web;
     private AlertDialog dialog;
+    private Handler hrefHandler;
+    private Message hrefMessage;
+    private Runnable hrefFallback;
+
+    private static final long HREF_FALLBACK_MS = 250L;
 
     WebContextMenuController(Activity activity, Host host) {
         this.activity = activity;
@@ -89,6 +94,7 @@ final class WebContextMenuController {
     }
 
     void dismissDialog() {
+        clearHrefRequest();
         if (dialog != null) {
             if (dialog.isShowing()) {
                 dialog.dismiss();
@@ -97,9 +103,22 @@ final class WebContextMenuController {
         }
     }
 
+    private void clearHrefRequest() {
+        if (hrefHandler != null) {
+            if (hrefFallback != null) {
+                hrefHandler.removeCallbacks(hrefFallback);
+            }
+            hrefHandler.removeCallbacksAndMessages(null);
+        }
+        hrefHandler = null;
+        hrefMessage = null;
+        hrefFallback = null;
+    }
+
     private void requestImageLinkMenu(WebView.HitTestResult result) {
         final String fallbackImage = result.getExtra();
-        Handler handler = new Handler(Looper.getMainLooper(), message -> {
+        hrefHandler = new Handler(Looper.getMainLooper(), message -> {
+            clearHrefRequest();
             if (activity.isFinishing() || activity.isDestroyed()) {
                 return true;
             }
@@ -116,12 +135,21 @@ final class WebContextMenuController {
             showMenu(ContextMenuRules.Target.IMAGE_LINK, link, image);
             return true;
         });
+        hrefFallback = () -> {
+            clearHrefRequest();
+            if (activity.isFinishing() || activity.isDestroyed()) {
+                return;
+            }
+            showMenu(ContextMenuRules.Target.IMAGE_LINK, null, fallbackImage);
+        };
         if (web == null) {
+            clearHrefRequest();
             showMenu(ContextMenuRules.Target.IMAGE_LINK, null, fallbackImage);
             return;
         }
-        Message message = Message.obtain(handler);
-        web.requestFocusNodeHref(message);
+        hrefMessage = Message.obtain(hrefHandler);
+        web.requestFocusNodeHref(hrefMessage);
+        hrefHandler.postDelayed(hrefFallback, HREF_FALLBACK_MS);
     }
 
     private void showMenu(ContextMenuRules.Target target, final String linkUrl,

@@ -1,3 +1,6 @@
+<h2>Versão 0.51.0</h2>
+<p>Correções de uma revisão do código. Erros de autenticação e morte do WebView agora limpam o estado da página como os demais erros do quadro principal e cancelam ações pendentes de notificação ou compartilhamento em vez de tentar de novo contra uma página inválida. Um download de blob interrompido não deixa mais uma sessão aberta que bloqueia downloads seguintes. A detecção de rede agora consulta a conectividade da VPN mesmo quando o Android informa a VPN ativa sem capacidade de internet, corrigindo o estado Disconnected travado relatado em outro aparelho.</p>
+
 <h2>Versão 0.50.2</h2>
 <p>Correções para um estado Disconnected travado e uma altura da barra lateral que não mudava. As escolhas em Configurar voltam a registrar logo depois do vínculo inicial, então escolher uma altura como 4 atalhos não é mais sobrescrita de volta ao valor anterior em alguns aparelhos. A tela principal também sincroniza o estado de rede do WebView com a conectividade do Android, incluindo a VPN, antes de carregar e ao voltar ao app, para a página do DSH não ficar mais em Disconnected depois de recarregar ou trocar de app quando o navegador começou vendo nenhuma rede.</p>
 
