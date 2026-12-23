@@ -425,9 +425,10 @@ adb install -r app/build/outputs/apk/debug/app-debug.apk
   (WireGuard). Se o endereço for usado fora de uma rede confiável, os dados
   trafegam sem TLS. A tela de conexão avisa quando o endereço HTTP está fora
   de uma rede privada ou do Tailscale, sem impedir o salvamento.
-- A senha fica no sandbox do aplicativo, cifrada com AES/GCM em uma chave do
-  AndroidKeyStore, e o valor antigo em texto é migrado automaticamente na
-  primeira leitura. Se o keystore do aparelho estiver indisponível, o app
+- O endereço, o usuário e a senha ficam em um arquivo próprio, separado das
+  opções de interface e excluído do backup. A senha fica no sandbox do
+  aplicativo, cifrada com AES/GCM em uma chave do AndroidKeyStore, e o valor
+  antigo em texto é migrado automaticamente na primeira leitura. Se o keystore do aparelho estiver indisponível, o app
   continua funcionando sem travar. O backup do app está desligado
   (`allowBackup="false"`), e as regras de `dataExtractionRules` e
   `backupRules` também excluem as preferências para não copiar a senha para

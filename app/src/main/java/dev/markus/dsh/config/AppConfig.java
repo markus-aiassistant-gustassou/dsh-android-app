@@ -23,6 +23,7 @@ import dev.markus.dsh.web.TouchStyle;
 public final class AppConfig {
 
     private static final String FILE = "dsh";
+    private static final String CREDENTIALS_FILE = "dsh_credentials";
     private static final String KEY_URL = "url";
     private static final String KEY_ALT_URLS = "altUrls";
     private static final String KEY_USER = "user";
@@ -56,6 +57,7 @@ public final class AppConfig {
     }
 
     private static volatile String cachedPass;
+    private static volatile boolean credentialsMigrated;
 
     private AppConfig() {
     }
@@ -64,12 +66,74 @@ public final class AppConfig {
         return context.getSharedPreferences(FILE, Context.MODE_PRIVATE);
     }
 
+    static SharedPreferences credentialPrefs(Context context) {
+        return context.getSharedPreferences(CREDENTIALS_FILE, Context.MODE_PRIVATE);
+    }
+
+    private static void ensureCredentialsMigrated(Context context) {
+        if (credentialsMigrated) {
+            return;
+        }
+        synchronized (AppConfig.class) {
+            if (credentialsMigrated) {
+                return;
+            }
+            SharedPreferences legacy = prefs(context);
+            SharedPreferences current = credentialPrefs(context);
+            boolean currentEmpty = !current.contains(KEY_URL)
+                    && !current.contains(KEY_ALT_URLS)
+                    && !current.contains(KEY_USER)
+                    && !current.contains(KEY_PASS);
+            boolean legacyHas = legacy.contains(KEY_URL)
+                    || legacy.contains(KEY_ALT_URLS)
+                    || legacy.contains(KEY_USER)
+                    || legacy.contains(KEY_PASS);
+            if (currentEmpty && legacyHas) {
+                SharedPreferences.Editor copy = current.edit();
+                SharedPreferences.Editor remove = legacy.edit();
+                String[] stringKeys = {KEY_URL, KEY_ALT_URLS, KEY_USER, KEY_PASS};
+                for (String key : stringKeys) {
+                    if (legacy.contains(key)) {
+                        copy.putString(key, legacy.getString(key, ""));
+                        remove.remove(key);
+                    }
+                }
+                if (legacy.contains(KEY_PASS_UNREADABLE)) {
+                    copy.putBoolean(KEY_PASS_UNREADABLE,
+                            legacy.getBoolean(KEY_PASS_UNREADABLE, false));
+                    remove.remove(KEY_PASS_UNREADABLE);
+                }
+                copy.apply();
+                remove.apply();
+            }
+            credentialsMigrated = true;
+        }
+    }
+
+    private static String credString(Context context, String key) {
+        ensureCredentialsMigrated(context);
+        SharedPreferences current = credentialPrefs(context);
+        if (current.contains(key)) {
+            return current.getString(key, "");
+        }
+        return prefs(context).getString(key, "");
+    }
+
+    private static boolean credBool(Context context, String key, boolean def) {
+        ensureCredentialsMigrated(context);
+        SharedPreferences current = credentialPrefs(context);
+        if (current.contains(key)) {
+            return current.getBoolean(key, def);
+        }
+        return prefs(context).getBoolean(key, def);
+    }
+
     public static String url(Context context) {
-        return prefs(context).getString(KEY_URL, "");
+        return credString(context, KEY_URL);
     }
 
     public static String user(Context context) {
-        return prefs(context).getString(KEY_USER, "");
+        return credString(context, KEY_USER);
     }
 
     public static String pass(Context context) {
@@ -88,49 +152,48 @@ public final class AppConfig {
 
     /** Leitura direta, sem cache de sessão, para fluxos em segundo plano. */
     public static String passUncached(Context context) {
-        SharedPreferences prefs = prefs(context);
-        String stored = prefs.getString(KEY_PASS, "");
+        String stored = credString(context, KEY_PASS);
         if (stored == null || stored.isEmpty()) {
             return "";
         }
+        SharedPreferences credentials = credentialPrefs(context);
         if (CredentialFormat.decode(stored) != null) {
             String plain = CredentialCipher.decrypt(context, stored);
             if (plain != null) {
-                if (prefs.getBoolean(KEY_PASS_UNREADABLE, false)) {
-                    prefs.edit().putBoolean(KEY_PASS_UNREADABLE, false).apply();
+                if (credBool(context, KEY_PASS_UNREADABLE, false)) {
+                    credentials.edit().putBoolean(KEY_PASS_UNREADABLE, false).apply();
                 }
                 return plain;
             }
             // Envelope válido sem chave/referência para decifrar: não devolve
             // vazio como se fosse uma senha legítima; sinaliza para reconfigurar.
-            prefs.edit().putBoolean(KEY_PASS_UNREADABLE, true).apply();
+            credentials.edit().putBoolean(KEY_PASS_UNREADABLE, true).apply();
             return "";
         }
         // Senha legada sem envelope válido (inclusive um texto que só começa
         // com "v1:"): continua valendo e é migrada na primeira leitura.
         String encrypted = CredentialCipher.encrypt(context, stored);
         if (CredentialFormat.decode(encrypted) != null && !encrypted.equals(stored)) {
-            prefs.edit()
+            credentials.edit()
                     .putString(KEY_PASS, encrypted)
                     .putBoolean(KEY_PASS_UNREADABLE, false)
                     .apply();
-        } else if (prefs.getBoolean(KEY_PASS_UNREADABLE, false)) {
-            prefs.edit().putBoolean(KEY_PASS_UNREADABLE, false).apply();
+        } else if (credBool(context, KEY_PASS_UNREADABLE, false)) {
+            credentials.edit().putBoolean(KEY_PASS_UNREADABLE, false).apply();
         }
         return stored;
     }
 
     public static boolean hasPasswordError(Context context) {
-        return prefs(context).getBoolean(KEY_PASS_UNREADABLE, false);
+        return credBool(context, KEY_PASS_UNREADABLE, false);
     }
 
     public static PasswordStorage passwordStorage(Context context) {
-        SharedPreferences prefs = prefs(context);
-        String stored = prefs.getString(KEY_PASS, "");
+        String stored = credString(context, KEY_PASS);
         if (stored == null || stored.isEmpty()) {
             return PasswordStorage.EMPTY;
         }
-        if (prefs.getBoolean(KEY_PASS_UNREADABLE, false)) {
+        if (credBool(context, KEY_PASS_UNREADABLE, false)) {
             return PasswordStorage.UNREADABLE;
         }
         return CredentialFormat.decode(stored) != null
@@ -238,22 +301,31 @@ public final class AppConfig {
     }
 
     public static List<String> alternativeUrls(Context context) {
-        return ServerAddresses.parseStored(prefs(context).getString(KEY_ALT_URLS, ""));
+        return ServerAddresses.parseStored(credString(context, KEY_ALT_URLS));
     }
 
     public static void setAlternativeUrls(Context context, List<String> urls) {
-        prefs(context).edit()
+        ensureCredentialsMigrated(context);
+        credentialPrefs(context).edit()
                 .putString(KEY_ALT_URLS, ServerAddresses.join(urls))
                 .apply();
     }
 
     public static void save(Context context, String url, String user, String pass) {
-        prefs(context).edit()
+        ensureCredentialsMigrated(context);
+        credentialPrefs(context).edit()
                 .putString(KEY_URL, normalize(url))
                 .putString(KEY_USER, user)
                 .putString(KEY_PASS, CredentialCipher.encrypt(context,
                         pass == null ? "" : pass))
                 .putBoolean(KEY_PASS_UNREADABLE, false)
+                .apply();
+        prefs(context).edit()
+                .remove(KEY_URL)
+                .remove(KEY_ALT_URLS)
+                .remove(KEY_USER)
+                .remove(KEY_PASS)
+                .remove(KEY_PASS_UNREADABLE)
                 .apply();
         clearPassCache();
     }
@@ -262,21 +334,12 @@ public final class AppConfig {
      * Restaura os padrões sem tocar nas credenciais nem na sessão do DSH.
      */
     public static void resetDefaults(Context context) {
+        ensureCredentialsMigrated(context);
         SharedPreferences prefs = prefs(context);
-        String url = prefs.getString(KEY_URL, "");
-        String alternativeUrls = prefs.getString(KEY_ALT_URLS, "");
-        String user = prefs.getString(KEY_USER, "");
-        String pass = prefs.getString(KEY_PASS, "");
         boolean asked = prefs.getBoolean(KEY_NOTIFY_ASKED, false);
-        boolean passUnreadable = prefs.getBoolean(KEY_PASS_UNREADABLE, false);
         prefs.edit()
                 .clear()
-                .putString(KEY_URL, url)
-                .putString(KEY_ALT_URLS, alternativeUrls)
-                .putString(KEY_USER, user)
-                .putString(KEY_PASS, pass)
                 .putBoolean(KEY_NOTIFY_ASKED, asked)
-                .putBoolean(KEY_PASS_UNREADABLE, passUnreadable)
                 .apply();
         clearPassCache();
     }

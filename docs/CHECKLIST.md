@@ -774,6 +774,16 @@ Roteiro para conferir uma versão nova no aparelho. Marque cada item.
 - [ ] Pedir ao usuário a confirmação no Xiaomi 14T: com **Pedir desbloqueio ao abrir o app** e a nova opção de captura ligados, o cartão do app nos recentes fica em branco e a captura de tela falha; desligar a opção devolve a captura normal.
 - [ ] Pedir ao usuário a confirmação no Xiaomi 14T do pedido de desbloqueio com biometria forte. O Moto G52 de desenvolvimento não tem trava de tela, então o prompt real não foi exercitado aqui.
 
+## Credenciais em arquivo próprio (0.46.0)
+
+- [x] Endereço, usuário, senha, endereços alternativos e a marca de senha ilegível saíram do `dsh.xml` para o arquivo `dsh_credentials`, excluído das duas regras de backup e das duas seções de extração.
+- [x] Migração automática na primeira leitura, conferida no Moto G52: instalado por cima da versão anterior com as credenciais no arquivo antigo, ao abrir a 0.46.0 o `dsh_credentials.xml` foi criado com endereço, usuário e senha, o `dsh.xml` ficou sem a senha, e a conversa abriu normal sem pedir login de novo.
+- [x] **Restaurar padrões** mantém o login: toque real em Configurar, Restaurar padrões e OK, com credenciais continuando no arquivo novo e a tela principal voltando ao topo. As preferências do Moto foram restauradas idênticas ao backup ao fim (SHA-256 igual) e as cópias locais foram apagadas.
+- [x] A API pública de `AppConfig` (endereço, usuário, senha e salvamento) não mudou, então Credenciais, Diagnóstico, failover e tela principal não precisaram de ajuste. A ferramenta local de provisionamento de teste passou a escrever no arquivo novo.
+- [x] Suíte completa, lint e build de debug: 350 testes JVM sem falhas. `versionName=0.46.0` no Moto G52.
+- [x] Conferir o changelog da 0.46.0 nos quatro idiomas. Entradas conferidas nos quatro arquivos.
+- [ ] Reinstalar uma versão anterior por cima da 0.46.0 e conferir que ela volta à tela de conexão sem travar. A leitura legada no arquivo antigo continua valendo por uma release para quem nunca abriu a nova; quem já migrou precisa digitar de novo ao voltar, porque a senha saiu do arquivo antigo.
+
 ## Release
 
 - [x] Baixar o APK da release e conferir o status 200 e o sha256. Na 0.41.1: status 200, 14943445 bytes e sha256 igual ao arquivo local. Na 0.41.2: status 200, 14943263 bytes e sha256 igual ao arquivo local. Na 0.41.3: status 200, 14943791 bytes e sha256 igual ao arquivo local. Na 0.41.4: status 200, 14944315 bytes e sha256 igual ao arquivo local. Na 0.42.0: status 200, 14954556 bytes e sha256 igual ao arquivo local. Na 0.42.1: status 200, 14954884 bytes e sha256 igual ao arquivo local. Na 0.43.0: status 200, 15177086 bytes e sha256 igual ao arquivo local. Na 0.43.1: status 200, 14977313 bytes e sha256 igual ao arquivo local. Na 0.43.2: status 200, 14976189 bytes e sha256 igual ao arquivo local. Na 0.44.0: status 200, 14993429 bytes e sha256 igual ao arquivo local. Na 0.44.1: status 200, 14994361 bytes e sha256 igual ao arquivo local. Na 0.44.2: status 200, 14995277 bytes e sha256 igual ao arquivo local. Na 0.44.3: status 200, 14995605 bytes e sha256 igual ao arquivo local. Na 0.44.4: status 200, 15003037 bytes e sha256 igual ao arquivo local. Na 0.45.0: status 200, 15008709 bytes e sha256 igual ao arquivo local.
