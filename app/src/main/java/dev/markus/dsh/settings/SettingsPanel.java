@@ -765,7 +765,11 @@ public final class SettingsPanel {
         int safe = Math.max(0, Math.min(selected, adapter.getCount() - 1));
         spinner.setSelection(safe, false);
         final int[] current = { safe };
-        spinner.setOnItemSelectedListener(
+        // O registro vai depois do vínculo inicial: um evento de seleção
+        // disparado pelo próprio Spinner ao receber o adaptador pode, em
+        // algumas versões do Android, chegar depois da escolha do usuário
+        // e gravar um valor errado por cima dela.
+        spinner.post(() -> spinner.setOnItemSelectedListener(
                 new AdapterView.OnItemSelectedListener() {
                     @Override
                     public void onItemSelected(AdapterView<?> parent, View view,
@@ -780,7 +784,7 @@ public final class SettingsPanel {
                     @Override
                     public void onNothingSelected(AdapterView<?> parent) {
                     }
-                });
+                }));
     }
 
     void updateNotifyUi() {

@@ -494,6 +494,7 @@ public class MainActivity extends Activity {
         hideError();
         views.showLoading();
         resetTouchBlockers();
+        syncWebViewNetworkAvailable();
         web.loadUrl(target);
     }
 
@@ -508,7 +509,10 @@ public class MainActivity extends Activity {
         pullRefresh = AppModules.isEnabled(this, ModuleId.PULL_REFRESH);
         keepScreenOn = AppModules.isEnabled(this, ModuleId.KEEP_SCREEN);
         swipe.setEnabled(pullRefresh);
-        swipe.setOnRefreshListener(() -> web.reload());
+        swipe.setOnRefreshListener(() -> {
+            syncWebViewNetworkAvailable();
+            web.reload();
+        });
         edgeSwipe.setOnEdgeSwipeListener((side, opening) -> {
             if (opening) {
                 openDshPanel(side);
@@ -744,11 +748,28 @@ public class MainActivity extends Activity {
         }
     }
 
+    private void syncWebViewNetworkAvailable() {
+        if (web == null) {
+            return;
+        }
+        // O cliente do DSH lê navigator.onLine ao carregar e só volta a
+        // conectar quando o navegador dispara o evento online. Se o
+        // Chromium começar a carga vendo a rede como indisponível (por
+        // exemplo, só com a VPN ativa) e nenhuma transição acontecer
+        // depois, a página fica em Disconnected para sempre. A
+        // conectividade real do Android, com a VPN do rastreador, manda
+        // no estado que o WebView anuncia para a página.
+        boolean available = ConnectivityInspector.read(this)
+                != ConnectivityRules.State.OFFLINE;
+        web.setNetworkAvailable(available);
+    }
+
     private void loadPath(String path) {
         sessionRouter.cancelFailover();
         hideError();
         views.showLoading();
         resetTouchBlockers();
+        syncWebViewNetworkAvailable();
         pageUrl = null;
         pageLoaded = false;
         web.loadUrl(path.isEmpty() ? sessionRouter.baseUrl() : sessionRouter.baseUrl() + path);
@@ -965,6 +986,7 @@ public class MainActivity extends Activity {
             applyPendingReplyFromQueue();
             externalIntents.applyPendingReply();
             web.onResume();
+            syncWebViewNetworkAvailable();
         }
     }
 
