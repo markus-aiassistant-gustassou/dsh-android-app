@@ -829,6 +829,15 @@ Roteiro para conferir uma versão nova no aparelho. Marque cada item.
 - [ ] Conferir no aparelho o toque muito rápido num seletor logo ao abrir a página em aparelho mais lento, trocando de fato a opção e conferindo a gravação.
 - [ ] Depois de publicar a 0.48.1, conferir em Conta e recuperação o Verificar atualização contra o GitHub de verdade, e se houver versão nova, o download dela até antes do instalador.
 
+## Reorganização interna: controladores da tela principal (0.49.0)
+
+- [x] `DownloadBridgeController` novo no pacote principal, com a sessão blob da ponte, o nome pendente com validade de 5 segundos e o `DownloadListener`. A `MainActivity` mantém delegados finos com os mesmos nomes `bridgeDownload*`, então o `MainNotifyListener` não mudou.
+- [x] `WebContextMenuController` novo no pacote principal, com o toque longo em link, imagem e imagem que é link, o diálogo e o `dismissDialog()` chamado no mesmo ponto do `onDestroy` anterior.
+- [x] Suíte completa, lint e builds: 356 testes JVM sem falhas, sem caso novo, porque a mudança não altera comportamento. A `MainActivity` saiu de 1.723 para 1.594 linhas já descontando as fábricas dos controladores.
+- [x] No Moto G52, a 0.49.0 instalada por cima abriu normal, um download blob de teste salvou em Downloads/DSH pela ponte nova e o toque longo real num link sintético abriu o menu Copiar link e Abrir no navegador. Arquivo de teste apagado ao fim.
+- [x] Conferir o changelog da 0.49.0 nos quatro idiomas. Entradas conferidas nos quatro arquivos.
+- [ ] Conferir com o dedo no Xiaomi 14T o toque longo em imagem, imagem que é link e baixar imagem, que no Moto só foram exercitados no caminho de link.
+
 ## Release
 
 - [x] Baixar o APK da release e conferir o status 200 e o sha256. Na 0.41.1: status 200, 14943445 bytes e sha256 igual ao arquivo local. Na 0.41.2: status 200, 14943263 bytes e sha256 igual ao arquivo local. Na 0.41.3: status 200, 14943791 bytes e sha256 igual ao arquivo local. Na 0.41.4: status 200, 14944315 bytes e sha256 igual ao arquivo local. Na 0.42.0: status 200, 14954556 bytes e sha256 igual ao arquivo local. Na 0.42.1: status 200, 14954884 bytes e sha256 igual ao arquivo local. Na 0.43.0: status 200, 15177086 bytes e sha256 igual ao arquivo local. Na 0.43.1: status 200, 14977313 bytes e sha256 igual ao arquivo local. Na 0.43.2: status 200, 14976189 bytes e sha256 igual ao arquivo local. Na 0.44.0: status 200, 14993429 bytes e sha256 igual ao arquivo local. Na 0.44.1: status 200, 14994361 bytes e sha256 igual ao arquivo local. Na 0.44.2: status 200, 14995277 bytes e sha256 igual ao arquivo local. Na 0.44.3: status 200, 14995605 bytes e sha256 igual ao arquivo local. Na 0.44.4: status 200, 15003037 bytes e sha256 igual ao arquivo local. Na 0.45.0: status 200, 15008709 bytes e sha256 igual ao arquivo local. Na 0.46.0: status 200, 15010141 bytes e sha256 igual ao arquivo local. Na 0.47.0: status 200, 15016893 bytes e sha256 igual ao arquivo local. Na 0.47.1: status 200, 15022041 bytes e sha256 igual ao arquivo local. Na 0.48.0: status 200, 15022369 bytes e sha256 igual ao arquivo local. Na 0.48.1: status 200, 15024405 bytes e sha256 igual ao arquivo local.

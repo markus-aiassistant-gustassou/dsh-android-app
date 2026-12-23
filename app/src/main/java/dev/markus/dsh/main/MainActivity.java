@@ -114,11 +114,9 @@ public class MainActivity extends Activity {
     private long lastExitBackAt;
     private KeyboardWatcher keyboardWatcher;
     private volatile NativeDownload nativeDownload;
-    private final Object downloadNameLock = new Object();
-    private String pendingDownloadName;
-    private long pendingDownloadNameAt;
+    private DownloadBridgeController downloadBridge;
+    private WebContextMenuController webContextMenu;
     private String pendingSetupAction;
-    private AlertDialog webContextMenuDialog;
     private AlertDialog serverSelectorDialog;
     private final Handler mainHandler = new Handler(Looper.getMainLooper());
     private final Runnable relayoutSideBarRunnable = () -> {
@@ -230,6 +228,92 @@ public class MainActivity extends Activity {
                 MainActivity.this.toast(message);
             }
         });
+    }
+
+    private DownloadBridgeController downloadBridge() {
+        if (downloadBridge == null) {
+            downloadBridge = new DownloadBridgeController(this,
+                    new DownloadBridgeController.Host() {
+                        @Override
+                        public boolean isCurrentPageConfigured() {
+                            return MainActivity.this.isCurrentPageConfigured();
+                        }
+
+                        @Override
+                        public String username() {
+                            return MainActivity.this.username();
+                        }
+
+                        @Override
+                        public String password() {
+                            return MainActivity.this.password();
+                        }
+
+                        @Override
+                        public boolean isSameServer(Uri uri) {
+                            return MainActivity.this.isSameServer(uri);
+                        }
+
+                        @Override
+                        public NativeDownload nativeDownload() {
+                            return nativeDownload;
+                        }
+
+                        @Override
+                        public PageScripts pageScripts() {
+                            return pageScripts;
+                        }
+
+                        @Override
+                        public void toast(String message) {
+                            MainActivity.this.toast(message);
+                        }
+                    });
+        }
+        return downloadBridge;
+    }
+
+    private WebContextMenuController webContextMenu() {
+        if (webContextMenu == null) {
+            webContextMenu = new WebContextMenuController(this,
+                    new WebContextMenuController.Host() {
+                        @Override
+                        public void openExternal(Uri uri) {
+                            MainActivity.this.openExternal(uri);
+                        }
+
+                        @Override
+                        public void toast(String message) {
+                            MainActivity.this.toast(message);
+                        }
+
+                        @Override
+                        public NativeDownload nativeDownload() {
+                            return nativeDownload;
+                        }
+
+                        @Override
+                        public PageScripts pageScripts() {
+                            return pageScripts;
+                        }
+
+                        @Override
+                        public String username() {
+                            return MainActivity.this.username();
+                        }
+
+                        @Override
+                        public String password() {
+                            return MainActivity.this.password();
+                        }
+
+                        @Override
+                        public boolean isSameServer(Uri uri) {
+                            return MainActivity.this.isSameServer(uri);
+                        }
+                    });
+        }
+        return webContextMenu;
     }
 
     private void showApp() {
@@ -460,136 +544,7 @@ public class MainActivity extends Activity {
     }
 
     private void installWebContextMenu() {
-        web.setOnLongClickListener(v -> {
-            WebView.HitTestResult result = web.getHitTestResult();
-            if (result == null) {
-                return false;
-            }
-            ContextMenuRules.Target target;
-            int type = result.getType();
-            if (type == WebView.HitTestResult.SRC_ANCHOR_TYPE) {
-                target = ContextMenuRules.Target.LINK;
-            } else if (type == WebView.HitTestResult.IMAGE_TYPE) {
-                target = ContextMenuRules.Target.IMAGE;
-            } else if (type == WebView.HitTestResult.SRC_IMAGE_ANCHOR_TYPE) {
-                requestImageLinkMenu(result);
-                return true;
-            } else {
-                return false;
-            }
-            String url = result.getExtra();
-            if (url == null || url.trim().isEmpty()) {
-                return false;
-            }
-            if (target == ContextMenuRules.Target.LINK) {
-                showWebContextMenu(target, url, null);
-            } else {
-                showWebContextMenu(target, null, url);
-            }
-            return true;
-        });
-    }
-
-    private void requestImageLinkMenu(WebView.HitTestResult result) {
-        final String fallbackImage = result.getExtra();
-        Handler handler = new Handler(Looper.getMainLooper(), message -> {
-            if (isFinishing() || isDestroyed()) {
-                return true;
-            }
-            Bundle data = message.getData();
-            String link = data.getString("url");
-            String image = data.getString("src");
-            if (image == null || image.trim().isEmpty()) {
-                image = fallbackImage;
-            }
-            if ((link == null || link.trim().isEmpty())
-                    && (image == null || image.trim().isEmpty())) {
-                return true;
-            }
-            showWebContextMenu(ContextMenuRules.Target.IMAGE_LINK, link, image);
-            return true;
-        });
-        if (web == null) {
-            showWebContextMenu(ContextMenuRules.Target.IMAGE_LINK, null, fallbackImage);
-            return;
-        }
-        Message message = Message.obtain(handler);
-        web.requestFocusNodeHref(message);
-    }
-
-    private void showWebContextMenu(ContextMenuRules.Target target, final String linkUrl,
-                                   final String imageUrl) {
-        final List<ContextMenuRules.Action> actions = ContextMenuRules.actionsFor(target);
-        if (actions.isEmpty()) {
-            return;
-        }
-        String[] labels = new String[actions.size()];
-        for (int index = 0; index < actions.size(); index++) {
-            ContextMenuRules.Action action = actions.get(index);
-            int labelRes;
-            if (action == ContextMenuRules.Action.COPY_LINK) {
-                labelRes = R.string.context_menu_copy_link;
-            } else if (action == ContextMenuRules.Action.OPEN_BROWSER) {
-                labelRes = R.string.context_menu_open_browser;
-            } else {
-                labelRes = R.string.context_menu_download_image;
-            }
-            labels[index] = getString(labelRes);
-        }
-        if (webContextMenuDialog != null) {
-            webContextMenuDialog.dismiss();
-        }
-        webContextMenuDialog = new AlertDialog.Builder(this)
-                .setOnDismissListener(dialog -> {
-                    if (webContextMenuDialog == dialog) {
-                        webContextMenuDialog = null;
-                    }
-                })
-                .setItems(labels, (dialog, which) ->
-                        runContextMenuAction(actions.get(which),
-                                ContextMenuRules.urlFor(actions.get(which), target,
-                                        linkUrl, imageUrl)))
-                .show();
-    }
-
-    private void runContextMenuAction(ContextMenuRules.Action action, String url) {
-        if (action == ContextMenuRules.Action.COPY_LINK) {
-            ClipboardManager clipboard = (ClipboardManager) getSystemService(
-                    Context.CLIPBOARD_SERVICE);
-            if (clipboard != null) {
-                clipboard.setPrimaryClip(ClipData.newPlainText("DSH", url));
-                toast(getString(R.string.toast_link_copied));
-            }
-        } else if (action == ContextMenuRules.Action.OPEN_BROWSER) {
-            openExternal(Uri.parse(url));
-        } else if (action == ContextMenuRules.Action.DOWNLOAD_IMAGE) {
-            if (!AppModules.isEnabled(this, ModuleId.NATIVE_DOWNLOAD)
-                    || nativeDownload == null) {
-                toast(getString(R.string.download_failed));
-                return;
-            }
-            DownloadRules.Scheme scheme = DownloadRules.schemeOf(url);
-            if (scheme == DownloadRules.Scheme.HTTP) {
-                Uri uri = Uri.parse(url);
-                nativeDownload.startHttp(url, UserAgent.defaultUserAgent(this),
-                        null, null, null, username(), password(), isSameServer(uri));
-            } else if (scheme == DownloadRules.Scheme.BLOB) {
-                if (pageScripts == null) {
-                    toast(getString(R.string.download_failed));
-                    return;
-                }
-                pageScripts.startBlobDownload(url, DownloadRules.suggestBlobName(url));
-            } else if (scheme == DownloadRules.Scheme.DATA) {
-                if (pageScripts == null) {
-                    toast(getString(R.string.download_failed));
-                    return;
-                }
-                pageScripts.startBlobDownload(url,
-                        DownloadRules.suggestName(url, null, null));
-            } else {
-                toast(getString(R.string.download_failed));
-            }
-        }
+        webContextMenu().install(web);
     }
 
     private void installNotifyBridge() {
@@ -689,59 +644,27 @@ public class MainActivity extends Activity {
     }
 
     boolean bridgeDownloadStart(String token, String name, String mime, long size) {
-        if (!isCurrentPageConfigured()
-                || !AppModules.isEnabled(this, ModuleId.NATIVE_DOWNLOAD)) {
-            toast(getString(R.string.download_failed));
-            return false;
-        }
-        if (!DownloadRules.isAllowedBlobSize(size)) {
-            toast(getString(R.string.download_too_large));
-            return false;
-        }
-        boolean started = nativeDownload != null
-                && nativeDownload.startBlob(token, name, mime, size);
-        if (!started) {
-            toast(getString(R.string.download_failed));
-        }
-        return started;
+        return downloadBridge().downloadStart(token, name, mime, size);
     }
 
     boolean bridgeDownloadChunk(String token, String base64) {
-        return isCurrentPageConfigured()
-                && nativeDownload != null && nativeDownload.appendBlob(token, base64);
+        return downloadBridge().downloadChunk(token, base64);
     }
 
     boolean bridgeDownloadFinish(String token) {
-        return isCurrentPageConfigured()
-                && nativeDownload != null && nativeDownload.finishBlob(token);
+        return downloadBridge().downloadFinish(token);
     }
 
     void bridgeDownloadCancel(String token) {
-        if (isCurrentPageConfigured() && nativeDownload != null) {
-            nativeDownload.cancelBlob(token);
-        }
+        downloadBridge().downloadCancel(token);
     }
 
     void bridgeDownloadFailed(String token, String reason) {
-        if (isCurrentPageConfigured() && nativeDownload != null) {
-            if ("too_large".equals(reason)) {
-                nativeDownload.cancelBlob(token);
-                toast(getString(R.string.download_too_large));
-            } else {
-                nativeDownload.failedBlob(token);
-            }
-        }
+        downloadBridge().downloadFailed(token, reason);
     }
 
     void bridgeDownloadName(String name) {
-        if (!isCurrentPageConfigured()
-                || !AppModules.isEnabled(this, ModuleId.NATIVE_DOWNLOAD)) {
-            return;
-        }
-        synchronized (downloadNameLock) {
-            pendingDownloadName = name;
-            pendingDownloadNameAt = SystemClock.elapsedRealtime();
-        }
+        downloadBridge().downloadName(name);
     }
 
     void bridgeHorizontalScroll(boolean horizontal) {
@@ -777,41 +700,7 @@ public class MainActivity extends Activity {
     }
 
     private void installDownloadListener() {
-        web.setDownloadListener(new DownloadListener() {
-            @Override
-            public void onDownloadStart(String url, String userAgent, String contentDisposition,
-                                        String mimeType, long contentLength) {
-                String hinted = takePendingDownloadName();
-                if (AppModules.isEnabled(MainActivity.this, ModuleId.NATIVE_DOWNLOAD)) {
-                    DownloadRules.Scheme scheme = DownloadRules.schemeOf(url);
-                    if (scheme == DownloadRules.Scheme.HTTP) {
-                        Uri target = Uri.parse(url);
-                        nativeDownload.startHttp(url, userAgent, contentDisposition, mimeType,
-                                hinted, username(), password(), isSameServer(target));
-                        return;
-                    }
-                    if (scheme == DownloadRules.Scheme.BLOB
-                            || scheme == DownloadRules.Scheme.DATA) {
-                        String name = hinted == null || hinted.isEmpty()
-                                ? DownloadRules.suggestName(url, contentDisposition, mimeType)
-                                : DownloadRules.suggestNameForFile(
-                                        hinted, contentDisposition, mimeType);
-                        pageScripts.startBlobDownload(url, name);
-                        return;
-                    }
-                }
-                try {
-                    Uri uri = Uri.parse(url);
-                    if (ExternalLinkRules.isAllowedScheme(uri.getScheme())) {
-                        startActivity(new Intent(Intent.ACTION_VIEW, uri));
-                    } else {
-                        toast(getString(R.string.toast_download));
-                    }
-                } catch (Exception e) {
-                    toast(getString(R.string.toast_download));
-                }
-            }
-        });
+        downloadBridge().install(web);
     }
 
     private void installMainButtonsAndKeyboard() {
@@ -1121,11 +1010,8 @@ public class MainActivity extends Activity {
             swipe.setEnabled(pullRefresh);
         }
         sideBarController.setMuted(muted);
-        if (!pageState.nativeDownload) {
-            synchronized (downloadNameLock) {
-                pendingDownloadName = null;
-                pendingDownloadNameAt = 0L;
-            }
+        if (!pageState.nativeDownload && downloadBridge != null) {
+            downloadBridge.clearPendingName();
         }
         boolean fullscreen = AppModules.isEnabled(this, ModuleId.FULLSCREEN);
         if (fullscreen != appliedFullscreen) {
@@ -1271,11 +1157,8 @@ public class MainActivity extends Activity {
             nativeDownload.shutdown();
             nativeDownload = null;
         }
-        if (webContextMenuDialog != null) {
-            if (webContextMenuDialog.isShowing()) {
-                webContextMenuDialog.dismiss();
-            }
-            webContextMenuDialog = null;
+        if (webContextMenu != null) {
+            webContextMenu.dismissDialog();
         }
         if (serverSelectorDialog != null) {
             if (serverSelectorDialog.isShowing()) {
@@ -1539,9 +1422,8 @@ public class MainActivity extends Activity {
 
     public void onPageStarted(String url) {
         clearSessionActive();
-        synchronized (downloadNameLock) {
-            pendingDownloadName = null;
-            pendingDownloadNameAt = 0L;
+        if (downloadBridge != null) {
+            downloadBridge.clearPendingName();
         }
         pageBackAvailable = false;
         sidebarChatOpen = false;
@@ -1602,17 +1484,6 @@ public class MainActivity extends Activity {
 
     public String authNavigationUrl() {
         return pageUrl;
-    }
-
-    private String takePendingDownloadName() {
-        synchronized (downloadNameLock) {
-            String name = pendingDownloadName;
-            long savedAt = pendingDownloadNameAt;
-            pendingDownloadName = null;
-            pendingDownloadNameAt = 0L;
-            return DownloadRules.isPendingNameFresh(
-                    savedAt, SystemClock.elapsedRealtime()) ? name : null;
-        }
     }
 
     public String username() {
