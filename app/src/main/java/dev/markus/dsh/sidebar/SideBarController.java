@@ -163,7 +163,7 @@ public final class SideBarController {
 
             @Override
             public boolean isBarHidden() {
-                return barHidden;
+                return floatingEnabled ? floatingCollapsed : barHidden;
             }
 
             @Override
@@ -425,6 +425,15 @@ public final class SideBarController {
         onBarInteraction();
     }
 
+    public void destroy() {
+        cancelFloatingIdle();
+        cancelBarAnimations();
+        dragController.cancelDrag();
+        if (floatingTouch != null) {
+            floatingTouch.recycleTracker();
+        }
+    }
+
     private void setBarHidden(boolean hidden) {
         if (floatingEnabled && sidebarEnabled) {
             if (hidden) {
@@ -464,16 +473,22 @@ public final class SideBarController {
         restoreBarBadge.setTranslationX(0f);
         restoreBarBadge.setTranslationY(0f);
 
+        int usableHeight = content.getHeight()
+                - content.getPaddingTop() - content.getPaddingBottom();
+        if (usableHeight <= 0) {
+            usableHeight = content.getHeight();
+        }
+
         if (floatingEnabled) {
             int floatingHeight = SideBarLayout.barHeightPx(
-                    barSlots, content.getHeight(), density());
+                    barSlots, usableHeight, density());
             layoutFloatingBar(floatingHeight);
             layoutSideButtons(floatingHeight);
             return;
         }
 
         sideBar.setVisibility(View.VISIBLE);
-        int barHeight = SideBarLayout.barHeightPx(barSlots, content.getHeight(), density());
+        int barHeight = SideBarLayout.barHeightPx(barSlots, usableHeight, density());
         FrameLayout.LayoutParams lp = new FrameLayout.LayoutParams(
                 dp(SideBarLayout.BAR_WIDTH_DP), barHeight);
         lp.gravity = (position == AppConfig.POSITION_LEFT ? Gravity.LEFT : Gravity.RIGHT)
@@ -788,10 +803,10 @@ public final class SideBarController {
                 || restoreBarBadge == null) {
             return;
         }
+        boolean barVisibleForBadge = floatingEnabled ? !floatingCollapsed : !barHidden;
         boolean showSide = updateBadgeVisible
                 && sidebarEnabled
-                && !barHidden
-                && !(floatingEnabled && floatingCollapsed)
+                && barVisibleForBadge
                 && !draggingGear
                 && sideOverflow.getVisibility() == View.VISIBLE;
         sideOverflowBadge.setVisibility(showSide ? View.VISIBLE : View.GONE);
@@ -1106,9 +1121,12 @@ public final class SideBarController {
                 collapseFloating(false);
             }
         });
-        floatingGrip.setOnTouchListener(new FloatingTouchListener());
+        floatingTouch = new FloatingTouchListener();
+        floatingGrip.setOnTouchListener(floatingTouch);
         updateFloatingDescriptions();
     }
+
+    private FloatingTouchListener floatingTouch;
 
     private final class FloatingTouchListener implements View.OnTouchListener {
         private VelocityTracker tracker;
@@ -1125,9 +1143,20 @@ public final class SideBarController {
                 case MotionEvent.ACTION_DOWN:
                     onBarInteraction();
                     cancelBarAnimations();
-                    if (tracker != null) {
-                        tracker.recycle();
-                    }
+                    // A animação de encaixe atualiza o centro lógico antes de
+                    // mover a view. Ao tocar no meio do movimento, reconciliar
+                    // o centro com a posição visual evita um salto no primeiro
+                    // ACTION_MOVE.
+                    float[] snapBounds = floatingBounds();
+                    float snapBall = dp(FLOATING_BALL_DP);
+                    float[] reconciled = FloatingBarRules.clampCenter(
+                            restoreBar.getTranslationX() + snapBall / 2f,
+                            restoreBar.getTranslationY() + snapBall / 2f,
+                            snapBall, snapBall, snapBounds[0], snapBounds[1], 0f, 0f);
+                    floatingCenterX = reconciled[0];
+                    floatingCenterY = reconciled[1];
+                    applyFloatingPosition();
+                    recycleTracker();
                     tracker = VelocityTracker.obtain();
                     tracker.addMovement(event);
                     downX = event.getRawX();
@@ -1213,7 +1242,7 @@ public final class SideBarController {
             saveFloatingRatios();
         }
 
-        private void recycleTracker() {
+        void recycleTracker() {
             if (tracker != null) {
                 tracker.recycle();
                 tracker = null;
@@ -1327,7 +1356,11 @@ public final class SideBarController {
     }
 
     private boolean isHideSwipe(float dx, float dy, int threshold) {
-        return SideBarDragRules.isHideSwipe(position == AppConfig.POSITION_LEFT, dx, dy, threshold);
+        boolean leftBar = position == AppConfig.POSITION_LEFT;
+        if (floatingEnabled) {
+            leftBar = floatingCenterX < floatingBounds()[0] / 2f;
+        }
+        return SideBarDragRules.isHideSwipe(leftBar, dx, dy, threshold);
     }
 
     @SuppressLint("ClickableViewAccessibility")

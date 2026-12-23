@@ -1151,6 +1151,9 @@ public class MainActivity extends Activity {
         if (edgeSwipe != null) {
             edgeSwipe.removeCallbacks(relayoutSideBarRunnable);
         }
+        if (sideBarController != null) {
+            sideBarController.destroy();
+        }
         if (notifyBridge != null) {
             notifyBridge.shutdown();
             notifyBridge = null;

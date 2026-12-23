@@ -1,0 +1,95 @@
+package dev.markus.dsh.sidebar;
+
+import java.io.IOException;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.Paths;
+import org.junit.Test;
+import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertTrue;
+
+/**
+ * Guardas do modo flutuante da barra lateral e da economia de leituras durante
+ * o arrasto de reordenação.
+ */
+public class FloatingBarGuardTest {
+
+    private static String read(String relative) throws IOException {
+        Path path = Paths.get("src/main/" + relative);
+        if (!Files.exists(path)) {
+            path = Paths.get("app/src/main/" + relative);
+        }
+        return new String(Files.readAllBytes(path), StandardCharsets.UTF_8);
+    }
+
+    private static String region(String source, String startMarker, String endMarker) {
+        int start = source.indexOf(startMarker);
+        int end = source.indexOf(endMarker, start);
+        assertTrue("marcador ausente: " + startMarker, start >= 0);
+        assertTrue("fim ausente: " + endMarker, end > start);
+        return source.substring(start, end);
+    }
+
+    @Test
+    public void floatingModeIgnoresLegacyBarHiddenForBadgeAndDrag() throws IOException {
+        String controller = read("java/dev/markus/dsh/sidebar/SideBarController.java");
+        String badge = region(controller,
+                "private void updateBadgeVisibility()", "private void animateSideBar(");
+        assertTrue(badge.contains("floatingEnabled ? !floatingCollapsed : !barHidden"));
+        assertTrue(controller.contains("floatingEnabled ? floatingCollapsed : barHidden"));
+    }
+
+    @Test
+    public void floatingBarHeightUsesContentPadding() throws IOException {
+        String controller = read("java/dev/markus/dsh/sidebar/SideBarController.java");
+        String build = region(controller, "private void buildLayout()", "private List<String> visibleSlots()");
+        assertTrue(build.contains("content.getPaddingTop()"));
+        assertTrue(build.contains("content.getPaddingBottom()"));
+        assertFalse(build.contains("SideBarLayout.barHeightPx(\n                barSlots, content.getHeight(), density())"));
+    }
+
+    @Test
+    public void hideSwipeFollowsFloatingBallSide() throws IOException {
+        String controller = read("java/dev/markus/dsh/sidebar/SideBarController.java");
+        String hide = region(controller,
+                "private boolean isHideSwipe(", "@SuppressLint(\"ClickableViewAccessibility\")\n    private void installRestoreGesture()");
+        assertTrue(hide.contains("floatingEnabled"));
+        assertTrue(hide.contains("floatingCenterX"));
+    }
+
+    @Test
+    public void touchingBallDuringSnapReconcilesLogicalCenter() throws IOException {
+        String controller = read("java/dev/markus/dsh/sidebar/SideBarController.java");
+        String down = region(controller,
+                "case MotionEvent.ACTION_DOWN:\n                    onBarInteraction();\n                    cancelBarAnimations();",
+                "case MotionEvent.ACTION_MOVE:");
+        assertTrue(down.contains("restoreBar.getTranslationX()"));
+        assertTrue(down.contains("restoreBar.getTranslationY()"));
+        assertTrue(down.contains("applyFloatingPosition()"));
+    }
+
+    @Test
+    public void floatingControllerDestroyCleansTimersAndIsCalledByActivity() throws IOException {
+        String controller = read("java/dev/markus/dsh/sidebar/SideBarController.java");
+        String destroy = region(controller, "void destroy()", "private void setBarHidden(");
+        assertTrue(destroy.contains("cancelFloatingIdle()"));
+        assertTrue(destroy.contains("cancelBarAnimations()"));
+        assertTrue(destroy.contains("dragController.cancelDrag()"));
+        String main = read("java/dev/markus/dsh/main/MainActivity.java");
+        assertTrue(region(main, "protected void onDestroy()", "protected void onActivityResult(")
+                .contains("sideBarController.destroy()"));
+    }
+
+    @Test
+    public void dragCachesSlotsForTheWholeGesture() throws IOException {
+        String drag = read("java/dev/markus/dsh/sidebar/SideBarDragController.java");
+        String begin = region(drag, "private void beginSideDrag(", "private void moveSideDrag(");
+        assertTrue(begin.contains("dragSlots = host.visibleSlots();"));
+        assertTrue(begin.contains("dragAbove = host.aboveCount(dragSlots);"));
+        assertTrue(begin.contains("dragBarHeight = host.barHeight();"));
+        String drop = region(drag, "private void showDropLine(", "private void applyDrop(");
+        assertFalse(drop.contains("List<String> slots = host.visibleSlots();"));
+        assertTrue(drop.contains("dragSlots"));
+    }
+}

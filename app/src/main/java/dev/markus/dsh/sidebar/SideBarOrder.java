@@ -342,15 +342,23 @@ public final class SideBarOrder {
         List<String> fitted = split(fitOrder(raw, slots, showMute, showReload,
                 showFullscreen, showServers, showPanels));
         List<String> swapped = split(swap(join(fitted), fromVisible, toVisible));
-        int hiddenCount = 0;
+        int visibleOriginalCount = 0;
         for (String key : original) {
-            if (isHidden(key, showMute, showReload, showFullscreen, showServers,
+            if (!isHidden(key, showMute, showReload, showFullscreen, showServers,
                     showPanels)) {
-                hiddenCount++;
+                visibleOriginalCount++;
             }
         }
-        List<String> visible = new ArrayList<>(swapped);
-        int toRemove = hiddenCount;
+        // fitOrder pode reinserir chaves legadas mesmo desligadas: elas não
+        // podem ser gravadas nas posições visíveis nem duplicar a ordem salva.
+        List<String> visible = new ArrayList<>();
+        for (String key : swapped) {
+            if (!isHidden(key, showMute, showReload, showFullscreen, showServers,
+                    showPanels)) {
+                visible.add(key);
+            }
+        }
+        int toRemove = visible.size() - visibleOriginalCount;
         for (int index = visible.size() - 1; index >= 0 && toRemove > 0; index--) {
             if (EMPTY.equals(visible.get(index))) {
                 visible.remove(index);

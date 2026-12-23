@@ -65,6 +65,9 @@ final class SideBarDragController {
     private Runnable pressLongPress;
     private float pressDownX;
     private float pressDownY;
+    private List<String> dragSlots;
+    private int dragAbove;
+    private int dragBarHeight;
 
     SideBarDragController(Activity activity, Host host, View sideBar, View content) {
         this.activity = activity;
@@ -189,6 +192,9 @@ final class SideBarDragController {
         if (host.isBarHidden() || dragActive) {
             return;
         }
+        dragSlots = host.visibleSlots();
+        dragAbove = host.aboveCount(dragSlots);
+        dragBarHeight = host.barHeight();
         dragActive = true;
         draggedKey = key;
         dragButton = button;
@@ -271,6 +277,7 @@ final class SideBarDragController {
         }
         dragActive = false;
         draggedKey = null;
+        dragSlots = null;
         host.onDragEnded();
     }
 
@@ -290,6 +297,7 @@ final class SideBarDragController {
         }
         dragActive = false;
         draggedKey = null;
+        dragSlots = null;
         host.onDragEnded();
     }
 
@@ -297,13 +305,14 @@ final class SideBarDragController {
         if (dropLine == null) {
             return;
         }
-        List<String> slots = host.visibleSlots();
+        List<String> slots = dragSlots != null ? dragSlots : host.visibleSlots();
         if (slots.isEmpty()) {
             return;
         }
         int target = Math.max(0, Math.min(targetIndex(y), slots.size() - 1));
-        int above = host.aboveCount(slots);
-        int centerY = SideBarLayout.slotCenter(target, host.barHeight(), slots,
+        int above = dragSlots != null ? dragAbove : host.aboveCount(slots);
+        int barHeight = dragSlots != null ? dragBarHeight : host.barHeight();
+        int centerY = SideBarLayout.slotCenter(target, barHeight, slots,
                 above, host.density());
         FrameLayout.LayoutParams lp = (FrameLayout.LayoutParams) dropLine.getLayoutParams();
         lp.topMargin = centerY - host.dp(SideBarLayout.DROP_LINE_DP / 2);
@@ -318,9 +327,10 @@ final class SideBarDragController {
     }
 
     private int targetIndex(float y) {
-        List<String> slots = host.visibleSlots();
-        return SideBarLayout.targetIndex(y, host.barHeight(), slots,
-                host.aboveCount(slots), host.density());
+        List<String> slots = dragSlots != null ? dragSlots : host.visibleSlots();
+        int barHeight = dragSlots != null ? dragBarHeight : host.barHeight();
+        int above = dragSlots != null ? dragAbove : host.aboveCount(slots);
+        return SideBarLayout.targetIndex(y, barHeight, slots, above, host.density());
     }
 
     private void applyDrop(float y) {

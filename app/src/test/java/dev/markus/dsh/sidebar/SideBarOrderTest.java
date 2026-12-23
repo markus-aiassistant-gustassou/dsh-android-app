@@ -194,4 +194,24 @@ public class SideBarOrderTest {
                 SideBarOrder.swapVisible(raw, 4, 2, 3,
                         true, true, false, false));
     }
+
+    @Test
+    public void swapVisibleNaoDuplicaChaveOcultaReinseridaPorFitOrder() {
+        String raw = "servers,panelLeft,panelRight,mute,reload,gear,fullscreen,empty";
+        String result = SideBarOrder.swapVisible(
+                raw, 4, 0, 0, true, false, false, true, true);
+        List<String> slots = Arrays.asList(result.split(","));
+        int reloadCount = 0;
+        int gearCount = 0;
+        for (String key : slots) {
+            if ("reload".equals(key)) {
+                reloadCount++;
+            }
+            if ("gear".equals(key)) {
+                gearCount++;
+            }
+        }
+        assertEquals("ordem persistida não pode repetir um botão", 1, reloadCount);
+        assertEquals("a engrenagem não pode desaparecer da ordem", 1, gearCount);
+    }
 }
