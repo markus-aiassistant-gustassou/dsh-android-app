@@ -784,6 +784,15 @@ Roteiro para conferir uma versão nova no aparelho. Marque cada item.
 - [x] Conferir o changelog da 0.46.0 nos quatro idiomas. Entradas conferidas nos quatro arquivos.
 - [ ] Reinstalar uma versão anterior por cima da 0.46.0 e conferir que ela volta à tela de conexão sem travar. A leitura legada no arquivo antigo continua valendo por uma release para quem nunca abriu a nova; quem já migrou precisa digitar de novo ao voltar, porque a senha saiu do arquivo antigo.
 
+## Build Java 17 e R8 (0.47.0)
+
+- [x] `compileOptions` em Java 17 nos dois lados, com suíte completa verde (350 testes JVM) e lint sem erros de código. O APK debug da 0.47.0 instala e abre normal no Moto G52.
+- [x] Build release com `minifyEnabled true` e `shrinkResources true`, apoiado nas regras de consumidor das bibliotecas e num `proguard-rules.pro` mínimo. O `assembleRelease` local gerou o APK release sem assinatura com cerca de 2,9 MB, contra cerca de 15 MB do debug publicado. A CI passa a montar o release em toda rodada.
+- [x] O artefato publicado continua sendo o APK debug, como até aqui. Nada de comportamento muda nesta versão.
+- [x] Conferir o changelog da 0.47.0 nos quatro idiomas. Entradas conferidas nos quatro arquivos.
+- [ ] Adoção de `record` nas classes de dados puras: adiada até haver chave de assinatura para instalar o APK release no aparelho e fazer o smoke com o código encolhido pelo R8. O nível de linguagem 17 já está valendo sem records novos.
+- [ ] Lotes próprios seguintes, cada um com release separada: divisão da `MainActivity` em `DownloadBridgeController` e `WebContextMenuController`, e migração das telas de plataforma para AppCompat, Material e `ActivityResultLauncher` com plano próprio.
+
 ## Release
 
 - [x] Baixar o APK da release e conferir o status 200 e o sha256. Na 0.41.1: status 200, 14943445 bytes e sha256 igual ao arquivo local. Na 0.41.2: status 200, 14943263 bytes e sha256 igual ao arquivo local. Na 0.41.3: status 200, 14943791 bytes e sha256 igual ao arquivo local. Na 0.41.4: status 200, 14944315 bytes e sha256 igual ao arquivo local. Na 0.42.0: status 200, 14954556 bytes e sha256 igual ao arquivo local. Na 0.42.1: status 200, 14954884 bytes e sha256 igual ao arquivo local. Na 0.43.0: status 200, 15177086 bytes e sha256 igual ao arquivo local. Na 0.43.1: status 200, 14977313 bytes e sha256 igual ao arquivo local. Na 0.43.2: status 200, 14976189 bytes e sha256 igual ao arquivo local. Na 0.44.0: status 200, 14993429 bytes e sha256 igual ao arquivo local. Na 0.44.1: status 200, 14994361 bytes e sha256 igual ao arquivo local. Na 0.44.2: status 200, 14995277 bytes e sha256 igual ao arquivo local. Na 0.44.3: status 200, 14995605 bytes e sha256 igual ao arquivo local. Na 0.44.4: status 200, 15003037 bytes e sha256 igual ao arquivo local. Na 0.45.0: status 200, 15008709 bytes e sha256 igual ao arquivo local. Na 0.46.0: status 200, 15010141 bytes e sha256 igual ao arquivo local.
