@@ -309,6 +309,13 @@ mostraria, com atalhos e avisos que faltam no navegador.
   cabem ficam ocultos e a engrenagem continua sempre visível. Arrastar um
   ícone visível preserva a posição dos botões ocultos, e um toque longo
   cancelado não deixa o arrasto preso.
+- Opcional e desligado por padrão, **Menu flutuante da barra** em
+  **Configurar > Barra lateral** transforma a barra no comportamento do menu
+  flutuante de apps de acesso remoto: ela vira uma bolinha arrastável
+  encaixada na borda mais próxima, o toque expande os mesmos botões na mesma
+  ordem e, sem tocar na barra por 3 segundos, ela volta sozinha para a
+  bolinha. A posição fica salva e se ajusta quando o teclado abre. Desligar a
+  opção devolve a barra ao encaixe fixo na borda, como hoje.
 - A barra lateral flutua sobre o DSH, sem diminuir a largura do navegador. Em
   **Configurar**, a seção **Toque** liga ou desliga os botões maiores e escolhe
   o tamanho do texto do DSH: Normal, Grande ou Muito grande. A barra também se

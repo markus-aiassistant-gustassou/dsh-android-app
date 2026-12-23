@@ -130,6 +130,8 @@ public final class SettingsCatalog {
                 R.string.label_transparent_handle, R.string.summary_transparent_handle));
         sidebar.add(toggle(ModuleId.SIDEBAR_BAR_DRAG,
                 R.string.label_bar_drag, R.string.summary_bar_drag));
+        sidebar.add(toggle(ModuleId.SIDEBAR_FLOATING_MENU,
+                R.string.label_floating_bar_menu, R.string.summary_floating_bar_menu));
         cards.add(card(CARD_SIDEBAR, R.string.section_sidebar, ModuleId.SIDEBAR, sidebar));
 
         List<Row> notifications = new ArrayList<>();

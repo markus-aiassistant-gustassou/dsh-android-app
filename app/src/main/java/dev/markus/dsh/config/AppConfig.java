@@ -35,6 +35,8 @@ public final class AppConfig {
     private static final String KEY_BAR_POSITION = "barPosition";
     private static final String KEY_BAR_SLOTS = "barSlots";
     private static final String KEY_SIDE_ORDER = "sideOrder";
+    private static final String KEY_FLOATING_BAR_X = "floatingBarXRatio";
+    private static final String KEY_FLOATING_BAR_Y = "floatingBarYRatio";
     private static final String KEY_NOTIFY_ASKED = "notifyAsked";
     private static final String KEY_LOCK_TIMEOUT = "lockTimeout";
     private static final String KEY_TEXT_SIZE = "textSize";
@@ -272,6 +274,21 @@ public final class AppConfig {
 
     public static void setSideOrder(Context context, String order) {
         prefs(context).edit().putString(KEY_SIDE_ORDER, order).apply();
+    }
+
+    public static float floatingBarCenterXRatio(Context context) {
+        return prefs(context).getFloat(KEY_FLOATING_BAR_X, -1f);
+    }
+
+    public static float floatingBarCenterYRatio(Context context) {
+        return prefs(context).getFloat(KEY_FLOATING_BAR_Y, -1f);
+    }
+
+    public static void setFloatingBarCenterRatios(Context context, float xRatio, float yRatio) {
+        prefs(context).edit()
+                .putFloat(KEY_FLOATING_BAR_X, xRatio)
+                .putFloat(KEY_FLOATING_BAR_Y, yRatio)
+                .apply();
     }
 
     public static boolean isNotifyAsked(Context context) {

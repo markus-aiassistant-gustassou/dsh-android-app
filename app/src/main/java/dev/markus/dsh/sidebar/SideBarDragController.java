@@ -45,6 +45,8 @@ final class SideBarDragController {
         void onDragStarted(String key);
 
         void onDragEnded();
+
+        void onBarTouched();
     }
 
     private final Activity activity;
@@ -115,6 +117,7 @@ final class SideBarDragController {
         button.setOnTouchListener((view, event) -> {
             switch (event.getActionMasked()) {
                 case MotionEvent.ACTION_DOWN:
+                    host.onBarTouched();
                     cancelPendingPress();
                     pressButton = button;
                     pressDownX = event.getX();

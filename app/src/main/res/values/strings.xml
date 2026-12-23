@@ -199,6 +199,10 @@
     <string name="summary_transparent_handle">When the bar is hidden, the arrow has just the icon, without the rounded background.</string>
     <string name="label_bar_drag">Drag on the bar to open and close</string>
     <string name="summary_bar_drag">When on, drag the hidden-bar arrow to show the bar and swipe the bar, its buttons or the arrow sideways to hide it. Off by default: the bar only opens and closes with a tap.</string>
+    <string name="label_floating_bar_menu">Floating bar menu</string>
+    <string name="summary_floating_bar_menu">When on, the bar becomes a draggable ball on the edge. Tap to expand its buttons; it collapses on its own after 3 seconds without touching the bar. Off by default.</string>
+    <string name="floating_bar_expand">Expand bar menu</string>
+    <string name="floating_bar_collapse">Collapse bar menu to the floating ball</string>
     <string name="side_servers_desc">Choose server. Hold and drag to change position.</string>
     <string name="action_fullscreen">Full screen</string>
     <string name="action_open_left_panel">Open left panel</string>

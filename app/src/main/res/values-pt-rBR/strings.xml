@@ -201,6 +201,10 @@
     <string name="summary_transparent_handle">Quando a barra está oculta, a seta fica só com o ícone, sem o fundo arredondado.</string>
     <string name="label_bar_drag">Arrastar a barra para abrir e fechar</string>
     <string name="summary_bar_drag">Com ela ligada, arraste a seta da barra oculta para mostrar a barra e deslize a barra, os botões dela ou a seta para o lado para escondê-la. Desligada por padrão: a barra só abre e fecha com toque.</string>
+    <string name="label_floating_bar_menu">Menu flutuante da barra</string>
+    <string name="summary_floating_bar_menu">Com ela ligada, a barra vira uma bolinha arrastável na borda. Toque para expandir os botões dela; ela volta sozinha para a bolinha após 3 segundos sem tocar na barra. Desligada por padrão.</string>
+    <string name="floating_bar_expand">Expandir o menu da barra</string>
+    <string name="floating_bar_collapse">Recolher o menu da barra para a bolinha</string>
     <string name="side_servers_desc">Escolher servidor. Segure e arraste para mudar de posição.</string>
     <string name="action_fullscreen">Tela cheia</string>
     <string name="action_open_left_panel">Abrir painel esquerdo</string>

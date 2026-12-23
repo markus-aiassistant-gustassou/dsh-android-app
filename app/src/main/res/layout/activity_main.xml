@@ -85,6 +85,14 @@
         android:src="@drawable/ic_chevron_down"
         android:visibility="gone" />
 
+    <View
+        android:id="@+id/restoreBarBadge"
+        android:layout_width="10dp"
+        android:layout_height="10dp"
+        android:layout_gravity="top|left"
+        android:importantForAccessibility="no"
+        android:visibility="gone" />
+
     <ImageButton
         android:id="@+id/settingsFallback"
         android:layout_width="44dp"
@@ -219,5 +227,17 @@
             android:importantForAccessibility="no"
             android:visibility="gone" />
     </FrameLayout>
+
+    <ImageButton
+        android:id="@+id/floatingGrip"
+        android:layout_width="48dp"
+        android:layout_height="48dp"
+        android:layout_gravity="top|left"
+        android:background="?android:attr/selectableItemBackgroundBorderless"
+        android:contentDescription="@string/floating_bar_expand"
+        android:src="@drawable/ic_floating_menu"
+        tools:ignore="UseAppTint"
+        android:tint="?android:attr/textColorPrimary"
+        android:visibility="gone" />
 
 </merge>

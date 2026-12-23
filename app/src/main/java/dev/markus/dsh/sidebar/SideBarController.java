@@ -8,9 +8,12 @@ import android.content.res.ColorStateList;
 import android.graphics.Color;
 import android.graphics.drawable.GradientDrawable;
 import android.graphics.drawable.InsetDrawable;
+import android.os.Handler;
+import android.os.Looper;
 import android.util.TypedValue;
 import android.view.Gravity;
 import android.view.MotionEvent;
+import android.view.VelocityTracker;
 import android.view.View;
 import android.view.animation.AccelerateInterpolator;
 import android.view.animation.DecelerateInterpolator;
@@ -50,6 +53,10 @@ public final class SideBarController {
     // painel do DSH.
     private static final int HANDLE_TOUCH_WIDTH_DP = 48;
     private static final int ARROW_HIDE_THRESHOLD_DP = 16;
+    private static final int FLOATING_BALL_DP = 48;
+    private static final int FLOATING_GRIP_DP = 48;
+    private static final int FLOATING_SLOP_DP = 6;
+    private static final long FLOATING_IDLE_MS = 3000L;
 
     private final Activity activity;
     private final Listener listener;
@@ -65,6 +72,8 @@ public final class SideBarController {
     private final View sideOverflowBadge;
     private final View content;
     private final ImageButton restoreBar;
+    private final View restoreBarBadge;
+    private final ImageButton floatingGrip;
     private final ImageButton settingsFallback;
     private final View settingsFallbackBadge;
     private final SideBarDragController dragController;
@@ -83,6 +92,19 @@ public final class SideBarController {
     private boolean appliedSidebarEnabled;
     private boolean updateBadgeVisible;
     private boolean draggingGear;
+    private boolean floatingEnabled;
+    private boolean floatingCollapsed;
+    private boolean floatingDragging;
+    private float floatingCenterX;
+    private float floatingCenterY;
+    private int floatingExpandedHeight;
+    private final Handler floatingHandler = new Handler(Looper.getMainLooper());
+    private final Runnable floatingIdleCollapse = () -> {
+        if (floatingEnabled && sidebarEnabled && !floatingCollapsed
+                && !floatingDragging && !draggingGear) {
+            collapseFloating(false);
+        }
+    };
     private int position;
     private int appliedPosition;
     private int barSlots;
@@ -104,6 +126,8 @@ public final class SideBarController {
         sideOverflowBadge = activity.findViewById(R.id.sideOverflowBadge);
         content = activity.findViewById(android.R.id.content);
         restoreBar = activity.findViewById(R.id.restoreBar);
+        restoreBarBadge = activity.findViewById(R.id.restoreBarBadge);
+        floatingGrip = activity.findViewById(R.id.floatingGrip);
         settingsFallback = activity.findViewById(R.id.settingsFallback);
         settingsFallbackBadge = activity.findViewById(R.id.settingsFallbackBadge);
         dragController = new SideBarDragController(activity, new SideBarDragController.Host() {
@@ -161,6 +185,11 @@ public final class SideBarController {
             public void onDragEnded() {
                 SideBarController.this.onDragEnded();
             }
+
+            @Override
+            public void onBarTouched() {
+                SideBarController.this.onBarInteraction();
+            }
         }, sideBar, content);
     }
 
@@ -179,10 +208,15 @@ public final class SideBarController {
         showFullscreen = AppModules.isEnabled(activity, ModuleId.SIDEBAR_SHOW_FULLSCREEN);
         showServers = AppModules.isEnabled(activity, ModuleId.SIDEBAR_SHOW_SERVERS);
         showPanels = AppModules.isEnabled(activity, ModuleId.SIDEBAR_SHOW_PANELS);
+        floatingEnabled = AppModules.isEnabled(activity, ModuleId.SIDEBAR_FLOATING_MENU);
+        floatingCollapsed = floatingEnabled && barHidden;
         buildLayout();
         installHideGesture(sideHide);
         installBarGesture();
         installRestoreGesture();
+        if (floatingEnabled) {
+            installFloatingGestures();
+        }
         applyBarTouch();
         dragController.installSideDrag(sideMute, SideBarOrder.MUTE, listener::toggleMute);
         dragController.installSideDrag(sideFullscreen, SideBarOrder.FULLSCREEN,
@@ -217,6 +251,8 @@ public final class SideBarController {
                 activity, ModuleId.SIDEBAR_SHOW_SERVERS);
         boolean newShowPanels = AppModules.isEnabled(
                 activity, ModuleId.SIDEBAR_SHOW_PANELS);
+        boolean newFloatingEnabled = AppModules.isEnabled(
+                activity, ModuleId.SIDEBAR_FLOATING_MENU);
         String newSideOrder = AppConfig.sideOrder(activity);
         boolean layoutChanged = pos != appliedPosition
                 || slots != appliedBarSlots
@@ -226,7 +262,13 @@ public final class SideBarController {
                 || newShowFullscreen != showFullscreen
                 || newShowServers != showServers
                 || newShowPanels != showPanels
+                || newFloatingEnabled != floatingEnabled
                 || newSidebarEnabled != appliedSidebarEnabled;
+        if (pos != appliedPosition && (newFloatingEnabled || floatingEnabled)) {
+            float savedY = AppConfig.floatingBarCenterYRatio(activity);
+            AppConfig.setFloatingBarCenterRatios(activity,
+                    pos == AppConfig.POSITION_LEFT ? 0f : 1f, savedY < 0f ? 0.5f : savedY);
+        }
         position = pos;
         appliedPosition = pos;
         barSlots = slots;
@@ -239,10 +281,23 @@ public final class SideBarController {
         showFullscreen = newShowFullscreen;
         showServers = newShowServers;
         showPanels = newShowPanels;
+        boolean floatingChanged = newFloatingEnabled != floatingEnabled;
+        floatingEnabled = newFloatingEnabled;
+        if (floatingChanged && !floatingEnabled) {
+            cancelFloatingIdle();
+            floatingCollapsed = false;
+            floatingDragging = false;
+        }
+        if (floatingChanged && floatingEnabled) {
+            floatingCollapsed = barHidden;
+        }
         if (layoutChanged) {
             buildLayout();
             applyBarVisibility();
             applyTheme();
+        }
+        if (floatingChanged && floatingEnabled) {
+            installFloatingGestures();
         }
         applyBarTouch();
         updateMuteVisibility();
@@ -251,6 +306,9 @@ public final class SideBarController {
         updateServersVisibility();
         updatePanelsVisibility();
         updateBadgeVisibility();
+        if (floatingEnabled && !floatingCollapsed) {
+            scheduleFloatingIdle();
+        }
     }
 
     public void relayout() {
@@ -273,7 +331,15 @@ public final class SideBarController {
         sidePanelRight.setImageTintList(tint);
         sideOverflow.setImageTintList(tint);
         restoreBar.setImageTintList(tint);
-        if (AppModules.isEnabled(activity, ModuleId.SIDEBAR_TRANSPARENT_HANDLE)) {
+        floatingGrip.setImageTintList(tint);
+        if (floatingEnabled) {
+            TypedValue ballColor = new TypedValue();
+            activity.getTheme().resolveAttribute(android.R.attr.colorPrimary, ballColor, true);
+            GradientDrawable ballBackground = new GradientDrawable();
+            ballBackground.setColor(ballColor.data);
+            ballBackground.setCornerRadius(dp(16));
+            restoreBar.setBackground(ballBackground);
+        } else if (AppModules.isEnabled(activity, ModuleId.SIDEBAR_TRANSPARENT_HANDLE)) {
             restoreBar.setBackground(null);
         } else {
             GradientDrawable handleBackground = new GradientDrawable();
@@ -344,6 +410,7 @@ public final class SideBarController {
     }
 
     private void onDragStarted(String key) {
+        cancelFloatingIdle();
         if (SideBarOrder.GEAR.equals(key)) {
             draggingGear = true;
             updateBadgeVisibility();
@@ -355,9 +422,18 @@ public final class SideBarController {
             draggingGear = false;
             updateBadgeVisibility();
         }
+        onBarInteraction();
     }
 
     private void setBarHidden(boolean hidden) {
+        if (floatingEnabled && sidebarEnabled) {
+            if (hidden) {
+                collapseFloating(false);
+            } else {
+                expandFloating(false);
+            }
+            return;
+        }
         if (barHidden == hidden) {
             return;
         }
@@ -377,6 +453,14 @@ public final class SideBarController {
         sideBar.setAlpha(1f);
         content.setTranslationX(0f);
         content.setTranslationY(0f);
+
+        if (floatingEnabled) {
+            int floatingHeight = SideBarLayout.barHeightPx(
+                    barSlots, content.getHeight(), density());
+            layoutFloatingBar(floatingHeight);
+            layoutSideButtons(floatingHeight);
+            return;
+        }
 
         sideBar.setVisibility(View.VISIBLE);
         int barHeight = SideBarLayout.barHeightPx(barSlots, content.getHeight(), density());
@@ -502,6 +586,15 @@ public final class SideBarController {
         lp.topMargin = 0;
         lp.rightMargin = 0;
         lp.bottomMargin = 0;
+        if (floatingEnabled) {
+            lp.width = dp(FLOATING_BALL_DP);
+            lp.height = dp(FLOATING_BALL_DP);
+            lp.gravity = Gravity.TOP | Gravity.LEFT;
+            restoreBar.setImageResource(R.drawable.ic_floating_menu);
+            restoreBar.setPadding(dp(6), dp(6), dp(6), dp(6));
+            restoreBar.setLayoutParams(lp);
+            return;
+        }
         if (position == AppConfig.POSITION_LEFT) {
             lp.width = dp(HANDLE_TOUCH_WIDTH_DP);
             lp.height = dp(HANDLE_TOUCH_HEIGHT_DP);
@@ -529,6 +622,39 @@ public final class SideBarController {
     private void applyBarVisibility() {
         dragController.cancelDrag();
         cancelBarAnimations();
+        if (floatingEnabled) {
+            cancelFloatingIdle();
+            sideBar.setAlpha(1f);
+            restoreBar.setAlpha(1f);
+            content.setTranslationX(0f);
+            content.setTranslationY(0f);
+            if (!sidebarEnabled) {
+                sideBar.setVisibility(View.GONE);
+                restoreBar.setVisibility(View.GONE);
+                floatingGrip.setVisibility(View.GONE);
+                restoreBarBadge.setVisibility(View.GONE);
+            } else if (floatingCollapsed) {
+                sideBar.setVisibility(View.GONE);
+                restoreBar.setVisibility(View.VISIBLE);
+                floatingGrip.setVisibility(View.VISIBLE);
+                sideHide.setVisibility(View.GONE);
+            } else {
+                sideBar.setVisibility(View.VISIBLE);
+                restoreBar.setVisibility(View.GONE);
+                floatingGrip.setVisibility(View.VISIBLE);
+                sideHide.setVisibility(View.GONE);
+            }
+            settingsFallback.setVisibility(sidebarEnabled ? View.GONE : View.VISIBLE);
+            applyFloatingPosition();
+            positionSideOverflowBadge();
+            updateBadgeVisibility();
+            updateFloatingDescriptions();
+            scheduleFloatingIdle();
+            return;
+        }
+        floatingGrip.setVisibility(View.GONE);
+        restoreBarBadge.setVisibility(View.GONE);
+        sideHide.setVisibility(View.VISIBLE);
         sideBar.setVisibility(sidebarEnabled && !barHidden ? View.VISIBLE : View.GONE);
         sideBar.setTranslationX(0f);
         sideBar.setTranslationY(0f);
@@ -545,6 +671,12 @@ public final class SideBarController {
     private void cancelBarAnimations() {
         sideBar.animate().withEndAction(null).cancel();
         restoreBar.animate().withEndAction(null).cancel();
+        if (floatingGrip != null) {
+            floatingGrip.animate().withEndAction(null).cancel();
+        }
+        if (restoreBarBadge != null) {
+            restoreBarBadge.animate().withEndAction(null).cancel();
+        }
     }
 
     private void updateMuteVisibility() {
@@ -596,6 +728,9 @@ public final class SideBarController {
         if (settingsFallbackBadge != null) {
             settingsFallbackBadge.setBackground(badgeDrawable(accent, border));
         }
+        if (restoreBarBadge != null) {
+            restoreBarBadge.setBackground(badgeDrawable(accent, border));
+        }
     }
 
     private GradientDrawable badgeDrawable(int accent, int border) {
@@ -634,15 +769,23 @@ public final class SideBarController {
     }
 
     private void updateBadgeVisibility() {
-        if (sideOverflowBadge == null || settingsFallbackBadge == null) {
+        if (sideOverflowBadge == null || settingsFallbackBadge == null
+                || restoreBarBadge == null) {
             return;
         }
         boolean showSide = updateBadgeVisible
                 && sidebarEnabled
                 && !barHidden
+                && !(floatingEnabled && floatingCollapsed)
                 && !draggingGear
                 && sideOverflow.getVisibility() == View.VISIBLE;
         sideOverflowBadge.setVisibility(showSide ? View.VISIBLE : View.GONE);
+        boolean showBall = updateBadgeVisible
+                && sidebarEnabled
+                && floatingEnabled
+                && floatingCollapsed
+                && !draggingGear;
+        restoreBarBadge.setVisibility(showBall ? View.VISIBLE : View.GONE);
         boolean showFallback = updateBadgeVisible && !sidebarEnabled;
         settingsFallbackBadge.setVisibility(showFallback ? View.VISIBLE : View.GONE);
     }
@@ -705,6 +848,360 @@ public final class SideBarController {
     }
 
     @SuppressLint("ClickableViewAccessibility")
+    private float[] floatingBounds() {
+        int width = content.getWidth() - content.getPaddingLeft() - content.getPaddingRight();
+        int height = content.getHeight() - content.getPaddingTop() - content.getPaddingBottom();
+        if (width <= 0 || height <= 0) {
+            width = Math.max(width, activity.getResources().getDisplayMetrics().widthPixels);
+            height = Math.max(height, activity.getResources().getDisplayMetrics().heightPixels);
+        }
+        return new float[]{width, height};
+    }
+
+    private int floatingExpandedHeightPx() {
+        if (floatingExpandedHeight > 0) {
+            return floatingExpandedHeight;
+        }
+        return SideBarLayout.barHeightPx(barSlots,
+                Math.round(floatingBounds()[1]), density());
+    }
+
+    private void layoutFloatingBar(int barHeight) {
+        floatingExpandedHeight = barHeight;
+        FrameLayout.LayoutParams barLp = new FrameLayout.LayoutParams(
+                dp(SideBarLayout.BAR_WIDTH_DP), barHeight);
+        barLp.gravity = Gravity.TOP | Gravity.LEFT;
+        barLp.leftMargin = 0;
+        barLp.topMargin = 0;
+        barLp.rightMargin = 0;
+        barLp.bottomMargin = 0;
+        sideBar.setLayoutParams(barLp);
+        configureHandle();
+        FrameLayout.LayoutParams gripLp =
+                (FrameLayout.LayoutParams) floatingGrip.getLayoutParams();
+        gripLp.width = dp(FLOATING_GRIP_DP);
+        gripLp.height = dp(FLOATING_GRIP_DP);
+        gripLp.gravity = Gravity.TOP | Gravity.LEFT;
+        gripLp.leftMargin = 0;
+        gripLp.topMargin = 0;
+        gripLp.rightMargin = 0;
+        gripLp.bottomMargin = 0;
+        floatingGrip.setLayoutParams(gripLp);
+        float[] bounds = floatingBounds();
+        float formW = floatingCollapsed ? dp(FLOATING_BALL_DP) : dp(SideBarLayout.BAR_WIDTH_DP);
+        float formH = floatingCollapsed ? dp(FLOATING_BALL_DP) : barHeight;
+        float ratioX = AppConfig.floatingBarCenterXRatio(activity);
+        if (ratioX < 0f) {
+            ratioX = position == AppConfig.POSITION_LEFT ? 0f : 1f;
+        }
+        float ratioY = AppConfig.floatingBarCenterYRatio(activity);
+        if (ratioY < 0f) {
+            ratioY = 0.5f;
+        }
+        floatingCenterX = FloatingBarRules.centerForRatio(ratioX, bounds[0], formW);
+        floatingCenterY = FloatingBarRules.centerForRatio(ratioY, bounds[1], formH);
+        applyFloatingPosition();
+    }
+
+    private void applyFloatingPosition() {
+        if (!floatingEnabled) {
+            return;
+        }
+        float[] bounds = floatingBounds();
+        float ball = dp(FLOATING_BALL_DP);
+        float expandedW = dp(SideBarLayout.BAR_WIDTH_DP);
+        float expandedH = floatingExpandedHeightPx();
+        float formW = floatingCollapsed ? ball : expandedW;
+        float formH = floatingCollapsed ? ball : expandedH;
+        float[] clamped = FloatingBarRules.clampCenter(
+                floatingCenterX, floatingCenterY, formW, formH, bounds[0], bounds[1], 0f, 0f);
+        floatingCenterX = clamped[0];
+        floatingCenterY = clamped[1];
+        float ballX = Math.max(0f, Math.min(Math.max(0f, bounds[0] - ball),
+                floatingCenterX - ball / 2f));
+        float ballY = Math.max(0f, Math.min(Math.max(0f, bounds[1] - ball),
+                floatingCenterY - ball / 2f));
+        float[] expandedTopLeft = FloatingBarRules.expandedTopLeftFromBall(
+                ballX, ballY, ball, expandedW, expandedH,
+                Math.max(0f, bounds[0] - expandedW), Math.max(0f, bounds[1] - expandedH));
+        sideBar.setTranslationX(expandedTopLeft[0]);
+        sideBar.setTranslationY(expandedTopLeft[1]);
+        restoreBar.setTranslationX(ballX);
+        restoreBar.setTranslationY(ballY);
+        float grip = dp(FLOATING_GRIP_DP);
+        float gripX = floatingCollapsed ? ballX : expandedTopLeft[0] + (expandedW - grip) / 2f;
+        float gripY = floatingCollapsed ? ballY : expandedTopLeft[1] + expandedH / 2f - grip / 2f;
+        floatingGrip.setTranslationX(gripX);
+        floatingGrip.setTranslationY(gripY);
+        if (restoreBarBadge != null) {
+            restoreBarBadge.setTranslationX(ballX + ball - dp(14));
+            restoreBarBadge.setTranslationY(ballY + dp(4));
+        }
+    }
+
+    private void saveFloatingRatios() {
+        float[] bounds = floatingBounds();
+        if (bounds[0] <= 0f || bounds[1] <= 0f) {
+            return;
+        }
+        AppConfig.setFloatingBarCenterRatios(activity,
+                FloatingBarRules.ratioForCenter(floatingCenterX, bounds[0]),
+                FloatingBarRules.ratioForCenter(floatingCenterY, bounds[1]));
+    }
+
+    private void scheduleFloatingIdle() {
+        cancelFloatingIdle();
+        if (floatingEnabled && sidebarEnabled && !floatingCollapsed) {
+            floatingHandler.postDelayed(floatingIdleCollapse, FLOATING_IDLE_MS);
+        }
+    }
+
+    private void cancelFloatingIdle() {
+        floatingHandler.removeCallbacks(floatingIdleCollapse);
+    }
+
+    private void onBarInteraction() {
+        scheduleFloatingIdle();
+    }
+
+    private void updateFloatingDescriptions() {
+        if (floatingGrip == null) {
+            return;
+        }
+        floatingGrip.setContentDescription(activity.getString(floatingCollapsed
+                ? R.string.floating_bar_expand : R.string.floating_bar_collapse));
+        restoreBar.setContentDescription(activity.getString(R.string.floating_bar_expand));
+        sideHide.setContentDescription(activity.getString(R.string.floating_bar_collapse));
+    }
+
+    private void setFloatingForm(boolean collapsed) {
+        floatingCollapsed = collapsed;
+        cancelFloatingIdle();
+        sideBar.setVisibility(sidebarEnabled && !collapsed ? View.VISIBLE : View.GONE);
+        restoreBar.setVisibility(sidebarEnabled && collapsed ? View.VISIBLE : View.GONE);
+        floatingGrip.setVisibility(sidebarEnabled ? View.VISIBLE : View.GONE);
+        sideHide.setVisibility(View.GONE);
+        updateFloatingDescriptions();
+        updateBadgeVisibility();
+    }
+
+    private void collapseFloating(boolean immediate) {
+        if (!floatingEnabled || floatingCollapsed || !sidebarEnabled) {
+            return;
+        }
+        cancelFloatingIdle();
+        if (immediate) {
+            setFloatingForm(true);
+            sideBar.setAlpha(1f);
+            restoreBar.setAlpha(1f);
+            restoreBar.setVisibility(View.VISIBLE);
+            applyFloatingPosition();
+            saveFloatingRatios();
+            return;
+        }
+        floatingCollapsed = true;
+        sideHide.setVisibility(View.GONE);
+        floatingGrip.setVisibility(View.VISIBLE);
+        restoreBar.setVisibility(View.VISIBLE);
+        restoreBar.setAlpha(0f);
+        updateFloatingDescriptions();
+        updateBadgeVisibility();
+        applyFloatingPosition();
+        int duration = AppConfig.animationDuration(activity);
+        sideBar.animate().alpha(0f).setDuration(duration)
+                .withEndAction(() -> {
+                    if (floatingCollapsed && floatingEnabled) {
+                        sideBar.setVisibility(View.GONE);
+                        sideBar.setAlpha(1f);
+                    }
+                }).start();
+        restoreBar.animate().alpha(1f).setDuration(duration).start();
+        saveFloatingRatios();
+    }
+
+    private void expandFloating(boolean immediate) {
+        if (!floatingEnabled || !floatingCollapsed || !sidebarEnabled) {
+            return;
+        }
+        cancelFloatingIdle();
+        if (immediate) {
+            setFloatingForm(false);
+            sideBar.setAlpha(1f);
+            restoreBar.setAlpha(1f);
+            applyFloatingPosition();
+            saveFloatingRatios();
+            scheduleFloatingIdle();
+            return;
+        }
+        floatingCollapsed = false;
+        sideHide.setVisibility(View.GONE);
+        floatingGrip.setVisibility(View.VISIBLE);
+        sideBar.setVisibility(View.VISIBLE);
+        sideBar.setAlpha(0f);
+        updateFloatingDescriptions();
+        updateBadgeVisibility();
+        applyFloatingPosition();
+        int duration = AppConfig.animationDuration(activity);
+        sideBar.animate().alpha(1f).setDuration(duration).start();
+        restoreBar.animate().alpha(0f).setDuration(duration)
+                .withEndAction(() -> {
+                    if (!floatingCollapsed && floatingEnabled) {
+                        restoreBar.setVisibility(View.GONE);
+                        restoreBar.setAlpha(1f);
+                    }
+                }).start();
+        saveFloatingRatios();
+        scheduleFloatingIdle();
+    }
+
+    private void animateFloatingCenterTo(float targetCenterX, float targetCenterY) {
+        cancelBarAnimations();
+        float[] bounds = floatingBounds();
+        float ball = dp(FLOATING_BALL_DP);
+        float ballX = Math.max(0f, Math.min(Math.max(0f, bounds[0] - ball),
+                targetCenterX - ball / 2f));
+        float ballY = Math.max(0f, Math.min(Math.max(0f, bounds[1] - ball),
+                targetCenterY - ball / 2f));
+        floatingCenterX = targetCenterX;
+        floatingCenterY = targetCenterY;
+        int duration = AppConfig.animationDuration(activity);
+        restoreBar.animate().translationX(ballX).translationY(ballY)
+                .setDuration(duration).setInterpolator(new DecelerateInterpolator())
+                .withEndAction(this::applyFloatingPosition).start();
+        floatingGrip.animate().translationX(ballX).translationY(ballY)
+                .setDuration(duration).setInterpolator(new DecelerateInterpolator()).start();
+        if (restoreBarBadge != null) {
+            restoreBarBadge.animate()
+                    .translationX(ballX + ball - dp(14))
+                    .translationY(ballY + dp(4))
+                    .setDuration(duration).setInterpolator(new DecelerateInterpolator()).start();
+        }
+    }
+
+    private void installFloatingGestures() {
+        floatingGrip.setOnClickListener(v -> {
+            onBarInteraction();
+            if (floatingCollapsed) {
+                expandFloating(false);
+            } else {
+                collapseFloating(false);
+            }
+        });
+        floatingGrip.setOnTouchListener(new FloatingTouchListener());
+        updateFloatingDescriptions();
+    }
+
+    private final class FloatingTouchListener implements View.OnTouchListener {
+        private VelocityTracker tracker;
+        private float downX;
+        private float downY;
+        private float lastX;
+        private float lastY;
+        private boolean dragging;
+
+        @SuppressLint("ClickableViewAccessibility")
+        @Override
+        public boolean onTouch(View view, MotionEvent event) {
+            switch (event.getActionMasked()) {
+                case MotionEvent.ACTION_DOWN:
+                    onBarInteraction();
+                    cancelBarAnimations();
+                    if (tracker != null) {
+                        tracker.recycle();
+                    }
+                    tracker = VelocityTracker.obtain();
+                    tracker.addMovement(event);
+                    downX = event.getRawX();
+                    downY = event.getRawY();
+                    lastX = downX;
+                    lastY = downY;
+                    dragging = false;
+                    view.setPressed(true);
+                    return true;
+                case MotionEvent.ACTION_MOVE:
+                    if (tracker != null) {
+                        tracker.addMovement(event);
+                    }
+                    if (!dragging
+                            && Math.hypot(event.getRawX() - downX, event.getRawY() - downY)
+                            > dp(FLOATING_SLOP_DP)) {
+                        dragging = true;
+                        floatingDragging = true;
+                        cancelFloatingIdle();
+                        if (!floatingCollapsed) {
+                            setFloatingForm(true);
+                            sideBar.setAlpha(1f);
+                            restoreBar.setAlpha(1f);
+                            applyFloatingPosition();
+                        }
+                    }
+                    if (dragging) {
+                        float dx = event.getRawX() - lastX;
+                        float dy = event.getRawY() - lastY;
+                        float[] bounds = floatingBounds();
+                        float ball = dp(FLOATING_BALL_DP);
+                        float[] clamped = FloatingBarRules.clampCenter(
+                                floatingCenterX + dx, floatingCenterY + dy,
+                                ball, ball, bounds[0], bounds[1], 0f, 0f);
+                        floatingCenterX = clamped[0];
+                        floatingCenterY = clamped[1];
+                        applyFloatingPosition();
+                    }
+                    lastX = event.getRawX();
+                    lastY = event.getRawY();
+                    return true;
+                case MotionEvent.ACTION_UP:
+                    view.setPressed(false);
+                    if (dragging) {
+                        snapFloatingFromVelocity();
+                    } else {
+                        recycleTracker();
+                        view.performClick();
+                    }
+                    return true;
+                case MotionEvent.ACTION_CANCEL:
+                    view.setPressed(false);
+                    if (dragging) {
+                        snapFloatingFromVelocity();
+                    } else {
+                        recycleTracker();
+                    }
+                    return true;
+                default:
+                    return true;
+            }
+        }
+
+        private void snapFloatingFromVelocity() {
+            float vx = 0f;
+            float vy = 0f;
+            if (tracker != null) {
+                tracker.computeCurrentVelocity(1000);
+                vx = tracker.getXVelocity();
+                vy = tracker.getYVelocity();
+            }
+            recycleTracker();
+            float[] velocity = FloatingBarRules.clampVelocity(vx, vy);
+            float[] bounds = floatingBounds();
+            float ball = dp(FLOATING_BALL_DP);
+            float[] snapped = FloatingBarRules.snapToLongEdge(
+                    floatingCenterX + velocity[0] * 0.15f,
+                    floatingCenterY + velocity[1] * 0.15f,
+                    ball, ball, bounds[0], bounds[1], 0f, 0f);
+            floatingDragging = false;
+            dragging = false;
+            animateFloatingCenterTo(snapped[0], snapped[1]);
+            saveFloatingRatios();
+        }
+
+        private void recycleTracker() {
+            if (tracker != null) {
+                tracker.recycle();
+                tracker = null;
+            }
+        }
+    }
+
     private void installBarGesture() {
         // A barra só trata o gesto de deslize. A ação acessível equivalente é
         // a seta de ocultar, que tem clique próprio.
@@ -717,6 +1214,7 @@ public final class SideBarController {
             public boolean onTouch(View view, MotionEvent event) {
                 switch (event.getActionMasked()) {
                     case MotionEvent.ACTION_DOWN:
+                        onBarInteraction();
                         downX = event.getX();
                         downY = event.getY();
                         return true;
@@ -793,7 +1291,11 @@ public final class SideBarController {
         // Com o deslize desligado, a barra só responde a toques; sem a dica de
         // arrasto na descrição acessível.
         String suffix = barDragEnabled ? ". " + activity.getString(R.string.drag_hint) : "";
-        sideHide.setContentDescription(activity.getString(R.string.hide_bar) + suffix);
+        if (floatingEnabled) {
+            updateFloatingDescriptions();
+        } else {
+            sideHide.setContentDescription(activity.getString(R.string.hide_bar) + suffix);
+        }
         sideMute.setContentDescription(activity.getString(muted
                 ? R.string.action_unmute : R.string.action_mute) + suffix);
         sideFullscreen.setContentDescription(activity.getString(isFullscreen

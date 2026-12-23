@@ -197,6 +197,10 @@
     <string name="summary_transparent_handle">当该栏隐藏时，箭头只有图标，没有圆形背景。</string>
     <string name="label_bar_drag">滑动手势打开和关闭栏</string>
     <string name="summary_bar_drag">开启后，拖动隐藏栏的箭头可显示该栏，向一侧滑动该栏、其按钮或箭头可将其隐藏。默认关闭：该栏只能通过点按打开和关闭。</string>
+    <string name="label_floating_bar_menu">浮动栏菜单</string>
+    <string name="summary_floating_bar_menu">开启后，栏会变成边缘上可拖动的圆点。点按展开其按钮；3 秒未触碰栏时会自动收回为圆点。默认关闭。</string>
+    <string name="floating_bar_expand">展开栏菜单</string>
+    <string name="floating_bar_collapse">将栏菜单收回为圆点</string>
     <string name="side_servers_desc">选择服务器。按住并拖动以更改位置。</string>
     <string name="action_fullscreen">全屏</string>
     <string name="action_open_left_panel">打开左侧面板</string>
