@@ -1,7 +1,9 @@
 package dev.markus.dsh.notifications;
 
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.Map;
+import java.util.Set;
 import org.junit.Test;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
@@ -15,7 +17,20 @@ public class NotificationRulesTest {
     @Test
     public void downloadSavedUsesItsOwnChannelAndId() {
         assertEquals("dsh_downloads", NotificationRules.CHANNEL_DOWNLOAD);
-        assertEquals(1007, NotificationRules.ID_DOWNLOAD);
+    }
+
+    @Test
+    public void downloadIdsCycleInsideReservedRange() {
+        Set<Integer> seen = new HashSet<>();
+        int first = NotificationRules.nextDownloadId();
+        assertTrue(first >= 1100 && first <= 1199);
+        seen.add(first);
+        for (int index = 1; index < 100; index++) {
+            int id = NotificationRules.nextDownloadId();
+            assertTrue(id >= 1100 && id <= 1199);
+            assertTrue(seen.add(id));
+        }
+        assertEquals(first, NotificationRules.nextDownloadId());
     }
 
     @Test

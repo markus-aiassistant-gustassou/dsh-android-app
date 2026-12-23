@@ -32,6 +32,20 @@ public final class ConnectivityInspector {
                 hasVpn = capabilities.hasTransport(
                         NetworkCapabilities.TRANSPORT_VPN);
             }
+            if (!hasVpn && VpnNetworkTracker.hasActiveVpn()) {
+                hasVpn = true;
+                if (!hasInternet) {
+                    for (Network vpn : VpnNetworkTracker.snapshot()) {
+                        NetworkCapabilities vpnCapabilities =
+                                manager.getNetworkCapabilities(vpn);
+                        if (vpnCapabilities != null && vpnCapabilities.hasCapability(
+                                NetworkCapabilities.NET_CAPABILITY_INTERNET)) {
+                            hasInternet = true;
+                            break;
+                        }
+                    }
+                }
+            }
         } catch (RuntimeException ignored) {
             // Sem rede ativa legível: o estado cai para offline.
         }

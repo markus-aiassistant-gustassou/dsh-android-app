@@ -2,6 +2,7 @@ package dev.markus.dsh.notifications;
 
 import java.util.Iterator;
 import java.util.Map;
+import java.util.concurrent.atomic.AtomicInteger;
 
 
 /**
@@ -33,13 +34,26 @@ public final class NotificationRules {
     static final int ID_TURN = 1004;
     static final int ID_ACTION_FAILED = 1005;
     static final int ID_UPDATE = 1006;
-    static final int ID_DOWNLOAD = 1007;
+    static final int ID_DOWNLOAD_FIRST = 1100;
+    static final int ID_DOWNLOAD_LAST = 1199;
     static final int ID_SERVICE = 2001;
     static final int ID_SERVICE_TIMEOUT = 2002;
+
+    private static final AtomicInteger NEXT_DOWNLOAD_ID =
+            new AtomicInteger(ID_DOWNLOAD_FIRST);
 
     public static final long PENDING_REPLY_TTL_MS = 5L * 60L * 1000L;
 
     private NotificationRules() {
+    }
+
+    /**
+     * Cada download terminado ganha seu próprio aviso. A faixa reservada tem
+     * cem lugares; ao fechar o ciclo, o aviso mais antigo é substituído.
+     */
+    static int nextDownloadId() {
+        return NEXT_DOWNLOAD_ID.getAndUpdate(previous ->
+                previous >= ID_DOWNLOAD_LAST ? ID_DOWNLOAD_FIRST : previous + 1);
     }
 
     static boolean isKnownKind(String kind) {

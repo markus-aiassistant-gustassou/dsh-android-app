@@ -1,6 +1,7 @@
 package dev.markus.dsh;
 
 import dev.markus.dsh.config.AppConfig;
+import dev.markus.dsh.connection.VpnNetworkTracker;
 import dev.markus.dsh.integrations.AppShareTarget;
 import dev.markus.dsh.integrations.AppShortcuts;
 import dev.markus.dsh.web.RecoveryRules;
@@ -32,6 +33,7 @@ public class DshApp extends Application {
     @Override
     public void onCreate() {
         super.onCreate();
+        VpnNetworkTracker.register(this);
         AppShareTarget.sync(this);
         AppShortcuts.sync(this);
         registerActivityLifecycleCallbacks(new ActivityLifecycleCallbacks() {

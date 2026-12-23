@@ -78,4 +78,14 @@ public class UrlRulesTest {
         assertFalse(UrlRules.isPrivateOrLocalHost(""));
         assertFalse(UrlRules.isPrivateOrLocalHost(null));
     }
+
+    @Test
+    public void reconheceIpv6LocalEntreColchetes() {
+        assertTrue(UrlRules.isPrivateOrLocalHost("http://[::1]:3080"));
+        assertTrue(UrlRules.isPrivateOrLocalHost("http://[fc" + "00::1]:3080"));
+        assertTrue(UrlRules.isPrivateOrLocalHost(
+                "http://[fd" + "7a:115c:a1e0::1]:3080"));
+        assertTrue(UrlRules.isPrivateOrLocalHost("http://[fe" + "80::1]:3080"));
+        assertFalse(UrlRules.isPrivateOrLocalHost("http://[2606:" + "4700::1]:3080"));
+    }
 }

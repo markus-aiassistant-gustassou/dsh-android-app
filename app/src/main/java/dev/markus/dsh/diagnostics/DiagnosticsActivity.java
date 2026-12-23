@@ -64,6 +64,7 @@ public class DiagnosticsActivity extends Activity {
         ThemeUtil.apply(this);
         super.onCreate(savedInstanceState);
         ThemeUtil.applySystemBars(this);
+        SecureScreen.apply(this);
         lockGuard = new AppLockGuard(this);
         if (lockGuard.blocksOnCreate()) {
             return;
@@ -87,6 +88,7 @@ public class DiagnosticsActivity extends Activity {
     protected void onResume() {
         super.onResume();
         ThemeUtil.applySystemBars(this);
+        SecureScreen.apply(this);
         if (!contentReady || lockGuard.blocksWithCover()) {
             return;
         }
@@ -194,8 +196,6 @@ public class DiagnosticsActivity extends Activity {
         String active = current == null ? null : current.activeBaseUrl();
         final String url = active == null || active.isEmpty()
                 ? AppConfig.url(this) : active;
-        final String authorization = ServerRules.optionalAuthorization(
-                AppConfig.user(this), AppConfig.passUncached(this));
         final String cookie = CookieManager.getInstance().getCookie(url);
         final String userAgent = UserAgent.defaultUserAgent(this);
         testButton.setEnabled(false);
@@ -205,6 +205,8 @@ public class DiagnosticsActivity extends Activity {
             testTask.cancel(true);
         }
         testTask = worker.submit(() -> {
+            String authorization = ServerRules.optionalAuthorization(
+                    AppConfig.user(this), AppConfig.passUncached(this));
             CredentialsProbe.Result result = CredentialsProbe.test(
                     url, authorization, cookie, userAgent);
             String message = ConnectionMessages.diagnosticsMessage(this, result);

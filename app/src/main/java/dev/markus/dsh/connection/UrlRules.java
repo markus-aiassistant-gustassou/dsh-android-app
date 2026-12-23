@@ -86,8 +86,14 @@ public final class UrlRules {
             return false;
         }
         host = host.toLowerCase(Locale.ROOT);
+        if (host.startsWith("[") && host.endsWith("]") && host.length() > 2) {
+            host = host.substring(1, host.length() - 1);
+        }
         if ("localhost".equals(host) || "::1".equals(host) || host.endsWith(".ts.net")) {
             return true;
+        }
+        if (host.indexOf(':') >= 0) {
+            return isLocalIpv6(host);
         }
         String[] parts = host.split("\\.");
         if (parts.length != 4) {
@@ -109,6 +115,20 @@ public final class UrlRules {
                 || (octets[0] == 172 && octets[1] >= 16 && octets[1] <= 31)
                 || (octets[0] == 192 && octets[1] == 168)
                 || (octets[0] == 100 && octets[1] >= 64 && octets[1] <= 127);
+    }
+
+    private static boolean isLocalIpv6(String host) {
+        int separator = host.indexOf(':');
+        if (separator <= 0) {
+            return false;
+        }
+        try {
+            int firstHextet = Integer.parseInt(host.substring(0, separator), 16);
+            return (firstHextet >= 0xfc00 && firstHextet <= 0xfdff)
+                    || (firstHextet >= 0xfe80 && firstHextet <= 0xfebf);
+        } catch (NumberFormatException error) {
+            return false;
+        }
     }
 
     static boolean hasValidScheme(String raw) {

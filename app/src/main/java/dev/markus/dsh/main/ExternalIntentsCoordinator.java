@@ -125,7 +125,7 @@ final class ExternalIntentsCoordinator {
     private int transferIndex;
     private long transferOffset;
     private String transferToken;
-    private RandomAccessFile transferInput;
+    private volatile RandomAccessFile transferInput;
     private Uri[] fallbackChooserUris;
 
     ExternalIntentsCoordinator(Activity activity, Host host) {
@@ -687,7 +687,9 @@ final class ExternalIntentsCoordinator {
         transferInput = null;
         if (input != null) {
             try {
-                input.close();
+                synchronized (input) {
+                    input.close();
+                }
             } catch (Exception ignored) {
                 // Descritor já fechado ou ilegível: nada a fazer.
             }
@@ -889,9 +891,7 @@ final class ExternalIntentsCoordinator {
             copyShareAndClear();
         }
         if (!pendingShareFiles.isEmpty() || transferActive) {
-            transferActive = false;
-            fallbackChooserUris = null;
-            activeTransferFiles.clear();
+            cancelFileTransfer();
             pendingShareFiles.clear();
             cleanupInbox();
         }

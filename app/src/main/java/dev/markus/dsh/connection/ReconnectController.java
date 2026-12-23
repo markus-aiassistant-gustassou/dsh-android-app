@@ -232,6 +232,7 @@ public final class ReconnectController {
 
     private Set<Network> snapshotActiveNetworks(ConnectivityManager manager) {
         Set<Network> active = new HashSet<>();
+        active.addAll(VpnNetworkTracker.snapshot());
         try {
             Network current = manager.getActiveNetwork();
             if (current != null) {

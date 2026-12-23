@@ -61,6 +61,7 @@ public class CredentialsActivity extends Activity {
         ThemeUtil.apply(this);
         super.onCreate(savedInstanceState);
         ThemeUtil.applySystemBars(this);
+        SecureScreen.apply(this);
         lockGuard = new AppLockGuard(this);
         if (AppConfig.isConfigured(this) && lockGuard.blocksOnCreate()) {
             return;
@@ -82,15 +83,21 @@ public class CredentialsActivity extends Activity {
         userField.setText(AppConfig.user(this));
         passField.setText(AppConfig.pass(this));
         String httpWarning = httpWarning(AppConfig.url(this));
+        String initialStatus = null;
         if (AppConfig.hasPasswordError(this)) {
-            status.setText(R.string.credentials_pass_unreadable);
+            initialStatus = getString(R.string.credentials_pass_unreadable);
         } else if (AppConfig.passwordStorage(this) == AppConfig.PasswordStorage.PLAINTEXT
                 || (AppModules.isEnabled(this, ModuleId.SECURITY_WARNINGS)
                 && AppConfig.passwordStorage(this) != AppConfig.PasswordStorage.EMPTY)) {
-            status.setText(getString(R.string.credentials_password_status,
-                    AppConfig.passwordStateText(this)));
-        } else if (httpWarning != null) {
-            status.setText(httpWarning);
+            initialStatus = getString(R.string.credentials_password_status,
+                    AppConfig.passwordStateText(this));
+        }
+        if (httpWarning != null) {
+            initialStatus = initialStatus == null
+                    ? httpWarning : initialStatus + "\n" + httpWarning;
+        }
+        if (initialStatus != null) {
+            status.setText(initialStatus);
         }
 
         testButton.setOnClickListener(v -> test());
@@ -102,6 +109,7 @@ public class CredentialsActivity extends Activity {
     protected void onResume() {
         super.onResume();
         ThemeUtil.applySystemBars(this);
+        SecureScreen.apply(this);
         if (!contentReady
                 || (AppConfig.isConfigured(this) && lockGuard.blocksWithCover())) {
             return;

@@ -416,9 +416,10 @@ public final class NotificationCenter {
                 ? "application/octet-stream" : mime);
         view.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK
                 | Intent.FLAG_GRANT_READ_URI_PERMISSION);
+        int downloadId = NotificationRules.nextDownloadId();
         PendingIntent open = PendingIntent.getActivity(
                 context,
-                4,
+                downloadId,
                 view,
                 PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
         String body = context.getString(R.string.download_saved,
@@ -439,7 +440,7 @@ public final class NotificationCenter {
         if (manager == null) {
             return false;
         }
-        manager.notify(NotificationRules.ID_DOWNLOAD, notification);
+        manager.notify(downloadId, notification);
         return true;
     }
 

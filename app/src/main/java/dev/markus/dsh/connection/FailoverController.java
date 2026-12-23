@@ -9,6 +9,7 @@ import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.Future;
 import java.util.concurrent.atomic.AtomicInteger;
+import java.util.function.Supplier;
 
 /**
  * Testa os endereços alternativos em segundo plano e escolhe o primeiro que
@@ -39,12 +40,20 @@ public final class FailoverController {
 
     public boolean start(List<String> candidates, Map<String, String> cookies,
                          String authorization, String userAgent, Listener listener) {
+        return start(candidates, cookies, () -> authorization, userAgent, listener);
+    }
+
+    public boolean start(List<String> candidates, Map<String, String> cookies,
+                         Supplier<String> authorizationSupplier, String userAgent,
+                         Listener listener) {
         if (running != null && !running.isDone()) {
             return false;
         }
         cancel();
         final int current = generation.incrementAndGet();
         running = executor.submit(() -> {
+            String authorization = authorizationSupplier == null
+                    ? "" : authorizationSupplier.get();
             String chosen = null;
             boolean unauthorized = false;
             try {

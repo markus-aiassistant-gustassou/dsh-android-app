@@ -78,8 +78,7 @@ public final class StepUpPrompt {
                     activity.getSystemService(BiometricManager.class);
             if (manager != null
                     && manager.canAuthenticate(
-                            BiometricManager.Authenticators.BIOMETRIC_STRONG
-                                    | BiometricManager.Authenticators.DEVICE_CREDENTIAL)
+                            BiometricManager.Authenticators.BIOMETRIC_STRONG)
                     == BiometricManager.BIOMETRIC_SUCCESS) {
                 return BiometricManager.Authenticators.BIOMETRIC_STRONG
                         | BiometricManager.Authenticators.DEVICE_CREDENTIAL;

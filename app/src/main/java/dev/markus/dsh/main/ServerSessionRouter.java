@@ -196,10 +196,11 @@ final class ServerSessionRouter {
         for (String candidate : order) {
             cookies.put(candidate, CookieManager.getInstance().getCookie(candidate));
         }
-        String authorization = ServerRules.optionalAuthorization(
-                AppConfig.user(context), AppConfig.passUncached(context));
         String userAgent = UserAgent.defaultUserAgent(context);
-        return failoverController.start(order, cookies, authorization, userAgent,
+        return failoverController.start(order, cookies,
+                () -> ServerRules.optionalAuthorization(
+                        AppConfig.user(context), AppConfig.passUncached(context)),
+                userAgent,
                 new FailoverController.Listener() {
                     @Override
                     public void onServerChosen(String url) {

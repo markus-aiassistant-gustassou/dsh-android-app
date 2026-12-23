@@ -39,6 +39,7 @@ import dev.markus.dsh.config.AppConfig;
 import dev.markus.dsh.config.AppModules;
 import dev.markus.dsh.config.ModuleId;
 import dev.markus.dsh.connection.ConnectivityInspector;
+import dev.markus.dsh.connection.ConnectivityRules;
 import dev.markus.dsh.connection.ServerAddresses;
 import dev.markus.dsh.connection.UserAgent;
 import dev.markus.dsh.credentials.CredentialsActivity;
@@ -341,7 +342,9 @@ public class MainActivity extends Activity {
 
             @Override
             public void onFailoverAllFailed() {
-                showError(getString(R.string.failover_all_failed), false);
+                showError(getString(R.string.failover_all_failed),
+                        ConnectivityRules.shouldOfferTailscale(
+                                ConnectivityInspector.read(MainActivity.this)));
             }
         });
         sessionRouter.load(savedBaseUrl);

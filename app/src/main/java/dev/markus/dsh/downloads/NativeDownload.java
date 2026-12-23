@@ -197,7 +197,9 @@ public final class NativeDownload {
         }
         // A sessão já saiu do mapa: nenhum appendBlob a alcança mais. A cópia
         // para o MediaStore roda em segundo plano para não prender a thread
-        // da ponte JavaScript, que pode levar até 100 MB.
+        // da ponte JavaScript, que pode levar até 100 MB. O true abaixo só
+        // confirma que a cópia foi enfileirada: se o saveFinished falhar, o
+        // JavaScript já recebeu ok e o aviso ao usuário é o Toast daqui.
         try {
             ioExecutor.execute(() -> {
                 Uri savedUri = null;

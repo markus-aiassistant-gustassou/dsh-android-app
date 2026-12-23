@@ -793,6 +793,22 @@ Roteiro para conferir uma versão nova no aparelho. Marque cada item.
 - [ ] Adoção de `record` nas classes de dados puras: adiada até haver chave de assinatura para instalar o APK release no aparelho e fazer o smoke com o código encolhido pelo R8. O nível de linguagem 17 já está valendo sem records novos.
 - [ ] Lotes próprios seguintes, cada um com release separada: divisão da `MainActivity` em `DownloadBridgeController` e `WebContextMenuController`, e migração das telas de plataforma para AppCompat, Material e `ActivityResultLauncher` com plano próprio.
 
+## Revisão completa da 0.47.0: regressões e ajustes finos (0.47.1)
+
+- [x] Rastreador de VPN ativa no processo (`VpnNetworkTracker` registrado no `DshApp`), consultado por `ConnectivityInspector` e pelo snapshot de redes do `ReconnectController`. No Moto G52 a tela de Diagnóstico mostrou "VPN/Tailscale: ativa" e o teste de conexão respondeu conectado, com a autorização calculada dentro do executor de segundo plano.
+- [x] `StepUpPrompt` testa só `BIOMETRIC_STRONG` isolado para preferir a biometria forte, mantendo o conjunto fraco com credencial do aparelho como reserva.
+- [x] `passUncached` fora da thread principal no Diagnóstico e no failover, este último por supplier calculado dentro da tarefa do `FailoverController`.
+- [x] `UrlRules.isPrivateOrLocalHost` aceita IPv6 local entre colchetes: loopback, ULA e link-local, com IPv6 público fora. Caso novo no `UrlRulesTest`.
+- [x] `ExternalIntentsCoordinator`: `transferInput` volátil, fechamento sincronizado com a leitura e `onMainFrameError` usando `cancelFileTransfer()`.
+- [x] `onFailoverAllFailed` mostra o botão Tailscale conforme `ConnectivityRules.shouldOfferTailscale`.
+- [x] Um aviso por download na faixa 1100 a 1199, com contador atômico em `NotificationRules`. No Moto G52, dois downloads blob terminaram com avisos 1100 e 1101 e arquivos distintos em Downloads/DSH; os arquivos de teste foram apagados depois.
+- [x] Ajustes finos: `SecureScreen.apply` no `onCreate` e no `onResume` de Credenciais e Diagnóstico, `commit()` antes de remover as credenciais legadas na migração, e o aviso de HTTP público concatenado ao estado da senha na abertura de Credenciais.
+- [x] Suíte completa, lint e builds: 352 testes JVM sem falhas. `versionName=0.47.1` no Moto G52, instalado por cima da 0.47.0, abrindo normal.
+- [x] Conferir o changelog da 0.47.1 nos quatro idiomas. Entradas conferidas nos quatro arquivos.
+- [ ] Reconferir em split tunnel de verdade, sem exit node: diagnóstico continua dizendo VPN ativa com Wi-Fi ou 4G como rede ativa, e retomar o app com erro visível não zera a espera crescente. No Moto a rede ativa já era a VPN, então esse cenário ficou para conferência manual.
+- [ ] Confirmar no Xiaomi 14T o prompt de confirmação ao desligar proteção em aparelho com só rosto fraco mais PIN.
+- [ ] Conferir no aparelho o painel de todos os endereços mortos com o botão Tailscale visível, o envio grande interrompido por erro no meio seguido de um novo envio, e o aviso de HTTP público junto do estado da senha em Credenciais.
+
 ## Release
 
 - [x] Baixar o APK da release e conferir o status 200 e o sha256. Na 0.41.1: status 200, 14943445 bytes e sha256 igual ao arquivo local. Na 0.41.2: status 200, 14943263 bytes e sha256 igual ao arquivo local. Na 0.41.3: status 200, 14943791 bytes e sha256 igual ao arquivo local. Na 0.41.4: status 200, 14944315 bytes e sha256 igual ao arquivo local. Na 0.42.0: status 200, 14954556 bytes e sha256 igual ao arquivo local. Na 0.42.1: status 200, 14954884 bytes e sha256 igual ao arquivo local. Na 0.43.0: status 200, 15177086 bytes e sha256 igual ao arquivo local. Na 0.43.1: status 200, 14977313 bytes e sha256 igual ao arquivo local. Na 0.43.2: status 200, 14976189 bytes e sha256 igual ao arquivo local. Na 0.44.0: status 200, 14993429 bytes e sha256 igual ao arquivo local. Na 0.44.1: status 200, 14994361 bytes e sha256 igual ao arquivo local. Na 0.44.2: status 200, 14995277 bytes e sha256 igual ao arquivo local. Na 0.44.3: status 200, 14995605 bytes e sha256 igual ao arquivo local. Na 0.44.4: status 200, 15003037 bytes e sha256 igual ao arquivo local. Na 0.45.0: status 200, 15008709 bytes e sha256 igual ao arquivo local. Na 0.46.0: status 200, 15010141 bytes e sha256 igual ao arquivo local. Na 0.47.0: status 200, 15016893 bytes e sha256 igual ao arquivo local.
