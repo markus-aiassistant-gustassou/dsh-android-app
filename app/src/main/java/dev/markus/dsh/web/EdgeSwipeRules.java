@@ -46,12 +46,12 @@ public final class EdgeSwipeRules {
     }
 
     static Side closingSide(boolean leftOpen, boolean rightOpen,
-                            boolean planFullscreen,
+                            boolean handleDragBlocked,
                             float dx, float dy, float distance) {
         if (leftOpen && isOutward(Side.LEFT, dx, dy, distance)) {
             return Side.LEFT;
         }
-        if (rightOpen && !planFullscreen && isOutward(Side.RIGHT, dx, dy, distance)) {
+        if (rightOpen && !handleDragBlocked && isOutward(Side.RIGHT, dx, dy, distance)) {
             return Side.RIGHT;
         }
         return null;

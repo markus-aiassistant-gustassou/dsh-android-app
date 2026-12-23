@@ -89,7 +89,7 @@ public class EdgeSwipeRulesTest {
     }
 
     @Test
-    public void planFullscreenBlocksClosingRightPanelButNotLeft() {
+    public void handleDragBlockedBlocksClosingRightPanelButNotLeft() {
         assertNull(EdgeSwipeRules.closingSide(false, true, true, 60f, 10f, 40f));
         assertEquals(EdgeSwipeRules.Side.RIGHT,
                 EdgeSwipeRules.closingSide(false, true, false, 60f, 10f, 40f));

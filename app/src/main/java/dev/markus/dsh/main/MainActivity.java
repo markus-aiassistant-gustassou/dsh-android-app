@@ -399,7 +399,7 @@ public class MainActivity extends Activity {
         sessionRouter.cancelFailover();
         hideError();
         views.showLoading();
-        resetHorizontalContent();
+        resetTouchBlockers();
         web.loadUrl(target);
     }
 
@@ -740,6 +740,12 @@ public class MainActivity extends Activity {
         }
     }
 
+    void bridgePlanHandleDrag(boolean blocked) {
+        if (isCurrentPageConfigured() && edgeSwipe != null) {
+            edgeSwipe.setPlanHandleDrag(blocked);
+        }
+    }
+
     void bridgeHaptic(int kind) {
         if (!isCurrentPageConfigured()
                 || !AppModules.isEnabled(this, ModuleId.HAPTIC_FEEDBACK)) {
@@ -843,15 +849,16 @@ public class MainActivity extends Activity {
         sessionRouter.cancelFailover();
         hideError();
         views.showLoading();
-        resetHorizontalContent();
+        resetTouchBlockers();
         pageUrl = null;
         pageLoaded = false;
         web.loadUrl(path.isEmpty() ? sessionRouter.baseUrl() : sessionRouter.baseUrl() + path);
     }
 
-    private void resetHorizontalContent() {
+    private void resetTouchBlockers() {
         if (edgeSwipe != null) {
             edgeSwipe.setHorizontalContent(false);
+            edgeSwipe.setPlanHandleDrag(false);
         }
     }
 
@@ -1440,7 +1447,7 @@ public class MainActivity extends Activity {
                 || !AppModules.isEnabled(this, ModuleId.PANEL_SWIPE)) {
             return;
         }
-        resetHorizontalContent();
+        resetTouchBlockers();
         pageScripts.closePanel(side);
     }
 
@@ -1462,7 +1469,7 @@ public class MainActivity extends Activity {
         if (web == null || side == null) {
             return;
         }
-        resetHorizontalContent();
+        resetTouchBlockers();
         pageScripts.closePanel(side);
     }
 
@@ -1473,7 +1480,7 @@ public class MainActivity extends Activity {
         NotificationCenter.notify(this, kind, id, title, body, chat);
     }
 
-    void notifyPanelState(boolean leftOpen, boolean rightOpen, boolean planFullscreen) {
+    void notifyPanelState(boolean leftOpen, boolean rightOpen) {
         if (!isCurrentPageConfigured()) {
             return;
         }
@@ -1490,9 +1497,8 @@ public class MainActivity extends Activity {
         }
         if (edgeSwipe != null) {
             edgeSwipe.setOpenPanels(leftOpen, rightOpen);
-            edgeSwipe.setPlanFullscreen(rightOpen && planFullscreen);
             if (!leftOpen && !rightOpen) {
-                resetHorizontalContent();
+                resetTouchBlockers();
             }
         }
     }
@@ -1522,7 +1528,7 @@ public class MainActivity extends Activity {
         pageBackAvailable = false;
         sidebarChatOpen = false;
         resetBackExit();
-        resetHorizontalContent();
+        resetTouchBlockers();
         pageUrl = url;
         pageLoaded = false;
         views.showLoading();

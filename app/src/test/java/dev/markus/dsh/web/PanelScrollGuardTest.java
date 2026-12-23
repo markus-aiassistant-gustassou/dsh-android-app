@@ -78,6 +78,41 @@ public class PanelScrollGuardTest {
         assertTrue(exit.contains("reportHorizontal(false, true)"));
     }
 
+    private static String java(String relative) throws IOException {
+        Path path = Paths.get("src/main/java/" + relative);
+        if (!Files.exists(path)) {
+            path = Paths.get("app/src/main/java/" + relative);
+        }
+        return new String(Files.readAllBytes(path), StandardCharsets.UTF_8);
+    }
+
+    @Test
+    public void panelScriptReportsPlanHandleDragOnlyNearSelectionEdge() throws IOException {
+        String js = raw("panel_state.js");
+        assertTrue(js.contains("planHandleDrag"));
+        assertTrue(js.contains("function reportPlanHandle"));
+        assertTrue(js.contains("getSelection"));
+        assertTrue(js.contains("isCollapsed"));
+        assertTrue(js.contains("getRangeAt(0)"));
+        assertTrue(js.contains("lastPlanHandle"));
+        int pagehide = js.indexOf("window.addEventListener('pagehide'");
+        assertTrue(pagehide >= 0);
+        assertTrue(js.substring(pagehide).contains("reportPlanHandle(false, true)"));
+    }
+
+    @Test
+    public void javaBridgeWiresPlanHandleDragWithoutBlanketPlanBlock() throws IOException {
+        String bridge = java("dev/markus/dsh/web/DshNotifyBridge.java");
+        assertTrue(bridge.contains("onPlanHandleDrag"));
+        assertTrue(bridge.contains("\"planHandleDrag\""));
+        String main = java("dev/markus/dsh/main/MainActivity.java");
+        assertFalse(main.contains("setPlanFullscreen"));
+        assertTrue(main.contains("setPlanHandleDrag"));
+        String layout = java("dev/markus/dsh/web/EdgeSwipeLayout.java");
+        assertTrue(layout.contains("setPlanHandleDrag"));
+        assertFalse(layout.contains("setPlanFullscreen"));
+    }
+
     @Test
     public void panelCssLetsTheWholeWorkspaceListUseTheOuterScroll() throws IOException {
         String css = raw("panel_scroll.css");

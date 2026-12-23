@@ -727,6 +727,18 @@ Roteiro para conferir uma versão nova no aparelho. Marque cada item.
 - [x] Conferir o changelog da 0.44.1 nos quatro idiomas. Entradas conferidas nos quatro arquivos e a paridade de idiomas passou na suíte.
 - [ ] Pedir ao usuário a confirmação visual no Xiaomi 14T: botão Restaurar padrões no canto superior direito do cartão de perfil nos temas claro e escuro, sem sobrepor o título, e o texto novo do cartão.
 
+## Painel direito com plano fecha pelo arrasto (0.44.2)
+
+- [x] Com o documento do plano aberto no painel direito em tela cheia e sem seleção ativa, arrastar da esquerda para a direita sobre o texto fecha o painel. Conferido no Moto G52 com o APK novo: o mesmo arrasto não fechava na 0.44.1. A causa era a guarda da 0.43.0, que bloqueava o fechamento da direita sempre que um `[data-plan-preview]` estava visível no painel em tela cheia; agora a guarda só bloqueia enquanto o toque arrasta a alça de uma seleção dentro do plano.
+- [x] Com texto selecionado no plano, arrastar a alça direita da seleção para a direita além do limiar não fecha o painel e a seleção cresce. Conferido no Moto G52: a seleção avançou de uma palavra para o trecho arrastado e o painel continuou aberto.
+- [x] Arrasto partindo do título do plano fecha o painel depois de limpa a seleção. Conferido no Moto G52.
+- [x] Aba comum do painel direito (Começar) continua fechando pelo arrasto da esquerda para a direita. Conferido no Moto G52 com captura antes e depois.
+- [x] Painel esquerdo continua abrindo pela borda esquerda e fechando pelo arrasto para a esquerda. Conferido no Moto G52.
+- [x] Com **Arrasto das bordas** desligado nas preferências, o arrasto sobre o painel direito aberto não fecha o painel. Conferido no Moto G52 com a preferência gravada só para o teste e as preferências restauradas idênticas ao backup ao fim (hash igual).
+- [x] Suíte completa, lint e build de debug: 344 testes JVM sem falhas.
+- [x] Conferir o changelog da 0.44.2 nos quatro idiomas. Entradas conferidas nos quatro arquivos.
+- [ ] Pedir ao usuário a confirmação com o dedo no Xiaomi 14T: com um plano aberto no painel direito, arrastar o texto da esquerda para a direita fecha o painel, e arrastar a alça de uma seleção no plano ajusta a seleção sem fechar. A alça de seleção é do WebView e do sistema, então o aparelho do usuário é a conferência final.
+
 ## Release
 
 - [x] Baixar o APK da release e conferir o status 200 e o sha256. Na 0.41.1: status 200, 14943445 bytes e sha256 igual ao arquivo local. Na 0.41.2: status 200, 14943263 bytes e sha256 igual ao arquivo local. Na 0.41.3: status 200, 14943791 bytes e sha256 igual ao arquivo local. Na 0.41.4: status 200, 14944315 bytes e sha256 igual ao arquivo local. Na 0.42.0: status 200, 14954556 bytes e sha256 igual ao arquivo local. Na 0.42.1: status 200, 14954884 bytes e sha256 igual ao arquivo local. Na 0.43.0: status 200, 15177086 bytes e sha256 igual ao arquivo local. Na 0.43.1: status 200, 14977313 bytes e sha256 igual ao arquivo local. Na 0.43.2: status 200, 14976189 bytes e sha256 igual ao arquivo local. Na 0.44.0: status 200, 14993429 bytes e sha256 igual ao arquivo local. Na 0.44.1: status 200, 14994361 bytes e sha256 igual ao arquivo local.

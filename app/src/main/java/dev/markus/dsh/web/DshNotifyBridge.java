@@ -24,7 +24,8 @@ public final class DshNotifyBridge implements WebViewCompat.WebMessageListener {
     public interface Listener {
         void onPost(String kind, String id, String title, String body, String chat);
         void onDismiss(String kind);
-        void onPanelState(boolean leftOpen, boolean rightOpen, boolean planFullscreen);
+        void onPanelState(boolean leftOpen, boolean rightOpen);
+        void onPlanHandleDrag(boolean blocked);
         void onPageBackAvailable(boolean available);
         void onSidebarChatOpen(boolean open);
         void onSessionState(boolean active);
@@ -104,8 +105,9 @@ public final class DshNotifyBridge implements WebViewCompat.WebMessageListener {
             listener.onDismiss(string(json, "kind"));
         } else if ("panelState".equals(type)) {
             listener.onPanelState(json.optBoolean("leftOpen"),
-                    json.optBoolean("rightOpen"),
-                    json.optBoolean("planFullscreen"));
+                    json.optBoolean("rightOpen"));
+        } else if ("planHandleDrag".equals(type)) {
+            listener.onPlanHandleDrag(json.optBoolean("blocked"));
         } else if ("pageBackAvailable".equals(type)) {
             listener.onPageBackAvailable(json.optBoolean("available"));
         } else if ("sidebarChatOpen".equals(type)) {

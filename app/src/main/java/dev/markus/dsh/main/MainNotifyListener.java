@@ -24,8 +24,13 @@ final class MainNotifyListener implements DshNotifyBridge.Listener {
     }
 
     @Override
-    public void onPanelState(boolean leftOpen, boolean rightOpen, boolean planFullscreen) {
-        activity.notifyPanelState(leftOpen, rightOpen, planFullscreen);
+    public void onPanelState(boolean leftOpen, boolean rightOpen) {
+        activity.notifyPanelState(leftOpen, rightOpen);
+    }
+
+    @Override
+    public void onPlanHandleDrag(boolean blocked) {
+        activity.bridgePlanHandleDrag(blocked);
     }
 
     @Override

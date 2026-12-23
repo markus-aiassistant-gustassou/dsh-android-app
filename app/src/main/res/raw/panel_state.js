@@ -14,6 +14,7 @@
   var isLeftOpen = false;
   var isRightOpen = false;
   var lastHorizontal = false;
+  var lastPlanHandle = false;
 
   function send(message) {
     try {
@@ -81,8 +82,7 @@
       return;
     }
     last = key;
-    send({ type: 'panelState', leftOpen: left, rightOpen: right,
-      planFullscreen: !!lastPlanFullscreen });
+    send({ type: 'panelState', leftOpen: left, rightOpen: right });
   }
 
   function conversationBackButton() {
@@ -196,8 +196,10 @@
     }
     if (plan !== lastPlanFullscreen) {
       lastPlanFullscreen = plan;
-      send({ type: 'panelState', leftOpen: isLeftOpen, rightOpen: isRightOpen,
-        planFullscreen: !!plan });
+      send({ type: 'panelState', leftOpen: isLeftOpen, rightOpen: isRightOpen });
+      if (!plan) {
+        reportPlanHandle(false);
+      }
     }
   }
 
@@ -271,22 +273,64 @@
     send({ type: 'horizontalScroll', horizontal: lastHorizontal });
   }
 
+  function reportPlanHandle(blocked, force) {
+    var value = !!blocked;
+    if (!force && value === lastPlanHandle) {
+      return;
+    }
+    lastPlanHandle = value;
+    send({ type: 'planHandleDrag', blocked: value });
+  }
+
+  function planHandleBlocked(target, touch) {
+    if (!isRightOpen || !lastPlanFullscreen || !touch
+        || !target || typeof target.closest !== 'function') {
+      return false;
+    }
+    var preview = target.closest('[data-plan-preview]');
+    if (!preview) {
+      return false;
+    }
+    var selection = window.getSelection();
+    if (!selection || selection.isCollapsed || selection.rangeCount === 0) {
+      return false;
+    }
+    var range = selection.getRangeAt(0);
+    if (!range || !preview.contains(range.commonAncestorContainer)) {
+      return false;
+    }
+    var rect = range.getBoundingClientRect();
+    if (!rect || (rect.width <= 0 && rect.height <= 0)) {
+      return false;
+    }
+    var nearEdge = Math.min(Math.abs(touch.clientX - rect.left),
+      Math.abs(touch.clientX - rect.right)) <= 48;
+    var nearSelection = touch.clientY >= rect.top - 24
+      && touch.clientY <= rect.bottom + 24;
+    return nearEdge && nearSelection;
+  }
+
   document.addEventListener('touchstart', function (event) {
     if (!event.touches || event.touches.length !== 1) {
       reportHorizontal(false);
+      reportPlanHandle(false);
       return;
     }
     if (!isLeftOpen && !isRightOpen) {
       reportHorizontal(false);
+      reportPlanHandle(false);
       return;
     }
     reportHorizontal(hasHorizontalContent(event.target));
+    reportPlanHandle(planHandleBlocked(event.target, event.touches[0]));
   }, { capture: true, passive: true });
   document.addEventListener('touchend', function () {
     reportHorizontal(false);
+    reportPlanHandle(false);
   }, { capture: true, passive: true });
   document.addEventListener('touchcancel', function () {
     reportHorizontal(false);
+    reportPlanHandle(false);
   }, { capture: true, passive: true });
 
   var observer = new MutationObserver(scheduleRefresh);
@@ -324,9 +368,9 @@
     if (root && root.classList) {
       root.classList.remove('dsh-plan-preview-fullscreen');
     }
-    send({ type: 'panelState', leftOpen: false, rightOpen: false,
-      planFullscreen: false });
+    send({ type: 'panelState', leftOpen: false, rightOpen: false });
     reportHorizontal(false, true);
+    reportPlanHandle(false, true);
   });
   var initialRightState = rightPanelState();
   report(true, initialRightState);
