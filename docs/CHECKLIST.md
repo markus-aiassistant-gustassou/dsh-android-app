@@ -749,6 +749,20 @@ Roteiro para conferir uma versão nova no aparelho. Marque cada item.
 - [x] Conferir o changelog da 0.44.3 nos quatro idiomas. Entradas conferidas nos quatro arquivos.
 - [ ] Pedir ao usuário a confirmação com o dedo no Xiaomi 14T: abrir um diff no painel direito, nos modos unificado e dividido, e fechar arrastando da esquerda para a direita sobre as linhas. A captura do relato veio de lá.
 
+## Correções da revisão externa (0.44.4)
+
+- [x] Basic Auth só para o host do servidor ativo quando a navegação principal ainda não é conhecida. A conferência é a suíte com o caso novo de `isActiveHost` e a abertura normal no Moto G52.
+- [x] Tela Credenciais avisa sempre que a senha salva está em texto plano, mesmo com **Avisos de segurança** desligado. Strings reutilizadas nos quatro idiomas.
+- [x] Failover avisa no painel de erro quando todos os endereços falham, com a string `failover_all_failed` nos quatro idiomas.
+- [x] Downloads mantêm MIME com charset e ganham extensões para documentos e código; `data:` sem tipo salvo vira `.txt`.
+- [x] Arquivo compartilhado com tipo genérico é resolvido pela extensão antes da cópia; o inbox não é mais limpo com timeout de 30 segundos durante o upload.
+- [x] Resposta de notificação retida só por 5 minutos e só quando a tela é recriada.
+- [x] Limpeza do inbox em segundo plano, transferência de compartilhamento com descritor aberto e blocos de 128 KB, cache de sessão da senha limpo ao bloquear o app, cold start sem IPC repetido de componente e atalhos, regex estática na busca, leitura de perfil sem copiar o mapa inteiro e fim do `getAllNetworks()`.
+- [x] Suíte completa, lint e build de debug: 349 testes JVM sem falhas, lint sem erros de código. APK de teste instalado por cima no Moto G52: abertura fria em 988 ms, `MainActivity` no topo, conversa restaurada na captura e nenhum crash recente no logcat.
+- [x] Conferir o changelog da 0.44.4 nos quatro idiomas. Entradas conferidas nos quatro arquivos.
+- [ ] Conferir no Moto G52 os fluxos manuais desta leva: failover com todos os endereços mortos mostrando o painel novo, compartilhamento de um arquivo grande pelo fallback de seletor, arquivo com MIME genérico resolvido pela extensão, resposta de notificação após recriação por troca de tema e aviso de senha em texto plano com fixture controlada.
+- [ ] Pedir ao usuário a confirmação no Xiaomi 14T do aviso de senha em texto plano e do failover sem resposta. O aparelho de desenvolvimento não tem trava de tela nem o cenário de Keystore indisponível.
+
 ## Release
 
 - [x] Baixar o APK da release e conferir o status 200 e o sha256. Na 0.41.1: status 200, 14943445 bytes e sha256 igual ao arquivo local. Na 0.41.2: status 200, 14943263 bytes e sha256 igual ao arquivo local. Na 0.41.3: status 200, 14943791 bytes e sha256 igual ao arquivo local. Na 0.41.4: status 200, 14944315 bytes e sha256 igual ao arquivo local. Na 0.42.0: status 200, 14954556 bytes e sha256 igual ao arquivo local. Na 0.42.1: status 200, 14954884 bytes e sha256 igual ao arquivo local. Na 0.43.0: status 200, 15177086 bytes e sha256 igual ao arquivo local. Na 0.43.1: status 200, 14977313 bytes e sha256 igual ao arquivo local. Na 0.43.2: status 200, 14976189 bytes e sha256 igual ao arquivo local. Na 0.44.0: status 200, 14993429 bytes e sha256 igual ao arquivo local. Na 0.44.1: status 200, 14994361 bytes e sha256 igual ao arquivo local. Na 0.44.2: status 200, 14995277 bytes e sha256 igual ao arquivo local. Na 0.44.3: status 200, 14995605 bytes e sha256 igual ao arquivo local.

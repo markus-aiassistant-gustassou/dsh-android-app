@@ -18,6 +18,7 @@ import android.os.Message;
 import android.os.SystemClock;
 import android.util.Log;
 import android.view.HapticFeedbackConstants;
+import android.view.ViewGroup;
 import android.view.WindowManager;
 import android.webkit.CookieManager;
 import android.webkit.DownloadListener;
@@ -240,7 +241,6 @@ public class MainActivity extends Activity {
         createMainParts(savedBaseUrl);
         applyInitialSettings();
         refreshUpdateBadge();
-        UpdateNoticeManager.checkOnOpen(this, updateNoticeCallback);
         configureWebView();
         installNotifyBridge();
         installDownloadListener();
@@ -335,6 +335,11 @@ public class MainActivity extends Activity {
             @Override
             public void onFailoverUnauthorized() {
                 showAuthError();
+            }
+
+            @Override
+            public void onFailoverAllFailed() {
+                showError(getString(R.string.failover_all_failed), false);
             }
         });
         sessionRouter.load(savedBaseUrl);
@@ -1246,6 +1251,13 @@ public class MainActivity extends Activity {
                 }
             }
             registeredBridgeOrigins = null;
+            web.stopLoading();
+            web.setWebChromeClient(null);
+            web.setWebViewClient(null);
+            web.setDownloadListener(null);
+            if (web.getParent() instanceof ViewGroup) {
+                ((ViewGroup) web.getParent()).removeView(web);
+            }
             web.destroy();
             web = null;
         }

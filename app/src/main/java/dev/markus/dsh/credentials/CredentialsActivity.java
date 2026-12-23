@@ -79,8 +79,9 @@ public class CredentialsActivity extends Activity {
         passField.setText(AppConfig.pass(this));
         if (AppConfig.hasPasswordError(this)) {
             status.setText(R.string.credentials_pass_unreadable);
-        } else if (AppModules.isEnabled(this, ModuleId.SECURITY_WARNINGS)
-                && AppConfig.passwordStorage(this) != AppConfig.PasswordStorage.EMPTY) {
+        } else if (AppConfig.passwordStorage(this) == AppConfig.PasswordStorage.PLAINTEXT
+                || (AppModules.isEnabled(this, ModuleId.SECURITY_WARNINGS)
+                && AppConfig.passwordStorage(this) != AppConfig.PasswordStorage.EMPTY)) {
             status.setText(getString(R.string.credentials_password_status,
                     AppConfig.passwordStateText(this)));
         }

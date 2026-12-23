@@ -143,10 +143,9 @@ public final class NativeDownload {
                 return false;
             }
             String safeName = DownloadRules.suggestNameForFile(name, null, mime);
-            String safeMime = mime == null ? "application/octet-stream" : mime.trim();
-            if (!safeMime.matches("[A-Za-z0-9.+-]+/[A-Za-z0-9.+-]+")) {
-                safeMime = "application/octet-stream";
-            }
+            String concreteMime = DownloadRules.concreteMime(mime);
+            String safeMime = concreteMime.isEmpty()
+                    ? "application/octet-stream" : concreteMime;
             File temp = new File(workDir, token + ".tmp");
             FileOutputStream output = new FileOutputStream(temp);
             sessions.put(token, new Session(token, safeName, safeMime, temp, output));

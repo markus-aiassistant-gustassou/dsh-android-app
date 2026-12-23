@@ -341,6 +341,7 @@
     <string name="download_saved_title">Archivo descargado</string>
     <string name="download_blob_failed">No se puede descargar el archivo de la página.</string>
     <string name="failover_testing">La dirección actual falló. Probando alternativas…</string>
+    <string name="failover_all_failed">Todas las direcciones fallaron. Revisa la conexión e inténtalo de nuevo…</string>
     <string name="toast_failover_active">Dirección activa alternativa: %1$s</string>
     <string name="server_selector_title">Elige servidor</string>
     <string name="toast_server_selected">Servidor activo: %1$s</string>

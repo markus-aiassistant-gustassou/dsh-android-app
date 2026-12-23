@@ -76,6 +76,9 @@ public final class DownloadRules {
             String header = comma >= 0 ? value.substring(0, comma) : value;
             int semicolon = header.indexOf(';');
             String mime = semicolon >= 0 ? header.substring(0, semicolon) : header;
+            if (mime.isEmpty()) {
+                return "download.txt";
+            }
             String extension = extensionForMime(mime);
             return "download." + (extension.isEmpty() ? "bin" : extension);
         }
@@ -247,6 +250,40 @@ public final class DownloadRules {
                 return "mp3";
             case "audio/mp4":
                 return "m4a";
+            case "text/markdown":
+            case "text/x-markdown":
+                return "md";
+            case "application/xml":
+            case "text/xml":
+                return "xml";
+            case "image/avif":
+                return "avif";
+            case "image/bmp":
+                return "bmp";
+            case "video/webm":
+                return "webm";
+            case "audio/aac":
+                return "aac";
+            case "application/x-7z-compressed":
+                return "7z";
+            case "application/msword":
+                return "doc";
+            case "application/vnd.ms-excel":
+                return "xls";
+            case "application/vnd.ms-powerpoint":
+                return "ppt";
+            case "application/vnd.openxmlformats-officedocument.wordprocessingml.document":
+                return "docx";
+            case "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet":
+                return "xlsx";
+            case "application/vnd.openxmlformats-officedocument.presentationml.presentation":
+                return "pptx";
+            case "application/vnd.oasis.opendocument.text":
+                return "odt";
+            case "application/vnd.oasis.opendocument.spreadsheet":
+                return "ods";
+            case "application/vnd.oasis.opendocument.presentation":
+                return "odp";
             default:
                 return "bin";
         }

@@ -134,6 +134,20 @@ public class ServerAddressesTest {
     }
 
     @Test
+    public void activeHostMatchesOnlyTheActiveUrlHost() {
+        assertTrue(ServerAddresses.isActiveHost(
+                "192.0.2.10", "http://192.0.2.10:3080"));
+        assertTrue(ServerAddresses.isActiveHost(
+                "EXAMPLE.TEST", "https://example.test/dsh"));
+        assertFalse(ServerAddresses.isActiveHost(
+                "192.0.2.11", "http://192.0.2.10:3080"));
+        assertFalse(ServerAddresses.isActiveHost("", "http://192.0.2.10:3080"));
+        assertFalse(ServerAddresses.isActiveHost("192.0.2.10", ""));
+        assertFalse(ServerAddresses.isActiveHost("192.0.2.10", null));
+        assertFalse(ServerAddresses.isActiveHost(null, "http://192.0.2.10:3080"));
+    }
+
+    @Test
     public void originRulesUseSchemeHostAndNonDefaultPort() {
         Set<String> rules = ServerAddresses.originRules(
                 "http://192.0.2.10:3080/dsh/",

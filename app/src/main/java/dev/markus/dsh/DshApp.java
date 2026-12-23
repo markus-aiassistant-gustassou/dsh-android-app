@@ -1,5 +1,6 @@
 package dev.markus.dsh;
 
+import dev.markus.dsh.config.AppConfig;
 import dev.markus.dsh.integrations.AppShareTarget;
 import dev.markus.dsh.integrations.AppShortcuts;
 import dev.markus.dsh.web.RecoveryRules;
@@ -85,6 +86,7 @@ public class DshApp extends Application {
 
     public static void lock() {
         unlocked = false;
+        AppConfig.clearPassCache();
     }
 
     public static long backgroundSince() {

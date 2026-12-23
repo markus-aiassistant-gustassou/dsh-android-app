@@ -57,6 +57,8 @@ final class ServerSessionRouter {
         void onFailoverServerChosen();
 
         void onFailoverUnauthorized();
+
+        void onFailoverAllFailed();
     }
 
     private final Context context;
@@ -166,7 +168,8 @@ final class ServerSessionRouter {
     }
 
     boolean isAllowedAuthHost(String hostName) {
-        return ServerAddresses.isConfiguredHost(hostName, serversFor(snapshot));
+        Snapshot current = snapshot;
+        return ServerAddresses.isActiveHost(hostName, current.baseUrl);
     }
 
     private List<String> serversFor(Snapshot current) {
@@ -194,7 +197,7 @@ final class ServerSessionRouter {
             cookies.put(candidate, CookieManager.getInstance().getCookie(candidate));
         }
         String authorization = ServerRules.optionalAuthorization(
-                AppConfig.user(context), AppConfig.pass(context));
+                AppConfig.user(context), AppConfig.passUncached(context));
         String userAgent = UserAgent.defaultUserAgent(context);
         return failoverController.start(order, cookies, authorization, userAgent,
                 new FailoverController.Listener() {
@@ -209,6 +212,11 @@ final class ServerSessionRouter {
                     @Override
                     public void onUnauthorized() {
                         host.onFailoverUnauthorized();
+                    }
+
+                    @Override
+                    public void onAllFailed() {
+                        host.onFailoverAllFailed();
                     }
                 });
     }

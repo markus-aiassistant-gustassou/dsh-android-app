@@ -337,6 +337,7 @@
     <string name="download_saved_title">文件已下载</string>
     <string name="download_blob_failed">无法从页面下载文件。</string>
     <string name="failover_testing">当前地址失败。测试替代方案…</string>
+    <string name="failover_all_failed">所有地址都失败了。请检查连接后重试…</string>
     <string name="toast_failover_active">替代活动地址：%1$s</string>
     <string name="server_selector_title">选择服务器</string>
     <string name="toast_server_selected">活动服务器：%1$s</string>

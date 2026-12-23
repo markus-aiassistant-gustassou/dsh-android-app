@@ -24,8 +24,12 @@ public final class AppShareTarget {
                 ? PackageManager.COMPONENT_ENABLED_STATE_ENABLED
                 : PackageManager.COMPONENT_ENABLED_STATE_DISABLED;
         try {
-            context.getPackageManager().setComponentEnabledSetting(
-                    component, state, PackageManager.DONT_KILL_APP);
+            int current = context.getPackageManager()
+                    .getComponentEnabledSetting(component);
+            if (current != state) {
+                context.getPackageManager().setComponentEnabledSetting(
+                        component, state, PackageManager.DONT_KILL_APP);
+            }
         } catch (Exception ignored) {
             // O sistema pode recusar enquanto o pacote está sendo atualizado.
         }

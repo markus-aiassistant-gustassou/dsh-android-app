@@ -61,4 +61,15 @@ public class ShareRulesTest {
         assertEquals(1, ShareRules.chunkCount(ShareRules.CHUNK_BYTES));
         assertEquals(2, ShareRules.chunkCount(ShareRules.CHUNK_BYTES + 1));
     }
+
+    @Test
+    public void extractsExtensionForGenericMimeResolution() {
+        assertEquals("pdf", ShareRules.extensionOf("relatorio.PDF"));
+        assertEquals("gz", ShareRules.extensionOf("backup.tar.gz"));
+        assertEquals("", ShareRules.extensionOf("sem_extensao"));
+        assertEquals("", ShareRules.extensionOf("ponto_final."));
+        assertEquals("", ShareRules.extensionOf(".oculto"));
+        assertEquals("", ShareRules.extensionOf("nome.com espaco"));
+        assertEquals("", ShareRules.extensionOf(null));
+    }
 }

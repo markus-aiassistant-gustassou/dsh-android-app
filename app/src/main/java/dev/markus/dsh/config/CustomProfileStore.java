@@ -110,9 +110,8 @@ public final class CustomProfileStore {
     }
 
     private static CustomProfile load(Context context, long id) {
-        Object encoded = prefs(context).getAll().get(PROFILE_PREFIX + id);
-        return encoded instanceof String
-                ? CustomProfileCodec.decode(id, (String) encoded) : null;
+        String encoded = prefs(context).getString(PROFILE_PREFIX + id, null);
+        return encoded == null ? null : CustomProfileCodec.decode(id, encoded);
     }
 
     private static long parseId(String raw) {

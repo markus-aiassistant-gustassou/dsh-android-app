@@ -240,25 +240,6 @@ public final class ReconnectController {
         } catch (RuntimeException ignored) {
             // Sem permissão ou serviço indisponível: segue sem a rede ativa.
         }
-        try {
-            @SuppressWarnings("deprecation")
-            Network[] networks = manager.getAllNetworks();
-            if (networks != null) {
-                for (Network network : networks) {
-                    if (network == null || active.contains(network)) {
-                        continue;
-                    }
-                    NetworkCapabilities capabilities =
-                            manager.getNetworkCapabilities(network);
-                    if (capabilities != null
-                            && capabilities.hasTransport(NetworkCapabilities.TRANSPORT_VPN)) {
-                        active.add(network);
-                    }
-                }
-            }
-        } catch (RuntimeException ignored) {
-            // Alguns fabricantes restringem a listagem; fica a rede ativa.
-        }
         return active;
     }
 

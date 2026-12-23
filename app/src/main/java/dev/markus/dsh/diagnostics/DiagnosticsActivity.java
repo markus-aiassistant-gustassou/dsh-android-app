@@ -193,7 +193,7 @@ public class DiagnosticsActivity extends Activity {
         final String url = active == null || active.isEmpty()
                 ? AppConfig.url(this) : active;
         final String authorization = ServerRules.optionalAuthorization(
-                AppConfig.user(this), AppConfig.pass(this));
+                AppConfig.user(this), AppConfig.passUncached(this));
         final String cookie = CookieManager.getInstance().getCookie(url);
         final String userAgent = UserAgent.defaultUserAgent(this);
         testButton.setEnabled(false);

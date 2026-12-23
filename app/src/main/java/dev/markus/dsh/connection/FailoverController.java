@@ -22,6 +22,8 @@ public final class FailoverController {
         void onServerChosen(String url);
 
         void onUnauthorized();
+
+        void onAllFailed();
     }
 
     private static final int TIMEOUT_MS = 3000;
@@ -76,6 +78,8 @@ public final class FailoverController {
                     listener.onServerChosen(finalChosen);
                 } else if (finalUnauthorized) {
                     listener.onUnauthorized();
+                } else {
+                    listener.onAllFailed();
                 }
             });
         });

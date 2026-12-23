@@ -11,7 +11,7 @@ public final class ShareRules {
     public static final int MAX_FILES = 10;
     public static final long MAX_FILE_BYTES = 50L * 1024 * 1024;
     public static final long MAX_TOTAL_BYTES = 100L * 1024 * 1024;
-    public static final int CHUNK_BYTES = 48 * 1024;
+    public static final int CHUNK_BYTES = 128 * 1024;
 
     private ShareRules() {
     }
@@ -83,6 +83,19 @@ public final class ShareRules {
     public static String sanitizeName(String raw) {
         String safe = DownloadRules.sanitize(raw);
         return safe.isEmpty() ? "arquivo" : safe;
+    }
+
+    public static String extensionOf(String fileName) {
+        if (fileName == null) {
+            return "";
+        }
+        String name = fileName.trim().toLowerCase(Locale.ROOT);
+        int dot = name.lastIndexOf('.');
+        if (dot <= 0 || dot == name.length() - 1) {
+            return "";
+        }
+        String extension = name.substring(dot + 1);
+        return extension.matches("[a-z0-9]+") ? extension : "";
     }
 
     public static int chunkCount(long size) {

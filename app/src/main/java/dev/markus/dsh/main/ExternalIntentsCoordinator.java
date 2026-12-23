@@ -15,6 +15,7 @@ import android.util.Base64;
 import android.webkit.ValueCallback;
 import android.webkit.WebChromeClient;
 import android.webkit.WebView;
+import android.webkit.MimeTypeMap;
 import androidx.core.content.FileProvider;
 import java.io.File;
 import java.io.FileOutputStream;
@@ -28,8 +29,10 @@ import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.Future;
 import dev.markus.dsh.R;
+import dev.markus.dsh.DshApp;
 import dev.markus.dsh.config.AppModules;
 import dev.markus.dsh.config.ModuleId;
+import dev.markus.dsh.downloads.DownloadRules;
 import dev.markus.dsh.integrations.AppShortcuts;
 import dev.markus.dsh.integrations.ShareRules;
 import dev.markus.dsh.integrations.VoiceRules;
@@ -85,16 +88,6 @@ final class ExternalIntentsCoordinator {
         }
     }
 
-    private static final class Chunk {
-        final String base64;
-        final int length;
-
-        Chunk(String base64, int length) {
-            this.base64 = base64;
-            this.length = length;
-        }
-    }
-
     private static final class CopyTooLargeException extends Exception {
     }
 
@@ -132,11 +125,29 @@ final class ExternalIntentsCoordinator {
     private int transferIndex;
     private long transferOffset;
     private String transferToken;
+    private RandomAccessFile transferInput;
     private Uri[] fallbackChooserUris;
 
     ExternalIntentsCoordinator(Activity activity, Host host) {
         this.activity = activity;
         this.host = host;
+        sweepOrphanInbox();
+    }
+
+    private void sweepOrphanInbox() {
+        final File root = new File(activity.getCacheDir(), SHARE_FOLDER);
+        final long cutoff = System.currentTimeMillis() - 24L * 60L * 60L * 1000L;
+        ioExecutor.submit(() -> {
+            File[] children = root.listFiles();
+            if (children == null) {
+                return;
+            }
+            for (File child : children) {
+                if (child.lastModified() < cutoff) {
+                    deleteRecursive(child);
+                }
+            }
+        });
     }
 
     void captureIntent(Intent intent) {
@@ -252,10 +263,16 @@ final class ExternalIntentsCoordinator {
                             mime = fallbackMime;
                         }
                         mime = mime == null ? "application/octet-stream" : mime.trim();
+                        String rawName = displayName(uri);
+                        if ("application/octet-stream".equals(mime)) {
+                            String resolved = mimeFromExtension(rawName);
+                            if (resolved != null) {
+                                mime = resolved;
+                            }
+                        }
                         if (!ShareRules.isSupportedMime(mime)) {
                             throw new UnsupportedShareException();
                         }
-                        String rawName = displayName(uri);
                         String name = ShareRules.sanitizeName(rawName);
                         File target = new File(inbox,
                                 (copied.size() + 1) + "-" + name);
@@ -352,10 +369,34 @@ final class ExternalIntentsCoordinator {
         return last == null ? "" : last;
     }
 
+    private static String mimeFromExtension(String fileName) {
+        String extension = ShareRules.extensionOf(fileName);
+        if (extension.isEmpty()) {
+            return null;
+        }
+        String mime = MimeTypeMap.getSingleton().getMimeTypeFromExtension(extension);
+        return mime == null ? null : DownloadRules.concreteMime(mime);
+    }
+
     private void cleanupInbox() {
+        shareInboxDir = null;
+        final int generation = shareGeneration;
+        final File root = new File(activity.getCacheDir(), SHARE_FOLDER);
+        try {
+            ioExecutor.submit(() -> {
+                if (generation == shareGeneration) {
+                    deleteRecursive(root);
+                }
+            });
+        } catch (RuntimeException ignored) {
+            // Executor encerrado: o shutdown chama a versão síncrona.
+        }
+    }
+
+    private void cleanupInboxSync() {
+        shareInboxDir = null;
         File root = new File(activity.getCacheDir(), SHARE_FOLDER);
         deleteRecursive(root);
-        shareInboxDir = null;
     }
 
     private static void deleteRecursive(File file) {
@@ -503,11 +544,19 @@ final class ExternalIntentsCoordinator {
         }
         final SharedFile file = activeTransferFiles.get(transferIndex);
         if (!transferFileBegun) {
+            try {
+                closeTransferInput();
+                transferInput = new RandomAccessFile(file.file, "r");
+            } catch (Exception error) {
+                failFileTransfer();
+                return;
+            }
             pageScripts.beginShareFile(transferToken + "-" + transferIndex,
                     file.name, file.mime, file.size);
             transferFileBegun = true;
         }
         if (transferOffset >= file.size) {
+            closeTransferInput();
             transferIndex++;
             transferOffset = 0L;
             transferFileBegun = false;
@@ -523,7 +572,11 @@ final class ExternalIntentsCoordinator {
             ioExecutor.submit(() -> {
                 try {
                     byte[] data = new byte[length];
-                    try (RandomAccessFile input = new RandomAccessFile(file.file, "r")) {
+                    RandomAccessFile input = transferInput;
+                    if (input == null) {
+                        throw new java.io.IOException("arquivo de transferência fechado");
+                    }
+                    synchronized (input) {
                         input.seek(offset);
                         input.readFully(data);
                     }
@@ -565,6 +618,7 @@ final class ExternalIntentsCoordinator {
     }
 
     private void finishFileTransfer() {
+        closeTransferInput();
         PageScripts pageScripts = host.pageScripts();
         if (pageScripts == null) {
             failFileTransfer();
@@ -619,6 +673,7 @@ final class ExternalIntentsCoordinator {
     }
 
     private void failFileTransfer() {
+        closeTransferInput();
         transferActive = false;
         fallbackChooserUris = null;
         activeTransferFiles.clear();
@@ -627,7 +682,20 @@ final class ExternalIntentsCoordinator {
         host.toast(activity.getString(R.string.toast_share_file_failed));
     }
 
+    private void closeTransferInput() {
+        RandomAccessFile input = transferInput;
+        transferInput = null;
+        if (input != null) {
+            try {
+                input.close();
+            } catch (Exception ignored) {
+                // Descritor já fechado ou ilegível: nada a fazer.
+            }
+        }
+    }
+
     private void cancelFileTransfer() {
+        closeTransferInput();
         transferActive = false;
         transferToken = null;
         fallbackChooserUris = null;
@@ -903,7 +971,6 @@ final class ExternalIntentsCoordinator {
             callback.onReceiveValue(uris);
             pendingShareFiles.clear();
             activeTransferFiles.clear();
-            main.postDelayed(this::cleanupInbox, 30000L);
             return true;
         }
         if (fileCallback != null) {
@@ -939,7 +1006,9 @@ final class ExternalIntentsCoordinator {
         shareRetrier.cancel();
         approvalRetrier.cancel();
         replyRetrier.cancel();
-        if (pendingReplyKind != null && pendingReplyId != null
+        boolean recreating = activity.isChangingConfigurations()
+                || DshApp.isInternalRecreation(activity);
+        if (recreating && pendingReplyKind != null && pendingReplyId != null
                 && pendingReplyText != null) {
             MainActivityRef.retainPendingReply(
                     pendingReplyKind, pendingReplyId, pendingReplyText);
@@ -954,7 +1023,7 @@ final class ExternalIntentsCoordinator {
         }
         ioExecutor.shutdownNow();
         cancelFileTransfer();
-        cleanupInbox();
+        cleanupInboxSync();
         main.removeCallbacksAndMessages(null);
     }
 }

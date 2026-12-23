@@ -37,6 +37,8 @@ public final class NotificationRules {
     static final int ID_SERVICE = 2001;
     static final int ID_SERVICE_TIMEOUT = 2002;
 
+    public static final long PENDING_REPLY_TTL_MS = 5L * 60L * 1000L;
+
     private NotificationRules() {
     }
 
@@ -61,6 +63,11 @@ public final class NotificationRules {
         return KIND_QUESTION.equals(kind)
                 || KIND_PLAN.equals(kind)
                 || KIND_TURN.equals(kind);
+    }
+
+    public static boolean isPendingReplyFresh(long savedAtMs, long nowMs) {
+        return savedAtMs > 0L && nowMs >= savedAtMs
+                && nowMs - savedAtMs <= PENDING_REPLY_TTL_MS;
     }
 
     /**

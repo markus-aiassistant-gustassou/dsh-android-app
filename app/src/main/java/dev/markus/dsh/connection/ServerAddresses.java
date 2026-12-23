@@ -232,6 +232,21 @@ public final class ServerAddresses {
         return false;
     }
 
+    public static boolean isActiveHost(String host, String activeUrl) {
+        if (host == null || host.isEmpty() || activeUrl == null || activeUrl.isEmpty()) {
+            return false;
+        }
+        if (!UrlRules.hasValidScheme(activeUrl)) {
+            return false;
+        }
+        try {
+            URI uri = new URI(UrlRules.normalize(activeUrl));
+            return uri.getHost() != null && uri.getHost().equalsIgnoreCase(host);
+        } catch (Exception ignored) {
+            return false;
+        }
+    }
+
     private static boolean contains(List<String> urls, String url) {
         return containsEquivalent(urls, url);
     }

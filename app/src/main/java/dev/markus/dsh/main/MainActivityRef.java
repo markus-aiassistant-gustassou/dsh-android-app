@@ -1,5 +1,7 @@
 package dev.markus.dsh.main;
 
+import android.os.SystemClock;
+
 import java.lang.ref.WeakReference;
 
 import dev.markus.dsh.notifications.NotificationRules;
@@ -19,11 +21,13 @@ public final class MainActivityRef {
         public final String kind;
         public final String id;
         public final String text;
+        public final long createdAtMs;
 
-        PendingReply(String kind, String id, String text) {
+        PendingReply(String kind, String id, String text, long createdAtMs) {
             this.kind = kind;
             this.id = id;
             this.text = text;
+            this.createdAtMs = createdAtMs;
         }
     }
 
@@ -95,7 +99,8 @@ public final class MainActivityRef {
         }
         if (activity.webView() == null) {
             synchronized (PENDING_REPLY_LOCK) {
-                pendingReply = new PendingReply(kind, id, text);
+                pendingReply = new PendingReply(kind, id, text,
+                        SystemClock.elapsedRealtime());
             }
             return true;
         }
@@ -110,7 +115,8 @@ public final class MainActivityRef {
             return;
         }
         synchronized (PENDING_REPLY_LOCK) {
-            pendingReply = new PendingReply(kind, id, text);
+            pendingReply = new PendingReply(kind, id, text,
+                    SystemClock.elapsedRealtime());
         }
     }
 
@@ -118,7 +124,8 @@ public final class MainActivityRef {
         synchronized (PENDING_REPLY_LOCK) {
             PendingReply reply = pendingReply;
             pendingReply = null;
-            return reply;
+            return reply != null && NotificationRules.isPendingReplyFresh(
+                    reply.createdAtMs, SystemClock.elapsedRealtime()) ? reply : null;
         }
     }
 

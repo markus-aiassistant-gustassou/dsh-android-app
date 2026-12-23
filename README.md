@@ -69,9 +69,10 @@ mostraria, com atalhos e avisos que faltam no navegador.
   que abre o arquivo salvo.
 - Com **Trocar de endereço sozinho** ligado, o app guarda até cinco endereços
   alternativos com o mesmo usuário e a mesma senha. Se o endereço atual
-  falhar, ele testa os outros e usa o primeiro que responder. Os alternativos
-  só valem com o módulo ligado. O Basic Auth continua funcionando ao trocar
-  de servidor, inclusive no failover.
+  falhar, ele testa os outros e usa o primeiro que responder. Se todos
+  falharem, o painel de erro avisa que nenhum endereço respondeu. Os
+  alternativos só valem com o módulo ligado. O Basic Auth continua funcionando
+  ao trocar de servidor, inclusive no failover.
 - Em **Conta e recuperação**, **Endereços alternativos** abre a lista para
   edição e **Diagnóstico da conexão** mostra versão do app, Android, WebView,
   endereços, estado da rede, avisos, permissões, estado do armazenamento da

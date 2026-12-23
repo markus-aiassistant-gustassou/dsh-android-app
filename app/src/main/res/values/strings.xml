@@ -339,6 +339,7 @@
     <string name="download_saved_title">File downloaded</string>
     <string name="download_blob_failed">Unable to download the file from the page.</string>
     <string name="failover_testing">Current address failed. Testing alternatives…</string>
+    <string name="failover_all_failed">All addresses failed. Check the connection and try again…</string>
     <string name="toast_failover_active">Alternative active address: %1$s</string>
     <string name="server_selector_title">Choose server</string>
     <string name="toast_server_selected">Active server: %1$s</string>

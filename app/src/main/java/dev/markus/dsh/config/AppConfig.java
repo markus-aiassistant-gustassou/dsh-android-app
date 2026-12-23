@@ -55,6 +55,8 @@ public final class AppConfig {
         UNREADABLE
     }
 
+    private static volatile String cachedPass;
+
     private AppConfig() {
     }
 
@@ -71,6 +73,21 @@ public final class AppConfig {
     }
 
     public static String pass(Context context) {
+        String cached = cachedPass;
+        if (cached != null) {
+            return cached;
+        }
+        String plain = passUncached(context);
+        cachedPass = plain;
+        return plain;
+    }
+
+    public static void clearPassCache() {
+        cachedPass = null;
+    }
+
+    /** Leitura direta, sem cache de sessão, para fluxos em segundo plano. */
+    public static String passUncached(Context context) {
         SharedPreferences prefs = prefs(context);
         String stored = prefs.getString(KEY_PASS, "");
         if (stored == null || stored.isEmpty()) {
@@ -238,6 +255,7 @@ public final class AppConfig {
                         pass == null ? "" : pass))
                 .putBoolean(KEY_PASS_UNREADABLE, false)
                 .apply();
+        clearPassCache();
     }
 
     /**
@@ -260,6 +278,7 @@ public final class AppConfig {
                 .putBoolean(KEY_NOTIFY_ASKED, asked)
                 .putBoolean(KEY_PASS_UNREADABLE, passUnreadable)
                 .apply();
+        clearPassCache();
     }
 
     public static String normalize(String raw) {

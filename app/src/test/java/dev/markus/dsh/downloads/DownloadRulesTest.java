@@ -54,11 +54,29 @@ public class DownloadRulesTest {
                 "http://192.0.2.10/baixar", null, "image/*"));
         assertEquals("baixar.bin", DownloadRules.suggestName(
                 "http://192.0.2.10/baixar", null, "application/octet-stream"));
-        assertEquals("download.bin", DownloadRules.suggestName(
+        assertEquals("download.txt", DownloadRules.suggestName(
                 "data:;base64,b2s=", null, null));
         assertEquals("", DownloadRules.concreteMime("image/*"));
         assertEquals("", DownloadRules.concreteMime(null));
         assertEquals("image/png", DownloadRules.concreteMime("image/png; charset=utf-8"));
+    }
+
+    @Test
+    public void extensionForMimeCoversDocumentsAndMedia() {
+        assertEquals("baixar.md", DownloadRules.suggestName(
+                "http://192.0.2.10/baixar", null, "text/markdown"));
+        assertEquals("baixar.xml", DownloadRules.suggestName(
+                "http://192.0.2.10/baixar", null, "application/xml"));
+        assertEquals("baixar.avif", DownloadRules.suggestName(
+                "http://192.0.2.10/baixar", null, "image/avif"));
+        assertEquals("baixar.docx", DownloadRules.suggestName(
+                "http://192.0.2.10/baixar", null,
+                "application/vnd.openxmlformats-officedocument.wordprocessingml.document"));
+        assertEquals("baixar.xlsx", DownloadRules.suggestName(
+                "http://192.0.2.10/baixar", null,
+                "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"));
+        assertEquals("download.txt", DownloadRules.suggestName(
+                "data:,oi", null, null));
     }
 
     @Test

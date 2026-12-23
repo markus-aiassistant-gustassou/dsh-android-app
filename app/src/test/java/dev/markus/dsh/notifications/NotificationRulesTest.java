@@ -187,4 +187,14 @@ public class NotificationRulesTest {
         assertFalse(NotificationRules.shouldAttachQuickActions(false, false, false));
         assertFalse(NotificationRules.shouldAttachQuickActions(false, true, true));
     }
+
+    @Test
+    public void pendingReplyFreshOnlyInsideTheRetentionWindow() {
+        long ttl = NotificationRules.PENDING_REPLY_TTL_MS;
+        assertTrue(NotificationRules.isPendingReplyFresh(1000L, 1000L));
+        assertTrue(NotificationRules.isPendingReplyFresh(1000L, 1000L + ttl));
+        assertFalse(NotificationRules.isPendingReplyFresh(1000L, 1000L + ttl + 1));
+        assertFalse(NotificationRules.isPendingReplyFresh(0L, 1000L));
+        assertFalse(NotificationRules.isPendingReplyFresh(2000L, 1000L));
+    }
 }

@@ -71,10 +71,41 @@ public final class AppShortcuts {
             }
         }
         try {
+            if (sameShortcuts(manager.getDynamicShortcuts(), shortcuts)) {
+                return;
+            }
             manager.setDynamicShortcuts(shortcuts);
         } catch (Exception ignored) {
             // O launcher pode limitar a atualização; tenta de novo na próxima abertura.
         }
+    }
+
+    private static boolean sameShortcuts(List<ShortcutInfo> current,
+                                         List<ShortcutInfo> desired) {
+        if (current == null || current.size() != desired.size()) {
+            return false;
+        }
+        for (int index = 0; index < desired.size(); index++) {
+            ShortcutInfo published = current.get(index);
+            ShortcutInfo next = desired.get(index);
+            if (!next.getId().equals(published.getId())
+                    || !label(next.getShortLabel()).equals(label(published.getShortLabel()))
+                    || !label(next.getLongLabel()).equals(label(published.getLongLabel()))) {
+                return false;
+            }
+            String nextAction = next.getIntent() == null ? null : next.getIntent().getAction();
+            String publishedAction = published.getIntent() == null
+                    ? null : published.getIntent().getAction();
+            if (nextAction == null ? publishedAction != null
+                    : !nextAction.equals(publishedAction)) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    private static String label(CharSequence value) {
+        return value == null ? "" : value.toString();
     }
 
     private static Intent intent(Context context, String action) {

@@ -4,6 +4,7 @@ import java.text.Normalizer;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
+import java.util.regex.Pattern;
 
 
 
@@ -12,6 +13,8 @@ import java.util.Locale;
  * correspondência por palavras entre título, resumo e cartão.
  */
 public final class SettingsSearchRules {
+
+    private static final Pattern MULTI_SPACE = Pattern.compile("\\s+");
 
     private SettingsSearchRules() {
     }
@@ -32,10 +35,8 @@ public final class SettingsSearchRules {
             }
             builder.append(current);
         }
-        return builder.toString()
-                .toLowerCase(Locale.ROOT)
-                .trim()
-                .replaceAll("\\s+", " ");
+        String lowered = builder.toString().toLowerCase(Locale.ROOT).trim();
+        return MULTI_SPACE.matcher(lowered).replaceAll(" ");
     }
 
     public static String joinFields(String... fields) {
