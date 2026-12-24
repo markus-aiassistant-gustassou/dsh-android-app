@@ -933,7 +933,7 @@ Roteiro para conferir uma versão nova no aparelho. Marque cada item.
 
 - [x] `UrlRules.normalize` deixou de prepôr `http://` quando o texto já começa com `http:` ou `https:` mesmo sem `//`; assim, `validate` já não transforma `http:` em `http://http:` ao validar um valor normalizado. Credenciais, editor de perfil e store recusam `http://`, `https://` e `http:3080` em vez de salvar host `http`. Teste novo `recusaHostVazioMesmoDepoisDeNormalizar` em `UrlRulesTest`, visto falhando antes da correção.
 - [x] Validação local: 420 testes JVM sem falhas, lint 0 erros, `assembleDebug` concluído.
-- [ ] Publicação 0.52.1 (versionCode 118): pendente.
+- [x] Publicação 0.52.1 (versionCode 118): commit b7f3cd4 na `main`, hashes local e remoto idênticos, release pública v0.52.1 com `dsh-android-0.52.1-debug.apk` de 15123295 bytes e SHA-256 2c9ce456c7a34548303e0a6795838946e036a1a3eb7be0ffeb41c99e5b7baedc e download público HTTP 200 com tamanho e SHA-256 iguais ao local. O APK foi instalado por cima da 0.52.0 no Moto G52, conferido com `versionName=0.52.1` e certificado igual ao das releases anteriores; a CI do GitHub Actions passou no commit b7f3cd4.
 
 ## Release
 
