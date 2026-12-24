@@ -54,6 +54,19 @@
             android:windowSoftInputMode="adjustResize" />
 
         <activity
+            android:name=".credentials.AccessProfilesActivity"
+            android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboardHidden"
+            android:exported="false"
+            android:label="@string/access_profiles_title" />
+
+        <activity
+            android:name=".credentials.AccessProfileEditorActivity"
+            android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboardHidden"
+            android:exported="false"
+            android:label="@string/access_profile_activity_title"
+            android:windowSoftInputMode="adjustResize" />
+
+        <activity
             android:name=".ui.ChangelogActivity"
             android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboardHidden"
             android:exported="false"

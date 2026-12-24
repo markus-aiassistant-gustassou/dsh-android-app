@@ -2,6 +2,7 @@
 <full-backup-content>
     <exclude domain="sharedpref" path="dsh.xml" />
     <exclude domain="sharedpref" path="dsh_credentials.xml" />
+    <exclude domain="sharedpref" path="dsh_access.xml" />
     <exclude domain="sharedpref" path="dsh_profiles.xml" />
     <exclude domain="sharedpref" path="dsh_prompts.xml" />
     <exclude domain="sharedpref" path="dsh_update_notice.xml" />

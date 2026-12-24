@@ -38,6 +38,7 @@ public final class SettingsCatalog {
 
     public static final String ACTION_BATTERY = "battery";
     public static final String ACTION_CREDENTIALS = "credentials";
+    public static final String ACTION_ACCESS_PROFILES = "accessProfiles";
     public static final String ACTION_RECOVERY = "recovery";
     public static final String ACTION_CHANGELOG = "changelog";
     public static final String ACTION_UPDATE = "update";
@@ -208,6 +209,7 @@ public final class SettingsCatalog {
                 R.string.label_webview_recovery, R.string.summary_webview_recovery));
         account.add(toggle(ModuleId.SERVER_FAILOVER,
                 R.string.label_server_failover, R.string.summary_server_failover));
+        account.add(action(ACTION_ACCESS_PROFILES, R.string.btn_access_profiles));
         account.add(action(ACTION_ADDRESSES, R.string.btn_addresses));
         account.add(toggle(ModuleId.WEB_COMPAT,
                 R.string.label_web_compat, R.string.summary_web_compat));

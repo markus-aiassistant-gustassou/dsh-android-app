@@ -72,6 +72,7 @@ public class ProfileSettingsTest {
         assertEquals("true", defaults.get(ModuleId.UPDATE_NOTIFY_ANDROID.key()));
         assertEquals("true", defaults.get(ModuleId.CONFIRM_EXIT.key()));
         assertEquals("true", defaults.get(ModuleId.SIDEBAR_TRANSPARENT_HANDLE.key()));
+        assertEquals("true", defaults.get(ModuleId.SIDEBAR_SHOW_SERVERS.key()));
         assertEquals("false", defaults.get(ModuleId.SIDEBAR_BAR_DRAG.key()));
         assertEquals("0", defaults.get(ProfileSettings.KEY_THEME));
         assertEquals("2", defaults.get(ProfileSettings.KEY_BAR_POSITION));

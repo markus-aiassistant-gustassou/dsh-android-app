@@ -73,6 +73,14 @@ mostraria, com atalhos e avisos que faltam no navegador.
   falharem, o painel de erro avisa que nenhum endereço respondeu. Os
   alternativos só valem com o módulo ligado. O Basic Auth continua funcionando
   ao trocar de servidor, inclusive no failover.
+- Em **Conta e recuperação**, **Perfis de acesso** guarda até cinco conexões
+  nomeadas, cada uma com endereço, endereços alternativos, usuário e senha
+  próprios. A conexão já configurada vira o primeiro perfil na atualização;
+  os demais são adicionados pelo usuário. Tocar num perfil inativo aplica a
+  conexão e recarrega a página; renomear não mexe na conexão. Trocar de perfil
+  limpa cookies e histórico do servidor anterior, e a lista nunca mostra a
+  senha. Os outros perfis podem ser editados, renomeados ou excluídos, sendo
+  que o único perfil salvo não pode ser excluído.
 - Em **Conta e recuperação**, **Endereços alternativos** abre a lista para
   edição e **Diagnóstico da conexão** mostra versão do app, Android, WebView,
   endereços, estado da rede, avisos, permissões, estado do armazenamento da
@@ -90,12 +98,15 @@ mostraria, com atalhos e avisos que faltam no navegador.
   ao compositor em blocos, com cópia temporária segura e limpeza automática.
   O menu de compartilhamento só oferece o app para os tipos aceitos; vídeos e
   áudios ficam de fora.
-- **Configurar > Barra lateral** pode mostrar um botão de escolha de servidor,
-  que lista o primário e os alternativos e marca o ativo. No failover, um aviso
-  informa o host escolhido. O toque longo em link ou imagem abre um menu
-  nativo para copiar, abrir no navegador ou baixar a imagem, inclusive quando
-  ela está incorporada com endereço `blob:` ou `data:`. Quando a imagem é um
-  link, copiar e abrir usam o endereço do link, e baixar usa a imagem. O módulo **Vibração leve
+- **Configurar > Barra lateral** pode mostrar um botão de troca rápida de
+  perfil de acesso, ligado por padrão, que lista os perfis salvos e marca o
+  ativo. Na mesma janela há atalhos para **Gerenciar perfis** e **Servidores**
+  (os endereços alternativos do perfil ativo, quando houver mais de um
+  configurado). No failover, um aviso informa o host escolhido. O toque longo
+  em link ou imagem abre um menu nativo para copiar, abrir no navegador ou
+  baixar a imagem, inclusive quando ela está incorporada com endereço `blob:`
+  ou `data:`. Quando a imagem é um link, copiar e abrir usam o endereço do
+  link, e baixar usa a imagem. O módulo **Vibração leve
   em gestos e respostas** vem ligado por padrão.
 - O app publica um bloco nas Configurações Rápidas do Android com o estado da
   sessão/monitoramento e atalhos opcionais no ícone para **Ditar para o DSH**
@@ -356,8 +367,10 @@ Na primeira abertura, a tela **Credenciais** pede:
 2. **Usuário** e **Senha**: credenciais do Basic Auth do proxy. Se o proxy
    estiver sem autenticação, deixe os dois em branco.
 
-Toque em **Testar conexão** para conferir antes de salvar. O endereço pode ser
-trocado a qualquer momento pela tela **Credenciais**. A tela **Configurar**
+Toque em **Testar conexão** para conferir antes de salvar. A tela
+**Credenciais** edita o perfil de acesso ativo; para guardar outras conexões e
+alternar entre elas, use **Configurar > Conta e recuperação > Perfis de
+acesso**. A tela **Configurar**
 mostra os perfis salvos e sete seções, cada uma na
 própria página:
 **Aparência e toque**, **Barra lateral**, **Avisos**, **Tela e gestos**,

@@ -111,6 +111,20 @@ public final class AppConfig {
     }
 
     private static String credString(Context context, String key) {
+        AccessProfileStore.ensureMigrated(context);
+        return readMirrorString(context, key);
+    }
+
+    private static boolean credBool(Context context, String key, boolean def) {
+        AccessProfileStore.ensureMigrated(context);
+        return readMirrorBoolean(context, key, def);
+    }
+
+    static void ensureCredentialsMigratedForStore(Context context) {
+        ensureCredentialsMigrated(context);
+    }
+
+    private static String readMirrorString(Context context, String key) {
         ensureCredentialsMigrated(context);
         SharedPreferences current = credentialPrefs(context);
         if (current.contains(key)) {
@@ -119,13 +133,54 @@ public final class AppConfig {
         return prefs(context).getString(key, "");
     }
 
-    private static boolean credBool(Context context, String key, boolean def) {
+    private static boolean readMirrorBoolean(Context context, String key, boolean def) {
         ensureCredentialsMigrated(context);
         SharedPreferences current = credentialPrefs(context);
         if (current.contains(key)) {
             return current.getBoolean(key, def);
         }
         return prefs(context).getBoolean(key, def);
+    }
+
+    static String rawStoredUrl(Context context) {
+        return readMirrorString(context, KEY_URL);
+    }
+
+    static String rawStoredAlternativeUrls(Context context) {
+        return readMirrorString(context, KEY_ALT_URLS);
+    }
+
+    static String rawStoredUser(Context context) {
+        return readMirrorString(context, KEY_USER);
+    }
+
+    static String rawStoredPassword(Context context) {
+        return readMirrorString(context, KEY_PASS);
+    }
+
+    static boolean rawStoredPasswordUnreadable(Context context) {
+        return readMirrorBoolean(context, KEY_PASS_UNREADABLE, false);
+    }
+
+    static void writeMirrorCredentials(Context context, String url, String alternativeUrls,
+                                       String user, String storedPassword,
+                                       boolean passUnreadable) {
+        ensureCredentialsMigrated(context);
+        credentialPrefs(context).edit()
+                .putString(KEY_URL, url == null ? "" : url)
+                .putString(KEY_ALT_URLS, alternativeUrls == null ? "" : alternativeUrls)
+                .putString(KEY_USER, user == null ? "" : user)
+                .putString(KEY_PASS, storedPassword == null ? "" : storedPassword)
+                .putBoolean(KEY_PASS_UNREADABLE, passUnreadable)
+                .apply();
+        prefs(context).edit()
+                .remove(KEY_URL)
+                .remove(KEY_ALT_URLS)
+                .remove(KEY_USER)
+                .remove(KEY_PASS)
+                .remove(KEY_PASS_UNREADABLE)
+                .apply();
+        clearPassCache();
     }
 
     public static String url(Context context) {
@@ -324,6 +379,7 @@ public final class AppConfig {
         credentialPrefs(context).edit()
                 .putString(KEY_ALT_URLS, ServerAddresses.join(urls))
                 .apply();
+        AccessProfileStore.onActiveMirrorChanged(context);
     }
 
     public static void save(Context context, String url, String user, String pass) {
@@ -343,6 +399,7 @@ public final class AppConfig {
                 .remove(KEY_PASS_UNREADABLE)
                 .apply();
         clearPassCache();
+        AccessProfileStore.onActiveMirrorChanged(context);
     }
 
     /**

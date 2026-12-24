@@ -39,7 +39,7 @@ public final class SideBarController {
         void reloadPage();
         void toggleMute();
         void toggleFullscreen();
-        void openServerSelector();
+        void openAccessProfileSelector();
         void toggleDshPanel(boolean leftSide);
     }
 
@@ -83,6 +83,7 @@ public final class SideBarController {
     private boolean showFullscreen;
     private boolean showServers;
     private boolean showPanels;
+    private String accessProfileName;
     private boolean panelLeftOpen;
     private boolean panelRightOpen;
     private boolean barDragEnabled;
@@ -223,7 +224,7 @@ public final class SideBarController {
                 listener::toggleFullscreen);
         dragController.installSideDrag(sideReload, SideBarOrder.RELOAD, listener::reloadPage);
         dragController.installSideDrag(sideServers, SideBarOrder.SERVERS,
-                listener::openServerSelector);
+                listener::openAccessProfileSelector);
         dragController.installSideDrag(sidePanelLeft, SideBarOrder.PANEL_LEFT,
                 () -> listener.toggleDshPanel(true));
         dragController.installSideDrag(sidePanelRight, SideBarOrder.PANEL_RIGHT,
@@ -237,6 +238,7 @@ public final class SideBarController {
         updatePanelsVisibility();
         applyBarVisibility();
         applyTheme();
+        refreshServersDescription();
     }
 
     public void refresh() {
@@ -407,6 +409,24 @@ public final class SideBarController {
     public void setUpdateBadgeVisible(boolean visible) {
         updateBadgeVisible = visible;
         updateBadgeVisibility();
+    }
+
+    public void setAccessProfileName(String name) {
+        accessProfileName = name;
+        refreshServersDescription();
+    }
+
+    private void refreshServersDescription() {
+        if (sideServers == null) {
+            return;
+        }
+        if (accessProfileName != null && !accessProfileName.isEmpty()) {
+            sideServers.setContentDescription(activity.getString(
+                    R.string.side_servers_desc_named, accessProfileName));
+        } else {
+            sideServers.setContentDescription(activity.getString(
+                    R.string.side_servers_desc));
+        }
     }
 
     private void onDragStarted(String key) {

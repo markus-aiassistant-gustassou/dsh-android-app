@@ -1,0 +1,125 @@
+package dev.markus.dsh.config;
+
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.Paths;
+import javax.xml.parsers.DocumentBuilderFactory;
+import org.junit.Test;
+import org.w3c.dom.Document;
+import org.w3c.dom.Element;
+import org.w3c.dom.Node;
+import org.w3c.dom.NodeList;
+import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertNotNull;
+import static org.junit.Assert.assertTrue;
+
+public class AccessProfileGuardTest {
+
+    private static String read(String relative) throws Exception {
+        Path path = Paths.get("src/main/" + relative);
+        if (!Files.exists(path)) {
+            path = Paths.get("app/src/main/" + relative);
+        }
+        return new String(Files.readAllBytes(path), StandardCharsets.UTF_8);
+    }
+
+    private static Path resourcePath(String relative) {
+        Path path = Paths.get("src/main/res/" + relative);
+        if (!Files.exists(path)) {
+            path = Paths.get("app/src/main/res/" + relative);
+        }
+        return path;
+    }
+
+    private static Path manifestPath() {
+        Path path = Paths.get("src/main/AndroidManifest.xml");
+        if (!Files.exists(path)) {
+            path = Paths.get("app/src/main/AndroidManifest.xml");
+        }
+        return path;
+    }
+
+    private static String methodBlock(String source, String signature) {
+        int start = source.indexOf(signature);
+        assertTrue("método ausente: " + signature, start >= 0);
+        int next = source.indexOf("\n    private ", start + signature.length());
+        int nextPublic = source.indexOf("\n    public ", start + signature.length());
+        int nextPackage = source.indexOf("\n    void ", start + signature.length());
+        int end = source.length();
+        if (next >= 0 && next < end) {
+            end = next;
+        }
+        if (nextPublic >= 0 && nextPublic < end) {
+            end = nextPublic;
+        }
+        if (nextPackage >= 0 && nextPackage < end) {
+            end = nextPackage;
+        }
+        return source.substring(start, end);
+    }
+
+    @Test
+    public void backupRulesExcludeAccessProfiles() throws Exception {
+        for (String file : new String[]{
+                "xml/backup_rules.xml", "xml/data_extraction_rules.xml"}) {
+            String content = new String(Files.readAllBytes(resourcePath(file)),
+                    StandardCharsets.UTF_8);
+            assertTrue(file + " precisa excluir dsh_access.xml",
+                    content.contains("path=\"dsh_access.xml\""));
+        }
+    }
+
+    @Test
+    public void manifestDeclaresAccessActivitiesPrivate() throws Exception {
+        Document document = DocumentBuilderFactory.newInstance()
+                .newDocumentBuilder().parse(manifestPath().toFile());
+        NodeList activities = document.getElementsByTagName("activity");
+        String[] expected = {
+                ".credentials.AccessProfilesActivity",
+                ".credentials.AccessProfileEditorActivity"
+        };
+        for (String name : expected) {
+            Element found = null;
+            for (int index = 0; index < activities.getLength(); index++) {
+                Node node = activities.item(index);
+                if (node instanceof Element && name.equals(
+                        ((Element) node).getAttribute("android:name"))) {
+                    found = (Element) node;
+                    break;
+                }
+            }
+            assertNotNull("activity ausente no manifesto: " + name, found);
+            assertTrue(name + " precisa ser exportada=false",
+                    "false".equals(found.getAttribute("android:exported")));
+        }
+    }
+
+    @Test
+    public void switchPathReloadsNewServerAndBridge() throws Exception {
+        String main = read("java/dev/markus/dsh/main/MainActivity.java");
+        String reload = methodBlock(main, "private void reloadActiveAccess(");
+        assertTrue(reload.contains("webClient.resetAuthFailures()"));
+        assertTrue(reload.contains("CookieManager.getInstance().removeAllCookies"));
+        assertTrue(reload.contains("sessionRouter.cancelReconnect()"));
+        assertTrue(reload.contains("sessionRouter.cancelFailover()"));
+        assertTrue(reload.contains("reloadServerPreferences()"));
+        assertTrue(reload.contains("sessionRouter.resetToPrimary()"));
+        assertTrue(reload.contains("web.clearHistory()"));
+        assertTrue(reload.contains("loadPath(\"\")"));
+        String switchBlock = methodBlock(main, "private void switchAccessProfile(");
+        assertTrue(switchBlock.contains("AccessProfileStore.activate("));
+        assertTrue(switchBlock.contains("reloadActiveAccess("));
+    }
+
+    @Test
+    public void migrationDoesNotSeedProfiles() throws Exception {
+        String store = read("java/dev/markus/dsh/config/AccessProfileStore.java");
+        String rules = read("java/dev/markus/dsh/config/AccessProfileRules.java");
+        assertFalse(store.contains("127.0.0.1"));
+        assertFalse(store.contains("\"Celular\""));
+        assertFalse(store.contains("\"PC\""));
+        assertFalse(rules.contains("\"Celular\""));
+        assertFalse(rules.contains("\"PC\""));
+    }
+}

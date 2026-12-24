@@ -35,6 +35,8 @@ import dev.markus.dsh.config.ProfileSettings;
 import dev.markus.dsh.config.SettingsCatalog;
 import dev.markus.dsh.config.SettingsSearchRules;
 import dev.markus.dsh.connection.ServerAddresses;
+import dev.markus.dsh.credentials.AccessProfileEditorActivity;
+import dev.markus.dsh.credentials.AccessProfilesActivity;
 import dev.markus.dsh.credentials.CredentialsActivity;
 import dev.markus.dsh.diagnostics.DiagnosticsActivity;
 import dev.markus.dsh.integrations.AppShareTarget;
@@ -61,6 +63,7 @@ public class SetupActivity extends AppCompatActivity {
     private static final int REQ_CREDENTIALS = 2001;
     private static final int REQ_NOTIF = 2002;
     private static final int REQ_SETTINGS_DETAIL = 2004;
+    private static final int REQ_ACCESS_PROFILES = 2005;
     private static final String STATE_SCROLL_Y = "scrollY";
     private static final String STATE_SEARCH_QUERY = "searchQuery";
 
@@ -568,6 +571,10 @@ public class SetupActivity extends AppCompatActivity {
         } else if (SettingsCatalog.ACTION_CREDENTIALS.equals(id)) {
             startActivityForResult(new Intent(SetupActivity.this, CredentialsActivity.class),
                     REQ_CREDENTIALS);
+        } else if (SettingsCatalog.ACTION_ACCESS_PROFILES.equals(id)) {
+            startActivityForResult(
+                    new Intent(SetupActivity.this, AccessProfilesActivity.class),
+                    REQ_ACCESS_PROFILES);
         } else if (SettingsCatalog.ACTION_RECOVERY.equals(id)) {
             finishWithAction("recovery");
         } else if (SettingsCatalog.ACTION_UPDATE.equals(id)) {
@@ -744,6 +751,14 @@ public class SetupActivity extends AppCompatActivity {
                 if (action != null) {
                     handleAction(action);
                 }
+            }
+            return;
+        }
+        if (requestCode == REQ_ACCESS_PROFILES) {
+            if (resultCode == RESULT_OK && data != null
+                    && data.getBooleanExtra(
+                            AccessProfileEditorActivity.EXTRA_ACTIVE_CHANGED, false)) {
+                finishWithAction("credentials");
             }
             return;
         }

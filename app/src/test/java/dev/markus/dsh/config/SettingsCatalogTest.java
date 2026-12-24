@@ -266,6 +266,29 @@ public class SettingsCatalogTest {
     }
 
     @Test
+    public void accessProfilesIsAnActionInTheAccountCardBeforeAddresses() {
+        int accessProfilesIndex = -1;
+        int addressesIndex = -1;
+        for (SettingsCatalog.Card card : SettingsCatalog.cards()) {
+            if (!SettingsCatalog.CARD_ACCOUNT.equals(card.id)) {
+                continue;
+            }
+            for (int index = 0; index < card.rows.size(); index++) {
+                SettingsCatalog.Row row = card.rows.get(index);
+                if (SettingsCatalog.ACTION_ACCESS_PROFILES.equals(row.id)) {
+                    assertEquals(SettingsCatalog.Type.ACTION, row.type);
+                    accessProfilesIndex = index;
+                }
+                if (SettingsCatalog.ACTION_ADDRESSES.equals(row.id)) {
+                    addressesIndex = index;
+                }
+            }
+        }
+        assertEquals(true, accessProfilesIndex >= 0);
+        assertEquals(true, addressesIndex > accessProfilesIndex);
+    }
+
+    @Test
     public void updateTogglesAreInTheAccountCard() {
         int notifyIndex = -1;
         int bannerIndex = -1;

@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical"
+    android:paddingStart="20dp"
+    android:paddingTop="8dp"
+    android:paddingEnd="20dp"
+    android:paddingBottom="4dp">
+
+    <EditText
+        android:id="@+id/accessProfileNameInput"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:hint="@string/access_profile_name_label"
+        android:importantForAutofill="no"
+        android:inputType="text"
+        android:maxLength="30"
+        android:singleLine="true" />
+
+    <TextView
+        android:id="@+id/accessProfileNameError"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="8dp"
+        android:textColor="?android:attr/colorError"
+        android:textSize="13sp"
+        android:visibility="gone" />
+</LinearLayout>

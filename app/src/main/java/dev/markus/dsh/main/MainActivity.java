@@ -35,6 +35,8 @@ import androidx.webkit.WebViewFeature;
 import java.util.List;
 import java.util.Set;
 import dev.markus.dsh.DshApp;
+import dev.markus.dsh.config.AccessProfile;
+import dev.markus.dsh.config.AccessProfileStore;
 import dev.markus.dsh.config.AppConfig;
 import dev.markus.dsh.config.AppModules;
 import dev.markus.dsh.config.ModuleId;
@@ -42,6 +44,8 @@ import dev.markus.dsh.connection.ConnectivityInspector;
 import dev.markus.dsh.connection.ConnectivityRules;
 import dev.markus.dsh.connection.ServerAddresses;
 import dev.markus.dsh.connection.UserAgent;
+import dev.markus.dsh.credentials.AccessProfileEditorActivity;
+import dev.markus.dsh.credentials.AccessProfilesActivity;
 import dev.markus.dsh.credentials.CredentialsActivity;
 import dev.markus.dsh.downloads.DownloadRules;
 import dev.markus.dsh.downloads.NativeDownload;
@@ -81,6 +85,7 @@ public class MainActivity extends Activity {
     private static final String TAILSCALE_PACKAGE = "com.tailscale.ipn";
     private static final int REQ_SETUP = 1002;
     private static final int REQ_CREDENTIALS = 1003;
+    private static final int REQ_ACCESS_PROFILES = 1004;
 
     private WebView web;
     private PageScripts pageScripts;
@@ -111,6 +116,7 @@ public class MainActivity extends Activity {
     private boolean rightPanelOpen;
     private boolean sidebarChatOpen;
     private boolean pageBackAvailable;
+    private boolean clearHistoryAfterLoad;
     private long lastExitBackAt;
     private KeyboardWatcher keyboardWatcher;
     private volatile NativeDownload nativeDownload;
@@ -118,6 +124,7 @@ public class MainActivity extends Activity {
     private WebContextMenuController webContextMenu;
     private String pendingSetupAction;
     private AlertDialog serverSelectorDialog;
+    private AlertDialog accessProfileDialog;
     private final Handler mainHandler = new Handler(Looper.getMainLooper());
     private final Runnable relayoutSideBarRunnable = () -> {
         if (sideBarController != null) {
@@ -371,10 +378,107 @@ public class MainActivity extends Activity {
         if ("recovery".equals(action)) {
             loadPath("/__dsh-recovery");
         } else if ("credentials".equals(action)) {
-            reloadServerPreferences();
-            sessionRouter.resetToPrimary();
-            loadPath("");
+            reloadActiveAccess(true);
         }
+    }
+
+    private void reloadActiveAccess(boolean clearCookies) {
+        if (web == null || sessionRouter == null) {
+            return;
+        }
+        if (webClient != null) {
+            webClient.resetAuthFailures();
+        }
+        if (clearCookies) {
+            CookieManager.getInstance().removeAllCookies(null);
+            CookieManager.getInstance().flush();
+        }
+        sessionRouter.cancelReconnect();
+        sessionRouter.cancelFailover();
+        reloadServerPreferences();
+        sessionRouter.resetToPrimary();
+        web.clearHistory();
+        clearHistoryAfterLoad = true;
+        loadPath("");
+        updateAccessProfileButtonLabel();
+    }
+
+    private void switchAccessProfile(long profileId) {
+        if (sessionRouter == null) {
+            return;
+        }
+        AccessProfile target = AccessProfileStore.load(this, profileId);
+        if (target == null) {
+            return;
+        }
+        AccessProfile current = AccessProfileStore.active(this);
+        if (current != null && current.id() == profileId) {
+            return;
+        }
+        boolean clearCookies = current == null
+                || !current.url().equals(target.url())
+                || !current.username().equals(target.username())
+                || !current.storedPassword().equals(target.storedPassword());
+        if (!AccessProfileStore.activate(this, profileId)) {
+            return;
+        }
+        reloadActiveAccess(clearCookies);
+        Toast.makeText(this, getString(R.string.access_profile_active, target.name()),
+                Toast.LENGTH_SHORT).show();
+    }
+
+    private void updateAccessProfileButtonLabel() {
+        if (sideBarController == null) {
+            return;
+        }
+        AccessProfile active = AccessProfileStore.active(this);
+        sideBarController.setAccessProfileName(active == null ? null : active.name());
+    }
+
+    private void showAccessProfileSelector() {
+        if (sessionRouter == null) {
+            return;
+        }
+        final List<AccessProfile> profiles = AccessProfileStore.loadAll(this);
+        if (profiles.isEmpty()) {
+            return;
+        }
+        long activeId = AccessProfileStore.activeId(this);
+        CharSequence[] names = new CharSequence[profiles.size()];
+        int checked = -1;
+        for (int index = 0; index < profiles.size(); index++) {
+            names[index] = profiles.get(index).name();
+            if (profiles.get(index).id() == activeId) {
+                checked = index;
+            }
+        }
+        if (accessProfileDialog != null) {
+            if (accessProfileDialog.isShowing()) {
+                accessProfileDialog.dismiss();
+            }
+            accessProfileDialog = null;
+        }
+        AlertDialog.Builder builder = new AlertDialog.Builder(this)
+                .setOnDismissListener(dialog -> {
+                    if (accessProfileDialog == dialog) {
+                        accessProfileDialog = null;
+                    }
+                })
+                .setTitle(R.string.access_profile_picker_title)
+                .setSingleChoiceItems(names, checked, (dialog, which) -> {
+                    dialog.dismiss();
+                    switchAccessProfile(profiles.get(which).id());
+                })
+                .setNegativeButton(android.R.string.cancel, null)
+                .setPositiveButton(R.string.btn_manage_access_profiles,
+                        (dialog, which) -> startActivityForResult(
+                                new Intent(MainActivity.this, AccessProfilesActivity.class),
+                                REQ_ACCESS_PROFILES));
+        if (sessionRouter.configuredServers().size() > 1) {
+            builder.setNeutralButton(R.string.btn_profile_servers,
+                    (dialog, which) -> showServerSelector());
+        }
+        accessProfileDialog = builder.show();
     }
 
     private void createMainParts(String savedBaseUrl) {
@@ -460,8 +564,8 @@ public class MainActivity extends Activity {
             }
 
             @Override
-            public void openServerSelector() {
-                MainActivity.this.showServerSelector();
+            public void openAccessProfileSelector() {
+                MainActivity.this.showAccessProfileSelector();
             }
 
             @Override
@@ -501,6 +605,7 @@ public class MainActivity extends Activity {
     private void applyInitialSettings() {
         muted = AppModules.isEnabled(this, ModuleId.MUTE_START);
         sideBarController.setMuted(muted);
+        updateAccessProfileButtonLabel();
         appliedTheme = AppConfig.themeMode(this);
         appliedDark = ThemeUtil.isDark(this);
         views.applyThemeColors();
@@ -1014,6 +1119,7 @@ public class MainActivity extends Activity {
         }
         sideBarController.refresh();
         sideBarController.applyTheme();
+        updateAccessProfileButtonLabel();
         refreshUpdateBadge();
         views.applyThemeColors();
         if (edgeSwipe != null) {
@@ -1191,6 +1297,12 @@ public class MainActivity extends Activity {
             }
             serverSelectorDialog = null;
         }
+        if (accessProfileDialog != null) {
+            if (accessProfileDialog.isShowing()) {
+                accessProfileDialog.dismiss();
+            }
+            accessProfileDialog = null;
+        }
         super.onDestroy();
     }
 
@@ -1245,13 +1357,26 @@ public class MainActivity extends Activity {
                     externalIntents.applyPendingShare();
                     applyPendingReplyFromQueue();
                 } else {
-                    reloadServerPreferences();
-                    sessionRouter.resetToPrimary();
-                    loadPath("");
+                    reloadActiveAccess(true);
                     applyPendingReplyFromQueue();
                 }
             } else if (web == null) {
                 finish();
+            }
+            return;
+        }
+        if (requestCode == REQ_ACCESS_PROFILES) {
+            if (resultCode == RESULT_OK && data != null
+                    && data.getBooleanExtra(
+                            AccessProfileEditorActivity.EXTRA_ACTIVE_CHANGED, false)) {
+                if (web == null || sessionRouter == null) {
+                    showApp();
+                    externalIntents.applyPendingShortcut();
+                    externalIntents.applyPendingShare();
+                    applyPendingReplyFromQueue();
+                } else {
+                    reloadActiveAccess(true);
+                }
             }
             return;
         }
@@ -1474,6 +1599,10 @@ public class MainActivity extends Activity {
         }
         pageUrl = url;
         pageLoaded = true;
+        if (clearHistoryAfterLoad && web != null) {
+            clearHistoryAfterLoad = false;
+            web.clearHistory();
+        }
         if (webClient != null) {
             webClient.resetAuthFailures();
         }
@@ -1526,6 +1655,7 @@ public class MainActivity extends Activity {
     private void clearPageState() {
         pageBackAvailable = false;
         sidebarChatOpen = false;
+        clearHistoryAfterLoad = false;
         resetBackExit();
         pageUrl = null;
         pageLoaded = false;

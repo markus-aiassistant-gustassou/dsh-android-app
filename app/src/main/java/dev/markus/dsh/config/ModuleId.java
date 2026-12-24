@@ -11,7 +11,7 @@ public enum ModuleId {
     SIDEBAR_SHOW_RELOAD("showReload", true, SIDEBAR),
     SIDEBAR_SHOW_MUTE("showMute", true, SIDEBAR),
     SIDEBAR_SHOW_FULLSCREEN("showFullscreen", false, SIDEBAR),
-    SIDEBAR_SHOW_SERVERS("showServers", false, SIDEBAR),
+    SIDEBAR_SHOW_SERVERS("showServers", true, SIDEBAR),
     SIDEBAR_TRANSPARENT_HANDLE("transparentHandle", true, SIDEBAR),
     SIDEBAR_BAR_DRAG("sidebarBarDrag", false, SIDEBAR),
     SIDEBAR_FLOATING_MENU("sidebarFloatingMenu", false, SIDEBAR),
