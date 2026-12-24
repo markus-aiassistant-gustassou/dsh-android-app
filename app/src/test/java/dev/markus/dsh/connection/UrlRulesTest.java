@@ -67,6 +67,13 @@ public class UrlRulesTest {
     }
 
     @Test
+    public void recusaHostVazioMesmoDepoisDeNormalizar() {
+        assertNotNull(UrlRules.validate(UrlRules.normalize("http://")));
+        assertNotNull(UrlRules.validate(UrlRules.normalize("https://")));
+        assertNotNull(UrlRules.validate("http:3080"));
+    }
+
+    @Test
     public void reconheceRedePrivadaLocalETailscale() {
         assertTrue(UrlRules.isPrivateOrLocalHost("http://localhost:3080"));
         assertTrue(UrlRules.isPrivateOrLocalHost("http://127.0.0.1:3080"));

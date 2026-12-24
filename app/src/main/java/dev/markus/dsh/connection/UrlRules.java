@@ -17,7 +17,7 @@ public final class UrlRules {
 
     public static String normalize(String raw) {
         String url = raw == null ? "" : raw.trim();
-        if (!url.isEmpty() && !url.contains("://")) {
+        if (!url.isEmpty() && !url.contains("://") && !startsWithHttpScheme(url)) {
             // Aceita "100.x.y.z:3080" e também "meu-host" sem esquema.
             url = "http://" + url;
         }
@@ -30,6 +30,11 @@ public final class UrlRules {
             url = url.substring(0, url.length() - 1);
         }
         return url;
+    }
+
+    private static boolean startsWithHttpScheme(String url) {
+        return url.regionMatches(true, 0, "http:", 0, 5)
+                || url.regionMatches(true, 0, "https:", 0, 6);
     }
 
     public enum Error {
