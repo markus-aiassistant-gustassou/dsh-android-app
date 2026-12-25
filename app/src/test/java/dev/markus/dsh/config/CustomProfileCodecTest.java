@@ -78,4 +78,18 @@ public class CustomProfileCodecTest {
         String encoded = "version=1\nname=" + name + "\nsetting.theme=2\n";
         assertNull(CustomProfileCodec.decode(1, encoded));
     }
+
+    @Test
+    public void roundTripKeepsAccentColorAndOlderProfilesStayAccepted() {
+        Map<String, String> values = new HashMap<>();
+        values.put(ProfileSettings.KEY_ACCENT, "3");
+        CustomProfile decoded = CustomProfileCodec.decode(7,
+                CustomProfileCodec.encode(profile("Rosa", values)));
+        assertEquals("3", decoded.settings().get(ProfileSettings.KEY_ACCENT));
+
+        CustomProfile old = CustomProfileCodec.decode(8,
+                "version=1\nname=Antigo\nsetting.theme=2\n");
+        assertEquals("2", old.settings().get(ProfileSettings.KEY_THEME));
+        assertNull(old.settings().get(ProfileSettings.KEY_ACCENT));
+    }
 }

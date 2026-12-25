@@ -18,14 +18,14 @@
             android:id="@+id/btnDetailBack"
             android:layout_width="@dimen/settings_touch_min"
             android:layout_height="@dimen/settings_touch_min"
-            android:layout_marginBottom="12dp"
-            android:layout_marginStart="-12dp"
-            android:background="?attr/selectableItemBackgroundBorderless"
+            android:layout_marginBottom="4dp"
+            android:background="@drawable/bg_menu_group_pill"
             android:contentDescription="@string/settings_back"
+            android:foreground="?attr/selectableItemBackgroundBorderless"
             android:padding="12dp"
             android:scaleType="centerInside"
             android:src="@drawable/ic_arrow_back"
-            app:tint="?attr/colorOnSurfaceVariant" />
+            app:tint="?attr/colorOnSurface" />
 
         <LinearLayout
             android:id="@+id/detailContainer"

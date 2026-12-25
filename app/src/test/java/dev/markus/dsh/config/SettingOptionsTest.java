@@ -75,4 +75,13 @@ public class SettingOptionsTest {
         assertEquals(AppConfig.POSITION_RIGHT, SettingOptions.barPositionFor(1));
         assertEquals(AppConfig.POSITION_RIGHT, SettingOptions.barPositionFor(-1));
     }
+
+    @Test
+    public void accentIndexKeepsValidValuesAndFallsBackToIndigo() {
+        assertEquals(0, SettingOptions.accentIndex(0));
+        assertEquals(4, SettingOptions.accentIndex(4));
+        assertEquals(0, SettingOptions.accentIndex(-1));
+        assertEquals(0, SettingOptions.accentIndex(5));
+        assertEquals(5, SettingOptions.accentCount());
+    }
 }

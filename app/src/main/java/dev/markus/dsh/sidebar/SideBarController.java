@@ -335,10 +335,9 @@ public final class SideBarController {
         restoreBar.setImageTintList(tint);
         floatingGrip.setImageTintList(tint);
         if (floatingEnabled) {
-            TypedValue ballColor = new TypedValue();
-            activity.getTheme().resolveAttribute(android.R.attr.colorPrimary, ballColor, true);
             GradientDrawable ballBackground = new GradientDrawable();
-            ballBackground.setColor(ballColor.data);
+            ballBackground.setColor(menuSurfaceColor());
+            ballBackground.setStroke(Math.max(1, Math.round(density())), menuOutlineColor());
             ballBackground.setCornerRadius(dp(16));
             restoreBar.setBackground(ballBackground);
         } else if (AppModules.isEnabled(activity, ModuleId.SIDEBAR_TRANSPARENT_HANDLE)) {
@@ -609,10 +608,9 @@ public final class SideBarController {
         boolean left = position == AppConfig.POSITION_LEFT;
         sideHide.setImageResource(left
                 ? R.drawable.ic_chevron_left : R.drawable.ic_chevron_right);
-        TypedValue value = new TypedValue();
-        activity.getTheme().resolveAttribute(android.R.attr.colorPrimary, value, true);
         GradientDrawable background = new GradientDrawable();
-        background.setColor(value.data);
+        background.setColor(menuSurfaceColor());
+        background.setStroke(Math.max(1, Math.round(density())), menuOutlineColor());
         float radius = dp(16);
         if (left) {
             background.setCornerRadii(new float[]{
@@ -622,6 +620,16 @@ public final class SideBarController {
                     radius, radius, 0f, 0f, 0f, 0f, radius, radius});
         }
         sideBar.setBackground(background);
+    }
+
+    private int menuSurfaceColor() {
+        return activity.getColor(ThemeUtil.isDark(activity)
+                ? R.color.menu_surface_dark : R.color.menu_surface_light);
+    }
+
+    private int menuOutlineColor() {
+        return activity.getColor(ThemeUtil.isDark(activity)
+                ? R.color.menu_outline_dark : R.color.menu_outline_light);
     }
 
     @SuppressLint("RtlHardcoded")

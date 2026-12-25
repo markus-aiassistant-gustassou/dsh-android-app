@@ -30,6 +30,7 @@ public final class AppConfig {
     private static final String KEY_PASS = "pass";
     private static final String KEY_PASS_UNREADABLE = "passUnreadable";
     private static final String KEY_THEME = "theme";
+    private static final String KEY_ACCENT = "accentColor";
     private static final String KEY_BAR_HIDDEN = "barHidden";
     private static final String KEY_ANIMATION = "animDuration";
     private static final String KEY_BAR_POSITION = "barPosition";
@@ -44,6 +45,7 @@ public final class AppConfig {
     public static final int THEME_SYSTEM = 0;
     static final int THEME_LIGHT = 1;
     public static final int THEME_DARK = 2;
+    public static final int DEFAULT_ACCENT = 0;
     static final int ANIMATION_DEFAULT = 200;
     public static final int POSITION_LEFT = 1;
     public static final int POSITION_RIGHT = 2;
@@ -279,6 +281,17 @@ public final class AppConfig {
 
     public static void setThemeMode(Context context, int mode) {
         prefs(context).edit().putInt(KEY_THEME, mode).apply();
+    }
+
+    public static int accentColor(Context context) {
+        return SettingOptions.accentIndex(
+                prefs(context).getInt(KEY_ACCENT, DEFAULT_ACCENT));
+    }
+
+    public static void setAccentColor(Context context, int accent) {
+        prefs(context).edit()
+                .putInt(KEY_ACCENT, SettingOptions.accentIndex(accent))
+                .apply();
     }
 
     public static boolean isBarHidden(Context context) {

@@ -36,8 +36,9 @@ public class ProfileSettingsTest {
         assertNotNull(ProfileSettings.field(ProfileSettings.KEY_BAR_SLOTS));
         assertNotNull(ProfileSettings.field(ProfileSettings.KEY_ANIMATION));
         assertNotNull(ProfileSettings.field(ProfileSettings.KEY_TEXT_SIZE));
+        assertNotNull(ProfileSettings.field(ProfileSettings.KEY_ACCENT));
         assertNotNull(ProfileSettings.field(ProfileSettings.KEY_SIDE_ORDER));
-        assertEquals(modules + 6, keys.size());
+        assertEquals(modules + 7, keys.size());
     }
 
     @Test
@@ -79,6 +80,7 @@ public class ProfileSettingsTest {
         assertEquals("6", defaults.get(ProfileSettings.KEY_BAR_SLOTS));
         assertEquals("200", defaults.get(ProfileSettings.KEY_ANIMATION));
         assertEquals("0", defaults.get(ProfileSettings.KEY_TEXT_SIZE));
+        assertEquals("0", defaults.get(ProfileSettings.KEY_ACCENT));
         assertEquals(SideBarOrder.DEFAULT_ORDER,
                 defaults.get(ProfileSettings.KEY_SIDE_ORDER));
     }
@@ -112,5 +114,19 @@ public class ProfileSettingsTest {
         assertEquals(ProfileSettings.from(first).hashCode(),
                 ProfileSettings.from(second).hashCode());
         assertTrue(!ProfileSettings.from(first).equals(ProfileSettings.from(third)));
+    }
+
+    @Test
+    public void accentColorIsAnOptionalProfileField() {
+        Map<String, String> values = new HashMap<>();
+        values.put(ProfileSettings.KEY_ACCENT, "2");
+        ProfileSettings settings = ProfileSettings.from(values);
+
+        assertEquals("2", settings.get(ProfileSettings.KEY_ACCENT));
+        assertEquals(1, settings.values().size());
+
+        Map<String, String> noAccent = new HashMap<>();
+        noAccent.put(ProfileSettings.KEY_THEME, "2");
+        assertNull(ProfileSettings.from(noAccent).get(ProfileSettings.KEY_ACCENT));
     }
 }

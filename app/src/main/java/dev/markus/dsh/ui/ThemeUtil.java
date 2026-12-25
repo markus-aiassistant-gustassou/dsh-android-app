@@ -7,6 +7,7 @@ import android.content.res.Configuration;
 import android.graphics.drawable.Drawable;
 import android.graphics.Color;
 import android.os.Build;
+import android.util.TypedValue;
 import android.view.View;
 import android.view.Window;
 import android.view.WindowManager;
@@ -16,6 +17,7 @@ import androidx.core.view.WindowCompat;
 import androidx.core.view.WindowInsetsCompat;
 import androidx.core.view.WindowInsetsControllerCompat;
 import dev.markus.dsh.config.AppConfig;
+import dev.markus.dsh.config.SettingOptions;
 import dev.markus.dsh.main.MainActivity;
 
 
@@ -37,8 +39,60 @@ public final class ThemeUtil {
     }
 
     public static void applySettings(Activity activity) {
-        activity.setTheme(isDark(activity)
+        boolean dark = isDark(activity);
+        activity.setTheme(dark
                 ? R.style.AppTheme_Settings_Dark : R.style.AppTheme_Settings);
+        applyAccent(activity, dark, accentIndex(activity));
+    }
+
+    public static int accentIndex(android.content.Context context) {
+        return AppConfig.accentColor(context);
+    }
+
+    private static void applyAccent(Activity activity, boolean dark, int accent) {
+        activity.getTheme().applyStyle(accentStyle(dark, accent), true);
+    }
+
+    static int accentStyle(boolean dark, int accent) {
+        switch (SettingOptions.accentIndex(accent)) {
+            case 1:
+                return dark ? R.style.ThemeOverlay_Dsh_Menu_Emerald_Dark
+                        : R.style.ThemeOverlay_Dsh_Menu_Emerald;
+            case 2:
+                return dark ? R.style.ThemeOverlay_Dsh_Menu_Amber_Dark
+                        : R.style.ThemeOverlay_Dsh_Menu_Amber;
+            case 3:
+                return dark ? R.style.ThemeOverlay_Dsh_Menu_Rose_Dark
+                        : R.style.ThemeOverlay_Dsh_Menu_Rose;
+            case 4:
+                return dark ? R.style.ThemeOverlay_Dsh_Menu_Blue_Dark
+                        : R.style.ThemeOverlay_Dsh_Menu_Blue;
+            case 0:
+            default:
+                return dark ? R.style.ThemeOverlay_Dsh_Menu_Indigo_Dark
+                        : R.style.ThemeOverlay_Dsh_Menu_Indigo;
+        }
+    }
+
+    public static int accentColor(boolean dark, int accent) {
+        switch (SettingOptions.accentIndex(accent)) {
+            case 1:
+                return dark ? R.color.menu_emerald_dark_primary
+                        : R.color.menu_emerald_light_primary;
+            case 2:
+                return dark ? R.color.menu_amber_dark_primary
+                        : R.color.menu_amber_light_primary;
+            case 3:
+                return dark ? R.color.menu_rose_dark_primary
+                        : R.color.menu_rose_light_primary;
+            case 4:
+                return dark ? R.color.menu_blue_dark_primary
+                        : R.color.menu_blue_light_primary;
+            case 0:
+            default:
+                return dark ? R.color.menu_indigo_dark_primary
+                        : R.color.menu_indigo_light_primary;
+        }
     }
 
     public static boolean isDark(Activity activity) {
@@ -54,6 +108,13 @@ public final class ThemeUtil {
     }
 
     static int backgroundColor(Activity activity) {
+        TypedValue value = new TypedValue();
+        if (activity.getTheme().resolveAttribute(
+                android.R.attr.colorBackground, value, true)
+                && value.type >= TypedValue.TYPE_FIRST_COLOR_INT
+                && value.type <= TypedValue.TYPE_LAST_COLOR_INT) {
+            return value.data;
+        }
         return activity.getColor(isDark(activity)
                 ? R.color.background_dark : R.color.background_light);
     }

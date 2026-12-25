@@ -6,6 +6,7 @@ import android.annotation.SuppressLint;
 import android.app.Activity;
 import android.app.KeyguardManager;
 import android.content.Context;
+import android.graphics.drawable.GradientDrawable;
 import android.text.TextUtils;
 import android.view.LayoutInflater;
 import android.view.View;
@@ -27,6 +28,7 @@ import dev.markus.dsh.config.SettingsCatalog;
 import dev.markus.dsh.config.SettingsSearchRules;
 import dev.markus.dsh.lock.StepUpPrompt;
 import dev.markus.dsh.notifications.NotificationCenter;
+import dev.markus.dsh.ui.ThemeUtil;
 
 
 
@@ -41,6 +43,7 @@ public final class SettingsPanel {
         void onModuleChanged(ModuleId id);
         void onOptionChanged();
         void onThemeChanged();
+        void onAccentChanged();
         void onAction(String actionId);
         void onPermissionButton();
         void onCardOpen(String cardId, String focusKey);
@@ -57,6 +60,7 @@ public final class SettingsPanel {
         final TextView summary;
         final Spinner spinner;
         final TextView label;
+        final View colorPreview;
         final String cardId;
         final String titleText;
         final String summaryText;
@@ -64,6 +68,7 @@ public final class SettingsPanel {
 
         RowHolder(SettingsCatalog.Row row, View view, Switch toggle,
                   TextView summary, Spinner spinner, TextView label,
+                  View colorPreview,
                   String cardId, String titleText, String summaryText,
                   String focusKey) {
             this.row = row;
@@ -72,6 +77,7 @@ public final class SettingsPanel {
             this.summary = summary;
             this.spinner = spinner;
             this.label = label;
+            this.colorPreview = colorPreview;
             this.cardId = cardId;
             this.titleText = titleText;
             this.summaryText = summaryText;
@@ -98,21 +104,17 @@ public final class SettingsPanel {
         final View root;
         final TextView summary;
         final Switch toggle;
-        final LinearLayout detail;
-        final ImageView chevron;
         final String titleText;
         TextView disabledNote;
         TextView securityNote;
         String searchFocusKey;
 
         CardHolder(SettingsCatalog.Card card, View root, TextView summary,
-                   Switch toggle, LinearLayout detail, ImageView chevron, String titleText) {
+                   Switch toggle, String titleText) {
             this.card = card;
             this.root = root;
             this.summary = summary;
             this.toggle = toggle;
-            this.detail = detail;
-            this.chevron = chevron;
             this.titleText = titleText;
         }
     }
@@ -164,8 +166,6 @@ public final class SettingsPanel {
             for (CardHolder holder : cards) {
                 holder.root.setVisibility(View.VISIBLE);
                 holder.searchFocusKey = null;
-                holder.detail.setVisibility(
-                        detailMode ? View.VISIBLE : View.GONE);
             }
             for (RowHolder holder : rows) {
                 holder.view.setVisibility(View.VISIBLE);
@@ -192,7 +192,6 @@ public final class SettingsPanel {
             }
             holder.searchFocusKey = cardMatches ? null : focus;
             holder.root.setVisibility(any ? View.VISIBLE : View.GONE);
-            holder.detail.setVisibility(View.GONE);
             if (any) {
                 visibleCards++;
             }
@@ -227,7 +226,11 @@ public final class SettingsPanel {
             if (!detailMode) {
                 buildSearchEntries(card);
             }
-            addCard(inflater, card);
+            if (detailMode) {
+                addDetail(inflater, card);
+            } else {
+                addSection(inflater, card);
+            }
         }
         if (!detailMode) {
             buildRootActionEntries();
@@ -255,6 +258,10 @@ public final class SettingsPanel {
             if (row.type == SettingsCatalog.Type.CHOICE) {
                 summary = SettingsSearchRules.joinFields(summary, choiceLabelsText(row.id));
             }
+            if (row.groupTitleRes != 0) {
+                summary = SettingsSearchRules.joinFields(summary,
+                        textOf(row.groupTitleRes));
+            }
             searchIndex.add(new SearchEntry(card.id, focusKeyFor(row), title, summary));
         }
     }
@@ -270,6 +277,9 @@ public final class SettingsPanel {
     private int arrayResForChoice(String choiceId) {
         if (SettingsCatalog.CHOICE_THEME.equals(choiceId)) {
             return R.array.theme_modes;
+        }
+        if (SettingsCatalog.CHOICE_ACCENT.equals(choiceId)) {
+            return R.array.accent_colors;
         }
         if (SettingsCatalog.CHOICE_BAR_POSITION.equals(choiceId)) {
             return R.array.bar_positions;
@@ -313,68 +323,86 @@ public final class SettingsPanel {
         return null;
     }
 
-    private void addCard(LayoutInflater inflater, SettingsCatalog.Card card) {
-        View view = inflater.inflate(R.layout.item_setting_card, container, false);
-        LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(
-                LinearLayout.LayoutParams.MATCH_PARENT,
-                LinearLayout.LayoutParams.WRAP_CONTENT);
-        params.bottomMargin = activity.getResources()
-                .getDimensionPixelSize(R.dimen.settings_card_gap);
-        view.setLayoutParams(params);
+    private void addSection(LayoutInflater inflater, SettingsCatalog.Card card) {
+        View view = inflater.inflate(R.layout.item_setting_section, container, false);
+        ImageView icon = view.findViewById(R.id.cardIcon);
         TextView title = view.findViewById(R.id.cardTitle);
         TextView summary = view.findViewById(R.id.cardSummary);
         Switch toggle = view.findViewById(R.id.cardSwitch);
         ImageView chevron = view.findViewById(R.id.cardChevron);
-        LinearLayout detail = view.findViewById(R.id.cardDetail);
-        View header = view.findViewById(R.id.cardHeader);
+        icon.setImageResource(iconForCard(card.id));
         title.setText(card.titleRes);
-        CardHolder holder = new CardHolder(card, view, summary, toggle, detail, chevron,
+        boolean rtl = activity.getResources().getConfiguration()
+                .getLayoutDirection() == View.LAYOUT_DIRECTION_RTL;
+        chevron.setImageResource(rtl
+                ? R.drawable.ic_chevron_left : R.drawable.ic_chevron_right);
+        CardHolder holder = new CardHolder(card, view, summary, toggle,
                 activity.getString(card.titleRes));
+        setupMasterToggle(card, holder);
+        view.setContentDescription(activity.getString(
+                R.string.settings_section_open, holder.titleText));
+        view.setOnClickListener(v ->
+                listener.onCardOpen(card.id, holder.searchFocusKey));
+        container.addView(view);
+        cards.add(holder);
+    }
+
+    private void addDetail(LayoutInflater inflater, SettingsCatalog.Card card) {
+        View header = inflater.inflate(R.layout.item_setting_page_header, container, false);
+        ImageView icon = header.findViewById(R.id.pageHeaderIcon);
+        TextView title = header.findViewById(R.id.pageHeaderTitle);
+        TextView summary = header.findViewById(R.id.pageHeaderSummary);
+        Switch toggle = header.findViewById(R.id.pageHeaderSwitch);
+        icon.setImageResource(iconForCard(card.id));
+        title.setText(card.titleRes);
+        summary.setText(summaryFor(card.id));
+        CardHolder holder = new CardHolder(card, header, summary, toggle,
+                activity.getString(card.titleRes));
+        setupMasterToggle(card, holder);
+        container.addView(header);
         if (card.master != null) {
-            toggle.setVisibility(View.VISIBLE);
-            toggle.setSaveEnabled(false);
-            toggle.setContentDescription(activity.getString(R.string.card_switch_desc,
-                    activity.getString(card.titleRes)));
-            toggle.setChecked(AppModules.rawEnabled(activity, card.master));
-            toggle.setOnCheckedChangeListener((buttonView, isChecked) -> {
-                if (binding) {
-                    return;
-                }
-                requestModuleChange(toggle, card.master, isChecked);
-            });
             TextView note = (TextView) inflater.inflate(
-                    R.layout.item_setting_note, detail, false);
-            detail.addView(note);
+                    R.layout.item_setting_note, container, false);
+            container.addView(note);
             holder.disabledNote = note;
         }
         if (SettingsCatalog.CARD_SECURITY.equals(card.id)) {
             TextView note = (TextView) inflater.inflate(
-                    R.layout.item_setting_note, detail, false);
-            detail.addView(note);
+                    R.layout.item_setting_note, container, false);
+            container.addView(note);
             holder.securityNote = note;
         }
-        if (detailMode) {
-            chevron.setVisibility(View.GONE);
-            header.setOnClickListener(null);
-        } else {
-            boolean rtl = activity.getResources().getConfiguration()
-                    .getLayoutDirection() == View.LAYOUT_DIRECTION_RTL;
-            chevron.setImageResource(rtl
-                    ? R.drawable.ic_chevron_left : R.drawable.ic_chevron_right);
-            chevron.setRotation(0f);
-            header.setContentDescription(activity.getString(
-                    R.string.settings_section_open, holder.titleText));
-            header.setOnClickListener(v ->
-                    listener.onCardOpen(card.id, holder.searchFocusKey));
-        }
-        if (detailMode) {
-            for (SettingsCatalog.Row row : card.rows) {
-                addRow(inflater, detail, card, row);
+        int lastGroup = 0;
+        for (SettingsCatalog.Row row : card.rows) {
+            if (row.groupTitleRes != 0 && row.groupTitleRes != lastGroup) {
+                TextView group = (TextView) inflater.inflate(
+                        R.layout.item_setting_group_header, container, false);
+                group.setText(row.groupTitleRes);
+                container.addView(group);
+                lastGroup = row.groupTitleRes;
             }
+            addRow(inflater, container, card, row);
         }
-        detail.setVisibility(detailMode ? View.VISIBLE : View.GONE);
-        container.addView(view);
         cards.add(holder);
+    }
+
+    private void setupMasterToggle(SettingsCatalog.Card card, CardHolder holder) {
+        Switch toggle = holder.toggle;
+        if (card.master == null) {
+            toggle.setVisibility(View.GONE);
+            return;
+        }
+        toggle.setVisibility(View.VISIBLE);
+        toggle.setSaveEnabled(false);
+        toggle.setContentDescription(activity.getString(R.string.card_switch_desc,
+                activity.getString(card.titleRes)));
+        toggle.setChecked(AppModules.rawEnabled(activity, card.master));
+        toggle.setOnCheckedChangeListener((buttonView, isChecked) -> {
+            if (binding) {
+                return;
+            }
+            requestModuleChange(toggle, card.master, isChecked);
+        });
     }
 
     private void addRow(LayoutInflater inflater, LinearLayout parent,
@@ -410,6 +438,7 @@ public final class SettingsPanel {
         toggle.setSaveEnabled(false);
         label.setText(row.titleRes);
         label.setLabelFor(toggle.getId());
+        label.setOnClickListener(v -> toggle.performClick());
         toggle.setChecked(AppModules.rawEnabled(activity, row.module));
         toggle.setOnCheckedChangeListener((buttonView, isChecked) -> {
             if (binding) {
@@ -418,7 +447,7 @@ public final class SettingsPanel {
             requestModuleChange(toggle, row.module, isChecked);
         });
         parent.addView(view);
-        rows.add(new RowHolder(row, view, toggle, summary, null, null, card.id,
+        rows.add(new RowHolder(row, view, toggle, summary, null, null, null, card.id,
                 textOf(row.titleRes), textOf(row.summaryRes), focusKeyFor(row)));
     }
 
@@ -426,24 +455,46 @@ public final class SettingsPanel {
                            SettingsCatalog.Card card, SettingsCatalog.Row row) {
         View view = inflater.inflate(R.layout.item_setting_choice, parent, false);
         TextView label = view.findViewById(R.id.settingLabel);
+        TextView summary = view.findViewById(R.id.settingSummary);
         Spinner spinner = view.findViewById(R.id.settingSpinner);
+        View preview = view.findViewById(R.id.settingColorPreview);
         view.setSaveFromParentEnabled(false);
         spinner.setSaveEnabled(false);
         label.setText(row.titleRes);
+        if (row.summaryRes != 0) {
+            summary.setText(row.summaryRes);
+            summary.setVisibility(View.VISIBLE);
+        }
+        if (SettingsCatalog.CHOICE_ACCENT.equals(row.id)) {
+            preview.setVisibility(View.VISIBLE);
+            setColorPreview(preview, AppConfig.accentColor(activity));
+        }
         parent.addView(view);
-        rows.add(new RowHolder(row, view, null, null, spinner, label, card.id,
-                textOf(row.titleRes), "", focusKeyFor(row)));
+        rows.add(new RowHolder(row, view, null, summary, spinner, label, preview, card.id,
+                textOf(row.titleRes), textOf(row.summaryRes), focusKeyFor(row)));
         bindChoice(row.id, spinner);
     }
 
     private void addAction(LayoutInflater inflater, LinearLayout parent,
                            SettingsCatalog.Card card, SettingsCatalog.Row row) {
         View view = inflater.inflate(R.layout.item_setting_action, parent, false);
-        Button button = view.findViewById(R.id.settingAction);
-        button.setText(row.titleRes);
-        button.setOnClickListener(v -> listener.onAction(row.id));
+        ImageView icon = view.findViewById(R.id.settingActionIcon);
+        TextView label = view.findViewById(R.id.settingActionLabel);
+        TextView summary = view.findViewById(R.id.settingActionSummary);
+        ImageView chevron = view.findViewById(R.id.settingActionChevron);
+        icon.setImageResource(iconForAction(row.id));
+        label.setText(row.titleRes);
+        if (row.summaryRes != 0) {
+            summary.setText(row.summaryRes);
+            summary.setVisibility(View.VISIBLE);
+        }
+        boolean rtl = activity.getResources().getConfiguration()
+                .getLayoutDirection() == View.LAYOUT_DIRECTION_RTL;
+        chevron.setImageResource(rtl
+                ? R.drawable.ic_chevron_left : R.drawable.ic_chevron_right);
+        view.setOnClickListener(v -> listener.onAction(row.id));
         parent.addView(view);
-        rows.add(new RowHolder(row, view, null, null, null, null, card.id,
+        rows.add(new RowHolder(row, view, null, summary, null, null, null, card.id,
                 textOf(row.titleRes), textOf(row.summaryRes), focusKeyFor(row)));
     }
 
@@ -455,7 +506,7 @@ public final class SettingsPanel {
         btnNotifyPermission.setOnClickListener(v -> listener.onPermissionButton());
         parent.addView(view);
         String title = permissionTitleText();
-        rows.add(new RowHolder(row, view, null, null, null, null, card.id,
+        rows.add(new RowHolder(row, view, null, null, null, null, null, card.id,
                 title, "", focusKeyFor(row)));
     }
 
@@ -465,7 +516,7 @@ public final class SettingsPanel {
         ((Button) view.findViewById(R.id.btnResetDefaults))
                 .setOnClickListener(v -> listener.onAction(SettingsCatalog.ACTION_RESET));
         parent.addView(view);
-        rows.add(new RowHolder(row, view, null, null, null, null, card.id,
+        rows.add(new RowHolder(row, view, null, null, null, null, null, card.id,
                 textOf(row.titleRes), "", focusKeyFor(row)));
     }
 
@@ -507,6 +558,20 @@ public final class SettingsPanel {
                 float alpha = parentOn ? 1f : 0.5f;
                 holder.spinner.setAlpha(alpha);
                 holder.label.setAlpha(alpha);
+                if (holder.colorPreview != null) {
+                    holder.colorPreview.setAlpha(alpha);
+                }
+                if (holder.summary != null) {
+                    if (!parentOn) {
+                        holder.summary.setText(R.string.option_requires_parent);
+                        holder.summary.setVisibility(View.VISIBLE);
+                    } else if (row.summaryRes != 0) {
+                        holder.summary.setText(row.summaryRes);
+                        holder.summary.setVisibility(View.VISIBLE);
+                    } else {
+                        holder.summary.setVisibility(View.GONE);
+                    }
+                }
             }
         }
     }
@@ -729,6 +794,12 @@ public final class SettingsPanel {
                         AppConfig.setThemeMode(activity, index);
                         listener.onThemeChanged();
                     });
+        } else if (SettingsCatalog.CHOICE_ACCENT.equals(id)) {
+            bindSpinner(spinner, R.array.accent_colors,
+                    AppConfig.accentColor(activity), index -> {
+                        AppConfig.setAccentColor(activity, index);
+                        listener.onAccentChanged();
+                    });
         } else if (SettingsCatalog.CHOICE_BAR_POSITION.equals(id)) {
             int selected = SettingOptions.barPositionIndex(
                     AppConfig.barPosition(activity));
@@ -818,6 +889,65 @@ public final class SettingsPanel {
         KeyguardManager manager = (KeyguardManager) activity.getSystemService(
                 Context.KEYGUARD_SERVICE);
         return manager != null && manager.isDeviceSecure();
+    }
+
+    private int iconForCard(String cardId) {
+        if (SettingsCatalog.CARD_APPEARANCE.equals(cardId)) {
+            return R.drawable.ic_palette;
+        }
+        if (SettingsCatalog.CARD_SIDEBAR.equals(cardId)) {
+            return R.drawable.ic_panel_right;
+        }
+        if (SettingsCatalog.CARD_NOTIFICATIONS.equals(cardId)) {
+            return R.drawable.ic_notification;
+        }
+        if (SettingsCatalog.CARD_SCREEN_GESTURES.equals(cardId)) {
+            return R.drawable.ic_gesture;
+        }
+        if (SettingsCatalog.CARD_SECURITY.equals(cardId)) {
+            return R.drawable.ic_lock;
+        }
+        if (SettingsCatalog.CARD_INTEGRATIONS.equals(cardId)) {
+            return R.drawable.ic_extension;
+        }
+        if (SettingsCatalog.CARD_ACCOUNT.equals(cardId)) {
+            return R.drawable.ic_account;
+        }
+        return R.drawable.ic_gear;
+    }
+
+    private int iconForAction(String actionId) {
+        if (SettingsCatalog.ACTION_BATTERY.equals(actionId)) {
+            return R.drawable.ic_battery;
+        }
+        if (SettingsCatalog.ACTION_CREDENTIALS.equals(actionId)) {
+            return R.drawable.ic_key;
+        }
+        if (SettingsCatalog.ACTION_ACCESS_PROFILES.equals(actionId)
+                || SettingsCatalog.ACTION_ADDRESSES.equals(actionId)) {
+            return R.drawable.ic_servers;
+        }
+        if (SettingsCatalog.ACTION_RECOVERY.equals(actionId)) {
+            return R.drawable.ic_refresh;
+        }
+        if (SettingsCatalog.ACTION_DIAGNOSTICS.equals(actionId)) {
+            return R.drawable.ic_info;
+        }
+        if (SettingsCatalog.ACTION_EXPORT_PROFILES.equals(actionId)) {
+            return R.drawable.ic_export;
+        }
+        if (SettingsCatalog.ACTION_IMPORT_PROFILES.equals(actionId)) {
+            return R.drawable.ic_import;
+        }
+        return R.drawable.ic_extension;
+    }
+
+    private void setColorPreview(View preview, int accent) {
+        GradientDrawable dot = new GradientDrawable();
+        dot.setShape(GradientDrawable.OVAL);
+        dot.setColor(activity.getColor(ThemeUtil.accentColor(
+                ThemeUtil.isDark(activity), accent)));
+        preview.setBackground(dot);
     }
 
 }

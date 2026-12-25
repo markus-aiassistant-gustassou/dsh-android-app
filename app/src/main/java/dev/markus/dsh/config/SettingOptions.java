@@ -16,6 +16,7 @@ public final class SettingOptions {
             LockRules.LOCK_FIVE_MINUTES,
             LockRules.LOCK_ON_OPEN_ONLY
     };
+    private static final int ACCENT_COUNT = 5;
 
     private SettingOptions() {
     }
@@ -61,5 +62,13 @@ public final class SettingOptions {
 
     public static int barPositionFor(int index) {
         return index == 0 ? AppConfig.POSITION_LEFT : AppConfig.POSITION_RIGHT;
+    }
+
+    public static int accentIndex(int accent) {
+        return accent >= 0 && accent < ACCENT_COUNT ? accent : AppConfig.DEFAULT_ACCENT;
+    }
+
+    public static int accentCount() {
+        return ACCENT_COUNT;
     }
 }

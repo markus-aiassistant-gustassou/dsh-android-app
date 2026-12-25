@@ -454,4 +454,32 @@
     <string name="notify_fallback_plan">Open DSH to review.</string>
     <string name="notify_fallback_turn">Open DSH to see the response.</string>
     <string name="voice_button_label">Dictate message by voice</string>
+    <string name="label_accent_color">Accent color</string>
+    <string name="summary_accent_color">Changes the color of the Configure menus. It does not change DSH content.</string>
+    <string-array name="accent_colors">
+        <item>Indigo</item>
+        <item>Emerald</item>
+        <item>Amber</item>
+        <item>Rose</item>
+        <item>Blue</item>
+    </string-array>
+    <string name="group_visual">Visual</string>
+    <string name="group_touch_reading">Touch and reading</string>
+    <string name="group_phone_input">Phone and input</string>
+    <string name="group_sidebar_position">Position and size</string>
+    <string name="group_sidebar_buttons">Buttons</string>
+    <string name="group_sidebar_behavior">Behavior</string>
+    <string name="group_notify_types">Alert types</string>
+    <string name="group_notify_background">Background</string>
+    <string name="group_notify_permission">Permission and battery</string>
+    <string name="group_gestures">Gestures</string>
+    <string name="group_screen">Screen</string>
+    <string name="group_lock">App lock</string>
+    <string name="group_security_privacy">Privacy and alerts</string>
+    <string name="group_integrations_share">Sharing and shortcuts</string>
+    <string name="group_integrations_downloads">Downloads</string>
+    <string name="group_account_connection">Connection and recovery</string>
+    <string name="group_account_profiles">Profiles</string>
+    <string name="group_account_updates">Updates</string>
+    <string name="group_maintenance">About and maintenance</string>
 </resources>

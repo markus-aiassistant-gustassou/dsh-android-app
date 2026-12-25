@@ -395,6 +395,81 @@ public class SettingsCatalogTest {
         }
     }
 
+    @Test
+    public void accentColorIsRightAfterThemeInAppearance() {
+        int themeIndex = -1;
+        int accentIndex = -1;
+        for (SettingsCatalog.Card card : SettingsCatalog.cards()) {
+            if (!SettingsCatalog.CARD_APPEARANCE.equals(card.id)) {
+                continue;
+            }
+            for (int index = 0; index < card.rows.size(); index++) {
+                SettingsCatalog.Row row = card.rows.get(index);
+                if (SettingsCatalog.CHOICE_THEME.equals(row.id)) {
+                    themeIndex = index;
+                } else if (SettingsCatalog.CHOICE_ACCENT.equals(row.id)) {
+                    accentIndex = index;
+                    assertEquals(SettingsCatalog.Type.CHOICE, row.type);
+                    assertEquals(null, row.parent);
+                    assertEquals(true, row.titleRes != 0);
+                    assertEquals(true, row.summaryRes != 0);
+                }
+            }
+        }
+        assertEquals(true, themeIndex >= 0);
+        assertEquals(themeIndex + 1, accentIndex);
+    }
+
+    @Test
+    public void appearanceRowsHaveThreeContiguousGroupsAndKeepOrder() {
+        java.util.List<String> ids = new java.util.ArrayList<>();
+        java.util.List<Integer> groups = new java.util.ArrayList<>();
+        for (SettingsCatalog.Card card : SettingsCatalog.cards()) {
+            if (!SettingsCatalog.CARD_APPEARANCE.equals(card.id)) {
+                continue;
+            }
+            for (SettingsCatalog.Row row : card.rows) {
+                ids.add(row.id);
+                assertEquals(true, row.groupTitleRes != 0);
+                groups.add(row.groupTitleRes);
+            }
+        }
+        assertEquals(java.util.Arrays.asList(
+                SettingsCatalog.CHOICE_THEME,
+                SettingsCatalog.CHOICE_ACCENT,
+                ModuleId.TOUCH.key(),
+                SettingsCatalog.CHOICE_TEXT_SIZE,
+                ModuleId.HAPTIC_FEEDBACK.key(),
+                ModuleId.MOBILE_SHELL.key(),
+                ModuleId.ENTER_NEWLINE.key(),
+                ModuleId.VOICE_INPUT.key()), ids);
+        assertEquals(groups.get(0), groups.get(1));
+        assertEquals(groups.get(2), groups.get(3));
+        assertEquals(groups.get(3), groups.get(4));
+        assertEquals(groups.get(5), groups.get(6));
+        assertEquals(groups.get(6), groups.get(7));
+        assertEquals(false, groups.get(0) == groups.get(2));
+        assertEquals(false, groups.get(2) == groups.get(5));
+    }
+
+    @Test
+    public void everyRowHasAGroupAndGroupsNeverInterleave() {
+        for (SettingsCatalog.Card card : SettingsCatalog.cards()) {
+            int lastGroup = 0;
+            java.util.Set<Integer> closed = new java.util.HashSet<>();
+            for (SettingsCatalog.Row row : card.rows) {
+                assertEquals(true, row.groupTitleRes != 0);
+                if (lastGroup != 0 && row.groupTitleRes != lastGroup) {
+                    closed.add(lastGroup);
+                    assertEquals(false, closed.contains(row.groupTitleRes));
+                    lastGroup = row.groupTitleRes;
+                } else if (lastGroup == 0) {
+                    lastGroup = row.groupTitleRes;
+                }
+            }
+        }
+    }
+
     private static boolean hasRow(String cardId, ModuleId module) {
         for (SettingsCatalog.Card card : SettingsCatalog.cards()) {
             if (!cardId.equals(card.id)) {

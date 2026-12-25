@@ -23,66 +23,185 @@
     </style>
 
     <style name="AppTheme.Settings" parent="Theme.Material3.Light.NoActionBar">
-        <item name="colorPrimary">@color/settings_primary_light</item>
-        <item name="colorOnPrimary">@color/settings_on_primary_light</item>
-        <item name="colorPrimaryContainer">@color/settings_primary_container_light</item>
-        <item name="colorOnPrimaryContainer">@color/settings_on_primary_container_light</item>
-        <item name="colorSurface">@color/background_light</item>
-        <item name="colorSurfaceVariant">@color/settings_surface_container_light</item>
-        <item name="colorSurfaceContainer">@color/settings_surface_container_light</item>
-        <item name="colorSurfaceContainerLowest">@color/background_light</item>
-        <item name="colorSurfaceContainerLow">@color/settings_surface_container_light</item>
-        <item name="colorSurfaceContainerHigh">@color/settings_surface_container_light</item>
-        <item name="colorSurfaceContainerHighest">@color/settings_surface_container_light</item>
-        <item name="colorOnSurface">@color/settings_on_surface_light</item>
-        <item name="colorOnSurfaceVariant">@color/settings_on_surface_variant_light</item>
-        <item name="colorOutline">@color/settings_outline_light</item>
-        <item name="colorOutlineVariant">@color/settings_outline_light</item>
-        <item name="colorSecondary">@color/settings_primary_light</item>
-        <item name="colorOnSecondary">@color/settings_on_primary_light</item>
-        <item name="colorSecondaryContainer">@color/settings_primary_container_light</item>
-        <item name="colorOnSecondaryContainer">@color/settings_on_primary_container_light</item>
-        <item name="android:colorAccent">@color/accent</item>
-        <item name="android:colorBackground">@color/background_light</item>
+        <item name="colorPrimary">@color/menu_indigo_light_primary</item>
+        <item name="colorOnPrimary">@color/menu_indigo_light_on_primary</item>
+        <item name="colorPrimaryContainer">@color/menu_indigo_light_primary_container</item>
+        <item name="colorOnPrimaryContainer">@color/menu_indigo_light_on_primary_container</item>
+        <item name="colorSurface">@color/menu_surface_light</item>
+        <item name="colorOnSurface">@color/menu_on_surface_light</item>
+        <item name="colorSurfaceVariant">@color/menu_surface_muted_light</item>
+        <item name="colorOnSurfaceVariant">@color/menu_on_surface_variant_light</item>
+        <item name="colorSurfaceContainerLowest">@color/menu_surface_light</item>
+        <item name="colorSurfaceContainerLow">@color/menu_surface_light</item>
+        <item name="colorSurfaceContainer">@color/menu_surface_muted_light</item>
+        <item name="colorSurfaceContainerHigh">@color/menu_surface_light</item>
+        <item name="colorSurfaceContainerHighest">@color/menu_surface_light</item>
+        <item name="colorOutline">@color/menu_outline_light</item>
+        <item name="colorOutlineVariant">@color/menu_outline_light</item>
+        <item name="colorSecondary">@color/menu_indigo_light_primary</item>
+        <item name="colorOnSecondary">@color/menu_indigo_light_on_primary</item>
+        <item name="colorSecondaryContainer">@color/menu_indigo_light_primary_container</item>
+        <item name="colorOnSecondaryContainer">@color/menu_indigo_light_on_primary_container</item>
+        <item name="colorError">@color/menu_error_light</item>
+        <item name="colorOnError">@color/menu_surface_light</item>
+        <item name="colorErrorContainer">@color/menu_error_container_light</item>
+        <item name="colorOnErrorContainer">@color/menu_on_error_container_light</item>
+        <item name="android:colorAccent">@color/menu_indigo_light_primary</item>
+        <item name="android:colorBackground">@color/menu_background_light</item>
         <item name="android:statusBarColor">@color/topbar_light</item>
         <item name="android:navigationBarColor">@color/topbar_light</item>
         <item name="android:windowLightStatusBar">true</item>
         <item name="android:windowLightNavigationBar">true</item>
-        <item name="android:windowBackground">@color/background_light</item>
-        <item name="android:textColorPrimary">@color/settings_on_surface_light</item>
-        <item name="android:textColorSecondary">@color/settings_on_surface_variant_light</item>
-        <item name="android:textColorHint">@color/settings_on_surface_variant_light</item>
+        <item name="android:windowBackground">@color/menu_background_light</item>
+        <item name="android:textColorPrimary">@color/menu_on_surface_light</item>
+        <item name="android:textColorSecondary">@color/menu_on_surface_variant_light</item>
+        <item name="android:textColorHint">@color/menu_on_surface_variant_light</item>
     </style>
 
     <style name="AppTheme.Settings.Dark" parent="Theme.Material3.Dark.NoActionBar">
-        <item name="colorPrimary">@color/settings_primary_dark</item>
-        <item name="colorOnPrimary">@color/settings_on_primary_dark</item>
-        <item name="colorPrimaryContainer">@color/settings_primary_container_dark</item>
-        <item name="colorOnPrimaryContainer">@color/settings_on_primary_container_dark</item>
-        <item name="colorSurface">@color/background_dark</item>
-        <item name="colorSurfaceVariant">@color/settings_surface_container_dark</item>
-        <item name="colorSurfaceContainer">@color/settings_surface_container_dark</item>
-        <item name="colorSurfaceContainerLowest">@color/background_dark</item>
-        <item name="colorSurfaceContainerLow">@color/settings_surface_container_dark</item>
-        <item name="colorSurfaceContainerHigh">@color/settings_surface_container_dark</item>
-        <item name="colorSurfaceContainerHighest">@color/settings_surface_container_dark</item>
-        <item name="colorOnSurface">@color/settings_on_surface_dark</item>
-        <item name="colorOnSurfaceVariant">@color/settings_on_surface_variant_dark</item>
-        <item name="colorOutline">@color/settings_outline_dark</item>
-        <item name="colorOutlineVariant">@color/settings_outline_dark</item>
-        <item name="colorSecondary">@color/settings_primary_dark</item>
-        <item name="colorOnSecondary">@color/settings_on_primary_dark</item>
-        <item name="colorSecondaryContainer">@color/settings_primary_container_dark</item>
-        <item name="colorOnSecondaryContainer">@color/settings_on_primary_container_dark</item>
-        <item name="android:colorAccent">@color/accent</item>
-        <item name="android:colorBackground">@color/background_dark</item>
+        <item name="colorPrimary">@color/menu_indigo_dark_primary</item>
+        <item name="colorOnPrimary">@color/menu_indigo_dark_on_primary</item>
+        <item name="colorPrimaryContainer">@color/menu_indigo_dark_primary_container</item>
+        <item name="colorOnPrimaryContainer">@color/menu_indigo_dark_on_primary_container</item>
+        <item name="colorSurface">@color/menu_surface_dark</item>
+        <item name="colorOnSurface">@color/menu_on_surface_dark</item>
+        <item name="colorSurfaceVariant">@color/menu_surface_muted_dark</item>
+        <item name="colorOnSurfaceVariant">@color/menu_on_surface_variant_dark</item>
+        <item name="colorSurfaceContainerLowest">@color/menu_surface_dark</item>
+        <item name="colorSurfaceContainerLow">@color/menu_surface_dark</item>
+        <item name="colorSurfaceContainer">@color/menu_surface_muted_dark</item>
+        <item name="colorSurfaceContainerHigh">@color/menu_surface_dark</item>
+        <item name="colorSurfaceContainerHighest">@color/menu_surface_dark</item>
+        <item name="colorOutline">@color/menu_outline_dark</item>
+        <item name="colorOutlineVariant">@color/menu_outline_dark</item>
+        <item name="colorSecondary">@color/menu_indigo_dark_primary</item>
+        <item name="colorOnSecondary">@color/menu_indigo_dark_on_primary</item>
+        <item name="colorSecondaryContainer">@color/menu_indigo_dark_primary_container</item>
+        <item name="colorOnSecondaryContainer">@color/menu_indigo_dark_on_primary_container</item>
+        <item name="colorError">@color/menu_error_dark</item>
+        <item name="colorOnError">@color/menu_background_dark</item>
+        <item name="colorErrorContainer">@color/menu_error_container_dark</item>
+        <item name="colorOnErrorContainer">@color/menu_on_error_container_dark</item>
+        <item name="android:colorAccent">@color/menu_indigo_dark_primary</item>
+        <item name="android:colorBackground">@color/menu_background_dark</item>
         <item name="android:statusBarColor">@color/topbar_dark</item>
         <item name="android:navigationBarColor">@color/topbar_dark</item>
         <item name="android:windowLightStatusBar">false</item>
         <item name="android:windowLightNavigationBar">false</item>
-        <item name="android:windowBackground">@color/background_dark</item>
-        <item name="android:textColorPrimary">@color/settings_on_surface_dark</item>
-        <item name="android:textColorSecondary">@color/settings_on_surface_variant_dark</item>
-        <item name="android:textColorHint">@color/settings_on_surface_variant_dark</item>
+        <item name="android:windowBackground">@color/menu_background_dark</item>
+        <item name="android:textColorPrimary">@color/menu_on_surface_dark</item>
+        <item name="android:textColorSecondary">@color/menu_on_surface_variant_dark</item>
+        <item name="android:textColorHint">@color/menu_on_surface_variant_dark</item>
+    </style>
+
+    <style name="ThemeOverlay.Dsh.Menu.Indigo" parent="">
+        <item name="colorPrimary">@color/menu_indigo_light_primary</item>
+        <item name="colorOnPrimary">@color/menu_indigo_light_on_primary</item>
+        <item name="colorPrimaryContainer">@color/menu_indigo_light_primary_container</item>
+        <item name="colorOnPrimaryContainer">@color/menu_indigo_light_on_primary_container</item>
+        <item name="colorSecondary">@color/menu_indigo_light_primary</item>
+        <item name="colorOnSecondary">@color/menu_indigo_light_on_primary</item>
+        <item name="colorSecondaryContainer">@color/menu_indigo_light_primary_container</item>
+        <item name="colorOnSecondaryContainer">@color/menu_indigo_light_on_primary_container</item>
+        <item name="android:colorAccent">@color/menu_indigo_light_primary</item>
+    </style>
+    <style name="ThemeOverlay.Dsh.Menu.Indigo.Dark" parent="">
+        <item name="colorPrimary">@color/menu_indigo_dark_primary</item>
+        <item name="colorOnPrimary">@color/menu_indigo_dark_on_primary</item>
+        <item name="colorPrimaryContainer">@color/menu_indigo_dark_primary_container</item>
+        <item name="colorOnPrimaryContainer">@color/menu_indigo_dark_on_primary_container</item>
+        <item name="colorSecondary">@color/menu_indigo_dark_primary</item>
+        <item name="colorOnSecondary">@color/menu_indigo_dark_on_primary</item>
+        <item name="colorSecondaryContainer">@color/menu_indigo_dark_primary_container</item>
+        <item name="colorOnSecondaryContainer">@color/menu_indigo_dark_on_primary_container</item>
+        <item name="android:colorAccent">@color/menu_indigo_dark_primary</item>
+    </style>
+    <style name="ThemeOverlay.Dsh.Menu.Emerald" parent="">
+        <item name="colorPrimary">@color/menu_emerald_light_primary</item>
+        <item name="colorOnPrimary">@color/menu_emerald_light_on_primary</item>
+        <item name="colorPrimaryContainer">@color/menu_emerald_light_primary_container</item>
+        <item name="colorOnPrimaryContainer">@color/menu_emerald_light_on_primary_container</item>
+        <item name="colorSecondary">@color/menu_emerald_light_primary</item>
+        <item name="colorOnSecondary">@color/menu_emerald_light_on_primary</item>
+        <item name="colorSecondaryContainer">@color/menu_emerald_light_primary_container</item>
+        <item name="colorOnSecondaryContainer">@color/menu_emerald_light_on_primary_container</item>
+        <item name="android:colorAccent">@color/menu_emerald_light_primary</item>
+    </style>
+    <style name="ThemeOverlay.Dsh.Menu.Emerald.Dark" parent="">
+        <item name="colorPrimary">@color/menu_emerald_dark_primary</item>
+        <item name="colorOnPrimary">@color/menu_emerald_dark_on_primary</item>
+        <item name="colorPrimaryContainer">@color/menu_emerald_dark_primary_container</item>
+        <item name="colorOnPrimaryContainer">@color/menu_emerald_dark_on_primary_container</item>
+        <item name="colorSecondary">@color/menu_emerald_dark_primary</item>
+        <item name="colorOnSecondary">@color/menu_emerald_dark_on_primary</item>
+        <item name="colorSecondaryContainer">@color/menu_emerald_dark_primary_container</item>
+        <item name="colorOnSecondaryContainer">@color/menu_emerald_dark_on_primary_container</item>
+        <item name="android:colorAccent">@color/menu_emerald_dark_primary</item>
+    </style>
+    <style name="ThemeOverlay.Dsh.Menu.Amber" parent="">
+        <item name="colorPrimary">@color/menu_amber_light_primary</item>
+        <item name="colorOnPrimary">@color/menu_amber_light_on_primary</item>
+        <item name="colorPrimaryContainer">@color/menu_amber_light_primary_container</item>
+        <item name="colorOnPrimaryContainer">@color/menu_amber_light_on_primary_container</item>
+        <item name="colorSecondary">@color/menu_amber_light_primary</item>
+        <item name="colorOnSecondary">@color/menu_amber_light_on_primary</item>
+        <item name="colorSecondaryContainer">@color/menu_amber_light_primary_container</item>
+        <item name="colorOnSecondaryContainer">@color/menu_amber_light_on_primary_container</item>
+        <item name="android:colorAccent">@color/menu_amber_light_primary</item>
+    </style>
+    <style name="ThemeOverlay.Dsh.Menu.Amber.Dark" parent="">
+        <item name="colorPrimary">@color/menu_amber_dark_primary</item>
+        <item name="colorOnPrimary">@color/menu_amber_dark_on_primary</item>
+        <item name="colorPrimaryContainer">@color/menu_amber_dark_primary_container</item>
+        <item name="colorOnPrimaryContainer">@color/menu_amber_dark_on_primary_container</item>
+        <item name="colorSecondary">@color/menu_amber_dark_primary</item>
+        <item name="colorOnSecondary">@color/menu_amber_dark_on_primary</item>
+        <item name="colorSecondaryContainer">@color/menu_amber_dark_primary_container</item>
+        <item name="colorOnSecondaryContainer">@color/menu_amber_dark_on_primary_container</item>
+        <item name="android:colorAccent">@color/menu_amber_dark_primary</item>
+    </style>
+    <style name="ThemeOverlay.Dsh.Menu.Rose" parent="">
+        <item name="colorPrimary">@color/menu_rose_light_primary</item>
+        <item name="colorOnPrimary">@color/menu_rose_light_on_primary</item>
+        <item name="colorPrimaryContainer">@color/menu_rose_light_primary_container</item>
+        <item name="colorOnPrimaryContainer">@color/menu_rose_light_on_primary_container</item>
+        <item name="colorSecondary">@color/menu_rose_light_primary</item>
+        <item name="colorOnSecondary">@color/menu_rose_light_on_primary</item>
+        <item name="colorSecondaryContainer">@color/menu_rose_light_primary_container</item>
+        <item name="colorOnSecondaryContainer">@color/menu_rose_light_on_primary_container</item>
+        <item name="android:colorAccent">@color/menu_rose_light_primary</item>
+    </style>
+    <style name="ThemeOverlay.Dsh.Menu.Rose.Dark" parent="">
+        <item name="colorPrimary">@color/menu_rose_dark_primary</item>
+        <item name="colorOnPrimary">@color/menu_rose_dark_on_primary</item>
+        <item name="colorPrimaryContainer">@color/menu_rose_dark_primary_container</item>
+        <item name="colorOnPrimaryContainer">@color/menu_rose_dark_on_primary_container</item>
+        <item name="colorSecondary">@color/menu_rose_dark_primary</item>
+        <item name="colorOnSecondary">@color/menu_rose_dark_on_primary</item>
+        <item name="colorSecondaryContainer">@color/menu_rose_dark_primary_container</item>
+        <item name="colorOnSecondaryContainer">@color/menu_rose_dark_on_primary_container</item>
+        <item name="android:colorAccent">@color/menu_rose_dark_primary</item>
+    </style>
+    <style name="ThemeOverlay.Dsh.Menu.Blue" parent="">
+        <item name="colorPrimary">@color/menu_blue_light_primary</item>
+        <item name="colorOnPrimary">@color/menu_blue_light_on_primary</item>
+        <item name="colorPrimaryContainer">@color/menu_blue_light_primary_container</item>
+        <item name="colorOnPrimaryContainer">@color/menu_blue_light_on_primary_container</item>
+        <item name="colorSecondary">@color/menu_blue_light_primary</item>
+        <item name="colorOnSecondary">@color/menu_blue_light_on_primary</item>
+        <item name="colorSecondaryContainer">@color/menu_blue_light_primary_container</item>
+        <item name="colorOnSecondaryContainer">@color/menu_blue_light_on_primary_container</item>
+        <item name="android:colorAccent">@color/menu_blue_light_primary</item>
+    </style>
+    <style name="ThemeOverlay.Dsh.Menu.Blue.Dark" parent="">
+        <item name="colorPrimary">@color/menu_blue_dark_primary</item>
+        <item name="colorOnPrimary">@color/menu_blue_dark_on_primary</item>
+        <item name="colorPrimaryContainer">@color/menu_blue_dark_primary_container</item>
+        <item name="colorOnPrimaryContainer">@color/menu_blue_dark_on_primary_container</item>
+        <item name="colorSecondary">@color/menu_blue_dark_primary</item>
+        <item name="colorOnSecondary">@color/menu_blue_dark_on_primary</item>
+        <item name="colorSecondaryContainer">@color/menu_blue_dark_primary_container</item>
+        <item name="colorOnSecondaryContainer">@color/menu_blue_dark_on_primary_container</item>
+        <item name="android:colorAccent">@color/menu_blue_dark_primary</item>
     </style>
 </resources>

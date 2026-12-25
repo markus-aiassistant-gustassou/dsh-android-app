@@ -206,6 +206,39 @@ public class LocalizationResourcesTest {
     }
 
     @Test
+    public void accentColorChoicesAndGroupTitlesExistInEveryLocale() throws Exception {
+        Path res = resRoot();
+        Resources base = readStrings(res.resolve("values").resolve("strings.xml"));
+        for (String key : new String[]{
+                "label_accent_color", "summary_accent_color",
+                "group_visual", "group_touch_reading", "group_phone_input",
+                "group_sidebar_position", "group_sidebar_buttons",
+                "group_sidebar_behavior", "group_notify_types",
+                "group_notify_background", "group_notify_permission",
+                "group_gestures", "group_screen", "group_lock",
+                "group_security_privacy", "group_integrations_share",
+                "group_integrations_downloads", "group_account_connection",
+                "group_account_profiles", "group_account_updates",
+                "group_maintenance"}) {
+            assertTrue("string ausente: " + key, base.strings.containsKey(key));
+        }
+        assertTrue("array ausente: accent_colors", base.arrays.containsKey("accent_colors"));
+        assertEquals(5, base.arrays.get("accent_colors").size());
+        assertEquals("Indigo", base.arrays.get("accent_colors").get(0));
+        assertEquals("Blue", base.arrays.get("accent_colors").get(4));
+        Resources pt = readStrings(res.resolve("values-pt-rBR").resolve("strings.xml"));
+        assertEquals("Índigo", pt.arrays.get("accent_colors").get(0));
+        assertEquals("Azul", pt.arrays.get("accent_colors").get(4));
+        Resources es = readStrings(res.resolve("values-es").resolve("strings.xml"));
+        assertEquals("Índigo", es.arrays.get("accent_colors").get(0));
+        assertEquals("Azul", es.arrays.get("accent_colors").get(4));
+        Resources zh = readStrings(res.resolve("values-zh-rCN").resolve("strings.xml"));
+        assertEquals(5, zh.arrays.get("accent_colors").size());
+        assertEquals("靛蓝", zh.arrays.get("accent_colors").get(0));
+        assertEquals("蓝色", zh.arrays.get("accent_colors").get(4));
+    }
+
+    @Test
     public void changelogAndLocaleConfigCoverAllLocales() throws Exception {
         Path res = resRoot();
         String[] rawDirs = {"raw", "raw-pt-rBR", "raw-es", "raw-zh-rCN"};

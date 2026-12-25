@@ -96,7 +96,7 @@
                 <TextView
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginBottom="16dp"
+                    android:layout_marginBottom="6dp"
                     android:text="@string/setup_title"
                     android:textAppearance="?attr/textAppearanceHeadlineSmall"
                     android:textColor="?attr/colorOnSurface" />
@@ -113,13 +113,14 @@
                 android:id="@+id/btnSettingsSearchToggle"
                 android:layout_width="@dimen/settings_touch_min"
                 android:layout_height="@dimen/settings_touch_min"
-                android:layout_marginStart="8dp"
-                android:background="?attr/selectableItemBackgroundBorderless"
+                android:layout_marginStart="12dp"
+                android:background="@drawable/bg_menu_group_pill"
                 android:contentDescription="@string/settings_search_open"
+                android:foreground="?attr/selectableItemBackgroundBorderless"
                 android:padding="12dp"
                 android:scaleType="centerInside"
                 android:src="@drawable/ic_search"
-                app:tint="?attr/colorOnSurfaceVariant" />
+                app:tint="?attr/colorPrimary" />
         </LinearLayout>
 
         <com.google.android.material.textfield.TextInputLayout
@@ -127,21 +128,33 @@
             style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="16dp"
+            android:layout_marginTop="14dp"
             android:visibility="gone"
+            app:boxBackgroundColor="?attr/colorSurface"
+            app:boxCornerRadiusBottomEnd="26dp"
+            app:boxCornerRadiusBottomStart="26dp"
+            app:boxCornerRadiusTopEnd="26dp"
+            app:boxCornerRadiusTopStart="26dp"
+            app:boxStrokeColor="?attr/colorOutline"
             app:endIconMode="clear_text"
+            app:hintTextColor="?attr/colorOnSurfaceVariant"
             app:startIconContentDescription="@null"
-            app:startIconDrawable="@drawable/ic_search">
+            app:startIconDrawable="@drawable/ic_search"
+            app:startIconTint="?attr/colorOnSurfaceVariant">
 
             <com.google.android.material.textfield.TextInputEditText
                 android:id="@+id/settingsSearchInput"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
+                android:background="@null"
                 android:hint="@string/settings_search_hint"
                 android:importantForAutofill="no"
                 android:imeOptions="actionSearch"
                 android:inputType="text"
-                android:maxLines="1" />
+                android:maxLines="1"
+                android:minHeight="@dimen/settings_touch_min"
+                android:paddingTop="12dp"
+                android:paddingBottom="12dp" />
         </com.google.android.material.textfield.TextInputLayout>
 
         <com.google.android.material.card.MaterialCardView
@@ -155,7 +168,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:orientation="vertical"
-                android:padding="@dimen/settings_card_padding">
+                android:padding="20dp">
 
                 <LinearLayout
                     android:layout_width="match_parent"
@@ -163,10 +176,21 @@
                     android:gravity="center_vertical"
                     android:orientation="horizontal">
 
+                    <ImageView
+                        android:layout_width="@dimen/menu_icon_tile"
+                        android:layout_height="@dimen/menu_icon_tile"
+                        android:background="@drawable/bg_menu_icon_tile"
+                        android:contentDescription="@null"
+                        android:importantForAccessibility="no"
+                        android:padding="@dimen/menu_icon_tile_padding"
+                        android:scaleType="fitCenter"
+                        android:src="@drawable/ic_account"
+                        app:tint="?attr/colorPrimary" />
+
                     <TextView
-                        android:layout_width="0dp"
+                        android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:layout_weight="1"
+                        android:layout_marginStart="12dp"
                         android:text="@string/profile_section"
                         android:textAppearance="?attr/textAppearanceTitleMedium"
                         android:textColor="?attr/colorOnSurface" />
@@ -174,9 +198,11 @@
                     <com.google.android.material.button.MaterialButton
                         android:id="@+id/btnProfileResetDefaults"
                         style="@style/Widget.Material3.Button.TextButton"
-                        android:layout_width="wrap_content"
+                        android:layout_width="0dp"
                         android:layout_height="wrap_content"
-                        android:layout_marginStart="8dp"
+                        android:layout_weight="1"
+                        android:layout_marginStart="4dp"
+                        android:gravity="end|center_vertical"
                         android:minHeight="@dimen/settings_touch_min"
                         android:saveEnabled="false"
                         android:text="@string/btn_reset_defaults"
@@ -187,8 +213,8 @@
                     android:id="@+id/profileStatus"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="2dp"
-                    android:textAppearance="?attr/textAppearanceBodyMedium"
+                    android:layout_marginTop="12dp"
+                    android:textAppearance="?attr/textAppearanceTitleMedium"
                     android:textColor="?attr/colorOnSurface" />
 
                 <TextView
@@ -222,6 +248,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="12dp"
+                android:minHeight="@dimen/settings_touch_min"
                 android:saveEnabled="false"
                 android:text="@string/btn_save_profile" />
             </LinearLayout>
@@ -231,45 +258,144 @@
             android:id="@+id/settingsContainer"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="16dp"
+            android:layout_marginTop="20dp"
             android:orientation="vertical" />
 
         <LinearLayout
             android:id="@+id/rootActions"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="20dp"
+            android:layout_marginTop="24dp"
             android:orientation="vertical">
 
-            <com.google.android.material.button.MaterialButton
+            <TextView
+                android:id="@+id/rootActionsTitle"
+                style="@style/MenuGroupTitle"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="6dp"
+                android:text="@string/group_maintenance" />
+
+            <LinearLayout
                 android:id="@+id/btnRootCheckUpdate"
-                style="@style/Widget.Material3.Button.OutlinedButton"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:minHeight="@dimen/settings_touch_min"
-                android:saveEnabled="false"
-                android:text="@string/btn_check_update" />
+                android:background="?attr/selectableItemBackground"
+                android:clickable="true"
+                android:focusable="true"
+                android:gravity="center_vertical"
+                android:minHeight="64dp"
+                android:orientation="horizontal"
+                android:paddingTop="@dimen/menu_row_vertical"
+                android:paddingBottom="@dimen/menu_row_vertical"
+                android:saveEnabled="false">
 
-            <com.google.android.material.button.MaterialButton
+                <ImageView
+                    android:layout_width="@dimen/menu_icon_tile"
+                    android:layout_height="@dimen/menu_icon_tile"
+                    android:background="@drawable/bg_menu_icon_tile"
+                    android:contentDescription="@null"
+                    android:importantForAccessibility="no"
+                    android:padding="@dimen/menu_icon_tile_padding"
+                    android:scaleType="fitCenter"
+                    android:src="@drawable/ic_refresh"
+                    app:tint="?attr/colorPrimary" />
+
+                <TextView
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="12dp"
+                    android:layout_weight="1"
+                    android:text="@string/btn_check_update"
+                    android:textAppearance="?attr/textAppearanceBodyLarge"
+                    android:textColor="?attr/colorOnSurface" />
+
+                <ImageView
+                    android:layout_width="24dp"
+                    android:layout_height="24dp"
+                    android:contentDescription="@null"
+                    android:importantForAccessibility="no"
+                    android:src="@drawable/ic_chevron_right"
+                    app:tint="?attr/colorOnSurfaceVariant" />
+            </LinearLayout>
+
+            <LinearLayout
                 android:id="@+id/btnRootChangelog"
-                style="@style/Widget.Material3.Button.OutlinedButton"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="12dp"
-                android:minHeight="@dimen/settings_touch_min"
-                android:saveEnabled="false"
-                android:text="@string/btn_changelog" />
+                android:background="?attr/selectableItemBackground"
+                android:clickable="true"
+                android:focusable="true"
+                android:gravity="center_vertical"
+                android:minHeight="64dp"
+                android:orientation="horizontal"
+                android:paddingTop="@dimen/menu_row_vertical"
+                android:paddingBottom="@dimen/menu_row_vertical"
+                android:saveEnabled="false">
 
-            <com.google.android.material.button.MaterialButton
+                <ImageView
+                    android:layout_width="@dimen/menu_icon_tile"
+                    android:layout_height="@dimen/menu_icon_tile"
+                    android:background="@drawable/bg_menu_icon_tile"
+                    android:contentDescription="@null"
+                    android:importantForAccessibility="no"
+                    android:padding="@dimen/menu_icon_tile_padding"
+                    android:scaleType="fitCenter"
+                    android:src="@drawable/ic_history"
+                    app:tint="?attr/colorPrimary" />
+
+                <TextView
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="12dp"
+                    android:layout_weight="1"
+                    android:text="@string/btn_changelog"
+                    android:textAppearance="?attr/textAppearanceBodyLarge"
+                    android:textColor="?attr/colorOnSurface" />
+
+                <ImageView
+                    android:layout_width="24dp"
+                    android:layout_height="24dp"
+                    android:contentDescription="@null"
+                    android:importantForAccessibility="no"
+                    android:src="@drawable/ic_chevron_right"
+                    app:tint="?attr/colorOnSurfaceVariant" />
+            </LinearLayout>
+
+            <LinearLayout
                 android:id="@+id/btnRootResetDefaults"
-                style="@style/Widget.Material3.Button.OutlinedButton"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="12dp"
-                android:minHeight="@dimen/settings_touch_min"
-                android:saveEnabled="false"
-                android:text="@string/btn_reset_defaults"
-                android:textColor="?attr/colorError" />
+                android:background="?attr/selectableItemBackground"
+                android:clickable="true"
+                android:focusable="true"
+                android:gravity="center_vertical"
+                android:minHeight="64dp"
+                android:orientation="horizontal"
+                android:paddingTop="@dimen/menu_row_vertical"
+                android:paddingBottom="@dimen/menu_row_vertical"
+                android:saveEnabled="false">
+
+                <ImageView
+                    android:layout_width="@dimen/menu_icon_tile"
+                    android:layout_height="@dimen/menu_icon_tile"
+                    android:background="@drawable/bg_menu_error_tile"
+                    android:contentDescription="@null"
+                    android:importantForAccessibility="no"
+                    android:padding="@dimen/menu_icon_tile_padding"
+                    android:scaleType="fitCenter"
+                    android:src="@drawable/ic_restore"
+                    app:tint="?attr/colorError" />
+
+                <TextView
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="12dp"
+                    android:layout_weight="1"
+                    android:text="@string/btn_reset_defaults"
+                    android:textAppearance="?attr/textAppearanceBodyLarge"
+                    android:textColor="?attr/colorError" />
+            </LinearLayout>
         </LinearLayout>
 
         <TextView

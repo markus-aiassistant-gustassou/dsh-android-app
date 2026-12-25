@@ -456,4 +456,32 @@
     <string name="notify_fallback_plan">Abra DSH para revisar.</string>
     <string name="notify_fallback_turn">Abra DSH para ver la respuesta.</string>
     <string name="voice_button_label">Dictar mensaje por voz</string>
+    <string name="label_accent_color">Color de acento</string>
+    <string name="summary_accent_color">Cambia el color de los menús de Configurar. No cambia el contenido del DSH.</string>
+    <string-array name="accent_colors">
+        <item>Índigo</item>
+        <item>Esmeralda</item>
+        <item>Ámbar</item>
+        <item>Rosa</item>
+        <item>Azul</item>
+    </string-array>
+    <string name="group_visual">Visual</string>
+    <string name="group_touch_reading">Toque y lectura</string>
+    <string name="group_phone_input">Teléfono y entrada</string>
+    <string name="group_sidebar_position">Posición y tamaño</string>
+    <string name="group_sidebar_buttons">Botones</string>
+    <string name="group_sidebar_behavior">Comportamiento</string>
+    <string name="group_notify_types">Tipos de aviso</string>
+    <string name="group_notify_background">Segundo plano</string>
+    <string name="group_notify_permission">Permiso y batería</string>
+    <string name="group_gestures">Gestos</string>
+    <string name="group_screen">Pantalla</string>
+    <string name="group_lock">Bloqueo de la aplicación</string>
+    <string name="group_security_privacy">Privacidad y avisos</string>
+    <string name="group_integrations_share">Compartir y accesos directos</string>
+    <string name="group_integrations_downloads">Descargas</string>
+    <string name="group_account_connection">Conexión y recuperación</string>
+    <string name="group_account_profiles">Perfiles</string>
+    <string name="group_account_updates">Actualizaciones</string>
+    <string name="group_maintenance">Acerca de y mantenimiento</string>
 </resources>

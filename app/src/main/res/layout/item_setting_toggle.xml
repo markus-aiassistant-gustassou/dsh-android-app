@@ -3,7 +3,10 @@
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:orientation="vertical">
+    android:minHeight="56dp"
+    android:orientation="vertical"
+    android:paddingTop="@dimen/menu_row_vertical"
+    android:paddingBottom="@dimen/menu_row_vertical">
 
     <LinearLayout
         android:layout_width="match_parent"
@@ -32,8 +35,7 @@
         android:id="@+id/settingSummary"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginBottom="4dp"
-        android:textAppearance="?attr/textAppearanceBodySmall"
+        android:textAppearance="?attr/textAppearanceBodyMedium"
         android:textColor="?attr/colorOnSurfaceVariant"
         android:visibility="gone" />
 </LinearLayout>

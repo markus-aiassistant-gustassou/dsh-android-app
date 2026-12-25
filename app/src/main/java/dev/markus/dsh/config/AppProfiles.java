@@ -34,6 +34,8 @@ public final class AppProfiles {
                 values.put(field.key, String.valueOf(AppConfig.animationDuration(context)));
             } else if (ProfileSettings.KEY_TEXT_SIZE.equals(field.key)) {
                 values.put(field.key, String.valueOf(AppConfig.textSize(context)));
+            } else if (ProfileSettings.KEY_ACCENT.equals(field.key)) {
+                values.put(field.key, String.valueOf(AppConfig.accentColor(context)));
             } else if (ProfileSettings.KEY_SIDE_ORDER.equals(field.key)) {
                 values.put(field.key, SideBarOrder.join(
                         SideBarOrder.parse(AppConfig.sideOrder(context))));
@@ -87,6 +89,11 @@ public final class AppProfiles {
             if (number != null && number >= TouchStyle.TEXT_NORMAL
                     && number <= TouchStyle.TEXT_EXTRA_LARGE) {
                 AppConfig.setTextSize(context, number);
+            }
+        } else if (ProfileSettings.KEY_ACCENT.equals(key)) {
+            if (number != null && number >= 0
+                    && number < SettingOptions.accentCount()) {
+                AppConfig.setAccentColor(context, number);
             }
         } else if (ProfileSettings.KEY_SIDE_ORDER.equals(key) && raw != null
                 && !raw.isEmpty()) {

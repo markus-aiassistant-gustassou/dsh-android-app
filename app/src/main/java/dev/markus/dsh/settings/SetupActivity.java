@@ -87,6 +87,7 @@ public class SetupActivity extends AppCompatActivity {
     private AlertDialog addressesDialog;
     private AlertDialog resetDialog;
     private boolean appliedDark;
+    private int appliedAccent;
     private AppLockGuard lockGuard;
     private Bundle pendingState;
     private boolean contentReady;
@@ -107,6 +108,7 @@ public class SetupActivity extends AppCompatActivity {
     private void buildContent(Bundle savedInstanceState) {
         pendingState = null;
         appliedDark = ThemeUtil.isDark(this);
+        appliedAccent = ThemeUtil.accentIndex(this);
         setContentView(R.layout.activity_setup);
         scrollView = findViewById(R.id.setupScroll);
         profileCard = findViewById(R.id.profileCard);
@@ -142,6 +144,11 @@ public class SetupActivity extends AppCompatActivity {
             @Override
             public void onThemeChanged() {
                 SetupActivity.this.onThemeChanged();
+            }
+
+            @Override
+            public void onAccentChanged() {
+                SetupActivity.this.onAccentChanged();
             }
 
             @Override
@@ -364,7 +371,8 @@ public class SetupActivity extends AppCompatActivity {
         Toast.makeText(this,
                 getString(R.string.toast_profile_applied, name),
                 Toast.LENGTH_SHORT).show();
-        if (ThemeUtil.isDark(this) != appliedDark) {
+        if (ThemeUtil.isDark(this) != appliedDark
+                || ThemeUtil.accentIndex(this) != appliedAccent) {
             DshApp.recreate(this);
         } else {
             rebuildUi();
@@ -427,7 +435,16 @@ public class SetupActivity extends AppCompatActivity {
     }
 
     private void onThemeChanged() {
-        if (ThemeUtil.isDark(this) != appliedDark) {
+        onAppearanceChanged();
+    }
+
+    private void onAccentChanged() {
+        onAppearanceChanged();
+    }
+
+    private void onAppearanceChanged() {
+        if (ThemeUtil.isDark(this) != appliedDark
+                || ThemeUtil.accentIndex(this) != appliedAccent) {
             MainActivityRef.applySettingsLive();
             DshApp.recreate(this);
         } else {
@@ -451,7 +468,8 @@ public class SetupActivity extends AppCompatActivity {
         if (!contentReady || lockGuard.blocksWithCover()) {
             return;
         }
-        if (ThemeUtil.isDark(this) != appliedDark) {
+        if (ThemeUtil.isDark(this) != appliedDark
+                || ThemeUtil.accentIndex(this) != appliedAccent) {
             DshApp.recreate(this);
             return;
         }

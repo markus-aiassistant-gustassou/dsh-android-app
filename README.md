@@ -218,13 +218,19 @@ mostraria, com atalhos e avisos que faltam no navegador.
 - A engrenagem da barra abre **Configurar**, que reúne tema, posição, altura
    e animação da barra, tela ligada, silêncio, visibilidade dos botões,
    credenciais, recuperação, a opção de puxar para atualizar e os avisos. No
-   fim da lista inicial aparecem os botões **Verificar atualização**,
-   **Notas de atualização**, com o histórico de versões, e
-   **Restaurar padrões**, seguidos da versão do app. Não há botão de salvar:
-   as opções são aplicadas na hora.
-- A tela **Configurar** usa os componentes Material 3 oficiais: cartões
-  tonais, botões, diálogos e campos seguem o tema claro e escuro, e os cartões
-  das seções ficam nas páginas próprias. Os interruptores, os seletores e a barra
+   fim da lista inicial aparecem as linhas **Verificar atualização**,
+   **Notas de atualização**, com o histórico de versões, e **Restaurar
+   padrões**, agrupadas em **Sobre e manutenção** e seguidas da versão do app.
+   Não há botão de salvar: as opções são aplicadas na hora.
+- A tela **Configurar** usa os componentes Material 3 oficiais com a nova
+  paleta inspirada no Securo: fundo suave, títulos de grupo, ícones em
+  quadrados arredondados, linhas limpas e cartões só no perfil, no banner e nos
+  avisos. Diálogos e campos seguem o tema claro e escuro. A seção **Aparência
+  e toque** reúne Tema, **Cor de destaque**, Modo toque, Tamanho do texto do
+  DSH, Vibração leve, Shell mobile, Enter cria nova linha e Ditado por voz. A
+  cor de destaque tem cinco opções (Índigo, Esmeralda, Âmbar, Rosa e Azul),
+  vale só para os menus de Configurar e seus diálogos, entra nos perfis e volta
+  ao Índigo em **Restaurar padrões**. Os interruptores, os seletores e a barra
   lateral nativa continuam com o comportamento de sempre.
 - Puxar o topo da tela para baixo recarrega a página, como nos navegadores,
   mas só na faixa superior (a área das abas). No resto da tela, o chat rola
@@ -329,9 +335,9 @@ mostraria, com atalhos e avisos que faltam no navegador.
   opção devolve a barra ao encaixe fixo na borda, como hoje. A alça central
   da forma expandida fica sobre a barra e o toque nela recolhe para a bolinha.
 - A barra lateral flutua sobre o DSH, sem diminuir a largura do navegador. Em
-  **Configurar**, a seção **Toque** liga ou desliga os botões maiores e escolhe
-  o tamanho do texto do DSH: Normal, Grande ou Muito grande. A barra também se
-  ajusta quando o teclado do celular abre.
+  **Configurar**, a seção **Aparência e toque** liga ou desliga os botões
+  maiores e escolhe o tamanho do texto do DSH: Normal, Grande ou Muito grande.
+  A barra também se ajusta quando o teclado do celular abre.
 - A página começa silenciada. O botão de silenciar alterna o som, inclusive de
   elementos de áudio e WebAudio já conectados, sem precisar recarregar a
   página, e pode ser escondido nas configurações; o controle de silenciar fica
@@ -374,10 +380,11 @@ acesso**. A tela **Configurar**
 mostra os perfis salvos e sete seções, cada uma na
 própria página:
 **Aparência e toque**, **Barra lateral**, **Avisos**, **Tela e gestos**,
-**Segurança**, **Integrações** e **Conta e recuperação**. Cada cartão tem um
+**Segurança**, **Integrações** e **Conta e recuperação**. Cada seção tem um
 resumo do estado atual na linha da lista e a página correspondente abre ao
-tocar. Os módulos vêm da lista central `ModuleRegistry`; as opções
-dependentes ficam desabilitadas com uma explicação.
+tocar. Dentro das páginas, os títulos curtos agrupam opções relacionadas. Os
+módulos vêm da lista central `ModuleRegistry`; as opções dependentes ficam
+desabilitadas com uma explicação.
 
 O botão **Salvar configurações atuais como perfil** pede um nome e guarda as
 configurações de uso. O botão **Opções** de cada perfil permite renomear,
@@ -614,10 +621,12 @@ app/src/main/
 │   └── ui/                         ChangelogActivity.java, ThemeUtil.java, FullscreenController.java
 └── res/                            layouts, textos, tema, ícones, scripts e estilos injetados e changelog.html
 
-app/src/test/java/dev/markus/dsh/  324 testes JVM das regras puras e dos recursos injetados
+app/src/test/java/dev/markus/dsh/  434 testes JVM das regras puras e dos recursos injetados
 docs/CHECKLIST.md
 ```
 
 ## Licença
 
-MIT. Veja [LICENSE](LICENSE).
+MIT. Veja [LICENSE](LICENSE). Avisos e licenças de terceiros, incluindo os
+ícones do Material Symbols usados nos menus, estão em
+[THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).

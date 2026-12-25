@@ -36,6 +36,7 @@ public final class ProfileSettings {
     }
 
     public static final String KEY_THEME = "theme";
+    public static final String KEY_ACCENT = "accentColor";
     public static final String KEY_BAR_POSITION = "barPosition";
     public static final String KEY_BAR_SLOTS = "barSlots";
     public static final String KEY_ANIMATION = "animDuration";
@@ -114,6 +115,7 @@ public final class ProfileSettings {
             fields.add(new Field(module.key(), Kind.BOOLEAN, module));
         }
         fields.add(new Field(KEY_THEME, Kind.INT, null));
+        fields.add(new Field(KEY_ACCENT, Kind.INT, null));
         fields.add(new Field(KEY_BAR_POSITION, Kind.INT, null));
         fields.add(new Field(KEY_BAR_SLOTS, Kind.INT, null));
         fields.add(new Field(KEY_ANIMATION, Kind.INT, null));
@@ -158,6 +160,8 @@ public final class ProfileSettings {
                 values.put(field.key, String.valueOf(AppConfig.ANIMATION_DEFAULT));
             } else if (KEY_TEXT_SIZE.equals(field.key)) {
                 values.put(field.key, String.valueOf(TouchStyle.TEXT_NORMAL));
+            } else if (KEY_ACCENT.equals(field.key)) {
+                values.put(field.key, String.valueOf(AppConfig.DEFAULT_ACCENT));
             } else if (KEY_SIDE_ORDER.equals(field.key)) {
                 values.put(field.key, SideBarOrder.DEFAULT_ORDER);
             }

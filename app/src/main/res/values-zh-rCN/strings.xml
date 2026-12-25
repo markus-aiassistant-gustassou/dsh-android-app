@@ -452,4 +452,32 @@
     <string name="notify_fallback_plan">打开 DSH 进行检查。</string>
     <string name="notify_fallback_turn">打开 DSH 查看响应。</string>
     <string name="voice_button_label">通过语音听写消息</string>
+    <string name="label_accent_color">强调色</string>
+    <string name="summary_accent_color">更改“设置”菜单的颜色。不会更改 DSH 的内容。</string>
+    <string-array name="accent_colors">
+        <item>靛蓝</item>
+        <item>翠绿</item>
+        <item>琥珀</item>
+        <item>玫红</item>
+        <item>蓝色</item>
+    </string-array>
+    <string name="group_visual">外观</string>
+    <string name="group_touch_reading">触控与阅读</string>
+    <string name="group_phone_input">手机与输入</string>
+    <string name="group_sidebar_position">位置和大小</string>
+    <string name="group_sidebar_buttons">按钮</string>
+    <string name="group_sidebar_behavior">行为</string>
+    <string name="group_notify_types">提醒类型</string>
+    <string name="group_notify_background">后台</string>
+    <string name="group_notify_permission">权限和电池</string>
+    <string name="group_gestures">手势</string>
+    <string name="group_screen">屏幕</string>
+    <string name="group_lock">应用锁</string>
+    <string name="group_security_privacy">隐私与提醒</string>
+    <string name="group_integrations_share">分享和快捷方式</string>
+    <string name="group_integrations_downloads">下载</string>
+    <string name="group_account_connection">连接和恢复</string>
+    <string name="group_account_profiles">配置方案</string>
+    <string name="group_account_updates">更新</string>
+    <string name="group_maintenance">关于和维护</string>
 </resources>

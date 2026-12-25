@@ -456,4 +456,32 @@
     <string name="notify_fallback_plan">Abra o DSH para revisar.</string>
     <string name="notify_fallback_turn">Abra o DSH para ver a resposta.</string>
     <string name="voice_button_label">Ditar mensagem por voz</string>
+    <string name="label_accent_color">Cor de destaque</string>
+    <string name="summary_accent_color">Muda a cor dos menus de Configurar. Não altera o conteúdo do DSH.</string>
+    <string-array name="accent_colors">
+        <item>Índigo</item>
+        <item>Esmeralda</item>
+        <item>Âmbar</item>
+        <item>Rosa</item>
+        <item>Azul</item>
+    </string-array>
+    <string name="group_visual">Visual</string>
+    <string name="group_touch_reading">Toque e leitura</string>
+    <string name="group_phone_input">Celular e entrada</string>
+    <string name="group_sidebar_position">Posição e tamanho</string>
+    <string name="group_sidebar_buttons">Botões</string>
+    <string name="group_sidebar_behavior">Comportamento</string>
+    <string name="group_notify_types">Tipos de aviso</string>
+    <string name="group_notify_background">Segundo plano</string>
+    <string name="group_notify_permission">Permissão e bateria</string>
+    <string name="group_gestures">Gestos</string>
+    <string name="group_screen">Tela</string>
+    <string name="group_lock">Bloqueio do app</string>
+    <string name="group_security_privacy">Privacidade e avisos</string>
+    <string name="group_integrations_share">Compartilhamento e atalhos</string>
+    <string name="group_integrations_downloads">Downloads</string>
+    <string name="group_account_connection">Conexão e recuperação</string>
+    <string name="group_account_profiles">Perfis</string>
+    <string name="group_account_updates">Atualizações</string>
+    <string name="group_maintenance">Sobre e manutenção</string>
 </resources>

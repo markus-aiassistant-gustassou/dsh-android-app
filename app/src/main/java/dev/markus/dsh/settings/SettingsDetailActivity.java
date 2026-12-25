@@ -47,6 +47,7 @@ public class SettingsDetailActivity extends AppCompatActivity {
     private Bundle pendingState;
     private boolean contentReady;
     private boolean appliedDark;
+    private int appliedAccent;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -64,6 +65,7 @@ public class SettingsDetailActivity extends AppCompatActivity {
     private void buildContent(Bundle savedInstanceState) {
         pendingState = null;
         appliedDark = ThemeUtil.isDark(this);
+        appliedAccent = ThemeUtil.accentIndex(this);
         SettingsCatalog.Card card = SettingsCatalog.cardById(
                 getIntent().getStringExtra(EXTRA_CARD_ID));
         if (card == null) {
@@ -97,7 +99,19 @@ public class SettingsDetailActivity extends AppCompatActivity {
 
             @Override
             public void onThemeChanged() {
-                if (ThemeUtil.isDark(SettingsDetailActivity.this) != appliedDark) {
+                if (ThemeUtil.isDark(SettingsDetailActivity.this) != appliedDark
+                        || ThemeUtil.accentIndex(SettingsDetailActivity.this) != appliedAccent) {
+                    MainActivityRef.applySettingsLive();
+                    DshApp.recreate(SettingsDetailActivity.this);
+                } else {
+                    onOptionChanged();
+                }
+            }
+
+            @Override
+            public void onAccentChanged() {
+                if (ThemeUtil.isDark(SettingsDetailActivity.this) != appliedDark
+                        || ThemeUtil.accentIndex(SettingsDetailActivity.this) != appliedAccent) {
                     MainActivityRef.applySettingsLive();
                     DshApp.recreate(SettingsDetailActivity.this);
                 } else {
@@ -228,7 +242,8 @@ public class SettingsDetailActivity extends AppCompatActivity {
     protected void onResume() {
         super.onResume();
         ThemeUtil.applySystemBars(this);
-        if (contentReady && ThemeUtil.isDark(this) != appliedDark) {
+        if (contentReady && (ThemeUtil.isDark(this) != appliedDark
+                || ThemeUtil.accentIndex(this) != appliedAccent)) {
             DshApp.recreate(this);
             return;
         }
