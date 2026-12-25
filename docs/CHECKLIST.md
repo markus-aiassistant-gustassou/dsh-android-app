@@ -950,6 +950,7 @@ Roteiro para conferir uma versão nova no aparelho. Marque cada item.
 - [ ] Conferir no Xiaomi 14T, com o dedo, os temas claro e escuro, a leitura em fonte grande, o toque nas linhas e setas, a troca de cor e a sensação geral dos menus.
 - [ ] Conferir no Moto G52 o seletor de arquivos de Exportar perfis e Importar perfis levando `setting.accentColor` no arquivo gerado; o ida e volta do códec já está coberto por teste JVM e o perfil com cor foi salvo e aplicado pela tela.
 - [ ] Conferir visualmente no Moto ou no Xiaomi o diálogo de confirmação de Restaurar padrões e o estado vazio da busca com o tema novo.
+- [x] Publicação 0.53.0 (versionCode 119): commits c2b2d5b e e582b22 na `main`, com hashes local e remoto idênticos. APK debug final de 15167187 bytes e SHA-256 7cc555d9ee4c727cdf0957bd386a713bded3ebd0e569adbe1b9df72be83322c1, com certificado de depuração original (70:5F:8C:9E:96:67:40:1B:20:2E:B4:52:E1:20:6C:CD:40:A7:1C:65:5C:83:22:EC:7F:DF:2D:DF:22:83:D6:41). O APK foi instalado por cima no Moto G52 (versionName=0.53.0) e abriu em 0,98 s sem crash novo; o download público da release v0.53.0 respondeu HTTP 200 com tamanho e SHA-256 iguais ao arquivo local. A CI do GitHub Actions passou no commit e582b22.
 
 ## Release
 
