@@ -92,4 +92,26 @@ public class SettingsAppearanceGuardTest {
         assertTrue(settings.contains("KEY_ACCENT = \"accentColor\""));
         assertTrue(settings.contains("new Field(KEY_ACCENT"));
     }
+
+    @Test
+    public void disabledToggleLabelIsNotAClickTarget() throws IOException {
+        String panel = read("java/dev/markus/dsh/settings/SettingsPanel.java");
+        String addToggle = region(panel, "private void addToggle(",
+                "private void addChoice(");
+        assertTrue(!addToggle.contains("label.setOnClickListener"));
+    }
+
+    @Test
+    public void noteCalloutUsesReadableSurfaceBackground() throws IOException {
+        String note = read("res/drawable/bg_setting_note.xml");
+        assertTrue(note.contains("?attr/colorSurface"));
+        assertTrue(!note.contains("colorSurfaceVariant"));
+    }
+
+    @Test
+    public void sectionSummaryIsNotTruncated() throws IOException {
+        String layout = read("res/layout/item_setting_section.xml");
+        assertTrue(!layout.contains("android:ellipsize"));
+        assertTrue(!layout.contains("android:maxLines"));
+    }
 }

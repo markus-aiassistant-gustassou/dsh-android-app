@@ -438,7 +438,6 @@ public final class SettingsPanel {
         toggle.setSaveEnabled(false);
         label.setText(row.titleRes);
         label.setLabelFor(toggle.getId());
-        label.setOnClickListener(v -> toggle.performClick());
         toggle.setChecked(AppModules.rawEnabled(activity, row.module));
         toggle.setOnCheckedChangeListener((buttonView, isChecked) -> {
             if (binding) {

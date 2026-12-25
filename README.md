@@ -621,12 +621,12 @@ app/src/main/
 │   └── ui/                         ChangelogActivity.java, ThemeUtil.java, FullscreenController.java
 └── res/                            layouts, textos, tema, ícones, scripts e estilos injetados e changelog.html
 
-app/src/test/java/dev/markus/dsh/  434 testes JVM das regras puras e dos recursos injetados
+app/src/test/java/dev/markus/dsh/  437 testes JVM das regras puras e dos recursos injetados
 docs/CHECKLIST.md
 ```
 
 ## Licença
 
 MIT. Veja [LICENSE](LICENSE). Avisos e licenças de terceiros, incluindo os
-ícones do Material Symbols usados nos menus, estão em
+ícones do Google Material Design Icons usados nos menus, estão em
 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
