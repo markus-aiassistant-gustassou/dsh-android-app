@@ -947,6 +947,7 @@ Roteiro para conferir uma versão nova no aparelho. Marque cada item.
 - [x] No Moto G52, com perfil temporário criado pela tela e preferências restauradas por SHA-256 idêntico: popup de Opções conferido em captura no tema claro e no escuro, com Excluir em vermelho nos dois.
 - [ ] Conferir no Xiaomi 14T, com o dedo, o popup nos temas claro e escuro, a troca entre dois perfis de verdade e o seletor de servidores com endereços reais.
 - [ ] Se o visual da tela Gerenciar perfis e do editor continuar destoando, redesenhar essas telas em etapa própria. Nesta leva elas ficaram fora do escopo, como aprovado no plano.
+- Publicação 0.54.0 (versionCode 120): commits 4b3020f e c511c84 na `main`, com hashes local e remoto idênticos; APK debug 15182753 bytes, SHA-256 `9bbdcc61081b42f808dfea2646727d79805042d7feaaaa18225470b451e9fa5f`, download público HTTP 200 com tamanho e hash iguais ao local; assinatura de depuração original conferida; `versionName=0.54.0` instalado no Moto G52; release v0.54.0 publicada com o popup de Opções já incluído.
 
 ## Menus renovados e cor de destaque (0.53.0)
 
