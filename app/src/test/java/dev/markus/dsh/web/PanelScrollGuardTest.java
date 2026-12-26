@@ -127,6 +127,17 @@ public class PanelScrollGuardTest {
     }
 
     @Test
+    public void wideElementChecksWidthBeforeComputingStyle() throws IOException {
+        String js = raw("panel_state.js");
+        int fn = js.indexOf("function isWideElement(node)");
+        assertTrue(fn >= 0);
+        String body = js.substring(fn, js.indexOf("function hasHorizontalContent", fn));
+        int width = body.indexOf("node.scrollWidth > node.clientWidth + 2");
+        int style = body.indexOf("window.getComputedStyle(node)");
+        assertTrue("largura antes do estilo: " + body, width >= 0 && style > width);
+    }
+
+    @Test
     public void panelCssLetsTheWholeWorkspaceListUseTheOuterScroll() throws IOException {
         String css = raw("panel_scroll.css");
         assertTrue(css.contains("[data-slot=\"sidebar.workspaces\"]"));

@@ -229,4 +229,30 @@ public class UpdateNoticeRulesTest {
         assertFalse(UpdateNoticeRules.shouldClearPending("0.32.0", null));
         assertFalse(UpdateNoticeRules.shouldClearPending("0.32.0", "invalida"));
     }
+
+    @Test
+    public void etagIsSentOnlyWithoutPendingVersionMissingItsRelease() {
+        // Sem versão pendente, o 304 economiza a cota da API do GitHub.
+        assertTrue(UpdateNoticeRules.shouldSendEtag("W/\"abc\"", "", false));
+        assertTrue(UpdateNoticeRules.shouldSendEtag("W/\"abc\"", null, false));
+        // Pendente com o release em memória: pode enviar, o 304 reaproveita.
+        assertTrue(UpdateNoticeRules.shouldSendEtag("W/\"abc\"", "0.55.0", true));
+        // Pendente sem release em memória (processo reiniciou): não enviar,
+        // senão o 304 viraria um falso "app atualizado".
+        assertFalse(UpdateNoticeRules.shouldSendEtag("W/\"abc\"", "0.55.0", false));
+        assertFalse(UpdateNoticeRules.shouldSendEtag("", "", false));
+        assertFalse(UpdateNoticeRules.shouldSendEtag(null, "", false));
+    }
+
+    @Test
+    public void notModifiedKeepsPendingReleaseWhenOneIsCached() {
+        assertEquals(UpdateNoticeRules.NotModifiedAction.UP_TO_DATE,
+                UpdateNoticeRules.actionOnNotModified("", false));
+        assertEquals(UpdateNoticeRules.NotModifiedAction.UP_TO_DATE,
+                UpdateNoticeRules.actionOnNotModified(null, false));
+        assertEquals(UpdateNoticeRules.NotModifiedAction.USE_CACHED_RELEASE,
+                UpdateNoticeRules.actionOnNotModified("0.55.0", true));
+        assertEquals(UpdateNoticeRules.NotModifiedAction.FAIL,
+                UpdateNoticeRules.actionOnNotModified("0.55.0", false));
+    }
 }

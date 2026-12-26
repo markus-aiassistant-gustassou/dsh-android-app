@@ -99,7 +99,6 @@
           if (window.__dshMuted) {
             try {
               this.muted = true;
-              this.volume = 0;
             } catch (e) {}
             return Promise.resolve();
           }

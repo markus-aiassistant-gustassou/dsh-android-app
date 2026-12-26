@@ -87,19 +87,23 @@ public final class DshWebViewClient extends WebViewClient {
             activity.showAuthError();
             return;
         }
-        if (authFailures >= 2) {
+        if (HttpAuthRules.shouldBlock(authFailures)) {
             handler.cancel();
             activity.showAuthError();
             return;
         }
-        authFailures++;
+        if (HttpAuthRules.shouldCountFailure(handler.useHttpAuthUsernamePassword())) {
+            authFailures++;
+        }
         handler.proceed(user, pass);
     }
 
     @Override
     public void onReceivedError(WebView view, WebResourceRequest request,
                                 WebResourceError error) {
-        activity.onWebError(request.isForMainFrame());
+        if (WebErrorRules.shouldReport(error.getErrorCode())) {
+            activity.onWebError(request.isForMainFrame());
+        }
     }
 
     @Override

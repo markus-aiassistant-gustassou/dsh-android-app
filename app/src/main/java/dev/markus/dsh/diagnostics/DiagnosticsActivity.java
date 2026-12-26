@@ -2,7 +2,7 @@ package dev.markus.dsh.diagnostics;
 
 import dev.markus.dsh.R;
 
-import android.app.Activity;
+import androidx.appcompat.app.AppCompatActivity;
 import android.content.ClipData;
 import android.content.ClipboardManager;
 import android.content.Context;
@@ -45,7 +45,7 @@ import dev.markus.dsh.ui.ThemeUtil;
 /**
  * Relatório local de versão, rede e conexão com o DSH, sem incluir segredos.
  */
-public class DiagnosticsActivity extends Activity {
+public class DiagnosticsActivity extends AppCompatActivity {
 
     private TextView text;
     private Button testButton;
@@ -63,7 +63,7 @@ public class DiagnosticsActivity extends Activity {
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
-        ThemeUtil.apply(this);
+        ThemeUtil.applySettings(this);
         super.onCreate(savedInstanceState);
         ThemeUtil.applySystemBars(this);
         SecureScreen.apply(this);

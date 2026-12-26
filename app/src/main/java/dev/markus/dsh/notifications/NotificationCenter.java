@@ -120,7 +120,8 @@ public final class NotificationCenter {
                 AppModules.isEnabled(context, ModuleId.NOTIFY_BACKGROUND),
                 canPost(context),
                 AppModules.isEnabled(context, ModuleId.NOTIFY_BACKGROUND_SMART),
-                SESSION_ACTIVE.get());
+                SESSION_ACTIVE.get(),
+                APP_VISIBLE.get());
     }
 
     static boolean shouldAttachQuickActions(Context context) {
@@ -142,7 +143,8 @@ public final class NotificationCenter {
         if (!AppModules.isEnabled(context, ModuleId.NOTIFICATIONS)) {
             return;
         }
-        if (APP_VISIBLE.get() && isScreenOn(context)) {
+        if (NotificationRules.shouldSuppressWhileVisible(
+                APP_VISIBLE.get(), isScreenOn(context), isDeviceLocked(context))) {
             return;
         }
         if (!NotificationRules.shouldNotify(kind,
@@ -515,6 +517,12 @@ public final class NotificationCenter {
 
     private static NotificationManager manager(Context context) {
         return (NotificationManager) context.getSystemService(Context.NOTIFICATION_SERVICE);
+    }
+
+    private static boolean isDeviceLocked(Context context) {
+        KeyguardManager keyguard = (KeyguardManager) context.getSystemService(
+                Context.KEYGUARD_SERVICE);
+        return keyguard != null && keyguard.isKeyguardLocked();
     }
 
     private static boolean isScreenOn(Context context) {

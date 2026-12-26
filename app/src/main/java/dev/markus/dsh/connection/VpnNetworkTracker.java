@@ -61,8 +61,6 @@ public final class VpnNetworkTracker {
     }
 
     public static Set<Network> snapshot() {
-        synchronized (NETWORKS) {
-            return Collections.unmodifiableSet(new HashSet<>(NETWORKS));
-        }
+        return Collections.unmodifiableSet(new HashSet<>(NETWORKS));
     }
 }

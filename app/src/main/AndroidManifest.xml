@@ -51,19 +51,22 @@
             android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboardHidden"
             android:exported="false"
             android:label="@string/credentials_title"
+            android:theme="@style/AppTheme.Settings"
             android:windowSoftInputMode="adjustResize" />
 
         <activity
             android:name=".credentials.AccessProfilesActivity"
             android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboardHidden"
             android:exported="false"
-            android:label="@string/access_profiles_title" />
+            android:label="@string/access_profiles_title"
+            android:theme="@style/AppTheme.Settings" />
 
         <activity
             android:name=".credentials.AccessProfileEditorActivity"
             android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboardHidden"
             android:exported="false"
             android:label="@string/access_profile_activity_title"
+            android:theme="@style/AppTheme.Settings"
             android:windowSoftInputMode="adjustResize" />
 
         <activity
@@ -76,7 +79,8 @@
             android:name=".diagnostics.DiagnosticsActivity"
             android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboardHidden"
             android:exported="false"
-            android:label="@string/diagnostics_title" />
+            android:label="@string/diagnostics_title"
+            android:theme="@style/AppTheme.Settings" />
 
         <activity
             android:name=".main.MainActivity"

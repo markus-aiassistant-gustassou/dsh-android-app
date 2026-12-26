@@ -82,6 +82,45 @@ public class FloatingBarGuardTest {
     }
 
     @Test
+    public void floatingFormChangesPersistCollapsedState() throws IOException {
+        String controller = read("java/dev/markus/dsh/sidebar/SideBarController.java");
+        String collapse = region(controller, "private void collapseFloating(boolean immediate)",
+                "private void expandFloating(boolean immediate)");
+        assertTrue(collapse.contains("AppConfig.setBarHidden(activity, true)"));
+        String expand = region(controller, "private void expandFloating(boolean immediate)",
+                "private void animateFloatingCenterTo(");
+        assertTrue(expand.contains("AppConfig.setBarHidden(activity, false)"));
+    }
+
+    @Test
+    public void touchingExpandedBarReconcilesFromGripCenter() throws IOException {
+        String controller = read("java/dev/markus/dsh/sidebar/SideBarController.java");
+        String down = region(controller,
+                "case MotionEvent.ACTION_DOWN:\n                    onBarInteraction();\n                    cancelBarAnimations();",
+                "case MotionEvent.ACTION_MOVE:");
+        int collapsed = down.indexOf("if (floatingCollapsed)");
+        int ball = down.indexOf("restoreBar.getTranslationX()");
+        assertTrue("reconciliação da bolinha só recolhida",
+                collapsed >= 0 && ball > collapsed);
+        assertTrue(down.contains("floatingGrip.getX()"));
+        assertTrue(down.contains("floatingGrip.getY()"));
+    }
+
+    @Test
+    public void controllerOnPauseCancelsAndActivityCallsIt() throws IOException {
+        String controller = read("java/dev/markus/dsh/sidebar/SideBarController.java");
+        String pause = region(controller, "public void onPause()", "public void destroy()");
+        assertTrue(pause.contains("dragController.cancelDrag()"));
+        assertTrue(pause.contains("cancelFloatingIdle()"));
+        assertTrue(pause.contains("cancelBarAnimations()"));
+        assertTrue(pause.contains("floatingTouch.recycleTracker()"));
+        String main = read("java/dev/markus/dsh/main/MainActivity.java");
+        String activityPause = region(main, "protected void onPause()",
+                "protected void onSaveInstanceState");
+        assertTrue(activityPause.contains("sideBarController.onPause()"));
+    }
+
+    @Test
     public void dragCachesSlotsForTheWholeGesture() throws IOException {
         String drag = read("java/dev/markus/dsh/sidebar/SideBarDragController.java");
         String begin = region(drag, "private void beginSideDrag(", "private void moveSideDrag(");

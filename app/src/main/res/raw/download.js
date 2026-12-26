@@ -7,7 +7,7 @@
 
   var MAX_BYTES = 100 * 1024 * 1024;
   // Múltiplo de 3 bytes: cada bloco vira Base64 sem padding no meio do arquivo.
-  var CHUNK_BYTES = 96 * 1024;
+  var CHUNK_BYTES = 258 * 1024;
   var REQUEST_TIMEOUT_MS = 15000;
   var pending = {};
   var requestSeq = 0;
@@ -81,8 +81,16 @@
     settle(key, !!message.ok, null);
   }
 
+  var replyListenerRegistered = false;
+
   function ensureOnMessage() {
-    if (window.DSHNotify) {
+    if (!window.DSHNotify || replyListenerRegistered) {
+      return;
+    }
+    replyListenerRegistered = true;
+    if (typeof window.DSHNotify.addEventListener === 'function') {
+      window.DSHNotify.addEventListener('message', handleReply);
+    } else {
       window.DSHNotify.onmessage = handleReply;
     }
   }
@@ -163,7 +171,7 @@
             size: blob.size
           }).then(function (ok) {
             if (!ok) {
-              return;
+              throw new Error('início recusado');
             }
             return sendChunks(token, blob, 0).then(function () {
               return request({

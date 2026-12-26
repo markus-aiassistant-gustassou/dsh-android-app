@@ -14,6 +14,7 @@ final class UpdateNoticeStore {
     private static final String KEY_AVAILABLE = "availableUpdateVersion";
     private static final String KEY_DISMISSED = "dismissedBannerVersion";
     private static final String KEY_LAST_NOTIFIED = "lastNotifiedVersion";
+    private static final String KEY_ETAG = "releaseEtag";
 
     private UpdateNoticeStore() {
     }
@@ -82,5 +83,20 @@ final class UpdateNoticeStore {
 
     static void clearLastNotifiedVersion(Context context) {
         prefs(context).edit().remove(KEY_LAST_NOTIFIED).apply();
+    }
+
+    static String etag(Context context) {
+        String value = prefs(context).getString(KEY_ETAG, "");
+        return value == null ? "" : value;
+    }
+
+    static void setEtag(Context context, String value) {
+        SharedPreferences.Editor editor = prefs(context).edit();
+        if (value == null || value.isEmpty()) {
+            editor.remove(KEY_ETAG);
+        } else {
+            editor.putString(KEY_ETAG, value);
+        }
+        editor.apply();
     }
 }

@@ -76,7 +76,7 @@ public final class PageScripts {
                 + "var id='dsh-panel-scroll-style';"
                 + "var old=document.getElementById(id);if(old)old.remove();"
                 + (css.isEmpty() ? "" : "var s=document.createElement('style');s.id=id;"
-                        + "s.textContent=" + JSONObject.quote(css) + ";document.head.appendChild(s);")
+                        + "s.textContent=" + JSONObject.quote(css) + ";(document.head||document.documentElement).appendChild(s);")
                 + "})();";
         web.evaluateJavascript(js, null);
     }
@@ -87,7 +87,7 @@ public final class PageScripts {
                 + "var id='dsh-plan-selection-style';"
                 + "var old=document.getElementById(id);if(old)old.remove();"
                 + (css.isEmpty() ? "" : "var s=document.createElement('style');s.id=id;"
-                        + "s.textContent=" + JSONObject.quote(css) + ";document.head.appendChild(s);")
+                        + "s.textContent=" + JSONObject.quote(css) + ";(document.head||document.documentElement).appendChild(s);")
                 + "})();";
         web.evaluateJavascript(js, null);
     }
@@ -98,7 +98,7 @@ public final class PageScripts {
                 + "var id='dsh-composer-row-style';"
                 + "var old=document.getElementById(id);if(old)old.remove();"
                 + (css.isEmpty() ? "" : "var s=document.createElement('style');s.id=id;"
-                        + "s.textContent=" + JSONObject.quote(css) + ";document.head.appendChild(s);")
+                        + "s.textContent=" + JSONObject.quote(css) + ";(document.head||document.documentElement).appendChild(s);")
                 + "})();";
         web.evaluateJavascript(js, null);
     }
@@ -153,7 +153,7 @@ public final class PageScripts {
         if (enabled && !css.isEmpty()) {
             js.append("var s=document.createElement('style');s.id=id;")
                     .append("s.textContent=").append(JSONObject.quote(css))
-                    .append(";document.head.appendChild(s);");
+                    .append(";(document.head||document.documentElement).appendChild(s);");
         }
         if ((enabled || enterNewline) && !script.isEmpty()) {
             js.append("if(!window.__dshMobileShell){").append(script).append("}");
@@ -248,7 +248,7 @@ public final class PageScripts {
                 + "var id='dsh-touch-style';"
                 + "var old=document.getElementById(id);if(old)old.remove();"
                 + (css.isEmpty() ? "" : "var s=document.createElement('style');s.id=id;"
-                        + "s.textContent=" + JSONObject.quote(css) + ";document.head.appendChild(s);")
+                        + "s.textContent=" + JSONObject.quote(css) + ";(document.head||document.documentElement).appendChild(s);")
                 + "})();";
         web.evaluateJavascript(js, null);
     }
@@ -258,8 +258,9 @@ public final class PageScripts {
         String js = "(function(){"
                 + "var id='dsh-font-style';"
                 + "var old=document.getElementById(id);if(old)old.remove();"
-                + "var s=document.createElement('style');s.id=id;"
-                + "s.textContent=" + JSONObject.quote(css) + ";document.head.appendChild(s);"
+                + (css.isEmpty() ? "" : "var s=document.createElement('style');s.id=id;"
+                        + "s.textContent=" + JSONObject.quote(css)
+                        + ";(document.head||document.documentElement).appendChild(s);")
                 + "})();";
         web.evaluateJavascript(js, null);
     }

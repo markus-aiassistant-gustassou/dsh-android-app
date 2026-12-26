@@ -244,11 +244,13 @@
     if (!node || node.nodeType !== 1) {
       return false;
     }
-    var style = window.getComputedStyle(node);
-    var overflowX = style ? style.overflowX : '';
-    if ((overflowX === 'auto' || overflowX === 'scroll' || overflowX === 'overlay')
-        && node.scrollWidth > node.clientWidth + 2) {
-      return true;
+    if (node.scrollWidth > node.clientWidth + 2) {
+      var style = window.getComputedStyle(node);
+      var overflowX = style ? style.overflowX : '';
+      if (overflowX === 'auto' || overflowX === 'scroll'
+          || overflowX === 'overlay') {
+        return true;
+      }
     }
     var rect = node.getBoundingClientRect();
     return rect.width > window.innerWidth + 2;

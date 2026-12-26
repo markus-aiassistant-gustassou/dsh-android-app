@@ -2,7 +2,7 @@ package dev.markus.dsh.credentials;
 
 import dev.markus.dsh.R;
 
-import android.app.Activity;
+import androidx.appcompat.app.AppCompatActivity;
 import android.content.Intent;
 import android.os.Bundle;
 import android.os.Handler;
@@ -13,7 +13,6 @@ import android.widget.EditText;
 import android.widget.TextView;
 import android.widget.Toast;
 
-import java.util.Locale;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.Future;
@@ -39,7 +38,7 @@ import dev.markus.dsh.ui.ThemeUtil;
  * O botão de teste consulta /__dsh-status com as credenciais informadas, então
  * o usuário descobre na hora se o endereço e a senha estão certos.
  */
-public class CredentialsActivity extends Activity {
+public class CredentialsActivity extends AppCompatActivity {
 
     private EditText urlField;
     private EditText userField;
@@ -58,7 +57,7 @@ public class CredentialsActivity extends Activity {
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
-        ThemeUtil.apply(this);
+        ThemeUtil.applySettings(this);
         super.onCreate(savedInstanceState);
         ThemeUtil.applySystemBars(this);
         SecureScreen.apply(this);
@@ -82,7 +81,7 @@ public class CredentialsActivity extends Activity {
         urlField.setText(AppConfig.url(this));
         userField.setText(AppConfig.user(this));
         passField.setText(AppConfig.pass(this));
-        String httpWarning = httpWarning(AppConfig.url(this));
+        String httpWarning = CredentialFormMessages.httpWarning(this, AppConfig.url(this));
         String initialStatus = null;
         if (AppConfig.hasPasswordError(this)) {
             initialStatus = getString(R.string.credentials_pass_unreadable);
@@ -131,10 +130,10 @@ public class CredentialsActivity extends Activity {
         String url = AppConfig.normalize(urlField.getText().toString());
         UrlRules.Error error = AppConfig.validate(url);
         if (error != null) {
-            status.setText(errorMessage(error));
+            status.setText(CredentialFormMessages.errorMessage(error));
             return;
         }
-        final String httpWarning = httpWarning(url);
+        final String httpWarning = CredentialFormMessages.httpWarning(this, url);
         final String user = userField.getText().toString().trim();
         final String pass = passField.getText().toString();
         status.setText(R.string.test_connecting);
@@ -176,10 +175,10 @@ public class CredentialsActivity extends Activity {
         String url = AppConfig.normalize(urlField.getText().toString());
         UrlRules.Error error = AppConfig.validate(url);
         if (error != null) {
-            status.setText(errorMessage(error));
+            status.setText(CredentialFormMessages.errorMessage(error));
             return;
         }
-        String warning = httpWarning(url);
+        String warning = CredentialFormMessages.httpWarning(this, url);
         if (warning != null) {
             Toast.makeText(this, warning, Toast.LENGTH_LONG).show();
         }
@@ -194,26 +193,5 @@ public class CredentialsActivity extends Activity {
         finish();
     }
 
-    private String httpWarning(String url) {
-        if (url == null || !url.toLowerCase(Locale.ROOT).startsWith("http://")) {
-            return null;
-        }
-        return UrlRules.isPrivateOrLocalHost(url)
-                ? null : getString(R.string.credentials_http_warning);
-    }
-
-    private int errorMessage(UrlRules.Error error) {
-        switch (error) {
-            case EMPTY:
-                return R.string.address_error_empty;
-            case INVALID:
-                return R.string.address_error_invalid;
-            case SCHEME:
-                return R.string.address_error_scheme;
-            case HOST:
-            default:
-                return R.string.address_error_host;
-        }
-    }
 
 }

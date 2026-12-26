@@ -2,7 +2,7 @@ package dev.markus.dsh.credentials;
 
 import dev.markus.dsh.R;
 
-import android.app.Activity;
+import androidx.appcompat.app.AppCompatActivity;
 import android.content.Intent;
 import android.os.Bundle;
 import android.os.Handler;
@@ -14,7 +14,6 @@ import android.widget.TextView;
 import android.widget.Toast;
 
 import java.util.List;
-import java.util.Locale;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.Future;
@@ -39,7 +38,7 @@ import dev.markus.dsh.ui.ThemeUtil;
  * Cadastro e edição de um perfil de acesso: endereço, alternativos e
  * credenciais próprios. Editar o perfil ativo atualiza o espelho ao salvar.
  */
-public class AccessProfileEditorActivity extends Activity {
+public class AccessProfileEditorActivity extends AppCompatActivity {
 
     public static final String EXTRA_PROFILE_ID = "profileId";
     public static final String EXTRA_ACTIVE_CHANGED = "activeChanged";
@@ -66,7 +65,7 @@ public class AccessProfileEditorActivity extends Activity {
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
-        ThemeUtil.apply(this);
+        ThemeUtil.applySettings(this);
         super.onCreate(savedInstanceState);
         ThemeUtil.applySystemBars(this);
         SecureScreen.apply(this);
@@ -134,7 +133,7 @@ public class AccessProfileEditorActivity extends Activity {
         }
         String initialStatus = unreadable
                 ? getString(R.string.credentials_pass_unreadable) : null;
-        String httpWarning = httpWarning(profile.url());
+        String httpWarning = CredentialFormMessages.httpWarning(this, profile.url());
         if (httpWarning != null) {
             initialStatus = initialStatus == null
                     ? httpWarning : initialStatus + "\n" + httpWarning;
@@ -170,10 +169,10 @@ public class AccessProfileEditorActivity extends Activity {
         String url = AppConfig.normalize(urlField.getText().toString());
         UrlRules.Error error = AppConfig.validate(url);
         if (error != null) {
-            status.setText(errorMessage(error));
+            status.setText(CredentialFormMessages.errorMessage(error));
             return;
         }
-        final String httpWarning = httpWarning(url);
+        final String httpWarning = CredentialFormMessages.httpWarning(this, url);
         final String user = userField.getText().toString().trim();
         final String pass = passField.getText().toString();
         status.setText(R.string.test_connecting);
@@ -224,13 +223,13 @@ public class AccessProfileEditorActivity extends Activity {
         String url = AppConfig.normalize(urlField.getText().toString());
         UrlRules.Error error = AppConfig.validate(url);
         if (error != null) {
-            status.setText(errorMessage(error));
+            status.setText(CredentialFormMessages.errorMessage(error));
             return;
         }
         ServerAddresses.SaveResult alternatives = ServerAddresses.parseForSave(
                 url, alternativesField.getText().toString());
         if (alternatives.error != ServerAddresses.Error.NONE) {
-            status.setText(addressesError(alternatives));
+            status.setText(CredentialFormMessages.addressesError(this, alternatives));
             return;
         }
         String user = userField.getText().toString().trim();
@@ -289,46 +288,4 @@ public class AccessProfileEditorActivity extends Activity {
         }
     }
 
-    private String addressesError(ServerAddresses.SaveResult result) {
-        String message;
-        switch (result.error) {
-            case INVALID_FORMAT:
-                message = getString(R.string.addresses_error_invalid);
-                break;
-            case DUPLICATE_PRIMARY:
-                message = getString(R.string.addresses_error_duplicate_primary);
-                break;
-            case DUPLICATE:
-                message = getString(R.string.addresses_error_duplicate);
-                break;
-            case TOO_MANY:
-                message = getString(R.string.addresses_error_too_many);
-                break;
-            default:
-                return "";
-        }
-        return getString(R.string.addresses_error_line, message, result.line);
-    }
-
-    private String httpWarning(String url) {
-        if (url == null || !url.toLowerCase(Locale.ROOT).startsWith("http://")) {
-            return null;
-        }
-        return UrlRules.isPrivateOrLocalHost(url)
-                ? null : getString(R.string.credentials_http_warning);
-    }
-
-    private int errorMessage(UrlRules.Error error) {
-        switch (error) {
-            case EMPTY:
-                return R.string.address_error_empty;
-            case INVALID:
-                return R.string.address_error_invalid;
-            case SCHEME:
-                return R.string.address_error_scheme;
-            case HOST:
-            default:
-                return R.string.address_error_host;
-        }
-    }
 }

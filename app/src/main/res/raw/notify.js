@@ -210,8 +210,10 @@
   function scanRunning() {
     var runningElement = document.querySelector('[data-chat-running]');
     if (runningElement !== null) {
+      if (!running || !lastChatName) {
+        lastChatName = chatName(runningElement);
+      }
       running = true;
-      lastChatName = chatName(runningElement);
       return;
     }
     if (!running) {

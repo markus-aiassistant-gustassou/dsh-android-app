@@ -5,6 +5,7 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.io.InputStreamReader;
 import java.io.OutputStream;
+import java.net.HttpURLConnection;
 import java.net.InetAddress;
 import java.net.ServerSocket;
 import java.net.Socket;
@@ -12,7 +13,10 @@ import java.nio.charset.StandardCharsets;
 import java.util.HashMap;
 import java.util.Locale;
 import java.util.Map;
+import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicBoolean;
+import java.util.concurrent.atomic.AtomicReference;
 import org.junit.Test;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertTrue;
@@ -294,6 +298,45 @@ public class CredentialsProbeTest {
             CredentialsProbe.Result result = CredentialsProbe.test(
                     server.baseUrl() + "/", "Basic abc", "", "Mozilla/5.0");
             assertEquals(CredentialsProbe.Outcome.STATUS_OK, result.outcome);
+        }
+    }
+
+    // No JDK de mesa, disconnect() durante a leitura não aborta a resposta;
+    // no Android, fechar o socket acorda a leitura com exceção. O que este
+    // teste prova na JVM é o registro da conexão ativa para o cancelamento.
+    @Test
+    public void registeredConnectionIsExposedWhileProbeIsInFlight()
+            throws Exception {
+        try (LocalHttpServer server = new LocalHttpServer((request, response) -> {
+            try {
+                Thread.sleep(1500L);
+            } catch (InterruptedException ignored) {
+                Thread.currentThread().interrupt();
+            }
+            response.send(200, "{}");
+        })) {
+            AtomicReference<HttpURLConnection> active = new AtomicReference<>();
+            CountDownLatch registered = new CountDownLatch(1);
+            AtomicReference<CredentialsProbe.Result> outcome = new AtomicReference<>();
+            Thread probeThread = new Thread(() -> outcome.set(
+                    CredentialsProbe.test(server.baseUrl(), "Basic abc", "", "Mozilla/5.0",
+                            10000, Locale.getDefault(), connection -> {
+                                active.set(connection);
+                                if (connection != null) {
+                                    registered.countDown();
+                                }
+                            })), "probe-disconnect-test");
+            probeThread.setDaemon(true);
+            probeThread.start();
+            assertTrue("conexão não registrada a tempo",
+                    registered.await(3L, TimeUnit.SECONDS));
+            HttpURLConnection connection = active.get();
+            assertTrue(connection != null);
+            connection.disconnect();
+            probeThread.join(6000L);
+            assertTrue("probe não terminou após disconnect", !probeThread.isAlive());
+            assertTrue(outcome.get() != null);
+            assertTrue(active.get() == null);
         }
     }
 

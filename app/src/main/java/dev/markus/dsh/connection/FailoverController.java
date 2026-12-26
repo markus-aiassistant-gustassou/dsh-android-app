@@ -3,11 +3,13 @@ package dev.markus.dsh.connection;
 import android.os.Handler;
 import android.os.Looper;
 
+import java.net.HttpURLConnection;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.Future;
+import java.util.concurrent.RejectedExecutionException;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.function.Supplier;
 
@@ -36,6 +38,7 @@ public final class FailoverController {
         return thread;
     });
     private final AtomicInteger generation = new AtomicInteger();
+    private volatile HttpURLConnection activeConnection;
     private Future<?> running;
 
     public boolean start(List<String> candidates, Map<String, String> cookies,
@@ -51,19 +54,21 @@ public final class FailoverController {
         }
         cancel();
         final int current = generation.incrementAndGet();
+        try {
         running = executor.submit(() -> {
-            String authorization = authorizationSupplier == null
-                    ? "" : authorizationSupplier.get();
             String chosen = null;
             boolean unauthorized = false;
             try {
+                String authorization = authorizationSupplier == null
+                        ? "" : authorizationSupplier.get();
                 for (String candidate : candidates) {
                     if (current != generation.get() || Thread.currentThread().isInterrupted()) {
                         return;
                     }
                     CredentialsProbe.Result result = CredentialsProbe.test(
                             candidate, authorization, cookies.get(candidate),
-                            userAgent, TIMEOUT_MS);
+                            userAgent, TIMEOUT_MS, java.util.Locale.getDefault(),
+                            connection -> activeConnection = connection);
                     if (result.outcome == CredentialsProbe.Outcome.STATUS_OK
                             || result.outcome == CredentialsProbe.Outcome.ROOT_OK) {
                         chosen = candidate;
@@ -75,6 +80,14 @@ public final class FailoverController {
                     }
                 }
             } catch (RuntimeException error) {
+                if (current == generation.get()
+                        && !Thread.currentThread().isInterrupted()) {
+                    main.post(() -> {
+                        if (current == generation.get()) {
+                            listener.onAllFailed();
+                        }
+                    });
+                }
                 return;
             }
             final String finalChosen = chosen;
@@ -92,11 +105,20 @@ public final class FailoverController {
                 }
             });
         });
+        } catch (RejectedExecutionException rejected) {
+            running = null;
+            return false;
+        }
         return true;
     }
 
     public void cancel() {
         generation.incrementAndGet();
+        HttpURLConnection connection = activeConnection;
+        activeConnection = null;
+        if (connection != null) {
+            connection.disconnect();
+        }
         Future<?> task = running;
         running = null;
         if (task != null) {

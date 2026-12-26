@@ -129,12 +129,38 @@ public final class UpdateChecker {
             connection.setRequestProperty("Accept", "application/vnd.github+json");
             connection.setRequestProperty("X-GitHub-Api-Version", "2022-11-28");
             connection.setRequestProperty("User-Agent", "DSH-Android/" + currentVersion);
+            String storedEtag = UpdateNoticeStore.etag(context);
+            String available = UpdateNoticeStore.availableVersion(context);
+            boolean hasCachedRelease = !available.isEmpty()
+                    && UpdateNoticeManager.cachedReleaseFor(context) != null;
+            if (UpdateNoticeRules.shouldSendEtag(storedEtag, available, hasCachedRelease)) {
+                connection.setRequestProperty("If-None-Match", storedEtag);
+            }
             int status = connection.getResponseCode();
             if (task.isCancelled()) {
                 return null;
             }
+            if (status == 304) {
+                UpdateNoticeRules.NotModifiedAction action =
+                        UpdateNoticeRules.actionOnNotModified(available, hasCachedRelease);
+                if (action == UpdateNoticeRules.NotModifiedAction.USE_CACHED_RELEASE) {
+                    UpdateRelease cached = UpdateNoticeManager.cachedReleaseFor(context);
+                    if (cached != null) {
+                        return cached;
+                    }
+                    throw new CheckException(R.string.update_check_failed);
+                }
+                if (action == UpdateNoticeRules.NotModifiedAction.FAIL) {
+                    throw new CheckException(R.string.update_check_failed);
+                }
+                return null;
+            }
             if (status < 200 || status >= 300) {
                 throw new CheckException(R.string.update_check_failed);
+            }
+            String responseEtag = connection.getHeaderField("ETag");
+            if (responseEtag != null && !responseEtag.isEmpty()) {
+                UpdateNoticeStore.setEtag(context, responseEtag);
             }
             String body = readBody(connection.getInputStream());
             JSONObject json = new JSONObject(body);

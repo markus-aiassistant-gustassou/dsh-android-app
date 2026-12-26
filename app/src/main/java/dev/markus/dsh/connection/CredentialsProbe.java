@@ -8,6 +8,7 @@ import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
+import java.util.function.Consumer;
 
 
 
@@ -62,10 +63,16 @@ public final class CredentialsProbe {
 
     public static Result test(String baseUrl, String authorization,
                        String cookie, String userAgent, int timeoutMs, Locale locale) {
+        return test(baseUrl, authorization, cookie, userAgent, timeoutMs, locale, null);
+    }
+
+    public static Result test(String baseUrl, String authorization,
+                       String cookie, String userAgent, int timeoutMs, Locale locale,
+                       Consumer<HttpURLConnection> connectionListener) {
         try {
             String base = UrlRules.normalize(baseUrl);
             Probe status = probe(base + "/__dsh-status",
-                    authorization, cookie, userAgent, timeoutMs, locale);
+                    authorization, cookie, userAgent, timeoutMs, locale, connectionListener);
             if (status.code == 200) {
                 return new Result(Outcome.STATUS_OK, 200, status.body);
             }
@@ -73,7 +80,8 @@ public final class CredentialsProbe {
                 return new Result(Outcome.UNAUTHORIZED, 401, "");
             }
             if (status.code == 404) {
-                Probe root = probe(base, authorization, cookie, userAgent, timeoutMs, locale);
+                Probe root = probe(base, authorization, cookie, userAgent, timeoutMs, locale,
+                        connectionListener);
                 if (root.code >= 200 && root.code < 400) {
                     return new Result(Outcome.ROOT_OK, root.code, "");
                 }
@@ -115,11 +123,15 @@ public final class CredentialsProbe {
     }
 
     private static Probe probe(String target, String authorization,
-                               String cookie, String userAgent, int timeoutMs, Locale locale)
+                               String cookie, String userAgent, int timeoutMs, Locale locale,
+                               Consumer<HttpURLConnection> connectionListener)
             throws Exception {
         HttpURLConnection conn = null;
         try {
             conn = (HttpURLConnection) new URL(target).openConnection();
+            if (connectionListener != null) {
+                connectionListener.accept(conn);
+            }
             conn.setConnectTimeout(timeoutMs);
             conn.setReadTimeout(timeoutMs);
             conn.setInstanceFollowRedirects(false);
@@ -138,6 +150,9 @@ public final class CredentialsProbe {
             String body = code == 200 ? read(conn.getInputStream()) : "";
             return new Probe(code, body);
         } finally {
+            if (connectionListener != null) {
+                connectionListener.accept(null);
+            }
             if (conn != null) {
                 conn.disconnect();
             }

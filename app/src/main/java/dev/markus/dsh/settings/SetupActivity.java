@@ -37,11 +37,13 @@ import dev.markus.dsh.config.SettingsSearchRules;
 import dev.markus.dsh.connection.ServerAddresses;
 import dev.markus.dsh.credentials.AccessProfileEditorActivity;
 import dev.markus.dsh.credentials.AccessProfilesActivity;
+import dev.markus.dsh.credentials.CredentialFormMessages;
 import dev.markus.dsh.credentials.CredentialsActivity;
 import dev.markus.dsh.diagnostics.DiagnosticsActivity;
 import dev.markus.dsh.integrations.AppShareTarget;
 import dev.markus.dsh.integrations.AppShortcuts;
 import dev.markus.dsh.lock.AppLockGuard;
+import dev.markus.dsh.lock.SecureScreen;
 import dev.markus.dsh.main.MainActivity;
 import dev.markus.dsh.main.MainActivityRef;
 import dev.markus.dsh.notifications.NotificationCenter;
@@ -97,6 +99,7 @@ public class SetupActivity extends AppCompatActivity {
         ThemeUtil.applySettings(this);
         super.onCreate(savedInstanceState);
         ThemeUtil.applySystemBars(this);
+        SecureScreen.apply(this);
         lockGuard = new AppLockGuard(this);
         pendingState = savedInstanceState;
         if (lockGuard.blocksOnCreate()) {
@@ -107,6 +110,7 @@ public class SetupActivity extends AppCompatActivity {
 
     private void buildContent(Bundle savedInstanceState) {
         pendingState = null;
+        SecureScreen.apply(this);
         appliedDark = ThemeUtil.isDark(this);
         appliedAccent = ThemeUtil.accentIndex(this);
         setContentView(R.layout.activity_setup);
@@ -367,6 +371,7 @@ public class SetupActivity extends AppCompatActivity {
     private void applySettingsProfile(ProfileSettings settings, String name) {
         AppProfiles.apply(this, settings);
         syncAllModules();
+        SecureScreen.apply(this);
         MainActivityRef.applySettingsLive();
         Toast.makeText(this,
                 getString(R.string.toast_profile_applied, name),
@@ -380,6 +385,9 @@ public class SetupActivity extends AppCompatActivity {
     }
 
     private void onModuleChanged(ModuleId id) {
+        if (id == ModuleId.LOCK_SECURE_SCREEN || id == ModuleId.APP_LOCK) {
+            SecureScreen.apply(this);
+        }
         applyModuleSideEffects(this, id, this::onUpdateNoticeChanged);
         MainActivityRef.applySettingsLive();
         settingsPanel.refreshRows();
@@ -465,6 +473,7 @@ public class SetupActivity extends AppCompatActivity {
     protected void onResume() {
         super.onResume();
         ThemeUtil.applySystemBars(this);
+        SecureScreen.apply(this);
         if (!contentReady || lockGuard.blocksWithCover()) {
             return;
         }
@@ -645,7 +654,7 @@ public class SetupActivity extends AppCompatActivity {
             ServerAddresses.SaveResult result = ServerAddresses.parseForSave(
                     AppConfig.url(this), input.getText().toString());
             if (result.error != ServerAddresses.Error.NONE) {
-                error.setText(addressesError(result));
+                error.setText(CredentialFormMessages.addressesError(this, result));
                 error.setVisibility(View.VISIBLE);
                 return;
             }
@@ -655,27 +664,6 @@ public class SetupActivity extends AppCompatActivity {
             dialog.dismiss();
         }));
         dialog.show();
-    }
-
-    private String addressesError(ServerAddresses.SaveResult result) {
-        String message;
-        switch (result.error) {
-            case INVALID_FORMAT:
-                message = getString(R.string.addresses_error_invalid);
-                break;
-            case DUPLICATE_PRIMARY:
-                message = getString(R.string.addresses_error_duplicate_primary);
-                break;
-            case DUPLICATE:
-                message = getString(R.string.addresses_error_duplicate);
-                break;
-            case TOO_MANY:
-                message = getString(R.string.addresses_error_too_many);
-                break;
-            default:
-                return "";
-        }
-        return getString(R.string.addresses_error_line, message, result.line);
     }
 
     private void confirmReset() {
@@ -699,6 +687,7 @@ public class SetupActivity extends AppCompatActivity {
     private void restoreDefaults() {
         AppConfig.resetDefaults(this);
         syncAllModules();
+        SecureScreen.apply(this);
         MainActivityRef.applySettingsLive();
         Toast.makeText(this, R.string.toast_defaults_restored, Toast.LENGTH_SHORT).show();
         DshApp.recreate(this);

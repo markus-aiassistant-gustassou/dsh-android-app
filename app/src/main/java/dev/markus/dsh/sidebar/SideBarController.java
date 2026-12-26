@@ -444,6 +444,15 @@ public final class SideBarController {
         onBarInteraction();
     }
 
+    public void onPause() {
+        dragController.cancelDrag();
+        cancelFloatingIdle();
+        cancelBarAnimations();
+        if (floatingTouch != null) {
+            floatingTouch.recycleTracker();
+        }
+    }
+
     public void destroy() {
         cancelFloatingIdle();
         cancelBarAnimations();
@@ -1051,6 +1060,8 @@ public final class SideBarController {
         if (!floatingEnabled || floatingCollapsed || !sidebarEnabled) {
             return;
         }
+        barHidden = true;
+        AppConfig.setBarHidden(activity, true);
         cancelFloatingIdle();
         if (immediate) {
             setFloatingForm(true);
@@ -1085,6 +1096,8 @@ public final class SideBarController {
         if (!floatingEnabled || !floatingCollapsed || !sidebarEnabled) {
             return;
         }
+        barHidden = false;
+        AppConfig.setBarHidden(activity, false);
         cancelFloatingIdle();
         if (immediate) {
             setFloatingForm(false);
@@ -1174,15 +1187,29 @@ public final class SideBarController {
                     // A animação de encaixe atualiza o centro lógico antes de
                     // mover a view. Ao tocar no meio do movimento, reconciliar
                     // o centro com a posição visual evita um salto no primeiro
-                    // ACTION_MOVE.
-                    float[] snapBounds = floatingBounds();
-                    float snapBall = dp(FLOATING_BALL_DP);
-                    float[] reconciled = FloatingBarRules.clampCenter(
-                            restoreBar.getTranslationX() + snapBall / 2f,
-                            restoreBar.getTranslationY() + snapBall / 2f,
-                            snapBall, snapBall, snapBounds[0], snapBounds[1], 0f, 0f);
-                    floatingCenterX = reconciled[0];
-                    floatingCenterY = reconciled[1];
+                    // ACTION_MOVE. Recolhida, a referência é a bolinha;
+                    // expandida, é o centro real da alça sobre a barra, cujo
+                    // clamp de borda é o da barra expandida, não o da bolinha.
+                    if (floatingCollapsed) {
+                        float[] snapBounds = floatingBounds();
+                        float snapBall = dp(FLOATING_BALL_DP);
+                        float[] reconciled = FloatingBarRules.clampCenter(
+                                restoreBar.getTranslationX() + snapBall / 2f,
+                                restoreBar.getTranslationY() + snapBall / 2f,
+                                snapBall, snapBall, snapBounds[0], snapBounds[1], 0f, 0f);
+                        floatingCenterX = reconciled[0];
+                        floatingCenterY = reconciled[1];
+                    } else if (floatingGrip.getWidth() > 0
+                            && floatingGrip.getHeight() > 0) {
+                        float[] gripBounds = floatingBounds();
+                        float[] gripReconciled = FloatingBarRules.clampCenter(
+                                floatingGrip.getX() + floatingGrip.getWidth() / 2f,
+                                floatingGrip.getY() + floatingGrip.getHeight() / 2f,
+                                dp(SideBarLayout.BAR_WIDTH_DP), floatingExpandedHeightPx(),
+                                gripBounds[0], gripBounds[1], 0f, 0f);
+                        floatingCenterX = gripReconciled[0];
+                        floatingCenterY = gripReconciled[1];
+                    }
                     applyFloatingPosition();
                     recycleTracker();
                     tracker = VelocityTracker.obtain();

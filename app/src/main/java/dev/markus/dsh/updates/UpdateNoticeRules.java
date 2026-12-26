@@ -155,6 +155,44 @@ public final class UpdateNoticeRules {
      * descartado. Sem versão pendente, ou com a instalada ilegível, nada é
      * apagado.
      */
+    public enum NotModifiedAction {
+        UP_TO_DATE,
+        USE_CACHED_RELEASE,
+        FAIL
+    }
+
+    /**
+     * O ETag salvo só vai no If-None-Match quando não há versão pendente sem
+     * o release completo em memória. Depois que o processo morre, o release
+     * sai da memória mas a versão continua salva; um 304 nesse estado
+     * pareceria "app atualizado" e apagaria o aviso pendente.
+     */
+    public static boolean shouldSendEtag(String etag, String availableVersion,
+                                         boolean hasCachedRelease) {
+        if (etag == null || etag.trim().isEmpty()) {
+            return false;
+        }
+        boolean pendingWithoutRelease = availableVersion != null
+                && !availableVersion.trim().isEmpty() && !hasCachedRelease;
+        return !pendingWithoutRelease;
+    }
+
+    /**
+     * O que fazer com um 304. Sem versão pendente, está atualizado. Com
+     * versão pendente e release em memória, reaproveita o release sem tocar
+     * no estado pendente. Com versão pendente sem release (corrida rara), a
+     * verificação falha sem apagar o aviso.
+     */
+    public static NotModifiedAction actionOnNotModified(String availableVersion,
+                                                        boolean hasCachedRelease) {
+        if (availableVersion == null || availableVersion.trim().isEmpty()) {
+            return NotModifiedAction.UP_TO_DATE;
+        }
+        return hasCachedRelease
+                ? NotModifiedAction.USE_CACHED_RELEASE
+                : NotModifiedAction.FAIL;
+    }
+
     public static boolean shouldClearPending(String availableVersion,
                                              String installedVersion) {
         if (availableVersion == null || availableVersion.trim().isEmpty()) {

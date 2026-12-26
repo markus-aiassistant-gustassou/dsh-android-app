@@ -126,33 +126,34 @@ public class AccessProfileGuardTest {
     @Test
     public void accessProfileSelectorUsesCustomPopupKeepingSwitchAndManageActions()
             throws Exception {
-        String main = read("java/dev/markus/dsh/main/MainActivity.java");
-        String selector = methodBlock(main, "private void showAccessProfileSelector()");
+        String picker = read("java/dev/markus/dsh/main/MainPickerDialogs.java");
+        String selector = methodBlock(picker, "void showAccessProfileSelector()");
         assertTrue(selector.contains("R.layout.dialog_access_profiles"));
-        assertTrue(main.contains("R.layout.item_access_profile_picker"));
+        assertTrue(picker.contains("R.layout.item_access_profile_picker"));
         assertTrue(selector.contains("UrlRules.redactUserInfo(profile.url())"));
-        assertTrue(main.contains("AccessProfileIconRules.kindForName(profile.name())"));
-        assertTrue(main.contains("R.drawable.ic_device_monitor"));
-        assertTrue(main.contains("R.drawable.ic_device_phone"));
-        assertTrue(main.contains("R.drawable.ic_home"));
-        assertTrue(main.contains("R.drawable.ic_work"));
-        assertTrue(main.contains("R.drawable.ic_account"));
-        assertTrue(selector.contains("switchAccessProfile(clicked.id())"));
-        assertTrue(selector.contains("REQ_ACCESS_PROFILES"));
-        assertTrue(selector.contains("AccessProfilesActivity.class"));
-        assertTrue(selector.contains("configuredServers().size() > 1"));
+        assertTrue(picker.contains("AccessProfileIconRules.kindForName(profile.name())"));
+        assertTrue(picker.contains("R.drawable.ic_device_monitor"));
+        assertTrue(picker.contains("R.drawable.ic_device_phone"));
+        assertTrue(picker.contains("R.drawable.ic_home"));
+        assertTrue(picker.contains("R.drawable.ic_work"));
+        assertTrue(picker.contains("R.drawable.ic_account"));
+        assertTrue(selector.contains("host.onAccessProfileChosen(clicked.id())"));
+        String main = read("java/dev/markus/dsh/main/MainActivity.java");
+        assertTrue(main.contains("REQ_ACCESS_PROFILES"));
+        assertTrue(main.contains("AccessProfilesActivity.class"));
+        assertTrue(selector.contains("host.configuredServers().size() > 1"));
         assertTrue(selector.contains("showServerSelector()"));
         assertFalse(selector.contains("setSingleChoiceItems"));
     }
 
     @Test
     public void serverSelectorUsesCustomPopupKeepingManualSelect() throws Exception {
-        String main = read("java/dev/markus/dsh/main/MainActivity.java");
-        String selector = methodBlock(main, "private void showServerSelector()");
+        String picker = read("java/dev/markus/dsh/main/MainPickerDialogs.java");
+        String selector = methodBlock(picker, "void showServerSelector()");
         assertTrue(selector.contains("R.layout.dialog_server_selector"));
-        assertTrue(main.contains("R.layout.item_access_profile_picker"));
+        assertTrue(picker.contains("R.layout.item_access_profile_picker"));
         assertTrue(selector.contains("UrlRules.redactUserInfo(server)"));
-        assertTrue(selector.contains("selectManualServer(clickedServer)"));
+        assertTrue(selector.contains("host.onServerChosen(clickedServer)"));
         assertFalse(selector.contains("setSingleChoiceItems"));
     }
 
@@ -160,10 +161,13 @@ public class AccessProfileGuardTest {
     public void popupDialogFieldsAreDismissedOnDestroy() throws Exception {
         String main = read("java/dev/markus/dsh/main/MainActivity.java");
         String destroy = methodBlock(main, "protected void onDestroy()");
-        assertTrue(destroy.contains("serverSelectorDialog.dismiss()"));
-        assertTrue(destroy.contains("accessProfileDialog.dismiss()"));
-        assertTrue(main.contains("private Dialog serverSelectorDialog;"));
-        assertTrue(main.contains("private Dialog accessProfileDialog;"));
+        assertTrue(destroy.contains("pickerDialogs.dismissAll()"));
+        String picker = read("java/dev/markus/dsh/main/MainPickerDialogs.java");
+        String dismiss = methodBlock(picker, "void dismissAll()");
+        assertTrue(dismiss.contains("serverSelectorDialog.dismiss()"));
+        assertTrue(dismiss.contains("accessProfileDialog.dismiss()"));
+        assertTrue(picker.contains("private Dialog serverSelectorDialog;"));
+        assertTrue(picker.contains("private Dialog accessProfileDialog;"));
     }
 
     @Test

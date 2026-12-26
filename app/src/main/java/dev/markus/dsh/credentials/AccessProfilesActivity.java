@@ -2,8 +2,9 @@ package dev.markus.dsh.credentials;
 
 import dev.markus.dsh.R;
 
-import android.app.Activity;
-import android.app.AlertDialog;
+import androidx.appcompat.app.AlertDialog;
+import androidx.appcompat.app.AppCompatActivity;
+import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import android.content.DialogInterface;
 import android.content.Intent;
 import android.os.Bundle;
@@ -30,7 +31,7 @@ import dev.markus.dsh.ui.ThemeUtil;
  * Lista e gerencia os perfis de acesso salvos. A conexão ativa continua
  * espelhada em AppConfig; esta tela só troca ou edita os perfis.
  */
-public class AccessProfilesActivity extends Activity {
+public class AccessProfilesActivity extends AppCompatActivity {
 
     private static final int REQ_EDITOR = 3010;
 
@@ -43,7 +44,7 @@ public class AccessProfilesActivity extends Activity {
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
-        ThemeUtil.apply(this);
+        ThemeUtil.applySettings(this);
         super.onCreate(savedInstanceState);
         ThemeUtil.applySystemBars(this);
         SecureScreen.apply(this);
@@ -173,7 +174,7 @@ public class AccessProfilesActivity extends Activity {
                 getString(R.string.access_profile_rename),
                 getString(R.string.access_profile_delete)
         };
-        AlertDialog dialog = new AlertDialog.Builder(this)
+        AlertDialog dialog = new MaterialAlertDialogBuilder(this)
                 .setTitle(profile.name())
                 .setItems(items, (d, which) -> {
                     if (which == 0) {
@@ -197,7 +198,7 @@ public class AccessProfilesActivity extends Activity {
         input.setText(profile.name());
         input.setSelection(input.getText().length());
         dismissActiveDialog();
-        AlertDialog dialog = new AlertDialog.Builder(this)
+        AlertDialog dialog = new MaterialAlertDialogBuilder(this)
                 .setTitle(R.string.access_profile_rename_title)
                 .setView(view)
                 .setPositiveButton(android.R.string.ok, null)
@@ -232,7 +233,7 @@ public class AccessProfilesActivity extends Activity {
             return;
         }
         dismissActiveDialog();
-        AlertDialog dialog = new AlertDialog.Builder(this)
+        AlertDialog dialog = new MaterialAlertDialogBuilder(this)
                 .setTitle(R.string.access_profile_delete_title)
                 .setMessage(getString(R.string.access_profile_delete_message, profile.name()))
                 .setPositiveButton(android.R.string.ok, (d, which) -> deleteProfile(profile))

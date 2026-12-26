@@ -108,6 +108,10 @@ public final class AppConfig {
                     remove.remove(KEY_PASS_UNREADABLE);
                 }
                 credentialsMigrated = copy.commit() && remove.commit();
+            } else {
+                // Sem migração pendente: marca já para as próximas leituras
+                // não repetirem a varredura das preferências.
+                credentialsMigrated = true;
             }
         }
     }
@@ -199,7 +203,9 @@ public final class AppConfig {
             return cached;
         }
         String plain = passUncached(context);
-        cachedPass = plain;
+        if (!hasPasswordError(context)) {
+            cachedPass = plain;
+        }
         return plain;
     }
 
@@ -219,12 +225,14 @@ public final class AppConfig {
             if (plain != null) {
                 if (credBool(context, KEY_PASS_UNREADABLE, false)) {
                     credentials.edit().putBoolean(KEY_PASS_UNREADABLE, false).apply();
+                    AccessProfileStore.onActiveMirrorChanged(context);
                 }
                 return plain;
             }
             // Envelope válido sem chave/referência para decifrar: não devolve
             // vazio como se fosse uma senha legítima; sinaliza para reconfigurar.
             credentials.edit().putBoolean(KEY_PASS_UNREADABLE, true).apply();
+            AccessProfileStore.onActiveMirrorChanged(context);
             return "";
         }
         // Senha legada sem envelope válido (inclusive um texto que só começa
@@ -235,8 +243,10 @@ public final class AppConfig {
                     .putString(KEY_PASS, encrypted)
                     .putBoolean(KEY_PASS_UNREADABLE, false)
                     .apply();
+            AccessProfileStore.onActiveMirrorChanged(context);
         } else if (credBool(context, KEY_PASS_UNREADABLE, false)) {
             credentials.edit().putBoolean(KEY_PASS_UNREADABLE, false).apply();
+            AccessProfileStore.onActiveMirrorChanged(context);
         }
         return stored;
     }

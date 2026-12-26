@@ -46,21 +46,45 @@ public final class PageFeatures {
         if (!pageLoaded) {
             return state;
         }
-        scripts.applyMute(state.muted);
-        if (last == null || state.haptic != last.haptic) {
+        // Diff completo contra a última aplicação: cada campo que não mudou
+        // não recria tag de estilo nem reexecuta script no onResume.
+        boolean mutedChanged = last == null || state.muted != last.muted;
+        boolean hapticChanged = last == null || state.haptic != last.haptic;
+        boolean touchModeChanged = last == null || state.touchMode != last.touchMode;
+        boolean textSizeChanged = last == null || state.textSize != last.textSize;
+        boolean mobileShellChanged = last == null
+                || state.mobileShell != last.mobileShell
+                || state.enterNewline != last.enterNewline
+                || state.keyboardOpen != last.keyboardOpen;
+        boolean voiceChanged = last == null || state.voice != last.voice;
+        boolean compatChanged = last == null || state.compat != last.compat;
+        boolean nativeDownloadChanged = last == null
+                || state.nativeDownload != last.nativeDownload;
+        if (mutedChanged) {
+            scripts.applyMute(state.muted);
+        }
+        if (hapticChanged) {
             scripts.applyNotify(state.haptic);
         }
-        if (last == null || state.touchMode != last.touchMode
-                || state.textSize != last.textSize) {
+        if (touchModeChanged) {
             scripts.applyTouchCss(state.touchMode);
+        }
+        if (touchModeChanged || textSizeChanged) {
             scripts.applyTextSize(state.touchMode, state.textSize);
         }
-        scripts.applyMobileShell(state.mobileShell, state.enterNewline, state.keyboardOpen);
-        scripts.applyVoice(state.voice);
-        if (state.compat) {
+        if (mobileShellChanged) {
+            scripts.applyMobileShell(state.mobileShell, state.enterNewline,
+                    state.keyboardOpen);
+        }
+        if (voiceChanged) {
+            scripts.applyVoice(state.voice);
+        }
+        if (compatChanged && state.compat) {
             scripts.applyCompatNow();
         }
-        scripts.applyDownloadHook(state.nativeDownload);
+        if (nativeDownloadChanged) {
+            scripts.applyDownloadHook(state.nativeDownload);
+        }
         last = state;
         return state;
     }

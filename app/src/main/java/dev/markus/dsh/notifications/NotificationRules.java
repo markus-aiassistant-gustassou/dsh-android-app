@@ -97,6 +97,17 @@ public final class NotificationRules {
         return -1;
     }
 
+    /**
+     * Com o app visível e a tela acesa, o aviso é suprimido porque a pessoa
+     * já está vendo a página. Com o aparelho bloqueado, a tela acesa sobre o
+     * app não mostra a página, então o aviso precisa aparecer.
+     */
+    static boolean shouldSuppressWhileVisible(boolean appVisible,
+                                                boolean screenOn,
+                                                boolean deviceLocked) {
+        return appVisible && screenOn && !deviceLocked;
+    }
+
     static boolean shouldNotify(String kind, boolean approvalEnabled,
                                 boolean questionEnabled, boolean planEnabled,
                                 boolean turnEnabled) {
@@ -139,9 +150,12 @@ public final class NotificationRules {
                                      boolean backgroundEnabled,
                                      boolean canPost,
                                      boolean smartEnabled,
-                                     boolean sessionActive) {
+                                     boolean sessionActive,
+                                     boolean appVisible) {
+        // Com o app visível, o serviço para: a cota de 6 horas em 24 horas do
+        // tipo dataSync não pode ser gasta com a tela aberta.
         return notificationsEnabled && backgroundEnabled && canPost
-                && (!smartEnabled || sessionActive);
+                && !appVisible && (!smartEnabled || sessionActive);
     }
 
     static boolean shouldHoldScreenOffLocks(boolean notificationsEnabled,

@@ -125,22 +125,40 @@ public class NotificationRulesTest {
 
     @Test
     public void smartBackgroundKeepsServiceOnlyWhileTheSessionIsActive() {
+        // Último parâmetro: appVisible. Em segundo plano (false), a regra
+        // inteligente continua valendo como antes.
         assertTrue(NotificationRules.shouldKeepService(
-                true, true, true, false, false));
+                true, true, true, false, false, false));
         assertTrue(NotificationRules.shouldKeepService(
-                true, true, true, false, true));
+                true, true, true, false, true, false));
         assertTrue(NotificationRules.shouldKeepService(
-                true, true, true, true, true));
+                true, true, true, true, true, false));
         assertFalse(NotificationRules.shouldKeepService(
-                true, true, true, true, false));
+                true, true, true, true, false, false));
         assertFalse(NotificationRules.shouldKeepService(
-                false, true, true, false, true));
+                false, true, true, false, true, false));
         assertFalse(NotificationRules.shouldKeepService(
-                true, false, true, false, true));
+                true, false, true, false, true, false));
         assertFalse(NotificationRules.shouldKeepService(
-                true, true, false, false, true));
+                true, true, false, false, true, false));
         assertFalse(NotificationRules.shouldKeepService(
-                true, false, true, true, true));
+                true, false, true, true, true, false));
+    }
+
+    @Test
+    public void visibleAppNeverKeepsBackgroundService() {
+        // Com o app visível, o serviço em primeiro plano para mesmo com a
+        // sessão ativa, para não gastar a cota dataSync de 6h em 24h.
+        assertFalse(NotificationRules.shouldKeepService(
+                true, true, true, false, false, true));
+        assertFalse(NotificationRules.shouldKeepService(
+                true, true, true, false, true, true));
+        assertFalse(NotificationRules.shouldKeepService(
+                true, true, true, true, true, true));
+        assertFalse(NotificationRules.shouldKeepService(
+                true, true, true, true, false, true));
+        assertTrue(NotificationRules.shouldKeepService(
+                true, true, true, true, true, false));
     }
 
     @Test
@@ -201,6 +219,17 @@ public class NotificationRulesTest {
         assertFalse(NotificationRules.shouldAttachQuickActions(true, true, true));
         assertFalse(NotificationRules.shouldAttachQuickActions(false, false, false));
         assertFalse(NotificationRules.shouldAttachQuickActions(false, true, true));
+    }
+
+    @Test
+    public void visibleScreenSuppressesOnlyWhenUnlockedAndInteractive() {
+        // App visível, tela acesa e aparelho desbloqueado: já está aberto.
+        assertTrue(NotificationRules.shouldSuppressWhileVisible(true, true, false));
+        // Tela acesa sobre o app, mas bloqueada: o aviso precisa aparecer.
+        assertFalse(NotificationRules.shouldSuppressWhileVisible(true, true, true));
+        assertFalse(NotificationRules.shouldSuppressWhileVisible(true, false, false));
+        assertFalse(NotificationRules.shouldSuppressWhileVisible(false, true, false));
+        assertFalse(NotificationRules.shouldSuppressWhileVisible(false, false, true));
     }
 
     @Test

@@ -20,6 +20,7 @@ import dev.markus.dsh.config.ModuleId;
 import dev.markus.dsh.config.SettingsCatalog;
 import dev.markus.dsh.diagnostics.DiagnosticsActivity;
 import dev.markus.dsh.lock.AppLockGuard;
+import dev.markus.dsh.lock.SecureScreen;
 import dev.markus.dsh.main.MainActivityRef;
 import dev.markus.dsh.notifications.NotifyService;
 import dev.markus.dsh.ui.ThemeUtil;
@@ -54,6 +55,7 @@ public class SettingsDetailActivity extends AppCompatActivity {
         ThemeUtil.applySettings(this);
         super.onCreate(savedInstanceState);
         ThemeUtil.applySystemBars(this);
+        SecureScreen.apply(this);
         lockGuard = new AppLockGuard(this);
         pendingState = savedInstanceState;
         if (lockGuard.blocksOnCreate()) {
@@ -64,6 +66,7 @@ public class SettingsDetailActivity extends AppCompatActivity {
 
     private void buildContent(Bundle savedInstanceState) {
         pendingState = null;
+        SecureScreen.apply(this);
         appliedDark = ThemeUtil.isDark(this);
         appliedAccent = ThemeUtil.accentIndex(this);
         SettingsCatalog.Card card = SettingsCatalog.cardById(
@@ -79,6 +82,9 @@ public class SettingsDetailActivity extends AppCompatActivity {
         settingsPanel = new SettingsPanel(this, container, new SettingsPanel.Listener() {
             @Override
             public void onModuleChanged(ModuleId id) {
+                if (id == ModuleId.LOCK_SECURE_SCREEN || id == ModuleId.APP_LOCK) {
+                    SecureScreen.apply(SettingsDetailActivity.this);
+                }
                 SetupActivity.applyModuleSideEffects(SettingsDetailActivity.this, id,
                         () -> MainActivityRef.applySettingsLive());
                 MainActivityRef.applySettingsLive();
@@ -242,6 +248,7 @@ public class SettingsDetailActivity extends AppCompatActivity {
     protected void onResume() {
         super.onResume();
         ThemeUtil.applySystemBars(this);
+        SecureScreen.apply(this);
         if (contentReady && (ThemeUtil.isDark(this) != appliedDark
                 || ThemeUtil.accentIndex(this) != appliedAccent)) {
             DshApp.recreate(this);

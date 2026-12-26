@@ -144,7 +144,7 @@ public class ScriptBehaviorTest {
     public void downloadSendsBlobInThreeByteAlignedChunks() throws IOException {
         String js = raw("download.js");
         assertTrue(js.contains("MAX_BYTES = 100 * 1024 * 1024"));
-        assertTrue(js.contains("CHUNK_BYTES = 96 * 1024"));
+        assertTrue(js.contains("CHUNK_BYTES = 258 * 1024"));
         assertTrue(js.contains("blobToBase64(part)"));
         assertTrue(js.contains("blob.slice("));
         assertTrue(js.contains("downloadChunk"));
@@ -224,6 +224,7 @@ public class ScriptBehaviorTest {
         assertTrue(js.contains("removeEventListener('play'"));
         assertTrue(js.contains("pageshow"));
         assertTrue(js.contains("window.__dshMutePlayHook = false"));
+        assertFalse(js.contains("this.volume = 0"));
         int installPlayHook = js.indexOf("function installPlayHook");
         int pageshow = js.indexOf("addEventListener('pageshow'");
         assertTrue(installPlayHook >= 0);
@@ -231,5 +232,26 @@ public class ScriptBehaviorTest {
         assertTrue(js.contains("pagehide"));
         assertTrue(js.contains("window.__dshMutePlayHook"));
         assertFalse(js.contains("MEDIA_REFRESH_MS"));
+    }
+
+    @Test
+    public void notifyCapturesChatNameOnlyOnTransitionOrWhileEmpty() throws IOException {
+        String js = raw("notify.js");
+        int running = js.indexOf("function scanRunning()");
+        assertTrue(running >= 0);
+        String scan = js.substring(running, js.indexOf("function reportActivity()", running));
+        int guard = scan.indexOf("!running || !lastChatName");
+        int capture = scan.indexOf("lastChatName = chatName(runningElement)");
+        assertTrue("captura fora da transição ou sem nome: " + scan,
+                guard >= 0 && capture > guard);
+    }
+
+    @Test
+    public void downloadRegistersReplyListenerOnceAndThrowsWhenStartRefused()
+            throws IOException {
+        String js = raw("download.js");
+        assertTrue(js.contains("addEventListener('message', handleReply)"));
+        assertTrue(js.contains("replyListenerRegistered"));
+        assertTrue(js.contains("throw new Error('início recusado')"));
     }
 }

@@ -22,6 +22,14 @@ import java.util.Locale;
 public final class UpdateDownloader {
 
     static final long STALE_UPDATE_MS = 24L * 60L * 60L * 1000L;
+    static final long MAX_APK_BYTES = 150L * 1024L * 1024L;
+
+    static boolean exceedsSizeLimit(long readTotal, long declaredSize) {
+        if (readTotal > MAX_APK_BYTES) {
+            return true;
+        }
+        return declaredSize > 0L && readTotal > declaredSize;
+    }
 
     interface Listener {
         void onProgress(int percent);
@@ -111,9 +119,15 @@ public final class UpdateDownloader {
                     delete(target);
                     return;
                 }
+                readTotal += read;
+                if (exceedsSizeLimit(readTotal, release.asset.size)) {
+                    delete(target);
+                    post(main, task,
+                            () -> listener.onError(R.string.update_error_length));
+                    return;
+                }
                 output.write(buffer, 0, read);
                 digest.update(buffer, 0, read);
-                readTotal += read;
                 int percent = total > 0
                         ? (int) Math.min(100L, readTotal * 100L / total)
                         : -1;
