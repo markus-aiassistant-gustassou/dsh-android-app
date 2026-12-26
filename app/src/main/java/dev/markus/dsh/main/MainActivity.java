@@ -50,6 +50,7 @@ import java.util.List;
 import java.util.Set;
 import dev.markus.dsh.DshApp;
 import dev.markus.dsh.config.AccessProfile;
+import dev.markus.dsh.config.AccessProfileIconRules;
 import dev.markus.dsh.config.AccessProfileStore;
 import dev.markus.dsh.config.AppConfig;
 import dev.markus.dsh.config.AppModules;
@@ -476,6 +477,7 @@ public class MainActivity extends Activity {
             boolean active = profile.id() == activeId;
             View row = inflatePickerRow(inflater, list, profile.name(),
                     UrlRules.redactUserInfo(profile.url()), active,
+                    pickerIconFor(profile),
                     active ? getString(R.string.access_profile_active, profile.name())
                             : profile.name());
             row.setOnClickListener(v -> {
@@ -517,13 +519,29 @@ public class MainActivity extends Activity {
                 content.findViewById(R.id.accessProfilePickerScroll));
     }
 
+    private int pickerIconFor(AccessProfile profile) {
+        switch (AccessProfileIconRules.kindForName(profile.name())) {
+            case COMPUTER:
+                return R.drawable.ic_device_monitor;
+            case PHONE:
+                return R.drawable.ic_device_phone;
+            case HOME:
+                return R.drawable.ic_home;
+            case WORK:
+                return R.drawable.ic_work;
+            case ACCOUNT:
+            default:
+                return R.drawable.ic_account;
+        }
+    }
+
     private View inflatePickerRow(LayoutInflater inflater, LinearLayout parent,
                                   String title, String subtitle, boolean active,
-                                  String description) {
+                                  int iconRes, String description) {
         View row = inflater.inflate(R.layout.item_access_profile_picker, parent, false);
         row.setSaveFromParentEnabled(false);
         ImageView icon = row.findViewById(R.id.accessProfilePickerIcon);
-        icon.setImageResource(R.drawable.ic_servers);
+        icon.setImageResource(iconRes);
         icon.setBackground(popupTileBackground());
         icon.setImageTintList(ColorStateList.valueOf(popupAccentColor()));
         TextView name = row.findViewById(R.id.accessProfilePickerName);
@@ -1110,6 +1128,7 @@ public class MainActivity extends Activity {
             boolean isActive = server.equals(active);
             String display = UrlRules.redactUserInfo(server);
             View row = inflatePickerRow(inflater, list, display, null, isActive,
+                    R.drawable.ic_servers,
                     isActive ? getString(R.string.toast_server_selected, display) : display);
             row.setOnClickListener(v -> {
                 dialog.dismiss();

@@ -131,6 +131,12 @@ public class AccessProfileGuardTest {
         assertTrue(selector.contains("R.layout.dialog_access_profiles"));
         assertTrue(main.contains("R.layout.item_access_profile_picker"));
         assertTrue(selector.contains("UrlRules.redactUserInfo(profile.url())"));
+        assertTrue(main.contains("AccessProfileIconRules.kindForName(profile.name())"));
+        assertTrue(main.contains("R.drawable.ic_device_monitor"));
+        assertTrue(main.contains("R.drawable.ic_device_phone"));
+        assertTrue(main.contains("R.drawable.ic_home"));
+        assertTrue(main.contains("R.drawable.ic_work"));
+        assertTrue(main.contains("R.drawable.ic_account"));
         assertTrue(selector.contains("switchAccessProfile(clicked.id())"));
         assertTrue(selector.contains("REQ_ACCESS_PROFILES"));
         assertTrue(selector.contains("AccessProfilesActivity.class"));
@@ -178,6 +184,8 @@ public class AccessProfileGuardTest {
         assertTrue(row.contains("@+id/accessProfilePickerCheck"));
         assertTrue(row.contains("android:minHeight=\"64dp\""));
         assertTrue(row.contains("android:saveEnabled=\"false\""));
+        assertTrue(row.contains("android:src=\"@drawable/ic_account\""));
+        assertFalse(row.contains("@drawable/ic_servers"));
         String servers = new String(
                 Files.readAllBytes(resourcePath("layout/dialog_server_selector.xml")),
                 StandardCharsets.UTF_8);

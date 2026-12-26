@@ -83,7 +83,9 @@ mostraria, com atalhos e avisos que faltam no navegador.
   visual novo dos menus, com a cor de destaque, o nome e o endereço sem os
   dados de acesso de cada perfil, confirmação no perfil ativo e botões para
   cancelar, escolher um servidor do perfil ativo e abrir **Gerenciar
-  perfis**. Os outros perfis podem ser editados, renomeados ou excluídos, sendo
+  perfis**. Cada linha usa um ícone conforme o nome do perfil (monitor,
+  celular, casa ou maleta, com pessoa como padrão), e o ícone de servidores
+  fica só no cabeçalho do popup. Os outros perfis podem ser editados, renomeados ou excluídos, sendo
   que o único perfil salvo não pode ser excluído.
 - Em **Conta e recuperação**, **Endereços alternativos** abre a lista para
   edição e **Diagnóstico da conexão** mostra versão do app, Android, WebView,
@@ -625,7 +627,7 @@ app/src/main/
 │   └── ui/                         ChangelogActivity.java, ThemeUtil.java, FullscreenController.java
 └── res/                            layouts, textos, tema, ícones, scripts e estilos injetados e changelog.html
 
-app/src/test/java/dev/markus/dsh/  443 testes JVM das regras puras e dos recursos injetados
+app/src/test/java/dev/markus/dsh/  447 testes JVM das regras puras e dos recursos injetados
 docs/CHECKLIST.md
 ```
 

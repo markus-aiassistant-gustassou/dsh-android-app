@@ -24,7 +24,7 @@
         android:importantForAccessibility="no"
         android:padding="9dp"
         android:scaleType="fitCenter"
-        android:src="@drawable/ic_servers" />
+        android:src="@drawable/ic_account" />
 
     <LinearLayout
         android:layout_width="0dp"
