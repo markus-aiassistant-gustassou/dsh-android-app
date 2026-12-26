@@ -942,6 +942,7 @@ Roteiro para conferir uma versão nova no aparelho. Marque cada item.
 - [x] Guarda em `AccessProfileGuardTest` e teste puro novo `AccessProfileIconRulesTest` (4 casos): os cinco tipos, maiúsculas e acentos, a regra da primeira palavra reconhecida e o retorno para conta. Suíte completa: 447 testes JVM sem falhas, lint 0 erros, paridade com 436 strings, 7 arrays e 2 plurais.
 - [x] No Moto G52, com backup das cinco preferências em `/tmp` e restauração por SHA-256 idêntico: perfis temporários Computador, Celular e Casa lado a lado com monitor, celular e casa nos temas claro e escuro, marca no perfil ativo e cabeçalho com o ícone de servidores uma única vez. Preferências restauradas e backups temporários apagados ao fim.
 - [ ] Conferir no Xiaomi 14T, com o dedo, os ícones dos perfis de verdade Computador e Celular no popup, nos temas claro e escuro.
+- Publicação 0.54.1 (versionCode 121): commit f187952 na `main`, com hashes local e remoto idênticos; APK debug 15189115 bytes, SHA-256 `188ac375e53ef3ca407da2fb3f09ee247fbc8fc00e848de77f2ca63f598a29c6`, download público HTTP 200 com tamanho e hash iguais ao local; assinatura de depuração original conferida; `versionName=0.54.1` instalado no Moto G52; release v0.54.1 publicada.
 
 ## Popup de trocar perfil de acesso renovado (0.54.0)
 
