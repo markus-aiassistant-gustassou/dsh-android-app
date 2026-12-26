@@ -83,7 +83,7 @@ Roteiro para conferir uma versão nova no aparelho. Marque cada item.
 
 ## Idiomas e controles
 
-- [ ] Em **Configurar > Aparência e toque**, ligar e desligar uma opção individual: o controle é o `Switch` nativo, com o rótulo à esquerda e o resumo abaixo, sem `CheckBox`; o resumo continua mudando ao alternar o cartão.
+- [ ] Em **Configurar > Aparência e toque**, ligar e desligar uma opção individual: o controle é o `MaterialSwitch`, com o rótulo à esquerda e o resumo abaixo, sem `CheckBox`; o resumo continua mudando ao alternar o cartão.
 - [ ] Trocar o idioma do sistema ou o idioma do app no Android para inglês, português do Brasil, espanhol e chinês simplificado: Configurar, Credenciais, Diagnóstico, Notas de atualização, ações de notificação e rótulo do botão de voz acompanham o idioma sem precisar recarregar o app.
 - [ ] Em cada idioma, conferir que os botões e rótulos não ficam cortados, que o changelog mostra a versão mais nova e que a integração com notificações continua igual.
 - [ ] Desligar o modo toque e o Shell mobile: os textos continuam no idioma do sistema; o app não oferece seletor de idioma próprio.
@@ -392,7 +392,7 @@ Roteiro para conferir uma versão nova no aparelho. Marque cada item.
 
 ## Revisão 0.35.0
 
-- [ ] A tela **Configurar** usa Material 3, mantendo `Switch` e `Spinner` nativos.
+- [ ] A tela **Configurar** usa Material 3, com `MaterialSwitch` e escolhas em diálogo de opção única em linha clicável (desde 0.56.0; antes eram `Switch` e `Spinner` nativos).
 - [ ] Tema claro e escuro: contraste bom, barras corretas e alvos de 48 dp.
 - [ ] O acordeão anima, mantém um cartão aberto e preserva estado ao recriar.
 - [ ] Tema forçado vence o modo noturno do sistema nos dois sentidos.
@@ -995,6 +995,20 @@ Roteiro para conferir uma versão nova no aparelho. Marque cada item.
 - [ ] Conferir no Moto G52 o seletor de arquivos de Exportar perfis e Importar perfis levando `setting.accentColor` no arquivo gerado; o ida e volta do códec já está coberto por teste JVM e o perfil com cor foi salvo e aplicado pela tela.
 - [ ] Conferir visualmente no Moto ou no Xiaomi o diálogo de confirmação de Restaurar padrões e o estado vazio da busca com o tema novo.
 - [x] Publicação 0.53.0 (versionCode 119): commits c2b2d5b e e582b22 na `main`, com hashes local e remoto idênticos. APK debug final de 15167187 bytes e SHA-256 7cc555d9ee4c727cdf0957bd386a713bded3ebd0e569adbe1b9df72be83322c1, com certificado de depuração original (70:5F:8C:9E:96:67:40:1B:20:2E:B4:52:E1:20:6C:CD:40:A7:1C:65:5C:83:22:EC:7F:DF:2D:DF:22:83:D6:41). O APK foi instalado por cima no Moto G52 (versionName=0.53.0) e abriu em 0,98 s sem crash novo; o download público da release v0.53.0 respondeu HTTP 200 com tamanho e SHA-256 iguais ao arquivo local. A CI do GitHub Actions passou no commit e582b22.
+
+## Modernização visual Material 3 (0.56.0)
+
+- [x] No Moto G52 (Android 13), a 0.56.0 foi instalada por cima da 0.55.0 e abriu na tela principal; Configurar abriu nos temas claro e escuro, com `MaterialSwitch`; o diálogo de Tema mostrou Seguir o sistema, Claro e Escuro; o diálogo de Cor de destaque mostrou as seis opções; escolher Dinâmica (sistema) gravou `accentColor=5`, recriou a página e aplicou as cores dinâmicas claras e escuras no preview, nos ícones e nos controles; o painel inferior de perfil abriu com alça, título, cartão ativo destacado e check, Gerenciar perfis e Cancelar, e fechou no Cancelar; Credenciais abriu com campos com contorno, ícone de exibir senha e botões Material; as preferências originais foram restauradas com SHA-256 idêntico ao backup.
+- [ ] Abrir Configurar nos temas claro e escuro e conferir os `MaterialSwitch`, as escolhas em diálogo (Tema, Cor de destaque, Barra lateral, Animação, Tamanho do texto e Tempo de bloqueio), o estado desligado pelo pai com alpha 0.5 e a busca filtrando os seis rótulos de cor.
+- [ ] Credenciais, Perfis de acesso, editor de perfil, Diagnóstico e diálogos de nome e endereços: campos com contorno, toggle de senha, botões Material e hierarquia de ações.
+- [ ] Diálogo de atualização: barra de progresso Material nos modos indeterminado e determinado.
+- [ ] Em Aparência e toque, conferir as cinco paletas fixas e Dinâmica (sistema) nos temas claro e escuro, o preview de cor e o fallback sem cores dinâmicas.
+- [ ] Trocar a cor de destaque nas configurações e voltar à tela principal sem recriá-la: conferir retry, barra de progresso, bolinha de atualização, destaque de arrasto e a barra lateral.
+- [ ] Bottom sheets de perfil, servidor e menu de contexto: alça de arrasto, título, destaque do item ativo, gerenciar perfis, cancelar, tocar fora, voltar do sistema, girar a tela com o painel aberto e ausência de `WindowLeaked`.
+- [ ] Tela principal nos temas claro e escuro, em tela cheia e em janela normal, com o painel de erro, ícone de status, botões e `btnTailscale` condicional; barra de progresso de 3 dp sem margem.
+- [ ] Busca com as três velocidades e rotação durante a transição; abrir e fechar a barra nos dois lados; modo flutuante com encaixe e recolhimento; ícones de tela cheia e silêncio na abertura fria e nas trocas.
+- [ ] Perfis antigos sem accent e perfis com accent 5; exportar e importar perfis; conferir nos quatro idiomas.
+- [ ] Conferir no Xiaomi 14T, com o dedo, os mesmos itens visuais e de toque.
 
 ## Release
 

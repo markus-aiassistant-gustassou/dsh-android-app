@@ -79,13 +79,14 @@ mostraria, com atalhos e avisos que faltam no navegador.
   os demais são adicionados pelo usuário. Tocar num perfil inativo aplica a
   conexão e recarrega a página; renomear não mexe na conexão. Trocar de perfil
   limpa cookies e histórico do servidor anterior, e a lista nunca mostra a
-  senha. O botão **Trocar perfil de acesso** da barra lateral abre um popup no
-  visual novo dos menus, com a cor de destaque, o nome e o endereço sem os
+  senha. O botão **Trocar perfil de acesso** da barra lateral abre um painel
+  inferior com alça de arrasto e título, no visual dos menus, com a cor de
+  destaque, o nome e o endereço sem os
   dados de acesso de cada perfil, confirmação no perfil ativo e botões para
   cancelar, escolher um servidor do perfil ativo e abrir **Gerenciar
   perfis**. Cada linha usa um ícone conforme o nome do perfil (monitor,
   celular, casa ou maleta, com pessoa como padrão), e o ícone de servidores
-  fica só no cabeçalho do popup. Os outros perfis podem ser editados, renomeados ou excluídos, sendo
+  fica só no cabeçalho do painel inferior. Os outros perfis podem ser editados, renomeados ou excluídos, sendo
   que o único perfil salvo não pode ser excluído.
 - Em **Conta e recuperação**, **Endereços alternativos** abre a lista para
   edição e **Diagnóstico da conexão** mostra versão do app, Android, WebView,
@@ -234,10 +235,14 @@ mostraria, com atalhos e avisos que faltam no navegador.
   avisos. Diálogos e campos seguem o tema claro e escuro. A seção **Aparência
   e toque** reúne Tema, **Cor de destaque**, Modo toque, Tamanho do texto do
   DSH, Vibração leve, Shell mobile, Enter cria nova linha e Ditado por voz. A
-  cor de destaque tem cinco opções (Índigo, Esmeralda, Âmbar, Rosa e Azul),
-  vale só para os menus de Configurar e seus diálogos, entra nos perfis e volta
-  ao Índigo em **Restaurar padrões**. Os interruptores, os seletores e a barra
-  lateral nativa continuam com o comportamento de sempre.
+  cor de destaque tem seis opções (Índigo, Esmeralda, Âmbar, Rosa, Azul e
+  Dinâmica (sistema)), vale para Configurar, seus diálogos, as telas Material
+  3, os painéis inferiores e os destaques da tela principal e da barra lateral,
+  entra nos perfis e volta ao Índigo em **Restaurar padrões**. A opção Dinâmica
+  segue o papel de parede do sistema quando o aparelho oferece cores
+  dinâmicas; sem suporte, fica o Índigo. Os interruptores são MaterialSwitch
+  e as escolhas abrem um diálogo de opção única em uma linha clicável, sem
+  lista suspensa. O conteúdo do DSH e as notificações não mudam.
 - Puxar o topo da tela para baixo recarrega a página, como nos navegadores,
   mas só na faixa superior (a área das abas). No resto da tela, o chat rola
   normalmente. A opção **Puxar o topo da tela para baixo recarrega o DSH**
