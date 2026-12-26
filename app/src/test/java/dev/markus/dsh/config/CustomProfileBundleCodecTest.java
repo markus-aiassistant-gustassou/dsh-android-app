@@ -63,6 +63,21 @@ public class CustomProfileBundleCodecTest {
     }
 
     @Test
+    public void roundTripKeepsDynamicAccentColor() {
+        Map<String, String> values = new HashMap<>();
+        values.put(ProfileSettings.KEY_ACCENT, "5");
+        CustomProfile original = new CustomProfile(1, "Dinâmica",
+                ProfileSettings.from(values));
+        CustomProfileBundleCodec.Decoded decoded = CustomProfileBundleCodec.decode(
+                CustomProfileBundleCodec.encode(
+                        java.util.Collections.singletonList(original)));
+        assertNotNull(decoded);
+        assertEquals(1, decoded.profiles.size());
+        assertEquals("5", decoded.profiles.get(0).settings()
+                .get(ProfileSettings.KEY_ACCENT));
+    }
+
+    @Test
     public void rejectsMissingVersionOrOversizedBundle() {
         assertNull(CustomProfileBundleCodec.decode(null));
         assertNull(CustomProfileBundleCodec.decode(""));

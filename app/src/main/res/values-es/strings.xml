@@ -464,6 +464,7 @@
         <item>Ámbar</item>
         <item>Rosa</item>
         <item>Azul</item>
+        <item>Dinámica (sistema)</item>
     </string-array>
     <string name="group_visual">Visual</string>
     <string name="group_touch_reading">Toque y lectura</string>

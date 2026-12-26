@@ -4,7 +4,6 @@ import android.annotation.SuppressLint;
 import android.app.Activity;
 import android.graphics.Color;
 import android.graphics.drawable.GradientDrawable;
-import android.util.TypedValue;
 import android.view.Gravity;
 import android.view.HapticFeedbackConstants;
 import android.view.MotionEvent;
@@ -14,6 +13,8 @@ import android.widget.ImageButton;
 import android.widget.ImageView;
 
 import java.util.List;
+
+import dev.markus.dsh.ui.ThemeUtil;
 
 /**
  * Arrasto dos ícones da barra lateral: toque longo, ícone flutuante, destaque
@@ -103,9 +104,7 @@ final class SideBarDragController {
     }
 
     private void applyDropLineColor() {
-        TypedValue accent = new TypedValue();
-        activity.getTheme().resolveAttribute(android.R.attr.colorAccent, accent, true);
-        int color = accent.data;
+        int color = ThemeUtil.accentColor(activity);
         GradientDrawable highlight = new GradientDrawable();
         highlight.setColor(Color.argb(48,
                 Color.red(color), Color.green(color), Color.blue(color)));

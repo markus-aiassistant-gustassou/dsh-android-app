@@ -787,7 +787,7 @@ public final class SideBarController {
         }
         TypedValue value = new TypedValue();
         activity.getTheme().resolveAttribute(android.R.attr.colorPrimary, value, true);
-        int accent = activity.getColor(R.color.accent);
+        int accent = ThemeUtil.accentColor(activity);
         int border = value.data;
         if (sideOverflowBadge != null) {
             sideOverflowBadge.setBackground(badgeDrawable(accent, border));

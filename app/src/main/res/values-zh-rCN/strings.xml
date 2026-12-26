@@ -460,6 +460,7 @@
         <item>琥珀</item>
         <item>玫红</item>
         <item>蓝色</item>
+        <item>动态（系统）</item>
     </string-array>
     <string name="group_visual">外观</string>
     <string name="group_touch_reading">触控与阅读</string>

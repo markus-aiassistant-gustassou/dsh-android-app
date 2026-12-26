@@ -16,7 +16,8 @@ public final class SettingOptions {
             LockRules.LOCK_FIVE_MINUTES,
             LockRules.LOCK_ON_OPEN_ONLY
     };
-    private static final int ACCENT_COUNT = 5;
+    public static final int ACCENT_DYNAMIC = 5;
+    private static final int ACCENT_COUNT = ACCENT_DYNAMIC + 1;
 
     private SettingOptions() {
     }

@@ -92,4 +92,13 @@ public class CustomProfileCodecTest {
         assertEquals("2", old.settings().get(ProfileSettings.KEY_THEME));
         assertNull(old.settings().get(ProfileSettings.KEY_ACCENT));
     }
+
+    @Test
+    public void roundTripKeepsDynamicAccentColor() {
+        Map<String, String> values = new HashMap<>();
+        values.put(ProfileSettings.KEY_ACCENT, "5");
+        CustomProfile decoded = CustomProfileCodec.decode(9,
+                CustomProfileCodec.encode(profile("Dinâmica", values)));
+        assertEquals("5", decoded.settings().get(ProfileSettings.KEY_ACCENT));
+    }
 }

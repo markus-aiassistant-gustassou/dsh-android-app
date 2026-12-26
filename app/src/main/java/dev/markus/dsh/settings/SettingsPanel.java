@@ -979,8 +979,8 @@ public final class SettingsPanel {
     private void setColorPreview(View preview, int accent) {
         GradientDrawable dot = new GradientDrawable();
         dot.setShape(GradientDrawable.OVAL);
-        dot.setColor(activity.getColor(ThemeUtil.accentColor(
-                ThemeUtil.isDark(activity), accent)));
+        dot.setColor(ThemeUtil.accentColor(
+                activity, ThemeUtil.isDark(activity), accent));
         preview.setBackground(dot);
     }
 

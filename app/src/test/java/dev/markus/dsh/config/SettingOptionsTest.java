@@ -80,8 +80,10 @@ public class SettingOptionsTest {
     public void accentIndexKeepsValidValuesAndFallsBackToIndigo() {
         assertEquals(0, SettingOptions.accentIndex(0));
         assertEquals(4, SettingOptions.accentIndex(4));
+        assertEquals(5, SettingOptions.accentIndex(5));
         assertEquals(0, SettingOptions.accentIndex(-1));
-        assertEquals(0, SettingOptions.accentIndex(5));
-        assertEquals(5, SettingOptions.accentCount());
+        assertEquals(0, SettingOptions.accentIndex(6));
+        assertEquals(6, SettingOptions.accentCount());
+        assertEquals(5, SettingOptions.ACCENT_DYNAMIC);
     }
 }

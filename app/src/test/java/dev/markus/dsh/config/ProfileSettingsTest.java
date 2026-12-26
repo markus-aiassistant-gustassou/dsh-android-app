@@ -129,4 +129,13 @@ public class ProfileSettingsTest {
         noAccent.put(ProfileSettings.KEY_THEME, "2");
         assertNull(ProfileSettings.from(noAccent).get(ProfileSettings.KEY_ACCENT));
     }
+
+    @Test
+    public void dynamicAccentIsKeptInProfileSettings() {
+        Map<String, String> values = new HashMap<>();
+        values.put(ProfileSettings.KEY_ACCENT, "5");
+        ProfileSettings settings = ProfileSettings.from(values);
+        assertEquals("5", settings.get(ProfileSettings.KEY_ACCENT));
+        assertEquals("0", ProfileSettings.defaults().get(ProfileSettings.KEY_ACCENT));
+    }
 }

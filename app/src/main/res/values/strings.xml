@@ -462,6 +462,7 @@
         <item>Amber</item>
         <item>Rose</item>
         <item>Blue</item>
+        <item>Dynamic (system)</item>
     </string-array>
     <string name="group_visual">Visual</string>
     <string name="group_touch_reading">Touch and reading</string>

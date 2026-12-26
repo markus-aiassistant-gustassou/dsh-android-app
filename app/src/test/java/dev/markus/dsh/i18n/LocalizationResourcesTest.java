@@ -223,19 +223,23 @@ public class LocalizationResourcesTest {
             assertTrue("string ausente: " + key, base.strings.containsKey(key));
         }
         assertTrue("array ausente: accent_colors", base.arrays.containsKey("accent_colors"));
-        assertEquals(5, base.arrays.get("accent_colors").size());
+        assertEquals(6, base.arrays.get("accent_colors").size());
         assertEquals("Indigo", base.arrays.get("accent_colors").get(0));
         assertEquals("Blue", base.arrays.get("accent_colors").get(4));
+        assertEquals("Dynamic (system)", base.arrays.get("accent_colors").get(5));
         Resources pt = readStrings(res.resolve("values-pt-rBR").resolve("strings.xml"));
         assertEquals("Índigo", pt.arrays.get("accent_colors").get(0));
         assertEquals("Azul", pt.arrays.get("accent_colors").get(4));
+        assertEquals("Dinâmica (sistema)", pt.arrays.get("accent_colors").get(5));
         Resources es = readStrings(res.resolve("values-es").resolve("strings.xml"));
         assertEquals("Índigo", es.arrays.get("accent_colors").get(0));
         assertEquals("Azul", es.arrays.get("accent_colors").get(4));
+        assertEquals("Dinámica (sistema)", es.arrays.get("accent_colors").get(5));
         Resources zh = readStrings(res.resolve("values-zh-rCN").resolve("strings.xml"));
-        assertEquals(5, zh.arrays.get("accent_colors").size());
+        assertEquals(6, zh.arrays.get("accent_colors").size());
         assertEquals("靛蓝", zh.arrays.get("accent_colors").get(0));
         assertEquals("蓝色", zh.arrays.get("accent_colors").get(4));
+        assertEquals("动态（系统）", zh.arrays.get("accent_colors").get(5));
     }
 
     @Test

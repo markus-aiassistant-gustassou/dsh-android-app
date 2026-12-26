@@ -3,6 +3,7 @@ package dev.markus.dsh.ui;
 import dev.markus.dsh.R;
 
 import android.app.Activity;
+import android.content.Context;
 import android.content.res.Configuration;
 import android.graphics.drawable.Drawable;
 import android.graphics.Color;
@@ -16,6 +17,7 @@ import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowCompat;
 import androidx.core.view.WindowInsetsCompat;
 import androidx.core.view.WindowInsetsControllerCompat;
+import com.google.android.material.color.DynamicColors;
 import dev.markus.dsh.config.AppConfig;
 import dev.markus.dsh.config.SettingOptions;
 import dev.markus.dsh.main.MainActivity;
@@ -42,7 +44,12 @@ public final class ThemeUtil {
         boolean dark = isDark(activity);
         activity.setTheme(dark
                 ? R.style.AppTheme_Settings_Dark : R.style.AppTheme_Settings);
-        applyAccent(activity, dark, accentIndex(activity));
+        int accent = accentIndex(activity);
+        if (SettingOptions.accentIndex(accent) == SettingOptions.ACCENT_DYNAMIC) {
+            DynamicColors.applyToActivityIfAvailable(activity);
+        } else {
+            applyAccent(activity, dark, accent);
+        }
     }
 
     public static int accentIndex(android.content.Context context) {
@@ -95,6 +102,23 @@ public final class ThemeUtil {
         }
     }
 
+    public static int accentColor(Context context) {
+        return accentColor(context, isDarkContext(context), accentIndex(context));
+    }
+
+    public static int accentColor(Context context, boolean dark, int accent) {
+        int safe = SettingOptions.accentIndex(accent);
+        if (safe == SettingOptions.ACCENT_DYNAMIC) {
+            if (DynamicColors.isDynamicColorAvailable()) {
+                return context.getColor(dark
+                        ? android.R.color.system_accent1_200
+                        : android.R.color.system_accent1_600);
+            }
+            safe = AppConfig.DEFAULT_ACCENT;
+        }
+        return context.getColor(accentColor(dark, safe));
+    }
+
     public static int accentContainerColor(boolean dark, int accent) {
         switch (SettingOptions.accentIndex(accent)) {
             case 1:
@@ -138,8 +162,12 @@ public final class ThemeUtil {
     }
 
     public static boolean isDark(Activity activity) {
-        int mode = AppConfig.themeMode(activity);
-        boolean systemDark = (activity.getResources().getConfiguration().uiMode
+        return isDarkContext(activity);
+    }
+
+    private static boolean isDarkContext(Context context) {
+        int mode = AppConfig.themeMode(context);
+        boolean systemDark = (context.getResources().getConfiguration().uiMode
                 & Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES;
         return mode == AppConfig.THEME_DARK
                 || (mode == AppConfig.THEME_SYSTEM && systemDark);
