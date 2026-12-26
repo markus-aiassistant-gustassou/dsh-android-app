@@ -105,6 +105,24 @@ public class SettingsFinalReviewGuardTest {
     }
 
     @Test
+    public void profileOptionsPopupUsesMenuPopupStyle() throws IOException {
+        String section = read("java/dev/markus/dsh/settings/ProfileSection.java");
+        String options = region(section, "private void showProfileOptions(",
+                "private void confirmUpdateProfile(");
+        assertTrue(options.contains("new ContextThemeWrapper(activity"));
+        assertTrue(options.contains("R.style.ThemeOverlay_Dsh_ProfilePopupMenu"));
+        assertTrue(options.contains("ForegroundColorSpan"));
+        assertTrue(options.contains("PROFILE_MENU_DELETE"));
+        String themes = read("res/values/themes.xml");
+        assertTrue(themes.contains("ThemeOverlay.Dsh.ProfilePopupMenu"));
+        assertTrue(themes.contains("Widget.Dsh.ProfilePopupMenu"));
+        assertTrue(themes.contains("@drawable/bg_profile_options_popup"));
+        String popup = read("res/drawable/bg_profile_options_popup.xml");
+        assertTrue(popup.contains("?attr/colorSurface"));
+        assertTrue(popup.contains("16dp"));
+    }
+
+    @Test
     public void cancelPendingCheckKeepsFailureBackoff() throws IOException {
         String manager = read("java/dev/markus/dsh/updates/UpdateNoticeManager.java");
         String cancel = region(manager, "public static void cancelPendingCheck()",

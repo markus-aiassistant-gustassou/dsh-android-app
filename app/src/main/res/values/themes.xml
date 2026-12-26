@@ -204,4 +204,11 @@
         <item name="colorOnSecondaryContainer">@color/menu_blue_dark_on_primary_container</item>
         <item name="android:colorAccent">@color/menu_blue_dark_primary</item>
     </style>
+
+    <style name="ThemeOverlay.Dsh.ProfilePopupMenu" parent="">
+        <item name="android:popupMenuStyle">@style/Widget.Dsh.ProfilePopupMenu</item>
+    </style>
+    <style name="Widget.Dsh.ProfilePopupMenu" parent="Widget.Material3.PopupMenu">
+        <item name="android:popupBackground">@drawable/bg_profile_options_popup</item>
+    </style>
 </resources>

@@ -7,6 +7,11 @@ import android.content.DialogInterface;
 import android.content.Intent;
 import android.net.Uri;
 import android.text.InputFilter;
+import android.text.SpannableString;
+import android.text.Spanned;
+import android.text.style.ForegroundColorSpan;
+import android.view.ContextThemeWrapper;
+import android.view.Gravity;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.widget.Button;
@@ -33,6 +38,7 @@ import dev.markus.dsh.config.CustomProfileImportRules;
 import dev.markus.dsh.config.CustomProfileRules;
 import dev.markus.dsh.config.CustomProfileStore;
 import dev.markus.dsh.config.ProfileSettings;
+import dev.markus.dsh.ui.ThemeUtil;
 
 
 
@@ -398,8 +404,10 @@ public final class ProfileSection {
         if (activePopup != null) {
             activePopup.dismiss();
         }
-        PopupMenu popup = new PopupMenu(activity, anchor);
+        PopupMenu popup = new PopupMenu(new ContextThemeWrapper(activity,
+                R.style.ThemeOverlay_Dsh_ProfilePopupMenu), anchor);
         activePopup = popup;
+        popup.setGravity(Gravity.END);
         popup.setOnDismissListener(dismissed -> {
             if (activePopup == popup) {
                 activePopup = null;
@@ -407,7 +415,11 @@ public final class ProfileSection {
         });
         popup.getMenu().add(0, PROFILE_MENU_RENAME, 0, R.string.profile_action_rename);
         popup.getMenu().add(0, PROFILE_MENU_UPDATE, 1, R.string.profile_action_update);
-        popup.getMenu().add(0, PROFILE_MENU_DELETE, 2, R.string.profile_action_delete);
+        String deleteText = activity.getString(R.string.profile_action_delete);
+        SpannableString deleteTitle = new SpannableString(deleteText);
+        deleteTitle.setSpan(new ForegroundColorSpan(popupErrorColor()), 0,
+                deleteTitle.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+        popup.getMenu().add(0, PROFILE_MENU_DELETE, 2, deleteTitle);
         popup.setOnMenuItemClickListener(item -> {
             if (item.getItemId() == PROFILE_MENU_RENAME) {
                 showRenameProfileDialog(profile);
@@ -419,6 +431,11 @@ public final class ProfileSection {
             return true;
         });
         popup.show();
+    }
+
+    private int popupErrorColor() {
+        return activity.getColor(ThemeUtil.isDark(activity)
+                ? R.color.menu_error_dark : R.color.menu_error_light);
     }
 
     private void confirmUpdateProfile(CustomProfile profile) {
