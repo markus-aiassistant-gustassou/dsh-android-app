@@ -2,6 +2,7 @@ package dev.markus.dsh.integrations;
 
 import android.app.Activity;
 import android.content.ClipData;
+import android.content.ClipDescription;
 import android.content.Intent;
 import android.net.Uri;
 import android.os.Bundle;
@@ -63,20 +64,25 @@ public class ShareReceiveActivity extends Activity {
         } else if (!streams.isEmpty()) {
             forward.putExtra(Intent.EXTRA_STREAM, streams.get(0));
         }
-        ClipData clip = received.getClipData();
-        if (clip == null) {
-            if (text != null) {
-                clip = ClipData.newPlainText("DSH", text);
-            } else if (!streams.isEmpty()) {
-                clip = ClipData.newUri(getContentResolver(), "DSH", streams.get(0));
-            }
-        }
-        if (clip != null) {
-            for (Uri stream : streams) {
-                if (stream != null && !clipHasUri(clip, stream)) {
+        ClipData clip = null;
+        if (!streams.isEmpty()) {
+            String clipMime = type == null || type.isEmpty() ? "*/*" : type;
+            clip = new ClipData(
+                    new ClipDescription("DSH", new String[]{clipMime}),
+                    new ClipData.Item(streams.get(0)));
+            for (int index = 1; index < streams.size(); index++) {
+                Uri stream = streams.get(index);
+                if (stream != null) {
                     clip.addItem(new ClipData.Item(stream));
                 }
             }
+            if (text != null) {
+                clip.addItem(new ClipData.Item(text));
+            }
+        } else if (text != null) {
+            clip = ClipData.newPlainText("DSH", text);
+        }
+        if (clip != null) {
             forward.setClipData(clip);
         }
         forward.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK
@@ -89,15 +95,5 @@ public class ShareReceiveActivity extends Activity {
             // O URI pode ter sido revogado ou não haver destino para a atividade.
         }
         finish();
-    }
-
-    private static boolean clipHasUri(ClipData clip, Uri uri) {
-        for (int index = 0; index < clip.getItemCount(); index++) {
-            ClipData.Item item = clip.getItemAt(index);
-            if (item != null && uri.equals(item.getUri())) {
-                return true;
-            }
-        }
-        return false;
     }
 }

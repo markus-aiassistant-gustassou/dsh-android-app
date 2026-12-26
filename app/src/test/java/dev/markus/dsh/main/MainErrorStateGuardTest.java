@@ -112,4 +112,36 @@ public class MainErrorStateGuardTest {
         assertTrue(cancel.contains("download.finishBlob(token)"));
         assertTrue(cancel.contains("download.failedBlob(token)"));
     }
+
+    @Test
+    public void mainBridgeAndDownloadSizeAreThreadSafe() throws IOException {
+        String main = read("java/dev/markus/dsh/main/MainActivity.java");
+        assertTrue(main.contains("private volatile DownloadBridgeController downloadBridge;"));
+        String showApp = region(main, "private void showApp()", "private void captureSetupAction(");
+        int init = showApp.indexOf("downloadBridge();");
+        int installBridge = showApp.indexOf("installNotifyBridge();");
+        assertTrue("downloadBridge inicializado antes da ponte",
+                init >= 0 && installBridge > init);
+        String bridge = read("java/dev/markus/dsh/web/DshNotifyBridge.java");
+        assertTrue(bridge.contains("DownloadRules.validatedSize("));
+        assertFalse(bridge.contains("(long) json.optDouble(\"size\""));
+    }
+
+    @Test
+    public void bridgeRegistrationOnLoadedPageSignalsReload() throws IOException {
+        String main = read("java/dev/markus/dsh/main/MainActivity.java");
+        String register = region(main, "private boolean registerNotifyBridge()",
+                "private boolean reloadServerPreferences()");
+        assertTrue(register.contains("NotifyBridgeRules.shouldReload(hadRegistration, pageLoaded)"));
+    }
+
+    @Test
+    public void pageFinishedSyncsMuteButtonAfterApplyingPageFeatures() throws IOException {
+        String main = read("java/dev/markus/dsh/main/MainActivity.java");
+        String finished = region(main, "public void onPageFinished(",
+                "private void migrateLegacyPrompts()");
+        int apply = finished.indexOf("pageFeatures.applyAfterLoad(");
+        int muted = finished.indexOf("sideBarController.setMuted(muted)");
+        assertTrue("setMuted depois de applyAfterLoad", apply >= 0 && muted > apply);
+    }
 }

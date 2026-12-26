@@ -162,6 +162,29 @@ public class NotificationRulesTest {
     }
 
     @Test
+    public void backgroundForegroundServiceFailureKeepsWebViewRunningOnlyInActiveSmartMode() {
+        // App em primeiro plano ou serviço ativo: nunca pausa.
+        assertFalse(NotificationRules.shouldPauseWebViewInBackground(
+                true, false, true, false));
+        assertFalse(NotificationRules.shouldPauseWebViewInBackground(
+                true, true, true, true));
+        assertFalse(NotificationRules.shouldPauseWebViewInBackground(
+                false, true, true, true));
+        // Segundo plano sem serviço e modo inteligente inativo: pausa.
+        assertTrue(NotificationRules.shouldPauseWebViewInBackground(
+                false, false, true, false));
+        // Modo inteligente com sessão ativa: o Android 12+ pode bloquear o
+        // start em segundo plano; manter o WebView evita perder o turno.
+        assertFalse(NotificationRules.shouldPauseWebViewInBackground(
+                false, false, true, true));
+        // Modo comum sem serviço em segundo plano: pausa.
+        assertTrue(NotificationRules.shouldPauseWebViewInBackground(
+                false, false, false, true));
+        assertTrue(NotificationRules.shouldPauseWebViewInBackground(
+                false, false, false, false));
+    }
+
+    @Test
     public void turnTitleUsesChatNameWhenPresent() {
         assertEquals("Plano de estudos 2027",
                 NotificationRules.titleWithChat(

@@ -26,6 +26,7 @@ import dev.markus.dsh.config.CredentialCipher;
 import dev.markus.dsh.config.CredentialFormat;
 import dev.markus.dsh.connection.ConnectionMessages;
 import dev.markus.dsh.connection.CredentialsProbe;
+import dev.markus.dsh.connection.ProbeConnectionTracker;
 import dev.markus.dsh.connection.ServerAddresses;
 import dev.markus.dsh.connection.ServerRules;
 import dev.markus.dsh.connection.UrlRules;
@@ -58,6 +59,8 @@ public class AccessProfileEditorActivity extends AppCompatActivity {
         return thread;
     });
     private Future<?> testTask;
+    private volatile ProbeConnectionTracker probeConnection;
+    private int testGeneration;
     private AppLockGuard lockGuard;
     private boolean contentReady;
     private AccessProfile existing;
@@ -70,6 +73,7 @@ public class AccessProfileEditorActivity extends AppCompatActivity {
         ThemeUtil.applySystemBars(this);
         SecureScreen.apply(this);
         lockGuard = new AppLockGuard(this);
+        lockGuard.restoreState(savedInstanceState);
         if (lockGuard.blocksOnCreate()) {
             return;
         }
@@ -165,6 +169,14 @@ public class AccessProfileEditorActivity extends AppCompatActivity {
         super.onActivityResult(requestCode, resultCode, data);
     }
 
+    @Override
+    protected void onSaveInstanceState(Bundle outState) {
+        if (lockGuard != null) {
+            lockGuard.onSaveInstanceState(outState);
+        }
+        super.onSaveInstanceState(outState);
+    }
+
     private void test() {
         String url = AppConfig.normalize(urlField.getText().toString());
         UrlRules.Error error = AppConfig.validate(url);
@@ -180,14 +192,22 @@ public class AccessProfileEditorActivity extends AppCompatActivity {
         final String cookie = CookieManager.getInstance().getCookie(url);
         final String userAgent = UserAgent.defaultUserAgent(this);
 
+        if (probeConnection != null) {
+            probeConnection.disconnect();
+            probeConnection = null;
+        }
         if (testTask != null) {
             testTask.cancel(true);
         }
+        final ProbeConnectionTracker tracker = new ProbeConnectionTracker();
+        probeConnection = tracker;
+        final int generation = ++testGeneration;
         testTask = worker.submit(() -> {
             CredentialsProbe.Result result = CredentialsProbe.test(
-                    url, ServerRules.optionalAuthorization(user, pass), cookie, userAgent);
+                    url, ServerRules.optionalAuthorization(user, pass), cookie, userAgent,
+                    tracker);
             main.post(() -> {
-                if (isFinishing() || isDestroyed()) {
+                if (isFinishing() || isDestroyed() || generation != testGeneration) {
                     return;
                 }
                 status.setText(ConnectionMessages.credentialsMessage(this, result));
@@ -204,6 +224,10 @@ public class AccessProfileEditorActivity extends AppCompatActivity {
         if (testTask != null) {
             testTask.cancel(true);
             testTask = null;
+        }
+        if (probeConnection != null) {
+            probeConnection.disconnect();
+            probeConnection = null;
         }
         worker.shutdownNow();
         main.removeCallbacksAndMessages(null);
@@ -246,6 +270,7 @@ public class AccessProfileEditorActivity extends AppCompatActivity {
                 status.setText(R.string.access_profile_save_failed);
                 return;
             }
+            warnIfStoredPasswordUnencrypted(created.storedPassword());
             Toast.makeText(this, R.string.access_profile_saved, Toast.LENGTH_SHORT).show();
             Intent result = new Intent();
             result.putExtra(EXTRA_ACTIVE_CHANGED, all.isEmpty());
@@ -266,6 +291,10 @@ public class AccessProfileEditorActivity extends AppCompatActivity {
             status.setText(R.string.access_profile_save_failed);
             return;
         }
+        AccessProfile saved = AccessProfileStore.load(this, existing.id());
+        if (saved != null) {
+            warnIfStoredPasswordUnencrypted(saved.storedPassword());
+        }
         boolean activeChanged = existing.id() == AccessProfileStore.activeId(this)
                 && (urlChanged || userChanged || alternativesChanged || passwordChanged);
         Toast.makeText(this, R.string.access_profile_saved, Toast.LENGTH_SHORT).show();
@@ -273,6 +302,15 @@ public class AccessProfileEditorActivity extends AppCompatActivity {
         result.putExtra(EXTRA_ACTIVE_CHANGED, activeChanged);
         setResult(RESULT_OK, result);
         finish();
+    }
+
+    private void warnIfStoredPasswordUnencrypted(String storedPassword) {
+        if (storedPassword == null || storedPassword.isEmpty()
+                || CredentialFormat.decode(storedPassword) != null) {
+            return;
+        }
+        Toast.makeText(this, R.string.credentials_saved_unencrypted,
+                Toast.LENGTH_LONG).show();
     }
 
     private String nameErrorText(AccessProfileRules.NameError error, String rawName) {

@@ -285,4 +285,27 @@ public class LocalizationResourcesTest {
             }
         }
     }
+
+    @Test
+    public void releaseStringsExistInEveryLocale() throws Exception {
+        Path res = resRoot();
+        for (String locale : LOCALES) {
+            Resources resources = readStrings(res.resolve(locale).resolve("strings.xml"));
+            for (String key : new String[]{
+                    "lock_error", "error_ssl", "option_requires_feature",
+                    "credentials_saved_unencrypted", "notify_action_failed_body"}) {
+                assertTrue(locale + " sem " + key, resources.strings.containsKey(key));
+                String value = resources.strings.get(key);
+                assertFalse(locale + ": valor vazio " + key,
+                        value == null || value.trim().isEmpty());
+            }
+            String failedBody = resources.strings.get("notify_action_failed_body")
+                    .toLowerCase();
+            assertTrue(locale + ": ação falha sem desbloqueio",
+                    failedBody.contains("unlock")
+                            || failedBody.contains("desbloque")
+                            || failedBody.contains("bloque")
+                            || failedBody.contains("解锁"));
+        }
+    }
 }

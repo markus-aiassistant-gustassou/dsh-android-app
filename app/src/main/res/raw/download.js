@@ -10,6 +10,7 @@
   var CHUNK_BYTES = 258 * 1024;
   var REQUEST_TIMEOUT_MS = 15000;
   var pending = {};
+  var blobPrefetch = {};
   var requestSeq = 0;
 
   function blobToBase64(part) {
@@ -142,21 +143,64 @@
     });
   }
 
+  // O DSH revoga URLs blob: logo depois de a.click() (por exemplo no
+  // exportTree do timeline). Iniciar o fetch no clique em captura preserva o
+  // blob antes da revogação e entrega a mesma promessa ao start.
+  function prefetchBlob(url) {
+    if (!url || url.indexOf('blob:') !== 0 || blobPrefetch[url]) {
+      return;
+    }
+    try {
+      var promise = fetch(url, { credentials: 'same-origin' })
+          .then(function (response) {
+            if (!response.ok) {
+              throw new Error('HTTP ' + response.status);
+            }
+            return response.blob();
+          });
+      blobPrefetch[url] = promise;
+      promise.catch(function () {});
+      setTimeout(function () {
+        if (blobPrefetch[url] === promise) {
+          delete blobPrefetch[url];
+        }
+      }, REQUEST_TIMEOUT_MS);
+    } catch (error) {
+      // Sem fetch disponível o start tenta o caminho normal.
+    }
+  }
+
+  function consumePrefetchedBlob(url) {
+    var promise = url && blobPrefetch[url];
+    if (promise) {
+      delete blobPrefetch[url];
+      return promise;
+    }
+    return null;
+  }
+
   function start(url, suggestedName) {
     if (!window.DSHNotify
         || typeof window.DSHNotify.postMessage !== 'function') {
       return;
     }
+    if (window.__dshDownloadEnabled === false) {
+      return;
+    }
     ensureOnMessage();
     var token = 'd' + Date.now() + '-' + Math.floor(Math.random() * 1000000000);
     var tooLarge = false;
-    fetch(url, { credentials: 'same-origin' })
-        .then(function (response) {
-          if (!response.ok) {
-            throw new Error('HTTP ' + response.status);
-          }
-          return response.blob();
-        })
+    var source = consumePrefetchedBlob(url);
+    if (!source) {
+      source = fetch(url, { credentials: 'same-origin' })
+          .then(function (response) {
+            if (!response.ok) {
+              throw new Error('HTTP ' + response.status);
+            }
+            return response.blob();
+          });
+    }
+    source
         .then(function (blob) {
           if (blob.size > MAX_BYTES) {
             tooLarge = true;
@@ -218,6 +262,9 @@
   });
 
   document.addEventListener('click', function (event) {
+    if (window.__dshDownloadEnabled === false) {
+      return;
+    }
     var target = event.target;
     var anchor = target && target.closest ? target.closest('a[download]') : null;
     if (!anchor) {
@@ -226,6 +273,10 @@
     var name = anchor.getAttribute('download');
     if (!name) {
       return;
+    }
+    var href = anchor.href || anchor.getAttribute('href') || '';
+    if (href && href.indexOf('blob:') === 0) {
+      prefetchBlob(href);
     }
     try {
       send({ type: 'downloadName', name: name });

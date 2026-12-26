@@ -537,7 +537,7 @@ public final class SettingsPanel {
                 }
                 holder.toggle.setEnabled(parentOn);
                 if (!parentOn) {
-                    holder.summary.setText(R.string.option_requires_parent);
+                    holder.summary.setText(requiresParentText(row.parent));
                     holder.summary.setVisibility(View.VISIBLE);
                 } else if (row.summaryRes != 0) {
                     holder.summary.setText(row.summaryRes);
@@ -559,7 +559,7 @@ public final class SettingsPanel {
                 refreshChoiceValue(holder);
                 if (holder.summary != null) {
                     if (!parentOn) {
-                        holder.summary.setText(R.string.option_requires_parent);
+                        holder.summary.setText(requiresParentText(row.parent));
                         holder.summary.setVisibility(View.VISIBLE);
                     } else if (row.summaryRes != 0) {
                         holder.summary.setText(row.summaryRes);
@@ -592,11 +592,12 @@ public final class SettingsPanel {
                 holder.toggle.setEnabled(secure);
                 syncMasterToggle(holder, on);
                 if (holder.disabledNote != null) {
-                    holder.disabledNote.setText(secure
-                            ? R.string.option_requires_parent
-                            : R.string.label_app_lock_unavailable);
-                    holder.disabledNote.setVisibility(
-                            secure && on ? View.GONE : View.VISIBLE);
+                    if (!secure) {
+                        holder.disabledNote.setText(R.string.label_app_lock_unavailable);
+                        holder.disabledNote.setVisibility(View.VISIBLE);
+                    } else {
+                        holder.disabledNote.setVisibility(View.GONE);
+                    }
                 }
             } else {
                 boolean on = AppModules.isEnabled(activity, holder.card.master);
@@ -776,6 +777,37 @@ public final class SettingsPanel {
 
     private String state(boolean on) {
         return activity.getString(on ? R.string.state_yes : R.string.state_no);
+    }
+
+    private int requiredFeatureRes(ModuleId parent) {
+        if (parent == ModuleId.APP_LOCK) {
+            return R.string.group_lock;
+        }
+        if (parent == ModuleId.NOTIFICATIONS) {
+            return R.string.notify_section;
+        }
+        if (parent == ModuleId.SIDEBAR) {
+            return R.string.section_sidebar;
+        }
+        if (parent == ModuleId.TOUCH) {
+            return R.string.label_touch_mode;
+        }
+        if (parent == ModuleId.UPDATE_NOTIFY) {
+            return R.string.label_update_notify;
+        }
+        if (parent == ModuleId.NOTIFY_BACKGROUND) {
+            return R.string.label_notify_background;
+        }
+        return 0;
+    }
+
+    private String requiresParentText(ModuleId parent) {
+        int titleRes = requiredFeatureRes(parent);
+        if (titleRes != 0) {
+            return activity.getString(R.string.option_requires_feature,
+                    activity.getString(titleRes));
+        }
+        return activity.getString(R.string.option_requires_parent);
     }
 
     private static String valueAt(String[] values, int index) {

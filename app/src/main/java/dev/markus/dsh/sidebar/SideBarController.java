@@ -10,7 +10,6 @@ import android.graphics.drawable.GradientDrawable;
 import android.graphics.drawable.InsetDrawable;
 import android.os.Handler;
 import android.os.Looper;
-import android.util.TypedValue;
 import android.view.Gravity;
 import android.view.MotionEvent;
 import android.view.VelocityTracker;
@@ -662,7 +661,9 @@ public final class SideBarController {
         background.setColor(menuSurfaceColor());
         background.setStroke(Math.max(1, Math.round(density())), menuOutlineColor());
         float radius = dp(16);
-        if (left) {
+        if (floatingEnabled) {
+            background.setCornerRadius(radius);
+        } else if (left) {
             background.setCornerRadii(new float[]{
                     0f, 0f, radius, radius, radius, radius, 0f, 0f});
         } else {
@@ -826,10 +827,8 @@ public final class SideBarController {
         if (sideOverflowBadge == null && settingsFallbackBadge == null) {
             return;
         }
-        TypedValue value = new TypedValue();
-        activity.getTheme().resolveAttribute(android.R.attr.colorPrimary, value, true);
         int accent = ThemeUtil.accentColor(activity);
-        int border = value.data;
+        int border = menuSurfaceColor();
         if (sideOverflowBadge != null) {
             sideOverflowBadge.setBackground(badgeDrawable(accent, border));
         }
@@ -1000,8 +999,7 @@ public final class SideBarController {
         // visível e tocável sobre a barra nos dois formulários.
         floatingGrip.setElevation(dp(8));
         float[] bounds = floatingBounds();
-        float formW = floatingCollapsed ? dp(FLOATING_BALL_DP) : dp(SideBarLayout.BAR_WIDTH_DP);
-        float formH = floatingCollapsed ? dp(FLOATING_BALL_DP) : barHeight;
+        float ball = dp(FLOATING_BALL_DP);
         float ratioX = AppConfig.floatingBarCenterXRatio(activity);
         if (ratioX < 0f) {
             ratioX = position == AppConfig.POSITION_LEFT ? 0f : 1f;
@@ -1010,8 +1008,8 @@ public final class SideBarController {
         if (ratioY < 0f) {
             ratioY = 0.5f;
         }
-        floatingCenterX = FloatingBarRules.centerForRatio(ratioX, bounds[0], formW);
-        floatingCenterY = FloatingBarRules.centerForRatio(ratioY, bounds[1], formH);
+        floatingCenterX = FloatingBarRules.centerForRatio(ratioX, bounds[0], ball);
+        floatingCenterY = FloatingBarRules.centerForRatio(ratioY, bounds[1], ball);
         applyFloatingPosition();
     }
 
@@ -1023,10 +1021,8 @@ public final class SideBarController {
         float ball = dp(FLOATING_BALL_DP);
         float expandedW = dp(SideBarLayout.BAR_WIDTH_DP);
         float expandedH = floatingExpandedHeightPx();
-        float formW = floatingCollapsed ? ball : expandedW;
-        float formH = floatingCollapsed ? ball : expandedH;
         float[] clamped = FloatingBarRules.clampCenter(
-                floatingCenterX, floatingCenterY, formW, formH, bounds[0], bounds[1], 0f, 0f);
+                floatingCenterX, floatingCenterY, ball, ball, bounds[0], bounds[1], 0f, 0f);
         floatingCenterX = clamped[0];
         floatingCenterY = clamped[1];
         float ballX = Math.max(0f, Math.min(Math.max(0f, bounds[0] - ball),
@@ -1227,10 +1223,9 @@ public final class SideBarController {
                     cancelBarAnimations();
                     // A animação de encaixe atualiza o centro lógico antes de
                     // mover a view. Ao tocar no meio do movimento, reconciliar
-                    // o centro com a posição visual evita um salto no primeiro
-                    // ACTION_MOVE. Recolhida, a referência é a bolinha;
-                    // expandida, é o centro real da alça sobre a barra, cujo
-                    // clamp de borda é o da barra expandida, não o da bolinha.
+                    // a âncora da bolinha com a posição visual evita um salto
+                    // no primeiro ACTION_MOVE. A barra expandida continua
+                    // girando em torno da âncora, sem deslocar o encaixe.
                     if (floatingCollapsed) {
                         float[] snapBounds = floatingBounds();
                         float snapBall = dp(FLOATING_BALL_DP);
@@ -1240,16 +1235,15 @@ public final class SideBarController {
                                 snapBall, snapBall, snapBounds[0], snapBounds[1], 0f, 0f);
                         floatingCenterX = reconciled[0];
                         floatingCenterY = reconciled[1];
-                    } else if (floatingGrip.getWidth() > 0
-                            && floatingGrip.getHeight() > 0) {
-                        float[] gripBounds = floatingBounds();
-                        float[] gripReconciled = FloatingBarRules.clampCenter(
-                                floatingGrip.getX() + floatingGrip.getWidth() / 2f,
-                                floatingGrip.getY() + floatingGrip.getHeight() / 2f,
-                                dp(SideBarLayout.BAR_WIDTH_DP), floatingExpandedHeightPx(),
-                                gripBounds[0], gripBounds[1], 0f, 0f);
-                        floatingCenterX = gripReconciled[0];
-                        floatingCenterY = gripReconciled[1];
+                    } else {
+                        float[] snapBounds = floatingBounds();
+                        float snapBall = dp(FLOATING_BALL_DP);
+                        float[] reconciled = FloatingBarRules.clampCenter(
+                                restoreBar.getTranslationX() + snapBall / 2f,
+                                restoreBar.getTranslationY() + snapBall / 2f,
+                                snapBall, snapBall, snapBounds[0], snapBounds[1], 0f, 0f);
+                        floatingCenterX = reconciled[0];
+                        floatingCenterY = reconciled[1];
                     }
                     applyFloatingPosition();
                     recycleTracker();
@@ -1274,6 +1268,8 @@ public final class SideBarController {
                         cancelFloatingIdle();
                         if (!floatingCollapsed) {
                             setFloatingForm(true);
+                            barHidden = true;
+                            AppConfig.setBarHidden(activity, true);
                             sideBar.setAlpha(1f);
                             restoreBar.setAlpha(1f);
                             applyFloatingPosition();

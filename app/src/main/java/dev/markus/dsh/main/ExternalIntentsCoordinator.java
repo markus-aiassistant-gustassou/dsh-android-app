@@ -9,6 +9,7 @@ import android.database.Cursor;
 import android.net.Uri;
 import android.os.Handler;
 import android.os.Looper;
+import android.os.SystemClock;
 import android.provider.OpenableColumns;
 import android.speech.RecognizerIntent;
 import android.util.Base64;
@@ -94,6 +95,53 @@ final class ExternalIntentsCoordinator {
     private static final class UnsupportedShareException extends Exception {
     }
 
+    private static final long RETENTION_TTL_MS = 5L * 60L * 1000L;
+    private static final Object RETAINED_LOCK = new Object();
+    private static RetainedIntents retainedIntents;
+
+    private static final class RetainedIntents {
+        final long createdAtMs = SystemClock.elapsedRealtime();
+        final String shareText;
+        final String shortcut;
+        final String approvalId;
+        final String approvalDecision;
+        final String replyKind;
+        final String replyId;
+        final String replyText;
+        final File inboxDir;
+        final List<SharedFile> shareFiles;
+        final List<Uri> shareUris;
+        final String shareFallbackMime;
+
+        RetainedIntents(String shareText, String shortcut,
+                        String approvalId, String approvalDecision,
+                        String replyKind, String replyId, String replyText,
+                        File inboxDir, List<SharedFile> shareFiles,
+                        List<Uri> shareUris, String shareFallbackMime) {
+            this.shareText = shareText;
+            this.shortcut = shortcut;
+            this.approvalId = approvalId;
+            this.approvalDecision = approvalDecision;
+            this.replyKind = replyKind;
+            this.replyId = replyId;
+            this.replyText = replyText;
+            this.inboxDir = inboxDir;
+            this.shareFiles = shareFiles == null
+                    ? new ArrayList<>() : new ArrayList<>(shareFiles);
+            this.shareUris = shareUris == null
+                    ? new ArrayList<>() : new ArrayList<>(shareUris);
+            this.shareFallbackMime = shareFallbackMime;
+        }
+
+        boolean isEmpty() {
+            return (shareText == null || shareText.isEmpty())
+                    && (shortcut == null || shortcut.isEmpty())
+                    && (approvalId == null || approvalId.isEmpty())
+                    && (replyText == null || replyText.isEmpty())
+                    && shareFiles.isEmpty() && shareUris.isEmpty();
+        }
+    }
+
     private final Activity activity;
     private final Host host;
     private final Handler main = new Handler(Looper.getMainLooper());
@@ -116,9 +164,13 @@ final class ExternalIntentsCoordinator {
     private ValueCallback<Uri[]> fileCallback;
     private boolean resumeForReplyPending;
     private boolean resumeForApprovalPending;
+    private String activeReplyAttemptId;
+    private long replyAttemptSeq;
 
     private final List<SharedFile> pendingShareFiles = new ArrayList<>();
     private final List<SharedFile> activeTransferFiles = new ArrayList<>();
+    private List<Uri> shareSourceUris = new ArrayList<>();
+    private String shareFallbackMime;
     private File shareInboxDir;
     private int shareGeneration;
     private Future<?> shareTask;
@@ -133,7 +185,53 @@ final class ExternalIntentsCoordinator {
     ExternalIntentsCoordinator(Activity activity, Host host) {
         this.activity = activity;
         this.host = host;
+        restoreRetained();
         sweepOrphanInbox();
+    }
+
+    static void retain(RetainedIntents state) {
+        if (state == null || state.isEmpty()) {
+            return;
+        }
+        synchronized (RETAINED_LOCK) {
+            retainedIntents = state;
+        }
+    }
+
+    static RetainedIntents take() {
+        synchronized (RETAINED_LOCK) {
+            RetainedIntents snapshot = retainedIntents;
+            retainedIntents = null;
+            if (snapshot == null) {
+                return null;
+            }
+            long now = SystemClock.elapsedRealtime();
+            if (now < snapshot.createdAtMs
+                    || now - snapshot.createdAtMs > RETENTION_TTL_MS) {
+                return null;
+            }
+            return snapshot;
+        }
+    }
+
+    private void restoreRetained() {
+        RetainedIntents restored = take();
+        if (restored == null) {
+            return;
+        }
+        pendingShareText = restored.shareText;
+        pendingShortcut = restored.shortcut;
+        pendingApprovalId = restored.approvalId;
+        pendingApprovalDecision = restored.approvalDecision;
+        pendingReplyKind = restored.replyKind;
+        pendingReplyId = restored.replyId;
+        pendingReplyText = restored.replyText;
+        shareInboxDir = restored.inboxDir;
+        pendingShareFiles.clear();
+        pendingShareFiles.addAll(restored.shareFiles);
+        if (pendingShareFiles.isEmpty() && !restored.shareUris.isEmpty()) {
+            copySharedUris(new ArrayList<>(restored.shareUris), restored.shareFallbackMime);
+        }
     }
 
     private void sweepOrphanInbox() {
@@ -236,12 +334,16 @@ final class ExternalIntentsCoordinator {
         cancelFileTransfer();
         pendingShareText = null;
         pendingShareFiles.clear();
+        shareSourceUris.clear();
+        shareFallbackMime = null;
         fallbackChooserUris = null;
         cleanupInbox();
     }
 
     private void copySharedUris(final List<Uri> uris, final String fallbackMime) {
         final int generation = shareGeneration;
+        shareSourceUris = new ArrayList<>(uris);
+        shareFallbackMime = fallbackMime;
         final File root = new File(activity.getCacheDir(), SHARE_FOLDER);
         final File inbox = new File(root,
                 "share-" + System.currentTimeMillis() + "-" + generation);
@@ -329,6 +431,8 @@ final class ExternalIntentsCoordinator {
                     }
                     shareTask = null;
                     if (copied.isEmpty()) {
+                        shareSourceUris.clear();
+                        shareFallbackMime = null;
                         if (errorRes[0] != 0) {
                             host.toast(activity.getString(errorRes[0]));
                         }
@@ -342,10 +446,14 @@ final class ExternalIntentsCoordinator {
                     shareInboxDir = inbox;
                     pendingShareFiles.clear();
                     pendingShareFiles.addAll(copied);
+                    shareSourceUris.clear();
+                    shareFallbackMime = null;
                     applyPendingShare();
                 });
             });
         } catch (Exception error) {
+            shareSourceUris.clear();
+            shareFallbackMime = null;
             deleteRecursive(inbox);
             host.toast(activity.getString(R.string.toast_share_file_failed));
         }
@@ -729,6 +837,7 @@ final class ExternalIntentsCoordinator {
                 || !AppModules.isEnabled(activity, ModuleId.NOTIFY_ACTIONS)) {
             return;
         }
+        clearActiveReplyAttempt();
         if (host.isErrorVisible()) {
             pendingReplyKind = null;
             pendingReplyId = null;
@@ -768,27 +877,55 @@ final class ExternalIntentsCoordinator {
         pendingReplyKind = kind;
         pendingReplyId = id;
         pendingReplyText = text;
+        final String attemptId = "reply-" + (++replyAttemptSeq);
+        activeReplyAttemptId = attemptId;
         final boolean resumeForReply = !host.isActivityResumed()
                 && !host.isNotifyServiceStarted();
         if (resumeForReply) {
             resumeForReplyPending = true;
             web.onResume();
         }
-        replyRetrier.run(callback -> pageScripts.insertReplyAndSend(text, callback),
+        replyRetrier.run(callback ->
+                        pageScripts.insertReplyAndSend(text, attemptId, callback),
                 new WebActionRetrier.Callback() {
                     @Override
                     public void onOk() {
+                        finishReplyAttempt(attemptId);
                         clearPendingReply(text);
                         pauseWebIfStillBackground(resumeForReply);
                     }
 
                     @Override
                     public void onFailed() {
+                        clearReplyInsertAttempt(attemptId);
+                        finishReplyAttempt(attemptId);
                         clearPendingReply(text);
                         NotificationCenter.actionFailed(activity);
                         pauseWebIfStillBackground(resumeForReply);
                     }
                 });
+    }
+
+    private void finishReplyAttempt(String attemptId) {
+        if (attemptId != null && attemptId.equals(activeReplyAttemptId)) {
+            activeReplyAttemptId = null;
+        }
+    }
+
+    private void clearReplyInsertAttempt(String attemptId) {
+        if (attemptId == null) {
+            return;
+        }
+        PageScripts pageScripts = host.pageScripts();
+        if (pageScripts != null) {
+            pageScripts.clearReplyInsertState(attemptId);
+        }
+    }
+
+    private void clearActiveReplyAttempt() {
+        String attemptId = activeReplyAttemptId;
+        activeReplyAttemptId = null;
+        clearReplyInsertAttempt(attemptId);
     }
 
     private void clearPendingReply(String text) {
@@ -918,9 +1055,11 @@ final class ExternalIntentsCoordinator {
             pendingReplyKind = null;
             pendingReplyId = null;
             pendingReplyText = null;
+            clearActiveReplyAttempt();
             replyRetrier.cancel();
             NotificationCenter.actionFailed(activity);
         }
+        clearActiveReplyAttempt();
         shareRetrier.cancel();
         approvalRetrier.cancel();
         newChatRetrier.cancel();
@@ -1021,6 +1160,7 @@ final class ExternalIntentsCoordinator {
     }
 
     void shutdown() {
+        clearActiveReplyAttempt();
         shareRetrier.cancel();
         approvalRetrier.cancel();
         replyRetrier.cancel();
@@ -1028,10 +1168,23 @@ final class ExternalIntentsCoordinator {
         resumeForApprovalPending = false;
         boolean recreating = activity.isChangingConfigurations()
                 || DshApp.isInternalRecreation(activity);
-        if (recreating && pendingReplyKind != null && pendingReplyId != null
-                && pendingReplyText != null) {
-            MainActivityRef.retainPendingReply(
-                    pendingReplyKind, pendingReplyId, pendingReplyText);
+        boolean retained = false;
+        if (recreating) {
+            retain(new RetainedIntents(
+                    pendingShareText,
+                    pendingShortcut,
+                    pendingApprovalId,
+                    pendingApprovalDecision,
+                    pendingReplyKind,
+                    pendingReplyId,
+                    pendingReplyText,
+                    shareInboxDir,
+                    pendingShareFiles,
+                    shareSourceUris,
+                    shareFallbackMime));
+            retained = pendingShareText != null || pendingShortcut != null
+                    || pendingApprovalId != null || pendingReplyText != null
+                    || !pendingShareFiles.isEmpty() || !shareSourceUris.isEmpty();
         }
         pendingReplyKind = null;
         pendingReplyId = null;
@@ -1043,7 +1196,13 @@ final class ExternalIntentsCoordinator {
         }
         ioExecutor.shutdownNow();
         cancelFileTransfer();
-        cleanupInboxSync();
+        if (retained) {
+            if (shareInboxDir == null || pendingShareFiles.isEmpty()) {
+                cleanupInboxSync();
+            }
+        } else {
+            cleanupInboxSync();
+        }
         main.removeCallbacksAndMessages(null);
     }
 }

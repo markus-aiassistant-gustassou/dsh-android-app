@@ -2,36 +2,24 @@ package dev.markus.dsh.main;
 
 import dev.markus.dsh.R;
 
-import android.annotation.SuppressLint;
 import android.app.Activity;
-import android.content.ClipData;
-import android.content.ClipboardManager;
-import android.content.Context;
 import android.content.Intent;
 import android.content.pm.ApplicationInfo;
 import android.content.res.Configuration;
-import android.graphics.Color;
 import android.net.Uri;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
-import android.os.Message;
 import android.os.SystemClock;
 import android.util.Log;
 import android.view.HapticFeedbackConstants;
-import android.view.View;
 import android.view.ViewGroup;
 import android.view.WindowManager;
 import android.webkit.CookieManager;
-import android.webkit.DownloadListener;
 import android.webkit.ValueCallback;
 import android.webkit.WebChromeClient;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
-import android.widget.Button;
-import android.widget.ImageView;
-import android.widget.LinearLayout;
-import android.widget.TextView;
 import android.widget.Toast;
 import android.window.OnBackInvokedCallback;
 import android.window.OnBackInvokedDispatcher;
@@ -49,16 +37,14 @@ import dev.markus.dsh.config.ModuleId;
 import dev.markus.dsh.connection.ConnectivityInspector;
 import dev.markus.dsh.connection.ConnectivityRules;
 import dev.markus.dsh.connection.ServerAddresses;
-import dev.markus.dsh.connection.UrlRules;
-import dev.markus.dsh.connection.UserAgent;
 import dev.markus.dsh.credentials.AccessProfileEditorActivity;
 import dev.markus.dsh.credentials.AccessProfilesActivity;
 import dev.markus.dsh.credentials.CredentialsActivity;
-import dev.markus.dsh.downloads.DownloadRules;
 import dev.markus.dsh.downloads.NativeDownload;
 import dev.markus.dsh.lock.AppLockGuard;
 import dev.markus.dsh.lock.SecureScreen;
 import dev.markus.dsh.notifications.NotificationCenter;
+import dev.markus.dsh.notifications.NotificationRules;
 import dev.markus.dsh.notifications.NotifyService;
 import dev.markus.dsh.prompts.LegacyPromptMigration;
 import dev.markus.dsh.settings.SetupActivity;
@@ -74,7 +60,6 @@ import dev.markus.dsh.web.EdgeSwipeRules;
 import dev.markus.dsh.web.ExternalLinkRules;
 import dev.markus.dsh.web.HapticRules;
 import dev.markus.dsh.web.NotifyBridgeRules;
-import dev.markus.dsh.web.ContextMenuRules;
 import dev.markus.dsh.web.PageFeatures;
 import dev.markus.dsh.web.PageScripts;
 import dev.markus.dsh.web.PageState;
@@ -128,7 +113,7 @@ public class MainActivity extends Activity {
     private long lastExitBackAt;
     private KeyboardWatcher keyboardWatcher;
     private volatile NativeDownload nativeDownload;
-    private DownloadBridgeController downloadBridge;
+    private volatile DownloadBridgeController downloadBridge;
     private WebContextMenuController webContextMenu;
     private String pendingSetupAction;
     private MainPickerDialogs pickerDialogs;
@@ -165,6 +150,9 @@ public class MainActivity extends Activity {
         MainActivityRef.attach(this);
         externalIntents = createExternalIntents();
         lockGuard = new AppLockGuard(this);
+        if (savedInstanceState != null) {
+            lockGuard.restoreState(savedInstanceState);
+        }
         if (savedInstanceState != null) {
             restoredBaseUrl = savedInstanceState.getString(STATE_BASE_URL);
             restoredPageUrl = savedInstanceState.getString(STATE_PAGE_URL);
@@ -340,6 +328,7 @@ public class MainActivity extends Activity {
         rightPanelOpen = false;
         setContentView(R.layout.activity_main);
         createMainParts(savedBaseUrl);
+        downloadBridge();
         applyInitialSettings();
         refreshUpdateBadge();
         configureWebView();
@@ -398,7 +387,7 @@ public class MainActivity extends Activity {
         }
         int generation = ++reloadGeneration;
         if (clearCookies) {
-            CookieManager.getInstance().removeAllCookies(removed -> {
+            CookieManager.getInstance().removeAllCookies(removed -> runOnUiThread(() -> {
                 if (generation != reloadGeneration || isFinishing() || isDestroyed()
                         || web == null || sessionRouter == null) {
                     return;
@@ -412,7 +401,7 @@ public class MainActivity extends Activity {
                 clearHistoryAfterLoad = true;
                 loadPath("");
                 updateAccessProfileButtonLabel();
-            });
+            }));
             return;
         }
         sessionRouter.cancelReconnect();
@@ -553,6 +542,7 @@ public class MainActivity extends Activity {
                 showError(getString(R.string.failover_all_failed),
                         ConnectivityRules.shouldOfferTailscale(
                                 ConnectivityInspector.read(MainActivity.this)));
+                sessionRouter.scheduleReconnect();
             }
         });
         sessionRouter.load(savedBaseUrl);
@@ -710,7 +700,7 @@ public class MainActivity extends Activity {
             }
             WebViewCompat.addWebMessageListener(web, "DSHNotify", origins, notifyBridge);
             registeredBridgeOrigins = origins;
-            return hadRegistration;
+            return NotifyBridgeRules.shouldReload(hadRegistration, pageLoaded);
         } catch (RuntimeException error) {
             registeredBridgeOrigins = null;
             Log.w("DSH", "ponte DSHNotify não registrada: " + error.getMessage());
@@ -742,7 +732,14 @@ public class MainActivity extends Activity {
         }
         NotificationCenter.setSessionActive(this, active);
         notifyServiceStarted = NotifyService.sync(this);
-        if (!activityResumed && !notifyServiceStarted && web != null) {
+        // No Android 12+ o startForegroundService em segundo plano pode ser
+        // bloqueado pelo sistema. Em modo inteligente, com a sessão ainda
+        // ativa, manter o WebView retomado evita perder o turno por causa da
+        // restrição de FGS; quem não precisa do serviço continua pausando.
+        if (web != null && NotificationRules.shouldPauseWebViewInBackground(
+                activityResumed, notifyServiceStarted,
+                AppModules.isEnabled(this, ModuleId.NOTIFY_BACKGROUND_SMART),
+                NotificationCenter.isSessionActive())) {
             web.onPause();
         }
     }
@@ -757,7 +754,10 @@ public class MainActivity extends Activity {
 
     void onNotifyServiceStopped() {
         notifyServiceStarted = false;
-        if (!activityResumed && web != null) {
+        if (web != null && NotificationRules.shouldPauseWebViewInBackground(
+                activityResumed, notifyServiceStarted,
+                AppModules.isEnabled(this, ModuleId.NOTIFY_BACKGROUND_SMART),
+                NotificationCenter.isSessionActive())) {
             web.onPause();
         }
     }
@@ -929,14 +929,13 @@ public class MainActivity extends Activity {
         loadPath("");
     }
 
-    private void startFailover() {
+    private boolean startFailover() {
         if (sessionRouter != null && sessionRouter.startFailover()) {
+            sessionRouter.cancelReconnect();
             toast(getString(R.string.failover_testing));
+            return true;
         }
-    }
-
-    private void showServerSelector() {
-        pickerDialogs().showServerSelector();
+        return false;
     }
 
     private void selectManualServer(String url) {
@@ -1215,7 +1214,10 @@ public class MainActivity extends Activity {
             sessionRouter.setResumed(false);
             sessionRouter.cancelFailover();
         }
-        if (web != null && !notifyServiceStarted) {
+        if (web != null && NotificationRules.shouldPauseWebViewInBackground(
+                false, notifyServiceStarted,
+                AppModules.isEnabled(this, ModuleId.NOTIFY_BACKGROUND_SMART),
+                NotificationCenter.isSessionActive())) {
             web.onPause();
         }
         CookieManager.getInstance().flush();
@@ -1225,6 +1227,9 @@ public class MainActivity extends Activity {
     @Override
     protected void onSaveInstanceState(Bundle outState) {
         super.onSaveInstanceState(outState);
+        if (lockGuard != null) {
+            lockGuard.onSaveInstanceState(outState);
+        }
         if (pendingSetupAction != null && !pendingSetupAction.isEmpty()) {
             outState.putString(STATE_SETUP_ACTION, pendingSetupAction);
         }
@@ -1611,6 +1616,9 @@ public class MainActivity extends Activity {
         PageState pageState = pageFeatures.applyAfterLoad(
                 keyboardWatcher != null && keyboardWatcher.isOpen());
         muted = pageState.muted;
+        if (sideBarController != null) {
+            sideBarController.setMuted(muted);
+        }
         migrateLegacyPrompts();
         externalIntents.applyPendingShare();
         externalIntents.applyPendingShortcut();
@@ -1674,6 +1682,19 @@ public class MainActivity extends Activity {
         }
     }
 
+    public void onSslError(String url) {
+        clearSessionActive();
+        clearPageState();
+        if (sessionRouter != null) {
+            sessionRouter.cancelReconnect();
+            sessionRouter.cancelFailover();
+        }
+        showError(getString(R.string.error_ssl), false);
+        if (externalIntents != null) {
+            externalIntents.onMainFrameError();
+        }
+    }
+
     public void onWebError(boolean mainFrame) {
         if (swipe != null) {
             swipe.setRefreshing(false);
@@ -1682,8 +1703,9 @@ public class MainActivity extends Activity {
             clearSessionActive();
             clearPageState();
             views.showOfflineError(ConnectivityInspector.read(this));
-            sessionRouter.scheduleReconnect();
-            startFailover();
+            if (!startFailover()) {
+                sessionRouter.scheduleReconnect();
+            }
             if (externalIntents != null) {
                 externalIntents.onMainFrameError();
             }
@@ -1698,8 +1720,9 @@ public class MainActivity extends Activity {
             clearSessionActive();
             clearPageState();
             showError(getString(R.string.error_server), false);
-            sessionRouter.scheduleReconnect();
-            startFailover();
+            if (!startFailover()) {
+                sessionRouter.scheduleReconnect();
+            }
             if (externalIntents != null) {
                 externalIntents.onMainFrameError();
             }

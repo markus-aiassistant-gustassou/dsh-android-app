@@ -5,7 +5,7 @@ local.properties
 *.aab
 *.jks
 *.keystore
+keystore.properties
 .idea/
 .DS_Store
 captures/
-

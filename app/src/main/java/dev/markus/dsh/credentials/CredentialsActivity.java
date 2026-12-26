@@ -22,6 +22,7 @@ import dev.markus.dsh.config.AppModules;
 import dev.markus.dsh.config.ModuleId;
 import dev.markus.dsh.connection.ConnectionMessages;
 import dev.markus.dsh.connection.CredentialsProbe;
+import dev.markus.dsh.connection.ProbeConnectionTracker;
 import dev.markus.dsh.connection.ServerRules;
 import dev.markus.dsh.connection.UserAgent;
 import dev.markus.dsh.connection.UrlRules;
@@ -52,6 +53,8 @@ public class CredentialsActivity extends AppCompatActivity {
         return thread;
     });
     private Future<?> testTask;
+    private volatile ProbeConnectionTracker probeConnection;
+    private int testGeneration;
     private AppLockGuard lockGuard;
     private boolean contentReady;
 
@@ -62,6 +65,7 @@ public class CredentialsActivity extends AppCompatActivity {
         ThemeUtil.applySystemBars(this);
         SecureScreen.apply(this);
         lockGuard = new AppLockGuard(this);
+        lockGuard.restoreState(savedInstanceState);
         if (AppConfig.isConfigured(this) && lockGuard.blocksOnCreate()) {
             return;
         }
@@ -126,6 +130,14 @@ public class CredentialsActivity extends AppCompatActivity {
         super.onActivityResult(requestCode, resultCode, data);
     }
 
+    @Override
+    protected void onSaveInstanceState(Bundle outState) {
+        if (lockGuard != null) {
+            lockGuard.onSaveInstanceState(outState);
+        }
+        super.onSaveInstanceState(outState);
+    }
+
     private void test() {
         String url = AppConfig.normalize(urlField.getText().toString());
         UrlRules.Error error = AppConfig.validate(url);
@@ -141,14 +153,22 @@ public class CredentialsActivity extends AppCompatActivity {
         final String cookie = CookieManager.getInstance().getCookie(url);
         final String userAgent = UserAgent.defaultUserAgent(this);
 
+        if (probeConnection != null) {
+            probeConnection.disconnect();
+            probeConnection = null;
+        }
         if (testTask != null) {
             testTask.cancel(true);
         }
+        final ProbeConnectionTracker tracker = new ProbeConnectionTracker();
+        probeConnection = tracker;
+        final int generation = ++testGeneration;
         testTask = worker.submit(() -> {
             CredentialsProbe.Result result = CredentialsProbe.test(
-                    url, ServerRules.optionalAuthorization(user, pass), cookie, userAgent);
+                    url, ServerRules.optionalAuthorization(user, pass), cookie, userAgent,
+                    tracker);
             main.post(() -> {
-                if (isFinishing() || isDestroyed()) {
+                if (isFinishing() || isDestroyed() || generation != testGeneration) {
                     return;
                 }
                 status.setText(ConnectionMessages.credentialsMessage(this, result));
@@ -165,6 +185,10 @@ public class CredentialsActivity extends AppCompatActivity {
         if (testTask != null) {
             testTask.cancel(true);
             testTask = null;
+        }
+        if (probeConnection != null) {
+            probeConnection.disconnect();
+            probeConnection = null;
         }
         worker.shutdownNow();
         main.removeCallbacksAndMessages(null);
@@ -183,12 +207,17 @@ public class CredentialsActivity extends AppCompatActivity {
             Toast.makeText(this, warning, Toast.LENGTH_LONG).show();
         }
         String previous = AppConfig.url(this);
-        AppConfig.save(this, url, userField.getText().toString().trim(), passField.getText().toString());
+        boolean encrypted = AppConfig.save(this, url,
+                userField.getText().toString().trim(), passField.getText().toString());
         if (!url.equals(previous)) {
             // Troca de servidor: descarta cookies da sessão antiga.
             CookieManager.getInstance().removeAllCookies(null);
         }
         CookieManager.getInstance().flush();
+        if (!encrypted) {
+            Toast.makeText(this, R.string.credentials_saved_unencrypted,
+                    Toast.LENGTH_LONG).show();
+        }
         setResult(RESULT_OK, new Intent());
         finish();
     }

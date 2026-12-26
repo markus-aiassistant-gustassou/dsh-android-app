@@ -214,6 +214,7 @@ public final class ThemeUtil {
      * necessário repetir em cada tela e no onResume porque alguns fabricantes,
      * como a Xiaomi, restauram a barra branca ao abrir ou ao voltar do fundo.
      */
+    @SuppressWarnings("deprecation")
     public static void applySystemBars(Activity activity) {
         Window window = activity.getWindow();
         boolean dark = isDark(activity);
@@ -226,7 +227,9 @@ public final class ThemeUtil {
         WindowCompat.setDecorFitsSystemWindows(window, false);
         WindowManager.LayoutParams attrs = window.getAttributes();
         attrs.layoutInDisplayCutoutMode =
-                WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES;
+                Build.VERSION.SDK_INT >= Build.VERSION_CODES.VANILLA_ICE_CREAM
+                        ? WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_ALWAYS
+                        : WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES;
         window.setAttributes(attrs);
         if (!(activity instanceof MainActivity)) {
             View content = activity.findViewById(android.R.id.content);
@@ -240,7 +243,7 @@ public final class ThemeUtil {
                 int top = Math.max(systemBars.top, cutout.top);
                 int right = Math.max(systemBars.right, cutout.right);
                 int bandBottom = Math.max(systemBars.bottom, cutout.bottom);
-                int paddingBottom = Math.max(systemBars.bottom, ime.bottom);
+                int paddingBottom = Math.max(Math.max(systemBars.bottom, cutout.bottom), ime.bottom);
                 scrim.configure(backgroundColor, barColor,
                         left, top, right, bandBottom);
                 view.setPadding(left, top, right, paddingBottom);

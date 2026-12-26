@@ -68,6 +68,8 @@ public class ScriptBehaviorTest {
         assertTrue(js.contains("header[data-window-drag]"));
         assertTrue(js.contains("document.title"));
         assertTrue(js.contains("lastChatName = chatName(runningElement)"));
+        assertTrue(js.contains("data-conversation-session"));
+        assertTrue(js.contains("runningSession"));
         assertTrue(js.contains("[data-subagent-action]"));
         assertTrue(js.contains("[data-sidebar-chat]"));
         assertTrue(js.contains("chat: chat"));
@@ -240,10 +242,70 @@ public class ScriptBehaviorTest {
         int running = js.indexOf("function scanRunning()");
         assertTrue(running >= 0);
         String scan = js.substring(running, js.indexOf("function reportActivity()", running));
-        int guard = scan.indexOf("!running || !lastChatName");
+        int guard = scan.indexOf("if (!running || session !== runningSession)");
         int capture = scan.indexOf("lastChatName = chatName(runningElement)");
-        assertTrue("captura fora da transição ou sem nome: " + scan,
+        assertTrue("captura fora da transição: " + scan,
                 guard >= 0 && capture > guard);
+        assertTrue(scan.contains("else if (!lastChatName)"));
+    }
+
+    @Test
+    public void notifyTurnSuppressedWhenSwitchingConversation() throws IOException {
+        String js = raw("notify.js");
+        int running = js.indexOf("function scanRunning()");
+        assertTrue(running >= 0);
+        String scan = js.substring(running, js.indexOf("function reportActivity()", running));
+        assertTrue(js.contains("function sessionOf("));
+        assertTrue(js.contains("function currentConversationSession("));
+        assertTrue(js.contains("[data-conversation-session]"));
+        assertTrue(scan.contains("var finishedSession = runningSession;"));
+        assertTrue(scan.contains("var activeSession = currentConversationSession();"));
+        assertTrue(scan.contains("if (finishedSession && finishedSession !== activeSession)"));
+        int guard = scan.indexOf("finishedSession !== activeSession");
+        int post = scan.indexOf("post('turn'");
+        assertTrue("post de turn depois da checagem de sessão", post > guard);
+        assertTrue(scan.contains("lastAnswerText(finishedSession)"));
+        assertTrue(js.contains("'data-conversation-session'"));
+    }
+
+    @Test
+    public void replyInsertUsesUniqueAttemptAndClearsStaleState() throws IOException {
+        String source = javaSource("PageScripts.java");
+        int start = source.indexOf("public void insertReplyAndSend(");
+        int end = source.indexOf("public void beginShareSession(", start);
+        assertTrue(start >= 0 && end > start);
+        String method = source.substring(start, end);
+        assertTrue(method.contains("String attemptId"));
+        assertTrue(method.contains("attemptId:attemptId"));
+        assertTrue(method.contains("state.attemptId!==attemptId"));
+        assertTrue(method.contains("text.split("));
+        assertTrue(method.contains("shiftKey:true"));
+        assertTrue(method.contains("el.dispatchEvent(synthetic)"));
+        assertFalse(method.contains("insertLineBreak"));
+        assertTrue(source.contains("public void clearReplyInsertState("));
+        String coordinator = javaSource("../main/ExternalIntentsCoordinator.java");
+        assertTrue(coordinator.contains("insertReplyAndSend(text, attemptId, callback)"));
+        assertTrue(coordinator.contains("clearReplyInsertState("));
+    }
+
+    @Test
+    public void downloadHookHonoursEnabledFlagAndProtectsImmediateBlobRevocation()
+            throws IOException {
+        String source = javaSource("PageScripts.java");
+        int start = source.indexOf("public void applyDownloadHook(");
+        int end = source.indexOf("public void applyTouchCss(", start);
+        assertTrue(start >= 0 && end > start);
+        String method = source.substring(start, end);
+        assertTrue(method.contains("window.__dshDownloadEnabled"));
+        assertTrue(method.contains("false"));
+        String js = raw("download.js");
+        assertTrue(js.contains("window.__dshDownloadEnabled === false"));
+        assertTrue(js.contains("prefetchBlob"));
+        assertTrue(js.contains("consumePrefetchedBlob"));
+        int click = js.indexOf("document.addEventListener('click'");
+        assertTrue(click >= 0);
+        assertTrue(js.substring(click).contains("window.__dshDownloadEnabled === false"));
+        assertTrue(js.substring(click).contains("prefetchBlob(href)"));
     }
 
     @Test

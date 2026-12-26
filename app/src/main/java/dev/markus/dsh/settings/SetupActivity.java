@@ -72,6 +72,7 @@ public class SetupActivity extends AppCompatActivity {
     private static final int REQ_ACCESS_PROFILES = 2005;
     private static final String STATE_SCROLL_Y = "scrollY";
     private static final String STATE_SEARCH_QUERY = "searchQuery";
+    private static final String STATE_PENDING_ACTION = "pendingDetailAction";
 
     private ProfileSection profileSection;
     private SettingsPanel settingsPanel;
@@ -97,6 +98,7 @@ public class SetupActivity extends AppCompatActivity {
     private AppLockGuard lockGuard;
     private Bundle pendingState;
     private boolean contentReady;
+    private String pendingDetailAction;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -105,6 +107,7 @@ public class SetupActivity extends AppCompatActivity {
         ThemeUtil.applySystemBars(this);
         SecureScreen.apply(this);
         lockGuard = new AppLockGuard(this);
+        lockGuard.restoreState(savedInstanceState);
         pendingState = savedInstanceState;
         if (lockGuard.blocksOnCreate()) {
             return;
@@ -115,6 +118,12 @@ public class SetupActivity extends AppCompatActivity {
     private void buildContent(Bundle savedInstanceState) {
         pendingState = null;
         SecureScreen.apply(this);
+        if (savedInstanceState != null) {
+            String pending = savedInstanceState.getString(STATE_PENDING_ACTION);
+            if (pending != null && !pending.isEmpty()) {
+                pendingDetailAction = pending;
+            }
+        }
         appliedDark = ThemeUtil.isDark(this);
         appliedAccent = ThemeUtil.accentIndex(this);
         setContentView(R.layout.activity_setup);
@@ -248,12 +257,22 @@ public class SetupActivity extends AppCompatActivity {
         }
         versionInfo.setText(getString(R.string.version_info, version));
         updateFlow = new UpdateFlow(this, version, this::onUpdateNoticeChanged);
+        updateFlow.restorePendingState(savedInstanceState);
         rebuildUi();
         if (savedInstanceState != null) {
             int scrollY = savedInstanceState.getInt(STATE_SCROLL_Y, 0);
             scrollView.post(() -> scrollView.scrollTo(0, scrollY));
         }
         contentReady = true;
+        if (pendingDetailAction != null) {
+            final String action = pendingDetailAction;
+            pendingDetailAction = null;
+            scrollView.post(() -> {
+                if (!isFinishing() && !isDestroyed()) {
+                    handleAction(action);
+                }
+            });
+        }
     }
 
     private void rebuildUi() {
@@ -495,6 +514,8 @@ public class SetupActivity extends AppCompatActivity {
             NotificationCenter.cancelAll(this);
         }
         NotifyService.refresh(this);
+        UpdateNoticeManager.syncUpdateNotification(this);
+        NotificationCenter.refreshVisibleAlerts(this);
         AppShareTarget.sync(this);
         AppShortcuts.sync(this);
     }
@@ -522,12 +543,21 @@ public class SetupActivity extends AppCompatActivity {
     @Override
     protected void onSaveInstanceState(Bundle outState) {
         endSearchTransition();
+        if (lockGuard != null) {
+            lockGuard.onSaveInstanceState(outState);
+        }
         if (scrollView != null) {
             outState.putInt(STATE_SCROLL_Y, scrollView.getScrollY());
         }
         if (settingsSearchInput != null) {
             outState.putString(STATE_SEARCH_QUERY,
                     settingsSearchInput.getText().toString());
+        }
+        if (pendingDetailAction != null && !pendingDetailAction.isEmpty()) {
+            outState.putString(STATE_PENDING_ACTION, pendingDetailAction);
+        }
+        if (updateFlow != null) {
+            updateFlow.savePendingState(outState);
         }
         super.onSaveInstanceState(outState);
     }
@@ -788,7 +818,15 @@ public class SetupActivity extends AppCompatActivity {
                 String action = data.getStringExtra(
                         SettingsDetailActivity.EXTRA_ACTION);
                 if (action != null) {
-                    handleAction(action);
+                    pendingDetailAction = action;
+                    if (ThemeUtil.isDark(this) != appliedDark
+                            || ThemeUtil.accentIndex(this) != appliedAccent) {
+                        DshApp.recreate(this);
+                        return;
+                    }
+                    String pending = pendingDetailAction;
+                    pendingDetailAction = null;
+                    handleAction(pending);
                 }
             }
             return;

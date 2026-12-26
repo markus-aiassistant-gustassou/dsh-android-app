@@ -24,6 +24,17 @@
         android:textColor="?android:attr/textColorSecondary"
         android:textSize="14sp" />
 
+    <TextView
+        android:id="@+id/lockError"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="12dp"
+        android:gravity="center"
+        android:text="@string/lock_error"
+        android:textColor="?android:attr/colorError"
+        android:textSize="14sp"
+        android:visibility="gone" />
+
     <Button
         android:id="@+id/btnUnlock"
         android:layout_width="match_parent"

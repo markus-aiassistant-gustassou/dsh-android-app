@@ -11,6 +11,7 @@ import java.util.concurrent.Executors;
 import java.util.concurrent.RejectedExecutionException;
 import org.json.JSONException;
 import org.json.JSONObject;
+import dev.markus.dsh.downloads.DownloadRules;
 
 /**
  * Ponte DSHNotify usada pelos scripts injetados na página.
@@ -148,11 +149,14 @@ public final class DshNotifyBridge implements WebViewCompat.WebMessageListener {
                 boolean ok = false;
                 try {
                     if ("downloadStart".equals(type)) {
+                        Object rawSize = json.opt("size");
+                        long size = rawSize instanceof Number
+                                ? DownloadRules.validatedSize((Number) rawSize) : -1L;
                         ok = listener.onDownloadStart(
                                 string(json, "token"),
                                 string(json, "name"),
                                 string(json, "mime"),
-                                (long) json.optDouble("size", -1));
+                                size);
                     } else if ("downloadChunk".equals(type)) {
                         ok = listener.onDownloadChunk(
                                 string(json, "token"),

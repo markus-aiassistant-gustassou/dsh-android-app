@@ -342,12 +342,18 @@ public class CredentialsProbeTest {
 
     @Test
     public void acceptLanguageUsesGivenLocaleWithoutDuplicatingFallback() {
-        assertEquals("es,pt;q=0.9,en;q=0.8",
+        assertEquals("es,en;q=0.8",
                 CredentialsProbe.acceptLanguage(Locale.forLanguageTag("es")));
         assertEquals("pt-BR,pt;q=0.9,en;q=0.8",
                 CredentialsProbe.acceptLanguage(Locale.forLanguageTag("pt-BR")));
-        assertEquals("en,pt;q=0.9",
+        assertEquals("pt-PT,pt;q=0.9,en;q=0.8",
+                CredentialsProbe.acceptLanguage(Locale.forLanguageTag("pt-PT")));
+        assertEquals("pt,en;q=0.8",
+                CredentialsProbe.acceptLanguage(Locale.forLanguageTag("pt")));
+        assertEquals("en",
                 CredentialsProbe.acceptLanguage(Locale.forLanguageTag("en")));
+        assertEquals("zh-CN,en;q=0.8",
+                CredentialsProbe.acceptLanguage(Locale.forLanguageTag("zh-CN")));
         assertEquals("pt-BR,pt;q=0.9,en;q=0.8",
                 CredentialsProbe.acceptLanguage(null));
     }

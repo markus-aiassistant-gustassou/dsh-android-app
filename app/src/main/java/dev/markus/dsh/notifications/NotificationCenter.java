@@ -12,6 +12,7 @@ import android.app.RemoteInput;
 import android.content.Context;
 import android.content.Intent;
 import android.content.pm.PackageManager;
+import android.graphics.drawable.Icon;
 import android.net.Uri;
 import android.os.PowerManager;
 import android.os.SystemClock;
@@ -200,12 +201,16 @@ public final class NotificationCenter {
         if (NotificationRules.hasApprovalActions(kind)
                 && attachQuickActions
                 && id != null && !id.isEmpty()) {
-            builder.addAction(0, context.getString(R.string.notify_action_allow),
+            builder.addAction(new Notification.Action.Builder(
+                    Icon.createWithResource(context, R.drawable.ic_check_circle),
+                    context.getString(R.string.notify_action_allow),
                     approvalActionIntent(context, kind, id,
-                            NotificationRules.DECISION_ALLOW, 10));
-            builder.addAction(0, context.getString(R.string.notify_action_reject),
+                            NotificationRules.DECISION_ALLOW, 10)).build());
+            builder.addAction(new Notification.Action.Builder(
+                    Icon.createWithResource(context, R.drawable.ic_close),
+                    context.getString(R.string.notify_action_reject),
                     approvalActionIntent(context, kind, id,
-                            NotificationRules.DECISION_REJECT, 11));
+                            NotificationRules.DECISION_REJECT, 11)).build());
         }
         if (NotificationRules.hasReplyAction(kind)
                 && attachQuickActions
@@ -215,7 +220,7 @@ public final class NotificationCenter {
                     .setLabel(context.getString(R.string.notify_reply_hint))
                     .build();
             Notification.Action reply = new Notification.Action.Builder(
-                    0,
+                    Icon.createWithResource(context, R.drawable.ic_notification_whale),
                     context.getString(R.string.notify_action_reply),
                     replyActionIntent(context, kind, id))
                     .addRemoteInput(remoteInput)
@@ -360,8 +365,10 @@ public final class NotificationCenter {
                 .setOngoing(true)
                 .setShowWhen(false)
                 .setCategory(Notification.CATEGORY_SERVICE)
-                .setPriority(Notification.PRIORITY_MIN)
-                .addAction(0, context.getString(R.string.notify_service_settings), settings)
+                .addAction(new Notification.Action.Builder(
+                        Icon.createWithResource(context, R.drawable.ic_gear),
+                        context.getString(R.string.notify_service_settings),
+                        settings).build())
                 .build();
     }
 

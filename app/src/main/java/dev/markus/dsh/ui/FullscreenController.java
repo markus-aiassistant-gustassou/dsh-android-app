@@ -37,6 +37,7 @@ public final class FullscreenController {
         apply(activity, enabled, null);
     }
 
+    @SuppressWarnings("deprecation")
     public static void apply(Activity activity, boolean enabled, InsetsListener listener) {
         ThemeUtil.applySystemBars(activity);
         Window window = activity.getWindow();
@@ -45,7 +46,9 @@ public final class FullscreenController {
         WindowCompat.setDecorFitsSystemWindows(window, false);
         WindowManager.LayoutParams attrs = window.getAttributes();
         attrs.layoutInDisplayCutoutMode =
-                WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES;
+                Build.VERSION.SDK_INT >= Build.VERSION_CODES.VANILLA_ICE_CREAM
+                        ? WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_ALWAYS
+                        : WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES;
         window.setAttributes(attrs);
         if (enabled && Build.VERSION.SDK_INT < Build.VERSION_CODES.VANILLA_ICE_CREAM) {
             applyLegacyTransparentBars(window);
@@ -79,7 +82,7 @@ public final class FullscreenController {
                 left = Math.max(systemBars.left, cutout.left);
                 top = Math.max(systemBars.top, cutout.top);
                 right = Math.max(systemBars.right, cutout.right);
-                bottom = Math.max(systemBars.bottom, ime.bottom);
+                bottom = Math.max(Math.max(systemBars.bottom, cutout.bottom), ime.bottom);
                 scrim.configure(backgroundColor, barColor,
                         Math.max(systemBars.left, cutout.left),
                         Math.max(systemBars.top, cutout.top),

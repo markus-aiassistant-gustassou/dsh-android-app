@@ -443,11 +443,23 @@ echo "sdk.dir=/caminho/do/Android/Sdk" > local.properties
 O APK sai em `app/build/outputs/apk/debug/app-debug.apk`. O build de debug é
 assinado pela chave de debug do ambiente.
 
-Para conferir os avisos do lint e rodar os testes:
+Para gerar o build de release com R8 e remoção de recursos, configure a
+assinatura fora do repositório em um `keystore.properties` na raiz (com
+`storeFile`, `storePassword`, `keyAlias` e `keyPassword`) ou nas variáveis
+`DSH_KEYSTORE_FILE`, `DSH_KEYSTORE_PASSWORD`, `DSH_KEY_ALIAS` e
+`DSH_KEY_PASSWORD`. O arquivo `keystore.properties` e os keystores ficam no
+`.gitignore`; sem essa configuração o Gradle ainda gera o APK de release sem
+assinatura para conferir o R8 localmente.
+
+```bash
+./gradlew :app:assembleRelease
+```
+
+Para conferir os avisos do lint e rodar os testes em debug e release:
 
 ```bash
 ./gradlew :app:lintDebug
-./gradlew :app:testDebugUnitTest
+./gradlew :app:testDebugUnitTest :app:testReleaseUnitTest
 ```
 
 O roteiro manual de testes fica em [docs/CHECKLIST.md](docs/CHECKLIST.md).
@@ -463,12 +475,16 @@ adb install -r app/build/outputs/apk/debug/app-debug.apk
 - O app fala HTTP puro com o proxy. Quem protege o caminho é o Tailscale
   (WireGuard). Se o endereço for usado fora de uma rede confiável, os dados
   trafegam sem TLS. A tela de conexão avisa quando o endereço HTTP está fora
-  de uma rede privada ou do Tailscale, sem impedir o salvamento.
+  de uma rede privada ou do Tailscale, sem impedir o salvamento. O
+  `network_security_config.xml` libera tráfego claro para os endereços
+  configuráveis (privados ou Tailscale), mas certificados SSL/TLS inválidos
+  continuam recusados com um erro próprio de certificado.
 - O endereço, o usuário e a senha ficam em um arquivo próprio, separado das
   opções de interface e excluído do backup. A senha fica no sandbox do
   aplicativo, cifrada com AES/GCM em uma chave do AndroidKeyStore, e o valor
   antigo em texto é migrado automaticamente na primeira leitura. Se o keystore do aparelho estiver indisponível, o app
-  continua funcionando sem travar. O backup do app está desligado
+  continua funcionando sem travar e mostra um aviso visível ao salvar a senha.
+  O backup do app está desligado
   (`allowBackup="false"`), e as regras de `dataExtractionRules` e
   `backupRules` também excluem as preferências para não copiar a senha para
   fora do aparelho.
@@ -538,13 +554,18 @@ adb install -r app/build/outputs/apk/debug/app-debug.apk
 - Os avisos dependem dos atributos internos da interface do DSH. Uma
   atualização do DSH pode mudar esses atributos; o checklist manual tem um
   teste para detectar isso.
-- O APK é de debug e não é publicado em loja.
+- O build de release fica disponível para assinatura local; o APK de debug
+  continua sendo usado para desenvolvimento. Quem vem de builds `-debug.apk`
+  antigas deve exportar os perfis antes de desinstalar a versão debug, porque a
+  assinatura de release é diferente e o Android não atualiza por cima.
 - Este é um projeto pessoal, sem vínculo oficial com o DeepSeek Harness.
 
 ## Ícone
 
 O ícone é a marca do DeepSeek, obtida da própria interface do DSH, e é usada
 aqui apenas para identificar o serviço. Este projeto não é oficial.
+O ícone adaptativo inclui uma camada monocromática com a silhueta da baleia
+para o tema de ícones do Android 13+.
 
 ## Estrutura
 
@@ -632,7 +653,7 @@ app/src/main/
 │   └── ui/                         ChangelogActivity.java, ThemeUtil.java, FullscreenController.java
 └── res/                            layouts, textos, tema, ícones, scripts e estilos injetados e changelog.html
 
-app/src/test/java/dev/markus/dsh/  447 testes JVM das regras puras e dos recursos injetados
+app/src/test/java/dev/markus/dsh/  559 testes JVM das regras puras e dos recursos injetados
 docs/CHECKLIST.md
 ```
 

@@ -2,6 +2,28 @@ plugins {
     id 'com.android.application'
 }
 
+// A assinatura de release fica fora do repositório: use keystore.properties na
+// raiz do projeto (ignorado pelo Git) ou as variáveis DSH_KEYSTORE_FILE,
+// DSH_KEYSTORE_PASSWORD, DSH_KEY_ALIAS e DSH_KEY_PASSWORD. Sem nenhuma delas,
+// o build release continua gerando um APK sem assinatura para validação local.
+def keystorePropertiesFile = rootProject.file('keystore.properties')
+def keystoreProperties = new Properties()
+if (keystorePropertiesFile.exists()) {
+    keystorePropertiesFile.withInputStream { keystoreProperties.load(it) }
+}
+def releaseStoreFile = System.getenv('DSH_KEYSTORE_FILE')
+        ?: keystoreProperties.getProperty('storeFile')
+def releaseStorePassword = System.getenv('DSH_KEYSTORE_PASSWORD')
+        ?: keystoreProperties.getProperty('storePassword')
+def releaseKeyAlias = System.getenv('DSH_KEY_ALIAS')
+        ?: keystoreProperties.getProperty('keyAlias')
+def releaseKeyPassword = System.getenv('DSH_KEY_PASSWORD')
+        ?: keystoreProperties.getProperty('keyPassword')
+def resolvedReleaseStore = releaseStoreFile ? rootProject.file(releaseStoreFile) : null
+def hasReleaseSigning = releaseStoreFile != null && releaseStorePassword != null
+        && releaseKeyAlias != null && releaseKeyPassword != null
+        && resolvedReleaseStore != null && resolvedReleaseStore.exists()
+
 android {
     namespace 'dev.markus.dsh'
     compileSdk 36
@@ -11,12 +33,26 @@ android {
         applicationId 'dev.markus.dsh'
         minSdk 33
         targetSdk 36
-        versionCode 124
-        versionName '0.56.0'
+        versionCode 125
+        versionName '1.0.0'
+    }
+
+    signingConfigs {
+        release {
+            if (hasReleaseSigning) {
+                storeFile resolvedReleaseStore
+                storePassword releaseStorePassword
+                keyAlias releaseKeyAlias
+                keyPassword releaseKeyPassword
+            }
+        }
     }
 
     buildTypes {
         release {
+            if (hasReleaseSigning) {
+                signingConfig signingConfigs.release
+            }
             minifyEnabled true
             shrinkResources true
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'

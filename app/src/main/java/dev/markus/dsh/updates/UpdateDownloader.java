@@ -23,6 +23,7 @@ public final class UpdateDownloader {
 
     static final long STALE_UPDATE_MS = 24L * 60L * 60L * 1000L;
     static final long MAX_APK_BYTES = 150L * 1024L * 1024L;
+    static final int MAX_REDIRECTS = 5;
 
     static boolean exceedsSizeLimit(long readTotal, long declaredSize) {
         if (readTotal > MAX_APK_BYTES) {
@@ -68,6 +69,38 @@ public final class UpdateDownloader {
         return task;
     }
 
+    static String resolveAllowedRedirect(String currentUrl, String location) {
+        if (currentUrl == null || location == null || location.trim().isEmpty()) {
+            return null;
+        }
+        try {
+            URL base = new URL(currentUrl);
+            URL next = new URL(base, location.trim());
+            String candidate = next.toString();
+            return UpdateAssetSelector.isAllowedRedirectUrl(candidate) ? candidate : null;
+        } catch (Exception ignored) {
+            return null;
+        }
+    }
+
+    static File resolveUpdateFile(File updatesDir, String path) {
+        if (updatesDir == null || path == null || path.isEmpty()) {
+            return null;
+        }
+        try {
+            File root = updatesDir.getCanonicalFile();
+            File candidate = new File(path).getCanonicalFile();
+            String prefix = root.getPath().endsWith(File.separator)
+                    ? root.getPath() : root.getPath() + File.separator;
+            if (!candidate.getPath().startsWith(prefix) || !candidate.isFile()) {
+                return null;
+            }
+            return candidate;
+        } catch (Exception ignored) {
+            return null;
+        }
+    }
+
     private static void download(Context context, UpdateRelease release, Task task,
                                  Handler main, Listener listener) {
         File directory = new File(context.getCacheDir(), "updates");
@@ -84,26 +117,55 @@ public final class UpdateDownloader {
             if (task.isCancelled()) {
                 return;
             }
-            connection = (HttpURLConnection) new URL(release.asset.url).openConnection();
-            task.connection = connection;
-            if (task.isCancelled()) {
-                delete(target);
-                return;
-            }
-            connection.setConnectTimeout(15000);
-            connection.setReadTimeout(30000);
-            connection.setRequestProperty("User-Agent", "DSH-Android");
-            int status = connection.getResponseCode();
-            if (task.isCancelled()) {
-                delete(target);
-                return;
-            }
-            if (status < 200 || status >= 300) {
-                throw new IllegalStateException("HTTP " + status);
-            }
-            if (!UpdateAssetSelector.isAllowedRedirectUrl(
-                    connection.getURL().toString())) {
-                throw new IllegalStateException("redirect nao permitido");
+            String targetUrl = release.asset.url;
+            int redirects = 0;
+            while (true) {
+                if (task.isCancelled()) {
+                    delete(target);
+                    return;
+                }
+                if (!UpdateAssetSelector.isAllowedRedirectUrl(targetUrl)) {
+                    throw new IllegalStateException("redirect nao permitido");
+                }
+                connection = (HttpURLConnection) new URL(targetUrl).openConnection();
+                task.connection = connection;
+                if (task.isCancelled()) {
+                    delete(target);
+                    return;
+                }
+                connection.setInstanceFollowRedirects(false);
+                connection.setConnectTimeout(15000);
+                connection.setReadTimeout(30000);
+                connection.setRequestProperty("User-Agent", "DSH-Android");
+                int status = connection.getResponseCode();
+                if (task.isCancelled()) {
+                    delete(target);
+                    return;
+                }
+                if (status >= 300 && status < 400) {
+                    String location = connection.getHeaderField("Location");
+                    String next = resolveAllowedRedirect(targetUrl, location);
+                    connection.disconnect();
+                    connection = null;
+                    task.connection = null;
+                    if (next == null) {
+                        throw new IllegalStateException("redirect nao permitido");
+                    }
+                    redirects++;
+                    if (redirects > MAX_REDIRECTS) {
+                        throw new IllegalStateException("redirects demais");
+                    }
+                    targetUrl = next;
+                    continue;
+                }
+                if (status < 200 || status >= 300) {
+                    throw new IllegalStateException("HTTP " + status);
+                }
+                if (!UpdateAssetSelector.isAllowedRedirectUrl(
+                        connection.getURL().toString())) {
+                    throw new IllegalStateException("redirect nao permitido");
+                }
+                break;
             }
             long total = release.asset.size > 0
                     ? release.asset.size : connection.getContentLengthLong();

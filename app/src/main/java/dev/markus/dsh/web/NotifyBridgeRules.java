@@ -27,4 +27,12 @@ public final class NotifyBridgeRules {
     public static boolean shouldReload(boolean reRegistered) {
         return reRegistered;
     }
+
+    /**
+     * A primeira instalação do listener em uma página já carregada também
+     * precisa de recarga: o documento aberto não recebeu window.DSHNotify.
+     */
+    public static boolean shouldReload(boolean reRegistered, boolean pageLoaded) {
+        return reRegistered || pageLoaded;
+    }
 }

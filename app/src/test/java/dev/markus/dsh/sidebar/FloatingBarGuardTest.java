@@ -93,7 +93,7 @@ public class FloatingBarGuardTest {
     }
 
     @Test
-    public void touchingExpandedBarReconcilesFromGripCenter() throws IOException {
+    public void touchingExpandedBarReconcilesTheBallAnchor() throws IOException {
         String controller = read("java/dev/markus/dsh/sidebar/SideBarController.java");
         String down = region(controller,
                 "case MotionEvent.ACTION_DOWN:\n                    onBarInteraction();\n                    cancelBarAnimations();",
@@ -102,8 +102,10 @@ public class FloatingBarGuardTest {
         int ball = down.indexOf("restoreBar.getTranslationX()");
         assertTrue("reconciliação da bolinha só recolhida",
                 collapsed >= 0 && ball > collapsed);
-        assertTrue(down.contains("floatingGrip.getX()"));
-        assertTrue(down.contains("floatingGrip.getY()"));
+        assertFalse("âncora da bolinha não deve vir do grip expandido",
+                down.contains("floatingGrip.getX()"));
+        assertTrue(down.contains("FloatingBarRules.clampCenter("));
+        assertTrue(down.contains("applyFloatingPosition()"));
     }
 
     @Test
@@ -130,5 +132,43 @@ public class FloatingBarGuardTest {
         String drop = region(drag, "private void showDropLine(", "private void applyDrop(");
         assertFalse(drop.contains("List<String> slots = host.visibleSlots();"));
         assertTrue(drop.contains("dragSlots"));
+    }
+
+    @Test
+    public void floatingAnchorStaysBallBasedWhenExpanded() throws IOException {
+        String controller = read("java/dev/markus/dsh/sidebar/SideBarController.java");
+        String layout = region(controller, "private void layoutFloatingBar(", "private void applyFloatingPosition()");
+        assertTrue(layout.contains("centerForRatio(ratioX, bounds[0], ball)"));
+        assertTrue(layout.contains("centerForRatio(ratioY, bounds[1], ball)"));
+        String apply = region(controller, "private void applyFloatingPosition()", "private void saveFloatingRatios()");
+        assertTrue(apply.contains("floatingCenterX, floatingCenterY, ball, ball"));
+        assertTrue(apply.indexOf("FloatingBarRules.expandedTopLeftFromBall(")
+                > apply.indexOf("FloatingBarRules.clampCenter("));
+        assertFalse("clamp de formulário expandido não move a âncora",
+                apply.contains("formW"));
+    }
+
+    @Test
+    public void draggingExpandedBarPersistsCollapsedState() throws IOException {
+        String controller = read("java/dev/markus/dsh/sidebar/SideBarController.java");
+        String move = region(controller,
+                "case MotionEvent.ACTION_MOVE:",
+                "case MotionEvent.ACTION_UP:");
+        int collapse = move.indexOf("setFloatingForm(true)");
+        assertTrue(collapse >= 0);
+        String after = move.substring(collapse);
+        assertTrue(after.contains("barHidden = true;"));
+        assertTrue(after.contains("AppConfig.setBarHidden(activity, true)"));
+    }
+
+    @Test
+    public void floatingBarRoundsAllCornersAndBadgeMatchesSurfaceBorder() throws IOException {
+        String controller = read("java/dev/markus/dsh/sidebar/SideBarController.java");
+        String configure = region(controller, "private void configureSideBar()", "private int menuSurfaceColor()");
+        assertTrue(configure.contains("if (floatingEnabled)"));
+        assertTrue(configure.contains("background.setCornerRadius(radius);"));
+        String badge = region(controller, "private void applyUpdateBadgeTheme()", "private GradientDrawable badgeDrawable(");
+        assertTrue(badge.contains("menuSurfaceColor()"));
+        assertFalse(badge.contains("android.R.attr.colorPrimary"));
     }
 }

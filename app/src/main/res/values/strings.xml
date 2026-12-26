@@ -88,6 +88,7 @@
     <string name="credentials_http_warning">This address uses HTTP outside a private network. Anyone on the path can read the traffic. Prefer HTTPS or Tailscale.</string>
     <string name="credentials_password_encrypted">protected with the device key</string>
     <string name="credentials_password_plaintext">not protected by the device key</string>
+    <string name="credentials_saved_unencrypted">Password saved without device protection because the keystore is unavailable.</string>
     <string name="credentials_password_unreadable">unreadable on this device</string>
     <string name="credentials_password_empty">no password saved</string>
     <string name="credentials_intro">DSH address and proxy credentials. This can be the Tailscale IP, the local network IP, or any host that points to the proxy.</string>
@@ -184,6 +185,7 @@
     <string name="label_native_download">DSH native downloads</string>
     <string name="summary_native_download">Downloads files from DSH with the Android manager, including blob and data links and files presented in the chat.</string>
     <string name="option_requires_parent">Turn on the main option above to use this one.</string>
+    <string name="option_requires_feature">Turn on %1$s to use this option.</string>
     <string name="btn_reset_defaults">Restore defaults</string>
     <string name="reset_defaults_title">Restore defaults</string>
     <string name="reset_defaults_message">The settings return to default. Address, username, password, DSH session and saved profiles are maintained.</string>
@@ -253,7 +255,7 @@
     <string name="notify_action_reply">Reply</string>
     <string name="notify_reply_hint">Enter a response to DSH</string>
     <string name="notify_action_failed_title">Unable to respond</string>
-    <string name="notify_action_failed_body">Open DSH and respond manually.</string>
+    <string name="notify_action_failed_body">Open or unlock DSH and respond manually.</string>
     <string name="toast_share_copied">Text copied. Paste into DSH.</string>
     <string name="toast_share_file_failed">Unable to attach file to DSH.</string>
     <string name="toast_share_file_too_large">The shared file is too large.</string>
@@ -275,6 +277,7 @@
     <string name="security_confirm_disable_subtitle">Use biometrics or the device password to turn off this protection.</string>
     <string name="lock_subtitle">Use the device\'s biometrics or password to open.</string>
     <string name="lock_button">Unlock</string>
+    <string name="lock_error">Authentication failed. Try again.</string>
     <string name="version_info">Version %1$s</string>
     <string name="action_mute">Mute the page</string>
     <string name="action_unmute">Unmute the page</string>
@@ -288,6 +291,7 @@
     <string name="error_pass_unreadable">The password saved on this device could not be read. Open Credentials and enter the password again.</string>
     <string name="error_server">DSH is not responding. Use the recovery page.</string>
     <string name="error_interface">The interface has stopped responding. Tap Try again.</string>
+    <string name="error_ssl">Could not establish a secure connection. The server certificate is invalid.</string>
     <string name="btn_retry">Try again</string>
     <string name="btn_open_tailscale">Open Tailscale</string>
     <string name="btn_recovery">Recovery</string>

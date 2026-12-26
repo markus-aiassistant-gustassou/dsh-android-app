@@ -49,6 +49,7 @@ public class AccessProfilesActivity extends AppCompatActivity {
         ThemeUtil.applySystemBars(this);
         SecureScreen.apply(this);
         lockGuard = new AppLockGuard(this);
+        lockGuard.restoreState(savedInstanceState);
         if (lockGuard.blocksOnCreate()) {
             return;
         }
@@ -94,6 +95,14 @@ public class AccessProfilesActivity extends AppCompatActivity {
             return;
         }
         super.onActivityResult(requestCode, resultCode, data);
+    }
+
+    @Override
+    protected void onSaveInstanceState(Bundle outState) {
+        if (lockGuard != null) {
+            lockGuard.onSaveInstanceState(outState);
+        }
+        super.onSaveInstanceState(outState);
     }
 
     private void refresh() {

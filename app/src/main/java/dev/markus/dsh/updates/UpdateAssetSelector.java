@@ -31,7 +31,7 @@ public final class UpdateAssetSelector {
         String base = "dsh-android-" + version;
         String[] preferred = debugBuild
                 ? new String[]{base + "-debug.apk", base + "-release.apk", base + ".apk"}
-                : new String[]{base + "-release.apk", base + ".apk", base + "-debug.apk"};
+                : new String[]{base + "-release.apk", base + ".apk"};
         for (String name : preferred) {
             for (UpdateAsset asset : assets) {
                 if (name.equals(asset.name) && isAllowedDownloadUrl(asset.url)) {

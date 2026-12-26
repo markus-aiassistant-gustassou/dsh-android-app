@@ -190,7 +190,9 @@ public final class ProfileSection {
     void startImport() {
         Intent intent = new Intent(Intent.ACTION_OPEN_DOCUMENT)
                 .addCategory(Intent.CATEGORY_OPENABLE)
-                .setType("text/plain");
+                .setType("*/*")
+                .putExtra(Intent.EXTRA_MIME_TYPES,
+                        new String[]{"text/plain", "application/octet-stream"});
         try {
             activity.startActivityForResult(intent, REQ_IMPORT_PROFILES);
         } catch (Exception error) {

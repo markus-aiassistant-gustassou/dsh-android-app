@@ -41,6 +41,14 @@ public class NotifyBridgeRulesTest {
     }
 
     @Test
+    public void firstRegistrationOnLoadedPageStillNeedsReload() {
+        assertTrue(NotifyBridgeRules.shouldReload(false, true));
+        assertFalse(NotifyBridgeRules.shouldReload(false, false));
+        assertTrue(NotifyBridgeRules.shouldReload(true, true));
+        assertTrue(NotifyBridgeRules.shouldReload(true, false));
+    }
+
+    @Test
     public void emptyOriginsStillDetectedAsChange() {
         Set<String> current = origins("http://192.0.2.1:3080");
         Set<String> next = Collections.emptySet();

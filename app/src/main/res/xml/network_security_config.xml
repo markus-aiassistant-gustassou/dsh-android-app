@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  O DSH Android é um invólucro WebView para servidores configurados pelo
+  usuário, com frequência HTTP puro sobre Tailscale ou rede privada. Manter
+  tráfego claro permitido preserva esses endereços; certificados inválidos
+  continuam recusados em DshWebViewClient.onReceivedSslError.
+-->
+<network-security-config>
+    <base-config cleartextTrafficPermitted="true">
+        <trust-anchors>
+            <certificates src="system" />
+        </trust-anchors>
+    </base-config>
+</network-security-config>

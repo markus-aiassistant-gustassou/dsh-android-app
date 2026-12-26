@@ -4,6 +4,7 @@ import android.app.Activity;
 import android.app.KeyguardManager;
 import android.content.Context;
 import android.content.Intent;
+import android.os.Bundle;
 import android.os.SystemClock;
 import android.view.View;
 import android.view.ViewGroup;
@@ -27,8 +28,28 @@ public final class AppLockGuard {
     private boolean requesting;
     private View cover;
 
+    private static final String STATE_REQUESTING =
+            "dev.markus.dsh.lock.requesting";
+
     public AppLockGuard(Activity activity) {
         this.activity = activity;
+    }
+
+    /**
+     * Recupera o pedido de autenticação que estava em andamento quando a
+     * Activity subjacente foi recriada com a LockActivity ainda visível.
+     */
+    public void restoreState(Bundle savedInstanceState) {
+        if (savedInstanceState == null) {
+            return;
+        }
+        requesting = savedInstanceState.getBoolean(STATE_REQUESTING, false);
+    }
+
+    public void onSaveInstanceState(Bundle outState) {
+        if (outState != null) {
+            outState.putBoolean(STATE_REQUESTING, requesting);
+        }
     }
 
     /**

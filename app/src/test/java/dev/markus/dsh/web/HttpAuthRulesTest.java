@@ -1,6 +1,12 @@
 package dev.markus.dsh.web;
 
 import org.junit.Test;
+import java.io.IOException;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.Paths;
+import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
 
@@ -25,6 +31,26 @@ public class HttpAuthRulesTest {
         assertFalse(HttpAuthRules.shouldBlock(1));
         assertTrue(HttpAuthRules.shouldBlock(2));
         assertTrue(HttpAuthRules.shouldBlock(3));
+    }
+
+    @Test
+    public void recordFailureCountsOnlyFreshChallenges() {
+        assertEquals(1, HttpAuthRules.recordFailure(0, false));
+        assertEquals(2, HttpAuthRules.recordFailure(1, false));
+        assertEquals(0, HttpAuthRules.recordFailure(0, true));
+        assertEquals(1, HttpAuthRules.recordFailure(1, true));
+    }
+
+    @Test
+    public void clientCountsBeforeBlockingToRespectTheLimit() throws IOException {
+        Path path = Paths.get("src/main/java/dev/markus/dsh/web/DshWebViewClient.java");
+        if (!Files.exists(path)) {
+            path = Paths.get("app/src/main/java/dev/markus/dsh/web/DshWebViewClient.java");
+        }
+        String client = new String(Files.readAllBytes(path), StandardCharsets.UTF_8);
+        int count = client.indexOf("HttpAuthRules.recordFailure(");
+        int block = client.indexOf("HttpAuthRules.shouldBlock(", count);
+        assertTrue("conta antes de bloquear", count >= 0 && block > count);
     }
 
     @Test

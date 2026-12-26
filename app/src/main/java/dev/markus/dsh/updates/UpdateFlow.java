@@ -5,6 +5,7 @@ import dev.markus.dsh.R;
 import android.app.Activity;
 import android.content.Intent;
 import android.net.Uri;
+import android.os.Bundle;
 import android.provider.Settings;
 import android.view.View;
 import android.widget.TextView;
@@ -25,6 +26,8 @@ import java.io.File;
 public final class UpdateFlow {
 
     private static final int REQ_INSTALL_PERMISSION = 2003;
+    private static final String STATE_PENDING_UPDATE_FILE =
+            "update.pendingUpdateFile";
 
     private final Activity activity;
     private final String currentVersion;
@@ -131,6 +134,28 @@ public final class UpdateFlow {
         }
         dismissUpdateDialog();
         dismissNoticeDialog();
+    }
+
+    public void savePendingState(Bundle outState) {
+        if (outState != null && pendingUpdateFile != null) {
+            outState.putString(STATE_PENDING_UPDATE_FILE,
+                    pendingUpdateFile.getAbsolutePath());
+        }
+    }
+
+    public void restorePendingState(Bundle savedInstanceState) {
+        if (savedInstanceState == null || pendingUpdateFile != null) {
+            return;
+        }
+        String path = savedInstanceState.getString(STATE_PENDING_UPDATE_FILE);
+        if (path == null || path.isEmpty()) {
+            return;
+        }
+        File updates = new File(activity.getCacheDir(), "updates");
+        File restored = UpdateDownloader.resolveUpdateFile(updates, path);
+        if (restored != null) {
+            pendingUpdateFile = restored;
+        }
     }
 
     public boolean onActivityResult(int requestCode, int resultCode, Intent data) {

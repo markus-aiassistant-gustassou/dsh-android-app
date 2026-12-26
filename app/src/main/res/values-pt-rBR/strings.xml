@@ -90,6 +90,7 @@
     <string name="credentials_http_warning">Este endereço usa HTTP fora de uma rede privada. Quem estiver no caminho pode ler o tráfego. Prefira HTTPS ou Tailscale.</string>
     <string name="credentials_password_encrypted">protegida com a chave do aparelho</string>
     <string name="credentials_password_plaintext">sem a proteção da chave do aparelho</string>
+    <string name="credentials_saved_unencrypted">Senha salva sem a proteção do aparelho porque o armazenamento de chaves não está disponível.</string>
     <string name="credentials_password_unreadable">ilegível neste aparelho</string>
     <string name="credentials_password_empty">não há senha salva</string>
     <string name="credentials_intro">Endereço do DSH e credenciais do proxy. Pode ser o IP do Tailscale, o IP da rede local ou qualquer host que aponte para o proxy.</string>
@@ -186,6 +187,7 @@
     <string name="label_native_download">Downloads nativos do DSH</string>
     <string name="summary_native_download">Baixa arquivos do DSH com o gerenciador do Android, inclusive links blob e data e arquivos apresentados no chat.</string>
     <string name="option_requires_parent">Ligue a opção principal acima para usar esta.</string>
+    <string name="option_requires_feature">Ligue %1$s para usar esta opção.</string>
     <string name="btn_reset_defaults">Restaurar padrões</string>
     <string name="reset_defaults_title">Restaurar padrões</string>
     <string name="reset_defaults_message">As configurações voltam ao padrão. Endereço, usuário, senha, sessão do DSH e perfis salvos são mantidos.</string>
@@ -255,7 +257,7 @@
     <string name="notify_action_reply">Responder</string>
     <string name="notify_reply_hint">Digite uma resposta para o DSH</string>
     <string name="notify_action_failed_title">Não foi possível responder</string>
-    <string name="notify_action_failed_body">Abra o DSH e responda manualmente.</string>
+    <string name="notify_action_failed_body">Abra ou desbloqueie o DSH e responda manualmente.</string>
     <string name="toast_share_copied">Texto copiado. Cole no DSH.</string>
     <string name="toast_share_file_failed">Não foi possível anexar o arquivo ao DSH.</string>
     <string name="toast_share_file_too_large">O arquivo compartilhado é grande demais.</string>
@@ -277,6 +279,7 @@
     <string name="security_confirm_disable_subtitle">Use a biometria ou a senha do aparelho para desligar a proteção.</string>
     <string name="lock_subtitle">Use a biometria ou a senha do aparelho para abrir.</string>
     <string name="lock_button">Desbloquear</string>
+    <string name="lock_error">Não foi possível autenticar. Tente novamente.</string>
     <string name="version_info">Versão %1$s</string>
     <string name="action_mute">Silenciar a página</string>
     <string name="action_unmute">Ativar o som da página</string>
@@ -290,6 +293,7 @@
     <string name="error_pass_unreadable">Não foi possível ler a senha salva neste aparelho. Abra Credenciais e digite a senha novamente.</string>
     <string name="error_server">O DSH não está respondendo. Use a página de recuperação.</string>
     <string name="error_interface">A interface parou de responder. Toque em Tentar de novo.</string>
+    <string name="error_ssl">Não foi possível estabelecer uma conexão segura. O certificado do servidor é inválido.</string>
     <string name="btn_retry">Tentar de novo</string>
     <string name="btn_open_tailscale">Abrir Tailscale</string>
     <string name="btn_recovery">Recuperação</string>

@@ -405,13 +405,14 @@ public final class AppConfig {
         AccessProfileStore.onActiveMirrorChanged(context);
     }
 
-    public static void save(Context context, String url, String user, String pass) {
+    public static boolean save(Context context, String url, String user, String pass) {
         ensureCredentialsMigrated(context);
+        CredentialCipher.EncryptResult encrypted = CredentialCipher.encryptWithStatus(
+                context, pass == null ? "" : pass);
         credentialPrefs(context).edit()
                 .putString(KEY_URL, normalize(url))
                 .putString(KEY_USER, user)
-                .putString(KEY_PASS, CredentialCipher.encrypt(context,
-                        pass == null ? "" : pass))
+                .putString(KEY_PASS, encrypted.stored)
                 .putBoolean(KEY_PASS_UNREADABLE, false)
                 .apply();
         prefs(context).edit()
@@ -423,6 +424,7 @@ public final class AppConfig {
                 .apply();
         clearPassCache();
         AccessProfileStore.onActiveMirrorChanged(context);
+        return !encrypted.plaintextFallback;
     }
 
     /**

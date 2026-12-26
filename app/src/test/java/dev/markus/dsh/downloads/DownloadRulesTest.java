@@ -140,6 +140,64 @@ public class DownloadRulesTest {
         assertFalse(DownloadRules.isAllowedBlobSize(-1));
     }
 
+    @Test
+    public void declaredSizeRejectsNaNInfinityFractionsAndNegatives() {
+        assertEquals(-1L, DownloadRules.validatedSize(null));
+        assertEquals(-1L, DownloadRules.validatedSize(Double.NaN));
+        assertEquals(-1L, DownloadRules.validatedSize(Double.POSITIVE_INFINITY));
+        assertEquals(-1L, DownloadRules.validatedSize(Double.NEGATIVE_INFINITY));
+        assertEquals(-1L, DownloadRules.validatedSize(-1.0d));
+        assertEquals(-1L, DownloadRules.validatedSize(-1L));
+        assertEquals(-1L, DownloadRules.validatedSize(1.5d));
+        assertEquals(-1L, DownloadRules.validatedSize(1e30d));
+        assertEquals(0L, DownloadRules.validatedSize(0L));
+        assertEquals(123L, DownloadRules.validatedSize(123));
+        assertEquals(123L, DownloadRules.validatedSize(123.0d));
+    }
+
+    @Test
+    public void truncationPreservesSurrogatePairsAndTrimsBasePunctuation() {
+        String suffix = ".pdf";
+        int keep = 100 - suffix.length();
+        StringBuilder raw = new StringBuilder();
+        for (int i = 0; i < keep - 1; i++) {
+            raw.append('x');
+        }
+        raw.append('\uD83D').append('\uDE00'); // par surrogate na fronteira do corte
+        raw.append(suffix);
+        String sanitized = DownloadRules.sanitize(raw.toString());
+        assertTrue("sobrou surrogate solto: " + sanitized,
+                validSurrogates(sanitized));
+        assertTrue(sanitized.length() <= 100);
+        assertTrue(sanitized.endsWith(suffix));
+
+        StringBuilder dotted = new StringBuilder();
+        for (int i = 0; i < keep - 1; i++) {
+            dotted.append('a');
+        }
+        dotted.append("  ").append(suffix);
+        String trimmed = DownloadRules.sanitize(dotted.toString());
+        assertFalse("espaço colado na extensão: " + trimmed,
+                trimmed.contains(" " + suffix));
+        assertTrue(trimmed.endsWith(suffix));
+    }
+
+    private static boolean validSurrogates(String value) {
+        for (int i = 0; i < value.length(); i++) {
+            char c = value.charAt(i);
+            if (Character.isHighSurrogate(c)) {
+                if (i + 1 >= value.length()
+                        || !Character.isLowSurrogate(value.charAt(i + 1))) {
+                    return false;
+                }
+                i++;
+            } else if (Character.isLowSurrogate(c)) {
+                return false;
+            }
+        }
+        return true;
+    }
+
     private static String repeat(char value, int count) {
         StringBuilder builder = new StringBuilder(count);
         for (int i = 0; i < count; i++) {

@@ -43,6 +43,24 @@ public final class DownloadRules {
         return bytes >= 0 && bytes <= MAX_BLOB_BYTES;
     }
 
+    /**
+     * Lê um tamanho declarado pela página sem aceitar NaN, infinito,
+     * negativos ou frações. JSONObject.optLong converte Double.NaN em 0L,
+     * então a checagem precisa acontecer antes da conversão.
+     */
+    public static long validatedSize(Number value) {
+        if (value == null) {
+            return -1L;
+        }
+        double number = value.doubleValue();
+        if (Double.isNaN(number) || Double.isInfinite(number)
+                || number < 0d || number != Math.floor(number)
+                || number > (double) Long.MAX_VALUE) {
+            return -1L;
+        }
+        return (long) number;
+    }
+
     public static boolean isPendingNameFresh(long savedAtMs, long nowMs) {
         return savedAtMs > 0L && nowMs >= savedAtMs
                 && nowMs - savedAtMs <= PENDING_NAME_TTL_MS;
@@ -208,7 +226,20 @@ public final class DownloadRules {
                     && result.length() - extensionDot <= 16
                     ? result.substring(extensionDot) : "";
             int keep = MAX_NAME_LENGTH - extension.length();
-            result = result.substring(0, Math.max(1, keep)) + extension;
+            int cut = Math.max(1, keep);
+            if (cut < result.length()
+                    && Character.isHighSurrogate(result.charAt(cut - 1))
+                    && Character.isLowSurrogate(result.charAt(cut))) {
+                cut--;
+            }
+            String stem = result.substring(0, Math.max(0, cut));
+            while (stem.endsWith(" ") || stem.endsWith(".")) {
+                stem = stem.substring(0, stem.length() - 1);
+            }
+            if (stem.isEmpty()) {
+                stem = "_";
+            }
+            result = stem + extension;
         }
         return result;
     }

@@ -156,11 +156,14 @@ public class SettingsFinalReviewGuardTest {
     }
 
     @Test
-    public void wifiLockFailureReleasesWakeLock() throws IOException {
+    public void wifiLockFailureKeepsWakeLockAndIsIsolated() throws IOException {
         String service = read("java/dev/markus/dsh/notifications/NotifyService.java");
         String locks = region(service, "private void updateLocks()", "private void releaseLocks()");
         assertTrue(locks.contains("try {"));
-        assertTrue(locks.contains("releaseLocks()"));
+        int tryAt = locks.indexOf("try {");
+        String wifiCatch = locks.substring(locks.indexOf("catch (RuntimeException", tryAt));
+        assertTrue(wifiCatch.contains("wifiLock = null;"));
+        assertFalse(wifiCatch.contains("releaseLocks()"));
     }
 
     @Test

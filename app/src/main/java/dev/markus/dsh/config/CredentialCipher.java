@@ -25,20 +25,35 @@ public final class CredentialCipher {
     private CredentialCipher() {
     }
 
+    public static final class EncryptResult {
+        public final String stored;
+        public final boolean plaintextFallback;
+
+        private EncryptResult(String stored, boolean plaintextFallback) {
+            this.stored = stored;
+            this.plaintextFallback = plaintextFallback;
+        }
+    }
+
     public static synchronized String encrypt(Context context, String plain) {
+        return encryptWithStatus(context, plain).stored;
+    }
+
+    public static synchronized EncryptResult encryptWithStatus(Context context, String plain) {
         if (plain == null || plain.isEmpty()) {
-            return plain == null ? "" : plain;
+            return new EncryptResult(plain == null ? "" : plain, false);
         }
         try {
             SecretKey key = getOrCreateKey();
             Cipher cipher = Cipher.getInstance(TRANSFORMATION);
             cipher.init(Cipher.ENCRYPT_MODE, key);
             byte[] ciphertext = cipher.doFinal(plain.getBytes(StandardCharsets.UTF_8));
-            return CredentialFormat.encode(cipher.getIV(), ciphertext);
+            return new EncryptResult(
+                    CredentialFormat.encode(cipher.getIV(), ciphertext), false);
         } catch (Exception | LinkageError error) {
-            Log.w("DSH", "keystore indisponível; salvando senha sem criptografia");
+            Log.w("DSH", "keystore indisponível; fallback sem criptografia");
             // Sem keystore, preserva a senha em texto para não deixar o app inutilizável.
-            return plain;
+            return new EncryptResult(plain, true);
         }
     }
 

@@ -2,6 +2,7 @@ package dev.markus.dsh.web;
 
 import android.graphics.Bitmap;
 import android.net.Uri;
+import android.net.http.SslError;
 import android.os.SystemClock;
 import android.webkit.HttpAuthHandler;
 import android.webkit.RenderProcessGoneDetail;
@@ -10,6 +11,7 @@ import android.webkit.WebResourceRequest;
 import android.webkit.WebResourceResponse;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
+import android.webkit.SslErrorHandler;
 import dev.markus.dsh.connection.ServerRules;
 import dev.markus.dsh.main.MainActivity;
 
@@ -87,15 +89,21 @@ public final class DshWebViewClient extends WebViewClient {
             activity.showAuthError();
             return;
         }
+        authFailures = HttpAuthRules.recordFailure(
+                authFailures, handler.useHttpAuthUsernamePassword());
         if (HttpAuthRules.shouldBlock(authFailures)) {
             handler.cancel();
             activity.showAuthError();
             return;
         }
-        if (HttpAuthRules.shouldCountFailure(handler.useHttpAuthUsernamePassword())) {
-            authFailures++;
-        }
         handler.proceed(user, pass);
+    }
+
+    @Override
+    public void onReceivedSslError(WebView view, SslErrorHandler handler, SslError error) {
+        // Nunca aceite certificado inválido; só sinaliza o erro dedicado.
+        handler.cancel();
+        activity.onSslError(error == null ? null : error.getUrl());
     }
 
     @Override

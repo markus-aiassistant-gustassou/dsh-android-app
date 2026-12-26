@@ -25,6 +25,7 @@ import dev.markus.dsh.config.AppConfig;
 import dev.markus.dsh.config.AppModules;
 import dev.markus.dsh.config.ModuleId;
 import dev.markus.dsh.connection.CredentialsProbe;
+import dev.markus.dsh.connection.ProbeConnectionTracker;
 import dev.markus.dsh.connection.ConnectivityInspector;
 import dev.markus.dsh.connection.ConnectivityRules;
 import dev.markus.dsh.connection.ConnectionMessages;
@@ -56,6 +57,8 @@ public class DiagnosticsActivity extends AppCompatActivity {
         return thread;
     });
     private Future<?> testTask;
+    private volatile ProbeConnectionTracker probeConnection;
+    private int testGeneration;
     private String report;
     private String testLine = "";
     private AppLockGuard lockGuard;
@@ -68,6 +71,7 @@ public class DiagnosticsActivity extends AppCompatActivity {
         ThemeUtil.applySystemBars(this);
         SecureScreen.apply(this);
         lockGuard = new AppLockGuard(this);
+        lockGuard.restoreState(savedInstanceState);
         if (lockGuard.blocksOnCreate()) {
             return;
         }
@@ -107,6 +111,14 @@ public class DiagnosticsActivity extends AppCompatActivity {
             return;
         }
         super.onActivityResult(requestCode, resultCode, data);
+    }
+
+    @Override
+    protected void onSaveInstanceState(Bundle outState) {
+        if (lockGuard != null) {
+            lockGuard.onSaveInstanceState(outState);
+        }
+        super.onSaveInstanceState(outState);
     }
 
     private void render() {
@@ -213,17 +225,24 @@ public class DiagnosticsActivity extends AppCompatActivity {
         testButton.setEnabled(false);
         testLine = getString(R.string.diagnostics_testing);
         render();
+        if (probeConnection != null) {
+            probeConnection.disconnect();
+            probeConnection = null;
+        }
         if (testTask != null) {
             testTask.cancel(true);
         }
+        final ProbeConnectionTracker tracker = new ProbeConnectionTracker();
+        probeConnection = tracker;
+        final int generation = ++testGeneration;
         testTask = worker.submit(() -> {
             String authorization = ServerRules.optionalAuthorization(
                     AppConfig.user(this), AppConfig.passUncached(this));
             CredentialsProbe.Result result = CredentialsProbe.test(
-                    url, authorization, cookie, userAgent);
+                    url, authorization, cookie, userAgent, tracker);
             String message = ConnectionMessages.diagnosticsMessage(this, result);
             main.post(() -> {
-                if (isFinishing() || isDestroyed()) {
+                if (isFinishing() || isDestroyed() || generation != testGeneration) {
                     return;
                 }
                 testLine = message;
@@ -238,6 +257,10 @@ public class DiagnosticsActivity extends AppCompatActivity {
         if (testTask != null) {
             testTask.cancel(true);
             testTask = null;
+        }
+        if (probeConnection != null) {
+            probeConnection.disconnect();
+            probeConnection = null;
         }
         worker.shutdownNow();
         main.removeCallbacksAndMessages(null);

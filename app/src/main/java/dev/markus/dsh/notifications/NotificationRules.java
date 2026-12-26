@@ -166,6 +166,22 @@ public final class NotificationRules {
                 && screenOffEnabled && sessionActive;
     }
 
+    /**
+     * Decide se o WebView deve ser pausado ao ir para segundo plano. O serviço
+     * ativo segura o processo; em modo inteligente com sessão ativa, o Android
+     * 12+ pode recusar o startForegroundService já em segundo plano, então
+     * pausar o WebView por causa dessa recusa perderia o turno em andamento.
+     */
+    public static boolean shouldPauseWebViewInBackground(boolean appResumed,
+                                                         boolean serviceStarted,
+                                                         boolean smartEnabled,
+                                                         boolean sessionActive) {
+        if (appResumed || serviceStarted) {
+            return false;
+        }
+        return !(smartEnabled && sessionActive);
+    }
+
     static String channelFor(String kind) {
         return isAttention(kind) ? CHANNEL_ATTENTION : CHANNEL_MESSAGES;
     }

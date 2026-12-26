@@ -98,11 +98,11 @@ public final class MainActivityRef {
             return false;
         }
         if (activity.webView() == null) {
-            synchronized (PENDING_REPLY_LOCK) {
-                pendingReply = new PendingReply(kind, id, text,
-                        SystemClock.elapsedRealtime());
-            }
-            return true;
+            // Sem WebView a resposta não pode ser aplicada agora. Devolver
+            // false faz o NotificationActionReceiver publicar actionFailed
+            // com a orientação de abrir/desbloquear o app e responder
+            // manualmente, em vez de dispensar a notificação em silêncio.
+            return false;
         }
         activity.runOnUiThread(
                 () -> activity.applyReplyFromNotification(kind, id, text));

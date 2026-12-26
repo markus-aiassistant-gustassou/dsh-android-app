@@ -86,6 +86,7 @@
     <string name="credentials_http_warning">此地址在专用网络之外使用 HTTP。路径上的任何人都可以读取流量，请优先使用 HTTPS 或 Tailscale。</string>
     <string name="credentials_password_encrypted">已用设备密钥保护</string>
     <string name="credentials_password_plaintext">未受设备密钥保护</string>
+    <string name="credentials_saved_unencrypted">由于密钥库不可用，密码未使用设备保护保存。</string>
     <string name="credentials_password_unreadable">在此设备上不可读</string>
     <string name="credentials_password_empty">没有保存密码</string>
     <string name="credentials_intro">DSH 地址和代理凭据。这可以是 Tailscale IP、本地网络 IP 或指向代理的任何主机。</string>
@@ -182,6 +183,7 @@
     <string name="label_native_download">DSH 本机下载</string>
     <string name="summary_native_download">使用 Android 管理器从 DSH 下载文件，包括 blob、数据链接和聊天中呈现的文件。</string>
     <string name="option_requires_parent">打开上面的主选项即可使用此选项。</string>
+    <string name="option_requires_feature">开启 %1$s 以使用此选项。</string>
     <string name="btn_reset_defaults">恢复默认设置</string>
     <string name="reset_defaults_title">恢复默认设置</string>
     <string name="reset_defaults_message">设置返回默认值。地址、用户名、密码、DSH 会话和保存的配置方案均得到维护。</string>
@@ -251,7 +253,7 @@
     <string name="notify_action_reply">回复</string>
     <string name="notify_reply_hint">输入对 DSH 的回复</string>
     <string name="notify_action_failed_title">无法回复</string>
-    <string name="notify_action_failed_body">打开 DSH 并手动响应。</string>
+    <string name="notify_action_failed_body">打开或解锁 DSH 并手动回复。</string>
     <string name="toast_share_copied">文本已复制。粘贴到 DSH 中。</string>
     <string name="toast_share_file_failed">无法将文件附加到 DSH。</string>
     <string name="toast_share_file_too_large">共享文件太大。</string>
@@ -273,6 +275,7 @@
     <string name="security_confirm_disable_subtitle">使用设备生物识别或密码关闭此保护。</string>
     <string name="lock_subtitle">使用设备的生物识别信息或密码打开。</string>
     <string name="lock_button">开锁</string>
+    <string name="lock_error">认证失败，请重试。</string>
     <string name="version_info">版本%1$s</string>
     <string name="action_mute">将页面静音</string>
     <string name="action_unmute">取消页面静音</string>
@@ -286,6 +289,7 @@
     <string name="error_pass_unreadable">无法读取此设备上保存的密码。打开凭据并再次输入密码。</string>
     <string name="error_server">DSH 没有响应。使用恢复页面。</string>
     <string name="error_interface">接口已停止响应。点击重试。</string>
+    <string name="error_ssl">无法建立安全连接。服务器证书无效。</string>
     <string name="btn_retry">再试一次</string>
     <string name="btn_open_tailscale">打开 Tailscale</string>
     <string name="btn_recovery">恢复</string>

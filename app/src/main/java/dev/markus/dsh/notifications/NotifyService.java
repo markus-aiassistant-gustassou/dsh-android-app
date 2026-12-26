@@ -38,11 +38,17 @@ public class NotifyService extends Service {
     }
 
     static boolean start(Context context) {
+        if (RUNNING.get()) {
+            return true;
+        }
         try {
             context.startForegroundService(new Intent(context, NotifyService.class));
             DshTileService.refresh(context);
             return true;
         } catch (Exception error) {
+            // No Android 12+ o sistema pode recusar o start em segundo plano
+            // (ForegroundServiceStartNotAllowedException); o host decide se
+            // pausa o WebView conforme NotificationRules.
             Log.w(TAG, "aviso: serviço não iniciou: " + error.getMessage());
             return false;
         }
@@ -112,6 +118,7 @@ public class NotifyService extends Service {
         NotificationCenter.notifyServiceTimeout(this);
         MainActivityRef.notifyServiceStopped();
         releaseLocks();
+        DshTileService.refresh(this);
         stopSelf();
     }
 
@@ -125,6 +132,7 @@ public class NotifyService extends Service {
     public void onDestroy() {
         RUNNING.set(false);
         releaseLocks();
+        DshTileService.refresh(this);
         stopForeground(STOP_FOREGROUND_REMOVE);
         super.onDestroy();
     }
@@ -155,18 +163,27 @@ public class NotifyService extends Service {
             wakeLock.acquire(WAKE_LOCK_TIMEOUT_MS);
         }
         if (wifiLock == null) {
+            WifiManager.WifiLock candidate = null;
             try {
                 WifiManager wifi = (WifiManager) getApplicationContext()
                         .getSystemService(Context.WIFI_SERVICE);
                 if (wifi != null) {
-                    wifiLock = wifi.createWifiLock(
+                    candidate = wifi.createWifiLock(
                             WifiManager.WIFI_MODE_FULL_LOW_LATENCY, LOCK_TAG);
-                    wifiLock.setReferenceCounted(false);
-                    wifiLock.acquire();
+                    candidate.setReferenceCounted(false);
+                    candidate.acquire();
+                    wifiLock = candidate;
                 }
             } catch (RuntimeException error) {
+                if (candidate != null && candidate.isHeld()) {
+                    try {
+                        candidate.release();
+                    } catch (RuntimeException ignored) {
+                        // O lock pode já ter sido liberado pelo sistema.
+                    }
+                }
                 wifiLock = null;
-                releaseLocks();
+                Log.w(TAG, "aviso: wifi lock indisponível: " + error.getMessage());
             }
         }
     }

@@ -16,6 +16,7 @@
   var lastPlan = null;
   var running = false;
   var lastChatName = '';
+  var runningSession = '';
   var lastActivity = null;
   var scanTimer = null;
   var scanPending = false;
@@ -192,8 +193,67 @@
     return titleName();
   }
 
-  function lastAnswerText() {
-    var nodes = document.querySelectorAll('[data-chat-flow-kind]');
+  function sessionOf(element) {
+    var host = element && element.closest
+        ? element.closest('[data-conversation-session]') : null;
+    return host ? String(host.getAttribute('data-conversation-session') || '') : '';
+  }
+
+  function isVisibleElement(element) {
+    if (!element) {
+      return false;
+    }
+    var rect = element.getBoundingClientRect();
+    if (rect.width <= 0 || rect.height <= 0) {
+      return false;
+    }
+    var style = window.getComputedStyle(element);
+    return !style || (style.visibility !== 'hidden' && style.display !== 'none');
+  }
+
+  function currentConversationSession() {
+    var nodes = document.querySelectorAll('[data-conversation-session]');
+    var fallback = '';
+    for (var n = 0; n < nodes.length; n += 1) {
+      var node = nodes[n];
+      if (node.closest && node.closest('[data-sidebar-chat]')) {
+        continue;
+      }
+      if (!isVisibleElement(node)) {
+        continue;
+      }
+      var id = String(node.getAttribute('data-conversation-session') || '');
+      if (!id) {
+        continue;
+      }
+      if (node.hasAttribute && node.hasAttribute('data-conversation-content')) {
+        return id;
+      }
+      if (!fallback) {
+        fallback = id;
+      }
+    }
+    return fallback;
+  }
+
+  function lastAnswerText(sessionId) {
+    var scope = null;
+    if (sessionId) {
+      var hosts = document.querySelectorAll('[data-conversation-session]');
+      for (var h = 0; h < hosts.length; h += 1) {
+        if (String(hosts[h].getAttribute('data-conversation-session') || '') === sessionId
+            && !(hosts[h].closest && hosts[h].closest('[data-sidebar-chat]'))) {
+          scope = hosts[h];
+          break;
+        }
+      }
+    } else {
+      scope = document;
+    }
+    if (!scope) {
+      return '';
+    }
+    var nodes = scope.querySelectorAll('[data-chat-flow-kind]');
     for (var index = nodes.length - 1; index >= 0; index -= 1) {
       var kind = nodes[index].getAttribute('data-chat-flow-kind');
       if (kind === 'user' || kind === 'steering' || kind === 'turn-process') {
@@ -210,19 +270,31 @@
   function scanRunning() {
     var runningElement = document.querySelector('[data-chat-running]');
     if (runningElement !== null) {
-      if (!running || !lastChatName) {
+      var session = sessionOf(runningElement);
+      if (!running || session !== runningSession) {
+        running = true;
+        runningSession = session;
+        lastChatName = chatName(runningElement);
+      } else if (!lastChatName) {
         lastChatName = chatName(runningElement);
       }
-      running = true;
       return;
     }
     if (!running) {
       return;
     }
+    var finishedSession = runningSession;
     running = false;
+    runningSession = '';
     var finishedChat = lastChatName;
     lastChatName = '';
-    post('turn', String(Date.now()), '', lastAnswerText(), finishedChat);
+    var activeSession = currentConversationSession();
+    if (finishedSession && finishedSession !== activeSession) {
+      // Troca de conversa na SPA: o indicador sumiu porque outra sessão
+      // está na tela, não porque o turno desta sessão acabou.
+      return;
+    }
+    post('turn', String(Date.now()), '', lastAnswerText(finishedSession), finishedChat);
     haptic(1);
   }
 
@@ -290,7 +362,8 @@
         'data-approval-key',
         'data-question-key',
         'data-plan-review-key',
-        'data-chat-running'
+        'data-chat-running',
+        'data-conversation-session'
       ]
     });
     window.addEventListener('pagehide', function () {
@@ -299,6 +372,7 @@
         scanTimer = null;
       }
       running = false;
+      runningSession = '';
       lastChatName = '';
       lastActivity = false;
       send({ type: 'sessionState', active: false });

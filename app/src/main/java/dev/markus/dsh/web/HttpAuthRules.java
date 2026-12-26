@@ -26,4 +26,8 @@ public final class HttpAuthRules {
     static boolean shouldBlock(int failures) {
         return failures >= MAX_FAILURES;
     }
+
+    static int recordFailure(int failures, boolean handlerHasCredentials) {
+        return shouldCountFailure(handlerHasCredentials) ? failures + 1 : failures;
+    }
 }

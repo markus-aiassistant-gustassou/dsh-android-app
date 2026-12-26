@@ -232,14 +232,14 @@ public final class PageScripts {
     }
 
     public void applyDownloadHook(boolean enabled) {
-        if (!enabled) {
-            return;
-        }
         String script = readRaw(R.raw.download);
-        if (!script.isEmpty()) {
-            web.evaluateJavascript(
-                    "(function(){if(!window.__dshDownload){" + script + "}})();", null);
+        StringBuilder js = new StringBuilder("(function(){window.__dshDownloadEnabled=");
+        js.append(enabled ? "true" : "false").append(";");
+        if (enabled && !script.isEmpty()) {
+            js.append("if(!window.__dshDownload){").append(script).append("}");
         }
+        js.append("})();");
+        web.evaluateJavascript(js.toString(), null);
     }
 
     public void applyTouchCss(boolean enabled) {
@@ -290,12 +290,15 @@ public final class PageScripts {
         web.evaluateJavascript(script, callback);
     }
 
-    public void insertReplyAndSend(String text, ValueCallback<String> callback) {
+    public void insertReplyAndSend(String text, String attemptId,
+                                   ValueCallback<String> callback) {
         String script = "(function(){var text=" + JSONObject.quote(text) + ";"
+                + "var attemptId=" + JSONObject.quote(attemptId == null ? "" : attemptId) + ";"
                 + "var norm=function(v){return String(v||'').replace(/\\s+/g,' ').trim();};"
                 + "var wanted=norm(text);"
                 + "var state=window.__dshReplyInsert;"
-                + "if(!state||state.text!==text){state={text:text,inserted:false};"
+                + "if(!state||state.attemptId!==attemptId||state.text!==text){"
+                + "state={attemptId:attemptId,text:text,inserted:false};"
                 + "window.__dshReplyInsert=state;}"
                 + "var el=document.querySelector('[data-composer-input]');"
                 + "if(!el)return 'missing';"
@@ -315,7 +318,13 @@ public final class PageScripts {
                 + "}else{var sel=window.getSelection();"
                 + "var range=document.createRange();range.selectNodeContents(el);"
                 + "range.collapse(false);sel.removeAllRanges();sel.addRange(range);"
-                + "document.execCommand('insertText',false,text);"
+                + "var lines=text.split(/\\r\\n|\\r|\\n/);var ok=false;"
+                + "for(var li=0;li<lines.length;li++){"
+                + "if(li>0){var synthetic=new KeyboardEvent('keydown',{"
+                + "key:'Enter',code:'Enter',keyCode:13,which:13,shiftKey:true,"
+                + "bubbles:true,cancelable:true});el.dispatchEvent(synthetic);}"
+                + "if(lines[li].length>0){var partOk=document.execCommand("
+                + "'insertText',false,lines[li]);ok=ok||partOk;}}"
                 + "var after=el.textContent||'';"
                 + "if(norm(after).indexOf(wanted)<0)return 'missing';}"
                 + "state.inserted=true;"
@@ -335,6 +344,16 @@ public final class PageScripts {
                 + "if(send.disabled)return 'pending';send.click();"
                 + "window.__dshReplyInsert=null;return 'ok';})()";
         web.evaluateJavascript(script, callback);
+    }
+
+    public void clearReplyInsertState(String attemptId) {
+        if (attemptId == null || attemptId.isEmpty()) {
+            return;
+        }
+        String js = "(function(){var state=window.__dshReplyInsert;"
+                + "if(state&&state.attemptId===" + JSONObject.quote(attemptId) + "){"
+                + "window.__dshReplyInsert=null;}})();";
+        web.evaluateJavascript(js, null);
     }
 
     public void beginShareSession(String session) {

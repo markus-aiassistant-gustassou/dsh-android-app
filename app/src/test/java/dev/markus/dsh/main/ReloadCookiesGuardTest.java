@@ -44,10 +44,13 @@ public class ReloadCookiesGuardTest {
         assertTrue(to > from);
         String reload = source.substring(from, to);
         assertTrue(reload.contains("removeAllCookies(removed ->"));
+        int callbackOpen = reload.indexOf("removeAllCookies(removed ->");
+        assertTrue("callback de cookies na UI thread",
+                reload.indexOf("runOnUiThread(", callbackOpen) > callbackOpen);
         assertTrue(reload.contains("reloadGeneration"));
         assertTrue(reload.contains("generation != reloadGeneration"));
         assertTrue(reload.contains("isFinishing() || isDestroyed()"));
-        int callback = reload.indexOf("removeAllCookies(removed ->");
+        int callback = reload.indexOf("runOnUiThread(", callbackOpen);
         int flush = reload.indexOf(".flush()", callback);
         int reset = reload.indexOf("sessionRouter.resetToPrimary()", callback);
         int load = reload.indexOf("loadPath(\"\")", callback);

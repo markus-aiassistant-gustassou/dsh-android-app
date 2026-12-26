@@ -96,6 +96,13 @@ public final class CredentialsProbe {
         }
     }
 
+    public static Result test(String baseUrl, String authorization,
+                       String cookie, String userAgent,
+                       Consumer<HttpURLConnection> connectionListener) {
+        return test(baseUrl, authorization, cookie, userAgent, TIMEOUT_MS,
+                Locale.getDefault(), connectionListener);
+    }
+
     static String acceptLanguage(Locale locale) {
         String tag = locale == null ? "" : locale.toLanguageTag();
         if (tag.isEmpty() || "und".equals(tag)) {
@@ -103,7 +110,7 @@ public final class CredentialsProbe {
         }
         List<String> parts = new ArrayList<>();
         parts.add(tag);
-        if (!tag.startsWith("pt") || tag.equals("pt-BR")) {
+        if (tag.startsWith("pt-")) {
             parts.add("pt;q=0.9");
         }
         if (!tag.startsWith("en")) {

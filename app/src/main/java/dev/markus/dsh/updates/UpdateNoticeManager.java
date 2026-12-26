@@ -274,6 +274,7 @@ public final class UpdateNoticeManager {
         UpdateNoticeStore.setLastCheckMs(app, System.currentTimeMillis());
         synchronized (LOCK) {
             cachedRelease = release;
+            lastAttemptMs = 0L;
         }
     }
 
@@ -284,6 +285,7 @@ public final class UpdateNoticeManager {
         UpdateNotifier.cancelAndReset(app);
         synchronized (LOCK) {
             cachedRelease = null;
+            lastAttemptMs = 0L;
         }
     }
 

@@ -7,6 +7,7 @@ import java.nio.file.Path;
 import java.nio.file.Paths;
 import org.junit.Test;
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
 
 /**
@@ -66,10 +67,58 @@ public class NotifyServiceLifecycleGuardTest {
         String bridge = region(source, "void bridgeSessionState(boolean active)",
                 "private void clearSessionActive()");
         assertTrue(bridge.contains("notifyServiceStarted = NotifyService.sync(this);"));
-        assertTrue(bridge.contains(
-                "if (!activityResumed && !notifyServiceStarted && web != null)"));
+        assertTrue(bridge.contains("NotificationRules.shouldPauseWebViewInBackground("));
+        assertTrue(bridge.contains("ModuleId.NOTIFY_BACKGROUND_SMART"));
+        assertTrue(bridge.contains("web.onPause()"));
         assertTrue(bridge.indexOf("NotifyService.sync(this)")
                 < bridge.indexOf("web.onPause()"));
+    }
+
+    private static String readService() throws IOException {
+        Path path = Paths.get("src/main/java/dev/markus/dsh/notifications/NotifyService.java");
+        if (!Files.exists(path)) {
+            path = Paths.get("app/src/main/java/dev/markus/dsh/notifications/NotifyService.java");
+        }
+        return new String(Files.readAllBytes(path), StandardCharsets.UTF_8);
+    }
+
+    @Test
+    public void wifiLockFailureKeepsValidWakeLock() throws IOException {
+        String service = readService();
+        String locks = region(service, "private void updateLocks()", "private void releaseLocks()");
+        int tryAt = locks.indexOf("try {");
+        assertTrue(tryAt >= 0);
+        String wifiCatch = locks.substring(locks.indexOf("catch (RuntimeException", tryAt));
+        assertTrue(wifiCatch.contains("wifiLock = null;"));
+        assertFalse("falha do wifiLock não pode liberar o wakeLock",
+                wifiCatch.contains("releaseLocks()"));
+    }
+
+    @Test
+    public void timeoutAndDestroyRefreshQuickSettingsTile() throws IOException {
+        String service = readService();
+        String timeout = region(service, "public void onTimeout(", "public void onTaskRemoved(");
+        String destroy = region(service, "public void onDestroy()", "public IBinder onBind(");
+        assertTrue(timeout.contains("DshTileService.refresh(this)"));
+        assertTrue(destroy.contains("DshTileService.refresh(this)"));
+    }
+
+    @Test
+    public void serviceStartReusesRunningServiceAndServiceNotificationHasNoDeprecatedPriority()
+            throws IOException {
+        String service = readService();
+        String start = region(service, "static boolean start(Context context)",
+                "public static void stop(Context context)");
+        assertTrue(start.contains("if (RUNNING.get())"));
+        assertTrue(start.contains("return true;"));
+        Path centerPath = Paths.get(
+                "src/main/java/dev/markus/dsh/notifications/NotificationCenter.java");
+        if (!Files.exists(centerPath)) {
+            centerPath = Paths.get(
+                    "app/src/main/java/dev/markus/dsh/notifications/NotificationCenter.java");
+        }
+        String center = new String(Files.readAllBytes(centerPath), StandardCharsets.UTF_8);
+        assertFalse(center.contains("setPriority(Notification.PRIORITY_MIN)"));
     }
 
     @Test

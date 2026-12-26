@@ -78,17 +78,17 @@ public class UpdateAssetSelectorTest {
     }
 
     @Test
-    public void releaseFallsBackToPlainAndThenDebug() {
+    public void releaseFallsBackToPlainButNeverDebug() {
         assertEquals("dsh-android-0.21.0.apk",
                 UpdateAssetSelector.find("0.21.0",
                         Arrays.asList(asset("dsh-android-0.21.0.apk"),
                                 asset("dsh-android-0.21.0-debug.apk")),
                         false).name);
-        assertEquals("dsh-android-0.21.0-debug.apk",
+        assertNull("build release nunca instala APK debug",
                 UpdateAssetSelector.find("0.21.0",
                         Collections.singletonList(
                                 asset("dsh-android-0.21.0-debug.apk")),
-                        false).name);
+                        false));
     }
 
     @Test

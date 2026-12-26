@@ -57,6 +57,7 @@ public class SettingsDetailActivity extends AppCompatActivity {
         ThemeUtil.applySystemBars(this);
         SecureScreen.apply(this);
         lockGuard = new AppLockGuard(this);
+        lockGuard.restoreState(savedInstanceState);
         pendingState = savedInstanceState;
         if (lockGuard.blocksOnCreate()) {
             return;
@@ -266,6 +267,9 @@ public class SettingsDetailActivity extends AppCompatActivity {
 
     @Override
     protected void onSaveInstanceState(Bundle outState) {
+        if (lockGuard != null) {
+            lockGuard.onSaveInstanceState(outState);
+        }
         if (scrollView != null) {
             outState.putInt(STATE_SCROLL_Y, scrollView.getScrollY());
         }
