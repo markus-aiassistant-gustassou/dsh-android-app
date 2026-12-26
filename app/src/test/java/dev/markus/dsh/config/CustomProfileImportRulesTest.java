@@ -85,6 +85,21 @@ public class CustomProfileImportRulesTest {
     }
 
     @Test
+    public void profileDifferingOnlyInAccessProfilesIsNotSkippedAsDefault() {
+        java.util.Map<String, String> values =
+                new java.util.HashMap<>(ProfileSettings.defaults().values());
+        values.put(ProfileSettings.KEY_ACCESS_PROFILES, "snapshot");
+        List<CustomProfile> imported = new ArrayList<>();
+        imported.add(profile(2, "Só acesso", ProfileSettings.from(values)));
+
+        CustomProfileImportRules.ImportPlan plan =
+                CustomProfileImportRules.plan(imported, new ArrayList<>());
+
+        assertEquals(1, plan.imported);
+        assertEquals(0, plan.ignored);
+    }
+
+    @Test
     public void respectsTheTwentyProfileLimit() {
         List<CustomProfile> existing = new ArrayList<>();
         for (int index = 0; index < 18; index++) {

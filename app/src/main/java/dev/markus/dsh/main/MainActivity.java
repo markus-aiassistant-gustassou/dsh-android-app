@@ -30,6 +30,7 @@ import java.util.List;
 import java.util.Set;
 import dev.markus.dsh.DshApp;
 import dev.markus.dsh.config.AccessProfile;
+import dev.markus.dsh.config.AccessProfileRules;
 import dev.markus.dsh.config.AccessProfileStore;
 import dev.markus.dsh.config.AppConfig;
 import dev.markus.dsh.config.AppModules;
@@ -414,6 +415,10 @@ public class MainActivity extends Activity {
         updateAccessProfileButtonLabel();
     }
 
+    void reloadActiveAccessFromSettings(boolean clearCookies) {
+        reloadActiveAccess(clearCookies);
+    }
+
     private void switchAccessProfile(long profileId) {
         if (sessionRouter == null) {
             return;
@@ -426,10 +431,7 @@ public class MainActivity extends Activity {
         if (current != null && current.id() == profileId) {
             return;
         }
-        boolean clearCookies = current == null
-                || !current.url().equals(target.url())
-                || !current.username().equals(target.username())
-                || !current.storedPassword().equals(target.storedPassword());
+        boolean clearCookies = AccessProfileRules.connectionChanged(current, target);
         if (!AccessProfileStore.activate(this, profileId)) {
             return;
         }

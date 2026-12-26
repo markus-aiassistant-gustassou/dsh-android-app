@@ -118,6 +118,49 @@ public final class AccessProfileStore {
         return id <= 0 ? null : loadStored(context, id);
     }
 
+    public static AccessProfileSnapshot snapshot(Context context) {
+        ensureMigrated(context);
+        return new AccessProfileSnapshot(loadAllStored(context),
+                prefs(context).getLong(KEY_ACTIVE_ID, 0L));
+    }
+
+    /**
+     * Substitui todos os perfis de acesso e o ativo pelo conjunto dado, num
+     * compromisso só. Em caso de falha nada muda.
+     */
+    public static boolean replaceAll(Context context, AccessProfileSnapshot snapshot) {
+        if (snapshot == null
+                || !AccessProfileSnapshotCodec.isValid(snapshot)) {
+            return false;
+        }
+        synchronized (AccessProfileStore.class) {
+            ensureMigrated(context);
+            SharedPreferences preferences = prefs(context);
+            SharedPreferences.Editor editor = preferences.edit();
+            for (String key : preferences.getAll().keySet()) {
+                if (key.startsWith(PROFILE_PREFIX)) {
+                    editor.remove(key);
+                }
+            }
+            long maxId = 0L;
+            for (AccessProfile profile : snapshot.profiles()) {
+                editor.putString(profileKey(profile.id()),
+                        AccessProfileCodec.encode(profile));
+                if (profile.id() > maxId) {
+                    maxId = profile.id();
+                }
+            }
+            long next = nextId(context, snapshot.profiles());
+            editor.putLong(KEY_NEXT_ID, Math.max(next, maxId + 1L));
+            editor.putLong(KEY_ACTIVE_ID, snapshot.activeId());
+            if (!editor.commit()) {
+                return false;
+            }
+        }
+        writeActiveMirror(context, snapshot.active());
+        return true;
+    }
+
     public static AccessProfile create(Context context, String name, String url,
                                        List<String> alternatives, String user,
                                        String plainPassword) {

@@ -37,7 +37,8 @@ public final class CustomProfileImportRules {
             for (CustomProfile profile : imported) {
                 if (profile == null || profile.settings() == null
                         || profile.settings().isEmpty()
-                        || profile.settings().equals(ProfileSettings.defaults())) {
+                        || CustomProfileRules.isFactoryDefault(
+                                profile.settings())) {
                     ignored++;
                     continue;
                 }

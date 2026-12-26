@@ -19,7 +19,7 @@
     <string name="profile_default">Predeterminado</string>
     <string name="profile_custom">Personalizado</string>
     <string name="profile_current">Perfil actual: %1$s</string>
-    <string name="profile_hint">Los perfiles guardados guardan la apariencia, la barra, las notificaciones y el comportamiento, sin comprometer la seguridad, la privacidad o las credenciales.</string>
+    <string name="profile_hint">Los perfiles guardados guardan toda tu configuración, incluidas las opciones de seguridad y los perfiles de acceso.</string>
     <string name="profile_saved_empty">Aún no se han guardado perfiles. Guarde su configuración actual para reutilizarla más tarde.</string>
     <string name="btn_save_profile">Guardar la configuración actual como perfil</string>
     <string name="btn_export_profiles">Exportar perfiles</string>
@@ -28,6 +28,17 @@
     <string name="profile_export_saved">Perfiles exportados.</string>
     <string name="profile_export_failed">No se pueden exportar perfiles.</string>
     <string name="profile_import_failed">No se pueden importar perfiles.</string>
+    <string name="profile_export_password_title">Proteger el archivo de perfiles</string>
+    <string name="profile_export_password_message">El archivo incluirá toda tu configuración y los perfiles de acceso, con sus contraseñas, cifrados con esta contraseña. La necesitarás para importar el archivo. Si la pierdes, el archivo no podrá abrirse.</string>
+    <string name="profile_import_password_title">Contraseña del archivo de perfiles</string>
+    <string name="profile_import_password_message">Este archivo está protegido por una contraseña. Ingrésala para importar los perfiles.</string>
+    <string name="profile_password_label">Contraseña</string>
+    <string name="profile_password_confirm_label">Repite la contraseña</string>
+    <string name="profile_password_too_short">Usa al menos 4 caracteres.</string>
+    <string name="profile_password_mismatch">Las contraseñas no coinciden.</string>
+    <string name="profile_password_wrong">Contraseña incorrecta o archivo dañado.</string>
+    <string name="profile_apply_replace_access_title">¿Reemplazar los perfiles de acceso?</string>
+    <string name="profile_apply_replace_access_message">Aplicar este perfil reemplazará tus perfiles de acceso actuales por los guardados en él. ¿Continuar?</string>
     <string name="profile_export_file_name">perfiles-dsh.txt</string>
     <plurals name="profile_imported">
         <item quantity="one">%d importado</item>

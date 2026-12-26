@@ -10,6 +10,7 @@ import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertTrue;
+import static org.junit.Assert.assertFalse;
 
 
 
@@ -27,10 +28,16 @@ public class ProfileSettingsTest {
                 modules++;
             }
         }
-        assertEquals(ModuleId.values().length - 6, modules);
+        assertEquals(ModuleId.values().length, modules);
         assertNotNull(ProfileSettings.field(ModuleId.SIDEBAR.key()));
         assertNotNull(ProfileSettings.field(ModuleId.SIDEBAR_SHOW_RELOAD.key()));
         assertNotNull(ProfileSettings.field(ModuleId.NOTIFY_BACKGROUND.key()));
+        assertNotNull(ProfileSettings.field(ModuleId.APP_LOCK.key()));
+        assertNotNull(ProfileSettings.field(ModuleId.LOCK_CONFIRM_DISABLE.key()));
+        assertNotNull(ProfileSettings.field(ModuleId.LOCK_HIDE_NOTIFICATION_ACTIONS.key()));
+        assertNotNull(ProfileSettings.field(ModuleId.LOCK_SECURE_SCREEN.key()));
+        assertNotNull(ProfileSettings.field(ModuleId.NOTIFY_PRIVATE.key()));
+        assertNotNull(ProfileSettings.field(ModuleId.SECURITY_WARNINGS.key()));
         assertNotNull(ProfileSettings.field(ProfileSettings.KEY_THEME));
         assertNotNull(ProfileSettings.field(ProfileSettings.KEY_BAR_POSITION));
         assertNotNull(ProfileSettings.field(ProfileSettings.KEY_BAR_SLOTS));
@@ -38,15 +45,26 @@ public class ProfileSettingsTest {
         assertNotNull(ProfileSettings.field(ProfileSettings.KEY_TEXT_SIZE));
         assertNotNull(ProfileSettings.field(ProfileSettings.KEY_ACCENT));
         assertNotNull(ProfileSettings.field(ProfileSettings.KEY_SIDE_ORDER));
-        assertEquals(modules + 7, keys.size());
+        assertNotNull(ProfileSettings.field(ProfileSettings.KEY_LOCK_TIMEOUT));
+        assertNotNull(ProfileSettings.field(ProfileSettings.KEY_BAR_HIDDEN));
+        assertNotNull(ProfileSettings.field(ProfileSettings.KEY_FLOATING_BAR_X));
+        assertNotNull(ProfileSettings.field(ProfileSettings.KEY_FLOATING_BAR_Y));
+        assertNotNull(ProfileSettings.field(ProfileSettings.KEY_ACCESS_PROFILES));
+        assertEquals(modules + 12, keys.size());
     }
 
     @Test
-    public void securityPrivacyAndCredentialsStayOut() {
+    public void securityFieldsAreInProfilesButOneShotStateStaysOut() {
         for (String key : new String[]{
-                "appLock", "lockTimeout", "notifyPrivate", "url", "user", "pass",
-                "barHidden", "notifyAsked", "notifyAttention",
-                "confirmDisableLock", "hideActionsWhenLocked", "securityWarnings", "secureScreen"}) {
+                "appLock", "lockTimeout", "notifyPrivate", "barHidden",
+                "confirmDisableLock", "hideActionsWhenLocked", "securityWarnings",
+                "secureScreen", "floatingBarXRatio", "floatingBarYRatio",
+                "accessProfiles"}) {
+            assertNotNull("campo esperado: " + key, ProfileSettings.field(key));
+        }
+        for (String key : new String[]{
+                "url", "user", "pass", "passUnreadable", "altUrls",
+                "notifyAsked", "notifyAttention"}) {
             assertNull("campo proibido: " + key, ProfileSettings.field(key));
         }
     }
@@ -54,13 +72,21 @@ public class ProfileSettingsTest {
     @Test
     public void defaultProfileFollowsModuleAndOptionDefaults() {
         ProfileSettings defaults = ProfileSettings.defaults();
-        assertEquals(ProfileSettings.fields().size(), defaults.values().size());
+        assertEquals(ProfileSettings.fields().size() - 1, defaults.values().size());
+        assertNull(defaults.get(ProfileSettings.KEY_ACCESS_PROFILES));
+        assertFalse(defaults.values().containsKey(ProfileSettings.KEY_ACCESS_PROFILES));
         assertEquals("true", defaults.get(ModuleId.SIDEBAR.key()));
         assertEquals("true", defaults.get(ModuleId.PANEL_SWIPE.key()));
         assertEquals("true", defaults.get(ModuleId.NOTIFICATIONS.key()));
         assertEquals("true", defaults.get(ModuleId.NOTIFY_BACKGROUND.key()));
         assertEquals("false", defaults.get(ModuleId.KEEP_SCREEN.key()));
         assertEquals("false", defaults.get(ModuleId.NOTIFY_SCREEN_OFF.key()));
+        assertEquals("false", defaults.get(ModuleId.APP_LOCK.key()));
+        assertEquals("false", defaults.get(ModuleId.NOTIFY_PRIVATE.key()));
+        assertEquals("false", defaults.get(ModuleId.SECURITY_WARNINGS.key()));
+        assertEquals("false", defaults.get(ModuleId.LOCK_CONFIRM_DISABLE.key()));
+        assertEquals("false", defaults.get(ModuleId.LOCK_HIDE_NOTIFICATION_ACTIONS.key()));
+        assertEquals("false", defaults.get(ModuleId.LOCK_SECURE_SCREEN.key()));
         assertEquals("true", defaults.get(ModuleId.SHARE_TARGET.key()));
         assertEquals("true", defaults.get(ModuleId.WEB_COMPAT.key()));
         assertEquals("false", defaults.get(ModuleId.MOBILE_SHELL.key()));
@@ -81,6 +107,10 @@ public class ProfileSettingsTest {
         assertEquals("200", defaults.get(ProfileSettings.KEY_ANIMATION));
         assertEquals("0", defaults.get(ProfileSettings.KEY_TEXT_SIZE));
         assertEquals("0", defaults.get(ProfileSettings.KEY_ACCENT));
+        assertEquals("60000", defaults.get(ProfileSettings.KEY_LOCK_TIMEOUT));
+        assertEquals("false", defaults.get(ProfileSettings.KEY_BAR_HIDDEN));
+        assertEquals("-1", defaults.get(ProfileSettings.KEY_FLOATING_BAR_X));
+        assertEquals("-1", defaults.get(ProfileSettings.KEY_FLOATING_BAR_Y));
         assertEquals(SideBarOrder.DEFAULT_ORDER,
                 defaults.get(ProfileSettings.KEY_SIDE_ORDER));
     }

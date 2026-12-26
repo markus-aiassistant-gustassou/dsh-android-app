@@ -92,4 +92,32 @@ public class CustomProfileBundleCodecTest {
         }
         assertNull(CustomProfileBundleCodec.decode(huge.toString()));
     }
+
+    @Test
+    public void legacyFileIgnoresNewFieldsInjectedByHand() throws Exception {
+        String inner = "version=1\nname=Antigo\nsetting.theme=2\n"
+                + "setting.appLock=true\nsetting.accessProfiles=lixo\n"
+                + "setting.lockTimeout=0\nsetting.barHidden=true\n";
+        Properties bundle = new Properties();
+        bundle.setProperty("version", "1");
+        bundle.setProperty("count", "1");
+        bundle.setProperty("profile.0", inner);
+        StringWriter writer = new StringWriter();
+        bundle.store(writer, null);
+
+        CustomProfileBundleCodec.Decoded decoded =
+                CustomProfileBundleCodec.decode(writer.toString());
+
+        assertNotNull(decoded);
+        assertEquals(1, decoded.profiles.size());
+        assertEquals("2", decoded.profiles.get(0).settings()
+                .get(ProfileSettings.KEY_THEME));
+        assertNull(decoded.profiles.get(0).settings().get(ModuleId.APP_LOCK.key()));
+        assertNull(decoded.profiles.get(0).settings()
+                .get(ProfileSettings.KEY_ACCESS_PROFILES));
+        assertNull(decoded.profiles.get(0).settings()
+                .get(ProfileSettings.KEY_LOCK_TIMEOUT));
+        assertNull(decoded.profiles.get(0).settings()
+                .get(ProfileSettings.KEY_BAR_HIDDEN));
+    }
 }

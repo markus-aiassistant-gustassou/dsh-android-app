@@ -19,7 +19,7 @@
     <string name="profile_default">Default</string>
     <string name="profile_custom">Custom</string>
     <string name="profile_current">Current profile: %1$s</string>
-    <string name="profile_hint">Saved profiles save appearance, bar, notifications and behavior, without compromising security, privacy or credentials.</string>
+    <string name="profile_hint">Saved profiles save all your settings, including security options and access profiles.</string>
     <string name="profile_saved_empty">No profiles saved yet. Save your current settings to reuse later.</string>
     <string name="btn_save_profile">Save current settings as profile</string>
     <string name="btn_export_profiles">Export profiles</string>
@@ -28,6 +28,17 @@
     <string name="profile_export_saved">Exported profiles.</string>
     <string name="profile_export_failed">Unable to export profiles.</string>
     <string name="profile_import_failed">Unable to import profiles.</string>
+    <string name="profile_export_password_title">Protect the profiles file</string>
+    <string name="profile_export_password_message">The file will include all your settings and access profiles, with their passwords, encrypted with this password. You will need it to import the file. If you lose it, the file cannot be opened.</string>
+    <string name="profile_import_password_title">Profiles file password</string>
+    <string name="profile_import_password_message">This file is protected by a password. Enter it to import the profiles.</string>
+    <string name="profile_password_label">Password</string>
+    <string name="profile_password_confirm_label">Repeat password</string>
+    <string name="profile_password_too_short">Use at least 4 characters.</string>
+    <string name="profile_password_mismatch">Passwords do not match.</string>
+    <string name="profile_password_wrong">Incorrect password or corrupted file.</string>
+    <string name="profile_apply_replace_access_title">Replace access profiles?</string>
+    <string name="profile_apply_replace_access_message">Applying this profile will replace your current access profiles with the ones saved in it. Continue?</string>
     <string name="profile_export_file_name">dsh-profiles.txt</string>
     <plurals name="profile_imported">
         <item quantity="one">%d imported</item>

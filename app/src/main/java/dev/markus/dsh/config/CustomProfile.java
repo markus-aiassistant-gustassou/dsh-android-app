@@ -34,7 +34,7 @@ public final class CustomProfile {
         return new CustomProfile(id, newName, settings);
     }
 
-    CustomProfile withSettings(ProfileSettings newSettings) {
+    public CustomProfile withSettings(ProfileSettings newSettings) {
         return new CustomProfile(id, name, newSettings);
     }
 }

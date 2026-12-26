@@ -72,4 +72,34 @@ public final class AccessProfile {
         return new AccessProfile(id, newName, newUrl, newAlternatives, newUsername,
                 newStoredPassword, newPasswordUnreadable);
     }
+
+    @Override
+    public boolean equals(Object other) {
+        if (this == other) {
+            return true;
+        }
+        if (!(other instanceof AccessProfile)) {
+            return false;
+        }
+        AccessProfile that = (AccessProfile) other;
+        return id == that.id
+                && passwordUnreadable == that.passwordUnreadable
+                && name.equals(that.name)
+                && url.equals(that.url)
+                && alternativeUrls.equals(that.alternativeUrls)
+                && username.equals(that.username)
+                && storedPassword.equals(that.storedPassword);
+    }
+
+    @Override
+    public int hashCode() {
+        int result = Long.hashCode(id);
+        result = 31 * result + name.hashCode();
+        result = 31 * result + url.hashCode();
+        result = 31 * result + alternativeUrls.hashCode();
+        result = 31 * result + username.hashCode();
+        result = 31 * result + storedPassword.hashCode();
+        result = 31 * result + Boolean.hashCode(passwordUnreadable);
+        return result;
+    }
 }

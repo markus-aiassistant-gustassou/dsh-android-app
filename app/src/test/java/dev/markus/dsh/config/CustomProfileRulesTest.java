@@ -127,4 +127,26 @@ public class CustomProfileRulesTest {
         assertSame(fixture.first, CustomProfileRules.findCurrent(
                 fixture.profiles, settings("2", "6")));
     }
+
+    @Test
+    public void factoryDefaultsMatchIgnoresAccessProfilesAndMissingKeys() {
+        Map<String, String> onlyAccess = new HashMap<>(ProfileSettings.defaults().values());
+        onlyAccess.put(ProfileSettings.KEY_ACCESS_PROFILES, "qualquer");
+        assertTrue(CustomProfileRules.matchesFactoryDefaults(
+                ProfileSettings.from(onlyAccess)));
+
+        assertTrue(CustomProfileRules.matchesFactoryDefaults(
+                ProfileSettings.from(new HashMap<>())));
+
+        Map<String, String> divergente = new HashMap<>(ProfileSettings.defaults().values());
+        divergente.put(ModuleId.APP_LOCK.key(), "true");
+        assertFalse(CustomProfileRules.matchesFactoryDefaults(
+                ProfileSettings.from(divergente)));
+
+        Map<String, String> novoCampo = new HashMap<>();
+        novoCampo.put(ProfileSettings.KEY_FLOATING_BAR_X, "-1.0");
+        assertTrue(CustomProfileRules.matchesFactoryDefaults(
+                ProfileSettings.from(novoCampo)));
+        assertFalse(CustomProfileRules.matchesFactoryDefaults(null));
+    }
 }

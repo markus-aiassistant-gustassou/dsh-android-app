@@ -127,12 +127,18 @@ mostraria, com atalhos e avisos que faltam no navegador.
   fica restrita ao plano, para o **Selecionar tudo** nativo copiar só o plano.
   Fechar a prévia ou trocar de aba devolve a seleção normal à conversa.
 - Em **Conta e recuperação**, os botões **Exportar perfis** e **Importar
-  perfis** levam os perfis salvos para um arquivo de texto versionado e
-  trazem de volta. A importação valida nomes, configurações
+  perfis** levam os perfis salvos para um arquivo versionado e trazem de
+  volta. A exportação pede uma senha escolhida por você e grava tudo
+  (configurações, opções de Segurança e perfis de acesso) cifrado com ela;
+  a importação pede a mesma senha. Se a senha for perdida, o arquivo não
+  poderá ser aberto. Arquivos exportados pela 0.56.0 e pela 1.0.0 continuam
+  importando sem senha, mas só trazem as configurações antigas, sem
+  Segurança nem perfis de acesso, e os campos novos escritos à mão nesses
+  arquivos são ignorados. A importação valida nomes, configurações
   repetidas, perfis iguais ao **Padrão** e o limite de 20 perfis, renomeia
   conflitos de nome com segurança e mostra quantos entraram e quantos foram
-  ignorados. O arquivo nunca inclui credenciais, endereços ou senhas.
-  A leitura e a gravação do arquivo acontecem fora da thread da interface.
+  ignorados. A leitura e a gravação do arquivo acontecem fora da thread da
+  interface.
 - A barra lateral protege os gestos do sistema nas bordas dentro do limite de
   200 dp. A alça de restaurar usa ícone de cor contrastante com o tema e, por
   padrão, fundo transparente; a opção **Seta da barra oculta com fundo
@@ -174,9 +180,9 @@ mostraria, com atalhos e avisos que faltam no navegador.
 - No celular, o popup de confirmação para excluir uma sessão aparece na frente
   da barra lateral esquerda quando ela está aberta.
 - Para não abrir uma lista enorme de checkboxes, a tela começa com o perfil
-  **Padrão** e os perfis salvos pelo usuário. Um perfil salvo guarda tema,
-  barra, texto, avisos e comportamento, sem mexer em segurança, privacidade
-  nem credenciais. Cada seção abre na própria página: a tela inicial mostra
+  **Padrão** e os perfis salvos pelo usuário. Um perfil salvo guarda todas
+  as configurações: tema, barra, texto, avisos, comportamento, as opções de
+  Segurança e os perfis de acesso com endereço, usuário e senha. Cada seção abre na própria página: a tela inicial mostra
   sete linhas com um resumo do estado atual e, quando a seção tem um
   interruptor principal, ele fica na linha. Ao tocar numa seção, a página dela
   abre com as opções daquela seção; o botão voltar e o voltar do sistema
@@ -398,9 +404,15 @@ módulos vêm da lista central `ModuleRegistry`; as opções dependentes ficam
 desabilitadas com uma explicação.
 
 O botão **Salvar configurações atuais como perfil** pede um nome e guarda as
-configurações de uso. O botão **Opções** de cada perfil permite renomear,
-atualizar com as configurações atuais ou excluir. Tocar num perfil salvo
-aplica o conjunto na hora. Quando as configurações atuais batem com os
+configurações de uso, inclusive as opções de Segurança e os perfis de acesso
+(com endereço, usuário e senha de cada um e qual está ativo). O botão
+**Opções** de cada perfil permite renomear, atualizar com as configurações
+atuais ou excluir. Tocar num perfil salvo aplica o conjunto na hora: se ele
+substituir perfis de acesso já existentes, o app confirma antes; se ele
+desligar o bloqueio do app (ou a confirmação para desligar proteção),
+com a guarda ligada o app pede sua biometria ou a senha do aparelho e
+cancelar não muda nada. Quando a conexão ativa muda, a tela principal
+recarrega como na troca de perfil de acesso. Quando as configurações atuais batem com os
 padrões de fábrica, a tela mostra **Perfil atual: Padrão** mesmo sem linha
 para ele na lista, e voltar aos padrões é pelo botão **Restaurar padrões**
 da página inicial. Se as configurações atuais não corresponderem a nenhum
@@ -529,9 +541,13 @@ adb install -r app/build/outputs/apk/debug/app-debug.apk
   cache do app, com limite de 50 MB por arquivo e 100 MB no total, e esse
   diretório é limpo ao terminar, ao iniciar outro compartilhamento ou ao
   fechar a tela.
-- A exportação de perfis grava só nome e preferências visuais/comportamentais
-  no arquivo de texto; credenciais, endereço, senha, bloqueio do app e
-  privacidade na tela bloqueada ficam de fora.
+- A exportação de perfis grava todas as configurações, inclusive opções de
+  Segurança e perfis de acesso com endereço, usuário e senha, dentro de um
+  arquivo cifrado com a senha escolhida ao exportar (PBKDF2 com HMAC-SHA256
+  e AES-GCM); a senha do arquivo não fica guardada no aparelho. Arquivos
+  antigos da 0.56.0/1.0.0, sem senha e sem credenciais, continuam importando
+  sem pedir senha. Os arquivos protegidos novos só abrem na 1.1.0 ou em
+  versões seguintes.
 - Os downloads HTTP usam o gerenciador do Android e ficam em `Downloads/DSH`.
   Arquivos apresentados no chat baixam pela rota autenticada do plugin
   `dsh-present-download`, com o nome vindo do `Content-Disposition`.

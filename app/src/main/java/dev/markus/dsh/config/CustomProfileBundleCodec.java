@@ -10,13 +10,15 @@ import java.util.Properties;
 
 /**
  * Formato versionado para exportar e importar uma lista de perfis em texto.
- * Usa Properties e reaproveita o codec de um perfil, sem incluir credenciais,
- * endereços ou senhas.
+ * A versão 1 é o arquivo antigo da 0.56.0/1.0.0, sem credenciais e aberto. A
+ * versão 2 é o pacote portátil que vai dentro do envelope cifrado, já com
+ * todos os campos e os perfis de acesso convertidos para o modo portátil.
  */
 public final class CustomProfileBundleCodec {
 
     public static final int MAX_BUNDLE_CHARS = 512 * 1024;
     private static final String VERSION = "1";
+    private static final String VERSION_PORTABLE = "2";
     private static final String KEY_VERSION = "version";
     private static final String KEY_COUNT = "count";
     private static final String PROFILE_PREFIX = "profile.";
@@ -35,10 +37,18 @@ public final class CustomProfileBundleCodec {
     }
 
     public static String encode(List<CustomProfile> profiles) {
+        return encodeInternal(profiles, VERSION);
+    }
+
+    public static String encodePortable(List<CustomProfile> profiles) {
+        return encodeInternal(profiles, VERSION_PORTABLE);
+    }
+
+    private static String encodeInternal(List<CustomProfile> profiles, String version) {
         List<CustomProfile> source = profiles == null
                 ? Collections.emptyList() : profiles;
         Properties bundle = new Properties();
-        bundle.setProperty(KEY_VERSION, VERSION);
+        bundle.setProperty(KEY_VERSION, version);
         bundle.setProperty(KEY_COUNT, String.valueOf(source.size()));
         for (int index = 0; index < source.size(); index++) {
             bundle.setProperty(PROFILE_PREFIX + index,
@@ -54,6 +64,14 @@ public final class CustomProfileBundleCodec {
     }
 
     public static Decoded decode(String raw) {
+        return decodeInternal(raw, false);
+    }
+
+    public static Decoded decodePortable(String raw) {
+        return decodeInternal(raw, true);
+    }
+
+    private static Decoded decodeInternal(String raw, boolean portable) {
         if (raw == null || raw.isEmpty() || raw.length() > MAX_BUNDLE_CHARS) {
             return null;
         }
@@ -63,7 +81,8 @@ public final class CustomProfileBundleCodec {
         } catch (IOException | IllegalArgumentException invalid) {
             return null;
         }
-        if (!VERSION.equals(bundle.getProperty(KEY_VERSION))) {
+        String expectedVersion = portable ? VERSION_PORTABLE : VERSION;
+        if (!expectedVersion.equals(bundle.getProperty(KEY_VERSION))) {
             return null;
         }
         int count;
@@ -80,7 +99,9 @@ public final class CustomProfileBundleCodec {
         for (int index = 0; index < count; index++) {
             String encoded = bundle.getProperty(PROFILE_PREFIX + index);
             CustomProfile profile = encoded == null
-                    ? null : CustomProfileCodec.decode(index + 1L, encoded);
+                    ? null : (portable
+                            ? CustomProfileCodec.decodePortable(index + 1L, encoded)
+                            : CustomProfileCodec.decodeLegacy(index + 1L, encoded));
             if (profile == null) {
                 ignored++;
             } else {

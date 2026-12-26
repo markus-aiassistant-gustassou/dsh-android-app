@@ -27,6 +27,8 @@ import java.io.ByteArrayOutputStream;
 import java.io.InputStream;
 import java.io.OutputStream;
 import java.nio.charset.StandardCharsets;
+import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
@@ -34,6 +36,8 @@ import java.util.concurrent.RejectedExecutionException;
 import dev.markus.dsh.config.AppProfiles;
 import dev.markus.dsh.config.CustomProfile;
 import dev.markus.dsh.config.CustomProfileBundleCodec;
+import dev.markus.dsh.config.ProfileCredentialTransfer;
+import dev.markus.dsh.config.ProfileExportCodec;
 import dev.markus.dsh.config.CustomProfileImportRules;
 import dev.markus.dsh.config.CustomProfileRules;
 import dev.markus.dsh.config.CustomProfileStore;
@@ -72,6 +76,8 @@ public final class ProfileSection {
     private final Listener listener;
     private AlertDialog activeDialog;
     private PopupMenu activePopup;
+    private int importGeneration;
+    private String pendingImportRaw;
     private final ExecutorService ioExecutor = Executors.newSingleThreadExecutor(r -> {
         Thread thread = new Thread(r, "dsh-profile-io");
         thread.setDaemon(true);
@@ -90,9 +96,8 @@ public final class ProfileSection {
     void refresh() {
         List<CustomProfile> profiles = CustomProfileStore.loadAll(activity);
         ProfileSettings current = AppProfiles.capture(activity);
-        boolean defaultMatched = current.equals(ProfileSettings.defaults());
-        CustomProfile matched = defaultMatched
-                ? null : CustomProfileRules.findCurrent(profiles, current);
+        boolean defaultMatched = CustomProfileRules.matchesFactoryDefaults(current);
+        CustomProfile matched = CustomProfileRules.findCurrent(profiles, current);
         profileList.removeAllViews();
         profileEmpty.setVisibility(profiles.isEmpty() ? View.VISIBLE : View.GONE);
         LayoutInflater inflater = LayoutInflater.from(activity);
@@ -123,6 +128,8 @@ public final class ProfileSection {
     }
 
     void shutdown() {
+        importGeneration++;
+        pendingImportRaw = null;
         if (activePopup != null) {
             activePopup.dismiss();
             activePopup = null;
@@ -149,7 +156,7 @@ public final class ProfileSection {
             if (error != null) {
                 return error;
             }
-            if (snapshot.equals(ProfileSettings.defaults())) {
+            if (CustomProfileRules.isFactoryDefault(snapshot)) {
                 return activity.getString(R.string.profile_settings_default_duplicate);
             }
             CustomProfile duplicate = CustomProfileRules.findDuplicateSettings(
@@ -204,7 +211,7 @@ public final class ProfileSection {
     boolean onActivityResult(int requestCode, int resultCode, Intent data) {
         if (requestCode == REQ_EXPORT_PROFILES) {
             if (resultCode == Activity.RESULT_OK && data != null && data.getData() != null) {
-                exportTo(data.getData());
+                showExportPasswordDialog(data.getData());
             }
             return true;
         }
@@ -217,41 +224,86 @@ public final class ProfileSection {
         return false;
     }
 
-    private void exportTo(Uri uri) {
-        final String encoded;
-        try {
-            encoded = CustomProfileBundleCodec.encode(
-                    CustomProfileStore.loadAll(activity));
-        } catch (Exception error) {
-            showToast(R.string.profile_export_failed);
-            return;
-        }
+    private void showExportPasswordDialog(final Uri uri) {
+        View content = activity.getLayoutInflater().inflate(
+                R.layout.dialog_profile_password, null);
+        TextView message = content.findViewById(R.id.profilePasswordMessage);
+        EditText input = content.findViewById(R.id.profilePasswordInput);
+        EditText confirm = content.findViewById(R.id.profilePasswordConfirmInput);
+        TextView errorView = content.findViewById(R.id.profilePasswordError);
+        message.setText(R.string.profile_export_password_message);
+        AlertDialog dialog = new MaterialAlertDialogBuilder(activity)
+                .setTitle(R.string.profile_export_password_title)
+                .setView(content)
+                .setPositiveButton(R.string.btn_export_profiles, null)
+                .setNegativeButton(android.R.string.cancel, null)
+                .create();
+        trackPasswordDialog(dialog, input, confirm, null);
+        dialog.setOnShowListener(ignored -> dialog.getButton(DialogInterface.BUTTON_POSITIVE)
+                .setOnClickListener(v -> {
+                    String first = input.getText().toString();
+                    String second = confirm.getText().toString();
+                    if (first.length() < ProfileExportCodec.MIN_PASSWORD_LENGTH
+                            || first.length() > ProfileExportCodec.MAX_PASSWORD_LENGTH) {
+                        errorView.setText(R.string.profile_password_too_short);
+                        errorView.setVisibility(View.VISIBLE);
+                        return;
+                    }
+                    if (!first.equals(second)) {
+                        errorView.setText(R.string.profile_password_mismatch);
+                        errorView.setVisibility(View.VISIBLE);
+                        return;
+                    }
+                    char[] password = first.toCharArray();
+                    input.setText("");
+                    confirm.setText("");
+                    dialog.dismiss();
+                    exportTo(uri, password);
+                }));
+        dialog.show();
+    }
+
+    private void exportTo(Uri uri, char[] password) {
+        final List<CustomProfile> profiles = CustomProfileStore.loadAll(activity);
+        final android.content.Context appContext = activity.getApplicationContext();
         try {
             ioExecutor.execute(() -> {
                 boolean success = true;
-                try (OutputStream output = activity.getContentResolver()
-                        .openOutputStream(uri, "wt")) {
-                    if (output == null) {
-                        throw new java.io.IOException("sem fluxo de saída");
+                try {
+                    List<CustomProfile> portable = new ArrayList<>();
+                    for (CustomProfile profile : profiles) {
+                        portable.add(profile.withSettings(
+                                ProfileCredentialTransfer.toPortableSettings(
+                                        appContext, profile.settings())));
                     }
-                    output.write(encoded.getBytes(StandardCharsets.UTF_8));
-                    output.flush();
+                    String plain = CustomProfileBundleCodec.encodePortable(portable);
+                    String envelope = ProfileExportCodec.encrypt(plain, password);
+                    try (OutputStream output = activity.getContentResolver()
+                            .openOutputStream(uri, "wt")) {
+                        if (output == null) {
+                            throw new java.io.IOException("sem fluxo de saída");
+                        }
+                        output.write(envelope.getBytes(StandardCharsets.UTF_8));
+                        output.flush();
+                    }
                 } catch (Exception error) {
                     success = false;
+                } finally {
+                    Arrays.fill(password, '\0');
                 }
                 showToast(success
                         ? R.string.profile_export_saved
                         : R.string.profile_export_failed);
             });
         } catch (RejectedExecutionException ignored) {
-            // A tela já foi encerrada.
+            Arrays.fill(password, '\0');
         }
     }
 
     private void importFrom(Uri uri) {
         try {
             ioExecutor.execute(() -> {
-                CustomProfileBundleCodec.Decoded decoded = null;
+                String raw = null;
                 try (InputStream input = activity.getContentResolver()
                         .openInputStream(uri)) {
                     if (input == null) {
@@ -263,44 +315,193 @@ public final class ProfileSection {
                     int read;
                     while ((read = input.read(buffer)) >= 0) {
                         total += read;
-                        if (total > CustomProfileBundleCodec.MAX_BUNDLE_CHARS) {
+                        if (total > ProfileExportCodec.MAX_ENVELOPE_CHARS) {
                             throw new java.io.IOException("arquivo grande demais");
                         }
                         output.write(buffer, 0, read);
                     }
-                    String raw = new String(output.toByteArray(), StandardCharsets.UTF_8);
-                    decoded = CustomProfileBundleCodec.decode(raw);
+                    raw = new String(output.toByteArray(), StandardCharsets.UTF_8);
                 } catch (Exception error) {
-                    decoded = null;
+                    raw = null;
                 }
-                final CustomProfileBundleCodec.Decoded result = decoded;
-                activity.runOnUiThread(() -> finishImport(result));
+                final String result = raw;
+                activity.runOnUiThread(() -> handleImportRaw(result));
             });
         } catch (RejectedExecutionException ignored) {
             // A tela já foi encerrada.
         }
     }
 
-    private void finishImport(CustomProfileBundleCodec.Decoded decoded) {
+    private void handleImportRaw(String raw) {
         if (activity.isFinishing() || activity.isDestroyed()) {
             return;
         }
+        if (raw == null) {
+            Toast.makeText(activity, R.string.profile_import_failed,
+                    Toast.LENGTH_SHORT).show();
+            return;
+        }
+        if (ProfileExportCodec.isEncrypted(raw)) {
+            pendingImportRaw = raw;
+            showImportPasswordDialog();
+        } else {
+            // Arquivo antigo (0.56.0/1.0.0): aberto e sem senha. Os campos
+            // novos são filtrados na leitura.
+            finishImport(CustomProfileBundleCodec.decode(raw));
+        }
+    }
+
+    private void showImportPasswordDialog() {
+        View content = activity.getLayoutInflater().inflate(
+                R.layout.dialog_profile_password, null);
+        TextView message = content.findViewById(R.id.profilePasswordMessage);
+        EditText input = content.findViewById(R.id.profilePasswordInput);
+        View confirmLayout = content.findViewById(R.id.profilePasswordConfirmLayout);
+        TextView errorView = content.findViewById(R.id.profilePasswordError);
+        message.setText(R.string.profile_import_password_message);
+        confirmLayout.setVisibility(View.GONE);
+        final AlertDialog dialog = new MaterialAlertDialogBuilder(activity)
+                .setTitle(R.string.profile_import_password_title)
+                .setView(content)
+                .setPositiveButton(R.string.btn_import_profiles, null)
+                .setNegativeButton(android.R.string.cancel, null)
+                .create();
+        trackPasswordDialog(dialog, input, null, () -> {
+            importGeneration++;
+            pendingImportRaw = null;
+        });
+        dialog.setOnShowListener(ignored -> dialog.getButton(DialogInterface.BUTTON_POSITIVE)
+                .setOnClickListener(v -> {
+                    String text = input.getText().toString();
+                    if (text.length() < ProfileExportCodec.MIN_PASSWORD_LENGTH
+                            || text.length() > ProfileExportCodec.MAX_PASSWORD_LENGTH) {
+                        errorView.setText(R.string.profile_password_too_short);
+                        errorView.setVisibility(View.VISIBLE);
+                        return;
+                    }
+                    char[] password = text.toCharArray();
+                    input.setText("");
+                    dialog.getButton(DialogInterface.BUTTON_POSITIVE).setEnabled(false);
+                    decryptImport(password, dialog, errorView);
+                }));
+        dialog.show();
+    }
+
+    private void decryptImport(char[] password, AlertDialog dialog, TextView errorView) {
+        final String raw = pendingImportRaw;
+        if (raw == null) {
+            Arrays.fill(password, '\0');
+            return;
+        }
+        final int generation = ++importGeneration;
+        final android.content.Context appContext = activity.getApplicationContext();
+        try {
+            ioExecutor.execute(() -> {
+                CustomProfileBundleCodec.Decoded decoded = null;
+                List<CustomProfile> converted = new ArrayList<>();
+                int ignoredExtra = 0;
+                boolean fallback = false;
+                try {
+                    String plain = ProfileExportCodec.decrypt(raw, password);
+                    if (plain != null) {
+                        decoded = CustomProfileBundleCodec.decodePortable(plain);
+                    }
+                    if (decoded != null) {
+                        for (CustomProfile profile : decoded.profiles) {
+                            ProfileCredentialTransfer.SettingsConversion conversion =
+                                    ProfileCredentialTransfer.toStoredSettings(
+                                            appContext, profile.settings());
+                            if (!conversion.valid) {
+                                ignoredExtra++;
+                                continue;
+                            }
+                            fallback |= conversion.plaintextFallback;
+                            converted.add(profile.withSettings(conversion.settings));
+                        }
+                    }
+                } catch (Exception error) {
+                    decoded = null;
+                } finally {
+                    Arrays.fill(password, '\0');
+                }
+                final CustomProfileBundleCodec.Decoded result = decoded;
+                final List<CustomProfile> convertedResult = converted;
+                final int ignoredResult = decoded == null ? 0 : decoded.ignored + ignoredExtra;
+                final boolean fallbackResult = fallback;
+                activity.runOnUiThread(() -> {
+                    if (generation != importGeneration || activity.isFinishing()
+                            || activity.isDestroyed()) {
+                        return;
+                    }
+                    if (result == null) {
+                        dialog.getButton(DialogInterface.BUTTON_POSITIVE).setEnabled(true);
+                        errorView.setText(R.string.profile_password_wrong);
+                        errorView.setVisibility(View.VISIBLE);
+                        return;
+                    }
+                    pendingImportRaw = null;
+                    dialog.dismiss();
+                    finishImport(convertedResult, ignoredResult, fallbackResult);
+                });
+            });
+        } catch (RejectedExecutionException ignored) {
+            Arrays.fill(password, '\0');
+        }
+    }
+
+    private void trackPasswordDialog(AlertDialog dialog, EditText input,
+                                     EditText confirm, Runnable onDismissExtra) {
+        if (activeDialog != null) {
+            activeDialog.dismiss();
+        }
+        activeDialog = dialog;
+        dialog.setOnDismissListener(dismissed -> {
+            if (activeDialog == dismissed) {
+                activeDialog = null;
+            }
+            input.setText("");
+            if (confirm != null) {
+                confirm.setText("");
+            }
+            if (onDismissExtra != null) {
+                onDismissExtra.run();
+            }
+        });
+    }
+
+    private void finishImport(CustomProfileBundleCodec.Decoded decoded) {
         if (decoded == null) {
+            finishImport(new ArrayList<>(), 0, false);
+            return;
+        }
+        finishImport(decoded.profiles, decoded.ignored, false);
+    }
+
+    private void finishImport(List<CustomProfile> importedProfiles, int ignoredBefore,
+                              boolean plaintextFallback) {
+        if (activity.isFinishing() || activity.isDestroyed()) {
+            return;
+        }
+        if (importedProfiles == null) {
             Toast.makeText(activity, R.string.profile_import_failed,
                     Toast.LENGTH_SHORT).show();
             return;
         }
         List<CustomProfile> existing = CustomProfileStore.loadAll(activity);
         CustomProfileImportRules.ImportPlan plan =
-                CustomProfileImportRules.plan(decoded.profiles, existing);
+                CustomProfileImportRules.plan(importedProfiles, existing);
         for (CustomProfile profile : plan.accepted) {
             CustomProfileStore.create(activity, profile.name(), profile.settings());
         }
-        int ignored = decoded.ignored + plan.ignored;
+        int ignored = ignoredBefore + plan.ignored;
         String importedText = activity.getResources().getQuantityString(
                 R.plurals.profile_imported, plan.imported, plan.imported);
         String ignoredText = activity.getResources().getQuantityString(
                 R.plurals.profile_ignored, ignored, ignored);
+        if (plaintextFallback) {
+            Toast.makeText(activity, R.string.credentials_saved_unencrypted,
+                    Toast.LENGTH_LONG).show();
+        }
         Toast.makeText(activity, importedText + ", " + ignoredText + ".",
                 Toast.LENGTH_LONG).show();
         listener.onProfilesChanged();
@@ -457,7 +658,7 @@ public final class ProfileSection {
             return;
         }
         ProfileSettings snapshot = AppProfiles.capture(activity);
-        if (snapshot.equals(ProfileSettings.defaults())) {
+        if (CustomProfileRules.isFactoryDefault(snapshot)) {
             Toast.makeText(activity, R.string.profile_settings_default_duplicate,
                     Toast.LENGTH_LONG).show();
             return;

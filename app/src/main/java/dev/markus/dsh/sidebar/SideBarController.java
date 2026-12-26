@@ -77,6 +77,8 @@ public final class SideBarController {
     private final View settingsFallbackBadge;
     private final SideBarDragController dragController;
     private boolean barHidden;
+    private float appliedFloatingXRatio = -2f;
+    private float appliedFloatingYRatio = -2f;
     private boolean showMute;
     private boolean showReload;
     private boolean showFullscreen;
@@ -213,6 +215,8 @@ public final class SideBarController {
         floatingEnabled = AppModules.isEnabled(activity, ModuleId.SIDEBAR_FLOATING_MENU);
         floatingCollapsed = floatingEnabled && barHidden;
         buildLayout();
+        appliedFloatingXRatio = AppConfig.floatingBarCenterXRatio(activity);
+        appliedFloatingYRatio = AppConfig.floatingBarCenterYRatio(activity);
         installHideGesture(sideHide);
         installBarGesture();
         installRestoreGesture();
@@ -257,6 +261,13 @@ public final class SideBarController {
         boolean newFloatingEnabled = AppModules.isEnabled(
                 activity, ModuleId.SIDEBAR_FLOATING_MENU);
         String newSideOrder = AppConfig.sideOrder(activity);
+        boolean newBarHidden = AppConfig.isBarHidden(activity);
+        boolean barHiddenChanged = newBarHidden != barHidden;
+        float newFloatingXRatio = AppConfig.floatingBarCenterXRatio(activity);
+        float newFloatingYRatio = AppConfig.floatingBarCenterYRatio(activity);
+        boolean floatingRatioChanged = newFloatingEnabled
+                && (Math.abs(newFloatingXRatio - appliedFloatingXRatio) > 0.0001f
+                        || Math.abs(newFloatingYRatio - appliedFloatingYRatio) > 0.0001f);
         boolean layoutChanged = pos != appliedPosition
                 || slots != appliedBarSlots
                 || !newSideOrder.equals(appliedSideOrder)
@@ -266,7 +277,9 @@ public final class SideBarController {
                 || newShowServers != showServers
                 || newShowPanels != showPanels
                 || newFloatingEnabled != floatingEnabled
-                || newSidebarEnabled != appliedSidebarEnabled;
+                || newSidebarEnabled != appliedSidebarEnabled
+                || barHiddenChanged
+                || floatingRatioChanged;
         if (pos != appliedPosition && (newFloatingEnabled || floatingEnabled)) {
             float savedY = AppConfig.floatingBarCenterYRatio(activity);
             AppConfig.setFloatingBarCenterRatios(activity,
@@ -292,7 +305,14 @@ public final class SideBarController {
             floatingDragging = false;
         }
         if (floatingChanged && floatingEnabled) {
-            floatingCollapsed = barHidden;
+            floatingCollapsed = newBarHidden;
+        }
+        barHidden = newBarHidden;
+        if (barHiddenChanged && floatingEnabled && !floatingChanged) {
+            floatingCollapsed = newBarHidden;
+            if (floatingCollapsed) {
+                cancelFloatingIdle();
+            }
         }
         if (layoutChanged) {
             buildLayout();
@@ -309,6 +329,8 @@ public final class SideBarController {
         updateServersVisibility();
         updatePanelsVisibility();
         updateBadgeVisibility();
+        appliedFloatingXRatio = AppConfig.floatingBarCenterXRatio(activity);
+        appliedFloatingYRatio = AppConfig.floatingBarCenterYRatio(activity);
         if (floatingEnabled && !floatingCollapsed) {
             scheduleFloatingIdle();
         }

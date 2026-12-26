@@ -3,6 +3,7 @@ package dev.markus.dsh.settings;
 import dev.markus.dsh.R;
 
 import android.Manifest;
+import android.app.KeyguardManager;
 import android.content.Context;
 import android.content.DialogInterface;
 import android.content.Intent;
@@ -30,9 +31,13 @@ import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import dev.markus.dsh.DshApp;
+import dev.markus.dsh.config.AccessProfileSnapshot;
+import dev.markus.dsh.config.AccessProfileSnapshotCodec;
+import dev.markus.dsh.config.AccessProfileStore;
 import dev.markus.dsh.config.AppConfig;
 import dev.markus.dsh.config.AppModules;
 import dev.markus.dsh.config.AppProfiles;
+import dev.markus.dsh.config.ProfileApplyRules;
 import dev.markus.dsh.config.ModuleId;
 import dev.markus.dsh.config.ProfileSettings;
 import dev.markus.dsh.config.SettingsCatalog;
@@ -48,6 +53,7 @@ import dev.markus.dsh.integrations.AppShareTarget;
 import dev.markus.dsh.integrations.AppShortcuts;
 import dev.markus.dsh.lock.AppLockGuard;
 import dev.markus.dsh.lock.SecureScreen;
+import dev.markus.dsh.lock.StepUpPrompt;
 import dev.markus.dsh.main.MainActivity;
 import dev.markus.dsh.main.MainActivityRef;
 import dev.markus.dsh.notifications.NotificationCenter;
@@ -93,6 +99,8 @@ public class SetupActivity extends AppCompatActivity {
     private TextView updateBannerText;
     private AlertDialog addressesDialog;
     private AlertDialog resetDialog;
+    private AlertDialog replaceAccessDialog;
+    private StepUpPrompt pendingProfileStepUp;
     private boolean appliedDark;
     private int appliedAccent;
     private AppLockGuard lockGuard;
@@ -418,10 +426,118 @@ public class SetupActivity extends AppCompatActivity {
     }
 
     private void applySettingsProfile(ProfileSettings settings, String name) {
-        AppProfiles.apply(this, settings);
+        if (pendingProfileStepUp != null || settings == null) {
+            return;
+        }
+        ProfileSettings atual = AppProfiles.capture(this);
+        String rawAccess = settings.get(ProfileSettings.KEY_ACCESS_PROFILES);
+        if (rawAccess != null) {
+            AccessProfileSnapshot novo =
+                    AccessProfileSnapshotCodec.decodeStored(rawAccess);
+            if (novo == null) {
+                Toast.makeText(this, R.string.profile_import_failed,
+                        Toast.LENGTH_SHORT).show();
+                profileSection.refresh();
+                return;
+            }
+            if (ProfileApplyRules.replacesExistingAccessProfiles(
+                    AccessProfileStore.loadAll(this), novo)) {
+                confirmReplaceAccessProfiles(settings, name, atual);
+                return;
+            }
+        }
+        confirmSecurityIfNeeded(settings, name, atual);
+    }
+
+    private void confirmReplaceAccessProfiles(
+            final ProfileSettings settings, final String name,
+            final ProfileSettings atual) {
+        if (replaceAccessDialog != null) {
+            replaceAccessDialog.dismiss();
+        }
+        replaceAccessDialog = new MaterialAlertDialogBuilder(this)
+                .setTitle(R.string.profile_apply_replace_access_title)
+                .setMessage(R.string.profile_apply_replace_access_message)
+                .setPositiveButton(android.R.string.ok,
+                        (dialog, which) -> confirmSecurityIfNeeded(settings, name, atual))
+                .setNegativeButton(android.R.string.cancel,
+                        (dialog, which) -> profileSection.refresh())
+                .create();
+        replaceAccessDialog.setOnDismissListener(dismissed -> {
+            if (replaceAccessDialog == dismissed) {
+                replaceAccessDialog = null;
+            }
+        });
+        replaceAccessDialog.show();
+    }
+
+    private void confirmSecurityIfNeeded(
+            final ProfileSettings settings, final String name,
+            final ProfileSettings atual) {
+        if (isFinishing() || isDestroyed()) {
+            return;
+        }
+        if (!ProfileApplyRules.requiresSecurityConfirmation(
+                atual, settings, isDeviceSecure())) {
+            applyProfileNow(settings, name);
+            return;
+        }
+        pendingProfileStepUp = new StepUpPrompt(this,
+                R.string.security_confirm_disable_title,
+                R.string.security_confirm_disable_subtitle,
+                new StepUpPrompt.Callback() {
+                    @Override
+                    public void onSuccess() {
+                        pendingProfileStepUp = null;
+                        if (isFinishing() || isDestroyed()) {
+                            return;
+                        }
+                        applyProfileNow(settings, name);
+                    }
+
+                    @Override
+                    public void onCancel() {
+                        pendingProfileStepUp = null;
+                        if (!isFinishing() && !isDestroyed()) {
+                            profileSection.refresh();
+                        }
+                    }
+
+                    @Override
+                    public void onError(int errorCode) {
+                        pendingProfileStepUp = null;
+                        if (!isFinishing() && !isDestroyed()) {
+                            profileSection.refresh();
+                        }
+                    }
+                });
+        pendingProfileStepUp.start();
+    }
+
+    private void applyProfileNow(ProfileSettings settings, String name) {
+        java.util.EnumMap<ModuleId, Boolean> antes = new java.util.EnumMap<>(ModuleId.class);
+        for (ModuleId module : ModuleId.values()) {
+            antes.put(module, AppModules.isEnabled(this, module));
+        }
+        AppProfiles.ApplyResult result = AppProfiles.apply(this, settings);
+        if (!result.applied) {
+            Toast.makeText(this, R.string.profile_import_failed,
+                    Toast.LENGTH_SHORT).show();
+            profileSection.refresh();
+            return;
+        }
+        for (ModuleId module : ModuleId.values()) {
+            if (!Boolean.valueOf(AppModules.isEnabled(this, module)).equals(antes.get(module))) {
+                applyModuleSideEffects(this, module, this::onUpdateNoticeChanged);
+            }
+        }
         syncAllModules();
         SecureScreen.apply(this);
-        MainActivityRef.applySettingsLive();
+        if (result.reloadActiveAccess) {
+            MainActivityRef.reloadActiveAccess(result.clearCookies);
+        } else {
+            MainActivityRef.applySettingsLive();
+        }
         Toast.makeText(this,
                 getString(R.string.toast_profile_applied, name),
                 Toast.LENGTH_SHORT).show();
@@ -431,6 +547,12 @@ public class SetupActivity extends AppCompatActivity {
         } else {
             rebuildUi();
         }
+    }
+
+    private boolean isDeviceSecure() {
+        KeyguardManager manager =
+                (KeyguardManager) getSystemService(Context.KEYGUARD_SERVICE);
+        return manager != null && manager.isDeviceSecure();
     }
 
     private void onModuleChanged(ModuleId id) {
@@ -569,6 +691,12 @@ public class SetupActivity extends AppCompatActivity {
         addressesDialog = null;
         dismissDialog(resetDialog);
         resetDialog = null;
+        dismissDialog(replaceAccessDialog);
+        replaceAccessDialog = null;
+        if (pendingProfileStepUp != null) {
+            pendingProfileStepUp.cancel();
+            pendingProfileStepUp = null;
+        }
         if (updateFlow != null) {
             updateFlow.onDestroy();
         }

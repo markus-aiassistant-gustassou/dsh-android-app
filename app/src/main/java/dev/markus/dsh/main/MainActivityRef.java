@@ -61,6 +61,19 @@ public final class MainActivityRef {
         });
     }
 
+    public static void reloadActiveAccess(boolean clearCookies) {
+        MainActivity activity = current();
+        if (activity == null) {
+            return;
+        }
+        activity.runOnUiThread(() -> {
+            if (activity.webView() != null
+                    && !activity.isFinishing() && !activity.isDestroyed()) {
+                activity.reloadActiveAccessFromSettings(clearCookies);
+            }
+        });
+    }
+
     public static void refreshUpdateBadge() {
         MainActivity activity = current();
         if (activity == null) {

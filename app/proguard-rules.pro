@@ -22,6 +22,11 @@
 -keep class dev.markus.dsh.config.CustomProfileCodec { *; }
 -keep class dev.markus.dsh.config.CustomProfileBundleCodec { *; }
 -keep class dev.markus.dsh.config.CustomProfile { *; }
+-keep class dev.markus.dsh.config.AccessProfileSnapshot { *; }
+-keep class dev.markus.dsh.config.AccessProfileSnapshotCodec { *; }
+-keep class dev.markus.dsh.config.ProfileExportCodec { *; }
+-keep class dev.markus.dsh.config.ProfileCredentialTransfer { *; }
+-keep class dev.markus.dsh.config.ProfileApplyRules { *; }
 
 # Os scripts e CSS em res/raw sao referenciados por R.raw no codigo; o
 # res/raw/keep.xml reforca a retencao quando shrinkResources esta ativo.

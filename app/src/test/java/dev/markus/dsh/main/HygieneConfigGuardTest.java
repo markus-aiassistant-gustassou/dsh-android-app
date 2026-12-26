@@ -143,8 +143,8 @@ public class HygieneConfigGuardTest {
         assertTrue(gradle.contains("signingConfig signingConfigs.release"));
         assertTrue(gradle.contains("minifyEnabled true"));
         assertTrue(gradle.contains("shrinkResources true"));
-        assertTrue(gradle.contains("versionCode 125"));
-        assertTrue(gradle.contains("versionName '1.0.0'"));
+        assertTrue(gradle.contains("versionCode 126"));
+        assertTrue(gradle.contains("versionName '1.1.0'"));
         String gitignore = readFirst(".gitignore", "../.gitignore");
         assertTrue(gitignore.contains("keystore.properties"));
         String proguard = readFirst("app/proguard-rules.pro", "../app/proguard-rules.pro",
@@ -153,7 +153,9 @@ public class HygieneConfigGuardTest {
                 "DshNotifyBridge", "FileProvider", "DshTileService", "NotifyService",
                 "NotificationActionReceiver", "ShareReceiveActivity",
                 "CredentialCipher", "CredentialFormat", "AccessProfileCodec",
-                "CustomProfileCodec", "CustomProfileBundleCodec"}) {
+                "CustomProfileCodec", "CustomProfileBundleCodec",
+                "AccessProfileSnapshotCodec", "ProfileExportCodec",
+                "ProfileCredentialTransfer"}) {
             assertTrue("proguard sem " + name, proguard.contains(name));
         }
         String keep = read("res/raw/keep.xml");

@@ -99,9 +99,11 @@ public class SettingsFinalReviewGuardTest {
         assertTrue(section.contains("private PopupMenu activePopup;"));
         assertTrue(region(section, "void shutdown()", "void showSaveDialog()")
                 .contains("activePopup.dismiss()"));
-        String export = region(section, "private void exportTo(Uri uri)", "private void importFrom(Uri uri)");
+        String export = region(section, "private void exportTo(Uri uri, char[] password)", "private void importFrom(Uri uri)");
         assertTrue(export.indexOf("CustomProfileStore.loadAll(activity)")
                 < export.indexOf("ioExecutor.execute("));
+        assertTrue(export.contains("ProfileCredentialTransfer.toPortableSettings("));
+        assertTrue(export.contains("ProfileExportCodec.encrypt("));
     }
 
     @Test

@@ -61,6 +61,19 @@ public final class AccessProfileRules {
         return count < MAX_PROFILES;
     }
 
+    /**
+     * A conexão mudou de verdade quando endereço, usuário ou senha guardada
+     * mudaram. Só trocar o nome não conta como mudança de conexão.
+     */
+    public static boolean connectionChanged(AccessProfile anterior, AccessProfile novo) {
+        if (anterior == null || novo == null) {
+            return anterior != novo;
+        }
+        return !anterior.url().equals(novo.url())
+                || !anterior.username().equals(novo.username())
+                || !anterior.storedPassword().equals(novo.storedPassword());
+    }
+
     public static String uniqueName(String base, List<AccessProfile> existing) {
         String name = truncate(normalizeName(base));
         if (nameError(name, existing, null) == null) {

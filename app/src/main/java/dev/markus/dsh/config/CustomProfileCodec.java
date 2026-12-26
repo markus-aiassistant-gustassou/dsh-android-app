@@ -40,6 +40,18 @@ public final class CustomProfileCodec {
     }
 
     static CustomProfile decode(long id, String encoded) {
+        return decodeInternal(id, encoded, 0);
+    }
+
+    static CustomProfile decodePortable(long id, String encoded) {
+        return decodeInternal(id, encoded, 1);
+    }
+
+    static CustomProfile decodeLegacy(long id, String encoded) {
+        return decodeInternal(id, encoded, 2);
+    }
+
+    private static CustomProfile decodeInternal(long id, String encoded, int mode) {
         if (encoded == null || encoded.isEmpty()) {
             return null;
         }
@@ -63,6 +75,22 @@ public final class CustomProfileCodec {
             }
             rawValues.put(key.substring(SETTING_PREFIX.length()),
                     properties.getProperty(key));
+        }
+        if (mode == 2) {
+            ProfileSettings legacy = ProfileSettings.fromLegacy(rawValues);
+            if (legacy.isEmpty()) {
+                return null;
+            }
+            return new CustomProfile(id, name, legacy);
+        }
+        String rawAccess = rawValues.get(ProfileSettings.KEY_ACCESS_PROFILES);
+        if (rawAccess != null) {
+            AccessProfileSnapshot snapshot = mode == 1
+                    ? AccessProfileSnapshotCodec.decodePortable(rawAccess)
+                    : AccessProfileSnapshotCodec.decodeStored(rawAccess);
+            if (snapshot == null) {
+                return null;
+            }
         }
         ProfileSettings settings = ProfileSettings.from(rawValues);
         if (settings.isEmpty()) {

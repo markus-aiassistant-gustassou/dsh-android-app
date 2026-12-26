@@ -2,9 +2,12 @@ package dev.markus.dsh.config;
 
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
+import dev.markus.dsh.lock.LockRules;
 import dev.markus.dsh.sidebar.SideBarOrder;
 import dev.markus.dsh.web.TouchStyle;
 
@@ -20,6 +23,7 @@ public final class ProfileSettings {
     public enum Kind {
         BOOLEAN,
         INT,
+        FLOAT,
         STRING
     }
 
@@ -42,9 +46,15 @@ public final class ProfileSettings {
     public static final String KEY_ANIMATION = "animDuration";
     public static final String KEY_TEXT_SIZE = "textSize";
     public static final String KEY_SIDE_ORDER = "sideOrder";
+    public static final String KEY_LOCK_TIMEOUT = "lockTimeout";
+    public static final String KEY_BAR_HIDDEN = "barHidden";
+    public static final String KEY_FLOATING_BAR_X = "floatingBarXRatio";
+    public static final String KEY_FLOATING_BAR_Y = "floatingBarYRatio";
+    public static final String KEY_ACCESS_PROFILES = "accessProfiles";
 
     private static final List<Field> FIELDS = buildFields();
     private static final Map<String, Field> BY_KEY = indexFields(FIELDS);
+    private static final Set<String> LEGACY_KEYS = buildLegacyKeys();
     private static final ProfileSettings DEFAULTS = buildDefaults();
 
     private final Map<String, String> values;
@@ -74,6 +84,27 @@ public final class ProfileSettings {
         return new ProfileSettings(kept);
     }
 
+    /**
+     * Leitura de arquivo exportado antigo (0.56.0/1.0.0): só entram as chaves
+     * que existiam antes dos perfis completos. Um arquivo antigo não pode
+     * injetar opções de Segurança nem perfis de acesso sem a senha do arquivo.
+     */
+    static ProfileSettings fromLegacy(Map<String, String> raw) {
+        Map<String, String> kept = new LinkedHashMap<>();
+        if (raw != null) {
+            for (Field field : FIELDS) {
+                if (!LEGACY_KEYS.contains(field.key)) {
+                    continue;
+                }
+                String value = raw.get(field.key);
+                if (value != null) {
+                    kept.put(field.key, value);
+                }
+            }
+        }
+        return new ProfileSettings(kept);
+    }
+
     public static ProfileSettings defaults() {
         return DEFAULTS;
     }
@@ -82,7 +113,7 @@ public final class ProfileSettings {
         return values;
     }
 
-    String get(String key) {
+    public String get(String key) {
         return values.get(key);
     }
 
@@ -109,9 +140,6 @@ public final class ProfileSettings {
     private static List<Field> buildFields() {
         List<Field> fields = new ArrayList<>();
         for (ModuleId module : ModuleId.values()) {
-            if (isSecurityOnly(module)) {
-                continue;
-            }
             fields.add(new Field(module.key(), Kind.BOOLEAN, module));
         }
         fields.add(new Field(KEY_THEME, Kind.INT, null));
@@ -121,10 +149,32 @@ public final class ProfileSettings {
         fields.add(new Field(KEY_ANIMATION, Kind.INT, null));
         fields.add(new Field(KEY_TEXT_SIZE, Kind.INT, null));
         fields.add(new Field(KEY_SIDE_ORDER, Kind.STRING, null));
+        fields.add(new Field(KEY_LOCK_TIMEOUT, Kind.INT, null));
+        fields.add(new Field(KEY_BAR_HIDDEN, Kind.BOOLEAN, null));
+        fields.add(new Field(KEY_FLOATING_BAR_X, Kind.FLOAT, null));
+        fields.add(new Field(KEY_FLOATING_BAR_Y, Kind.FLOAT, null));
+        fields.add(new Field(KEY_ACCESS_PROFILES, Kind.STRING, null));
         return Collections.unmodifiableList(fields);
     }
 
-    private static boolean isSecurityOnly(ModuleId module) {
+    private static Set<String> buildLegacyKeys() {
+        Set<String> keys = new HashSet<>();
+        for (ModuleId module : ModuleId.values()) {
+            if (!isLegacySecurityOnly(module)) {
+                keys.add(module.key());
+            }
+        }
+        keys.add(KEY_THEME);
+        keys.add(KEY_ACCENT);
+        keys.add(KEY_BAR_POSITION);
+        keys.add(KEY_BAR_SLOTS);
+        keys.add(KEY_ANIMATION);
+        keys.add(KEY_TEXT_SIZE);
+        keys.add(KEY_SIDE_ORDER);
+        return Collections.unmodifiableSet(keys);
+    }
+
+    private static boolean isLegacySecurityOnly(ModuleId module) {
         ModuleId current = module;
         while (current != null) {
             if (current == ModuleId.APP_LOCK
@@ -148,6 +198,11 @@ public final class ProfileSettings {
     private static ProfileSettings buildDefaults() {
         Map<String, String> values = new LinkedHashMap<>();
         for (Field field : FIELDS) {
+            if (KEY_ACCESS_PROFILES.equals(field.key)) {
+                // Perfis de acesso não têm valor de fábrica: ficam fora do
+                // Padrão e são preservados por Restaurar padrões.
+                continue;
+            }
             if (field.module != null) {
                 values.put(field.key, String.valueOf(field.module.defaultEnabled()));
             } else if (KEY_THEME.equals(field.key)) {
@@ -164,6 +219,13 @@ public final class ProfileSettings {
                 values.put(field.key, String.valueOf(AppConfig.DEFAULT_ACCENT));
             } else if (KEY_SIDE_ORDER.equals(field.key)) {
                 values.put(field.key, SideBarOrder.DEFAULT_ORDER);
+            } else if (KEY_LOCK_TIMEOUT.equals(field.key)) {
+                values.put(field.key, String.valueOf(LockRules.LOCK_ONE_MINUTE));
+            } else if (KEY_BAR_HIDDEN.equals(field.key)) {
+                values.put(field.key, "false");
+            } else if (KEY_FLOATING_BAR_X.equals(field.key)
+                    || KEY_FLOATING_BAR_Y.equals(field.key)) {
+                values.put(field.key, "-1");
             }
         }
         return new ProfileSettings(values);

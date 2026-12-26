@@ -19,7 +19,7 @@
     <string name="profile_default">Padrão</string>
     <string name="profile_custom">Personalizado</string>
     <string name="profile_current">Perfil atual: %1$s</string>
-    <string name="profile_hint">Os perfis salvos guardam aparência, barra, notificações e comportamento, sem mexer em segurança, privacidade nem credenciais.</string>
+    <string name="profile_hint">Os perfis salvos guardam todas as suas configurações, inclusive as opções de segurança e os perfis de acesso.</string>
     <string name="profile_saved_empty">Nenhum perfil salvo ainda. Guarde as configurações atuais para reutilizar depois.</string>
     <string name="btn_save_profile">Salvar configurações atuais como perfil</string>
     <string name="btn_export_profiles">Exportar perfis</string>
@@ -28,6 +28,17 @@
     <string name="profile_export_saved">Perfis exportados.</string>
     <string name="profile_export_failed">Não foi possível exportar os perfis.</string>
     <string name="profile_import_failed">Não foi possível importar os perfis.</string>
+    <string name="profile_export_password_title">Proteger o arquivo de perfis</string>
+    <string name="profile_export_password_message">O arquivo vai incluir todas as suas configurações e os perfis de acesso, com as senhas, cifrados com esta senha. Você vai precisar dela para importar o arquivo. Se perder a senha, o arquivo não poderá ser aberto.</string>
+    <string name="profile_import_password_title">Senha do arquivo de perfis</string>
+    <string name="profile_import_password_message">Este arquivo está protegido por uma senha. Digite a senha para importar os perfis.</string>
+    <string name="profile_password_label">Senha</string>
+    <string name="profile_password_confirm_label">Repita a senha</string>
+    <string name="profile_password_too_short">Use pelo menos 4 caracteres.</string>
+    <string name="profile_password_mismatch">As senhas não coincidem.</string>
+    <string name="profile_password_wrong">Senha incorreta ou arquivo danificado.</string>
+    <string name="profile_apply_replace_access_title">Substituir os perfis de acesso?</string>
+    <string name="profile_apply_replace_access_message">Aplicar este perfil vai substituir os seus perfis de acesso atuais pelos que estão salvos nele. Continuar?</string>
     <string name="profile_export_file_name">dsh-perfis.txt</string>
     <plurals name="profile_imported">
         <item quantity="one">%d importado</item>
