@@ -455,6 +455,11 @@ assinatura para conferir o R8 localmente.
 ./gradlew :app:assembleRelease
 ```
 
+A partir da 1.0.0, o APK publicado na release do GitHub é o build de release
+assinado, com o nome `dsh-android-1.0.0-release.apk`. Quem vem de builds
+`-debug.apk` anteriores deve exportar os perfis antes de desinstalar a versão
+debug, porque a assinatura é diferente.
+
 Para conferir os avisos do lint e rodar os testes em debug e release:
 
 ```bash
