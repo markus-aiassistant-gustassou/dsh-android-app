@@ -2,23 +2,32 @@ package dev.markus.dsh.main;
 
 import dev.markus.dsh.R;
 
+import android.annotation.SuppressLint;
 import android.app.Activity;
-import android.app.AlertDialog;
+import android.app.Dialog;
 import android.content.ClipData;
 import android.content.ClipboardManager;
 import android.content.Context;
 import android.content.Intent;
 import android.content.pm.ApplicationInfo;
+import android.content.res.ColorStateList;
 import android.content.res.Configuration;
+import android.graphics.Color;
+import android.graphics.drawable.GradientDrawable;
 import android.net.Uri;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
 import android.os.Message;
 import android.os.SystemClock;
+import android.util.DisplayMetrics;
 import android.util.Log;
+import android.view.Gravity;
 import android.view.HapticFeedbackConstants;
+import android.view.LayoutInflater;
+import android.view.View;
 import android.view.ViewGroup;
+import android.view.Window;
 import android.view.WindowManager;
 import android.webkit.CookieManager;
 import android.webkit.DownloadListener;
@@ -26,6 +35,11 @@ import android.webkit.ValueCallback;
 import android.webkit.WebChromeClient;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
+import android.widget.Button;
+import android.widget.ImageView;
+import android.widget.LinearLayout;
+import android.widget.ScrollView;
+import android.widget.TextView;
 import android.widget.Toast;
 import android.window.OnBackInvokedCallback;
 import android.window.OnBackInvokedDispatcher;
@@ -43,6 +57,7 @@ import dev.markus.dsh.config.ModuleId;
 import dev.markus.dsh.connection.ConnectivityInspector;
 import dev.markus.dsh.connection.ConnectivityRules;
 import dev.markus.dsh.connection.ServerAddresses;
+import dev.markus.dsh.connection.UrlRules;
 import dev.markus.dsh.connection.UserAgent;
 import dev.markus.dsh.credentials.AccessProfileEditorActivity;
 import dev.markus.dsh.credentials.AccessProfilesActivity;
@@ -123,8 +138,8 @@ public class MainActivity extends Activity {
     private DownloadBridgeController downloadBridge;
     private WebContextMenuController webContextMenu;
     private String pendingSetupAction;
-    private AlertDialog serverSelectorDialog;
-    private AlertDialog accessProfileDialog;
+    private Dialog serverSelectorDialog;
+    private Dialog accessProfileDialog;
     private final Handler mainHandler = new Handler(Looper.getMainLooper());
     private final Runnable relayoutSideBarRunnable = () -> {
         if (sideBarController != null) {
@@ -435,6 +450,7 @@ public class MainActivity extends Activity {
         sideBarController.setAccessProfileName(active == null ? null : active.name());
     }
 
+    @SuppressLint("InflateParams")
     private void showAccessProfileSelector() {
         if (sessionRouter == null) {
             return;
@@ -444,41 +460,200 @@ public class MainActivity extends Activity {
             return;
         }
         long activeId = AccessProfileStore.activeId(this);
-        CharSequence[] names = new CharSequence[profiles.size()];
-        int checked = -1;
-        for (int index = 0; index < profiles.size(); index++) {
-            names[index] = profiles.get(index).name();
-            if (profiles.get(index).id() == activeId) {
-                checked = index;
-            }
-        }
         if (accessProfileDialog != null) {
             if (accessProfileDialog.isShowing()) {
                 accessProfileDialog.dismiss();
             }
             accessProfileDialog = null;
         }
-        AlertDialog.Builder builder = new AlertDialog.Builder(this)
-                .setOnDismissListener(dialog -> {
-                    if (accessProfileDialog == dialog) {
-                        accessProfileDialog = null;
-                    }
-                })
-                .setTitle(R.string.access_profile_picker_title)
-                .setSingleChoiceItems(names, checked, (dialog, which) -> {
-                    dialog.dismiss();
-                    switchAccessProfile(profiles.get(which).id());
-                })
-                .setNegativeButton(android.R.string.cancel, null)
-                .setPositiveButton(R.string.btn_manage_access_profiles,
-                        (dialog, which) -> startActivityForResult(
-                                new Intent(MainActivity.this, AccessProfilesActivity.class),
-                                REQ_ACCESS_PROFILES));
-        if (sessionRouter.configuredServers().size() > 1) {
-            builder.setNeutralButton(R.string.btn_profile_servers,
-                    (dialog, which) -> showServerSelector());
+        LayoutInflater inflater = getLayoutInflater();
+        View content = inflater.inflate(R.layout.dialog_access_profiles, null);
+        final Dialog dialog = new Dialog(this);
+        stylePopupHeaderIcon(content.findViewById(R.id.accessProfilePickerHeaderIcon));
+        LinearLayout list = content.findViewById(R.id.accessProfilePickerList);
+        for (AccessProfile profile : profiles) {
+            final AccessProfile clicked = profile;
+            boolean active = profile.id() == activeId;
+            View row = inflatePickerRow(inflater, list, profile.name(),
+                    UrlRules.redactUserInfo(profile.url()), active,
+                    active ? getString(R.string.access_profile_active, profile.name())
+                            : profile.name());
+            row.setOnClickListener(v -> {
+                dialog.dismiss();
+                switchAccessProfile(clicked.id());
+            });
+            list.addView(row);
         }
-        accessProfileDialog = builder.show();
+        dialog.setOnDismissListener(dismissed -> {
+            if (accessProfileDialog == dismissed) {
+                accessProfileDialog = null;
+            }
+        });
+        Button cancel = content.findViewById(R.id.btnAccessProfilePickerCancel);
+        stylePopupButton(cancel, Color.TRANSPARENT, popupOnSurfaceColor(), false);
+        cancel.setOnClickListener(v -> dialog.dismiss());
+        Button servers = content.findViewById(R.id.btnAccessProfilePickerServers);
+        if (sessionRouter.configuredServers().size() > 1) {
+            servers.setVisibility(View.VISIBLE);
+            stylePopupButton(servers, popupAccentContainerColor(),
+                    popupAccentOnContainerColor(), false);
+            servers.setOnClickListener(v -> {
+                dialog.dismiss();
+                showServerSelector();
+            });
+        } else {
+            servers.setVisibility(View.GONE);
+        }
+        Button manage = content.findViewById(R.id.btnAccessProfilePickerManage);
+        stylePopupButton(manage, popupAccentColor(), popupOnAccentColor(), false);
+        manage.setOnClickListener(v -> {
+            dialog.dismiss();
+            startActivityForResult(
+                    new Intent(MainActivity.this, AccessProfilesActivity.class),
+                    REQ_ACCESS_PROFILES);
+        });
+        accessProfileDialog = dialog;
+        showPopupDialog(dialog, content,
+                content.findViewById(R.id.accessProfilePickerScroll));
+    }
+
+    private View inflatePickerRow(LayoutInflater inflater, LinearLayout parent,
+                                  String title, String subtitle, boolean active,
+                                  String description) {
+        View row = inflater.inflate(R.layout.item_access_profile_picker, parent, false);
+        row.setSaveFromParentEnabled(false);
+        ImageView icon = row.findViewById(R.id.accessProfilePickerIcon);
+        icon.setImageResource(R.drawable.ic_servers);
+        icon.setBackground(popupTileBackground());
+        icon.setImageTintList(ColorStateList.valueOf(popupAccentColor()));
+        TextView name = row.findViewById(R.id.accessProfilePickerName);
+        name.setText(title);
+        TextView url = row.findViewById(R.id.accessProfilePickerUrl);
+        if (subtitle == null || subtitle.isEmpty()) {
+            url.setVisibility(View.GONE);
+        } else {
+            url.setVisibility(View.VISIBLE);
+            url.setText(subtitle);
+        }
+        ImageView check = row.findViewById(R.id.accessProfilePickerCheck);
+        check.setVisibility(active ? View.VISIBLE : View.GONE);
+        if (active) {
+            check.setImageTintList(ColorStateList.valueOf(popupAccentColor()));
+        }
+        row.setContentDescription(description);
+        return row;
+    }
+
+    private void stylePopupHeaderIcon(ImageView icon) {
+        if (icon == null) {
+            return;
+        }
+        icon.setBackground(popupTileBackground());
+        icon.setImageTintList(ColorStateList.valueOf(popupAccentColor()));
+    }
+
+    private void stylePopupButton(Button button, int backgroundColor, int textColor,
+                                  boolean stroke) {
+        if (button == null) {
+            return;
+        }
+        button.setSaveEnabled(false);
+        button.setElevation(0f);
+        GradientDrawable background = new GradientDrawable();
+        background.setColor(backgroundColor);
+        background.setCornerRadius(dpFloat(24));
+        if (stroke) {
+            background.setStroke(Math.max(1, Math.round(dpFloat(1))),
+                    popupOutlineColor());
+        }
+        button.setBackground(background);
+        button.setTextColor(textColor);
+    }
+
+    private GradientDrawable popupTileBackground() {
+        GradientDrawable tile = new GradientDrawable();
+        tile.setColor(popupAccentContainerColor());
+        tile.setCornerRadius(dpFloat(12));
+        return tile;
+    }
+
+    private GradientDrawable popupWindowBackground() {
+        GradientDrawable background = new GradientDrawable();
+        background.setColor(popupSurfaceColor());
+        background.setStroke(Math.max(1, Math.round(dpFloat(1))), popupOutlineColor());
+        background.setCornerRadius(dpFloat(24));
+        return background;
+    }
+
+    private void showPopupDialog(Dialog dialog, View content, ScrollView scroll) {
+        dialog.setContentView(content);
+        dialog.setCanceledOnTouchOutside(true);
+        Window window = dialog.getWindow();
+        if (window == null) {
+            dialog.show();
+            return;
+        }
+        window.setBackgroundDrawable(popupWindowBackground());
+        DisplayMetrics metrics = getResources().getDisplayMetrics();
+        WindowManager.LayoutParams params = window.getAttributes();
+        int sideMargins = Math.round(dpFloat(24) * 2f);
+        params.width = Math.max(0, metrics.widthPixels - sideMargins);
+        params.height = WindowManager.LayoutParams.WRAP_CONTENT;
+        params.gravity = Gravity.CENTER;
+        if (scroll != null) {
+            int widthSpec = android.view.View.MeasureSpec.makeMeasureSpec(
+                    params.width, android.view.View.MeasureSpec.AT_MOST);
+            int heightSpec = android.view.View.MeasureSpec.makeMeasureSpec(
+                    0, android.view.View.MeasureSpec.UNSPECIFIED);
+            content.measure(widthSpec, heightSpec);
+            int maxHeight = Math.round(metrics.heightPixels * 0.7f);
+            int excess = content.getMeasuredHeight() - maxHeight;
+            if (excess > 0) {
+                int newHeight = Math.max(0, scroll.getMeasuredHeight() - excess);
+                scroll.getLayoutParams().height = newHeight;
+            }
+        }
+        window.setAttributes(params);
+        dialog.show();
+    }
+
+    private float dpFloat(float value) {
+        return value * getResources().getDisplayMetrics().density;
+    }
+
+    private boolean popupDark() {
+        return ThemeUtil.isDark(this);
+    }
+
+    private int popupSurfaceColor() {
+        return getColor(popupDark() ? R.color.menu_surface_dark : R.color.menu_surface_light);
+    }
+
+    private int popupOutlineColor() {
+        return getColor(popupDark() ? R.color.menu_outline_dark : R.color.menu_outline_light);
+    }
+
+    private int popupOnSurfaceColor() {
+        return getColor(popupDark() ? R.color.menu_on_surface_dark
+                : R.color.menu_on_surface_light);
+    }
+
+    private int popupAccentColor() {
+        return getColor(ThemeUtil.accentColor(popupDark(), ThemeUtil.accentIndex(this)));
+    }
+
+    private int popupOnAccentColor() {
+        return getColor(popupDark() ? R.color.menu_background_dark : R.color.menu_surface_light);
+    }
+
+    private int popupAccentContainerColor() {
+        return getColor(ThemeUtil.accentContainerColor(popupDark(),
+                ThemeUtil.accentIndex(this)));
+    }
+
+    private int popupAccentOnContainerColor() {
+        return getColor(ThemeUtil.accentOnContainerColor(popupDark(),
+                ThemeUtil.accentIndex(this)));
     }
 
     private void createMainParts(String savedBaseUrl) {
@@ -912,6 +1087,7 @@ public class MainActivity extends Activity {
         }
     }
 
+    @SuppressLint("InflateParams")
     private void showServerSelector() {
         if (sessionRouter == null) {
             return;
@@ -921,30 +1097,36 @@ public class MainActivity extends Activity {
             return;
         }
         String active = sessionRouter.baseUrl();
-        int checked = -1;
-        for (int index = 0; index < servers.size(); index++) {
-            if (servers.get(index).equals(active)) {
-                checked = index;
-                break;
-            }
-        }
         if (serverSelectorDialog != null) {
             serverSelectorDialog.dismiss();
         }
-        serverSelectorDialog = new AlertDialog.Builder(this)
-                .setOnDismissListener(dialog -> {
-                    if (serverSelectorDialog == dialog) {
-                        serverSelectorDialog = null;
-                    }
-                })
-                .setTitle(R.string.server_selector_title)
-                .setSingleChoiceItems(servers.toArray(new String[0]), checked,
-                        (dialog, which) -> {
-                            dialog.dismiss();
-                            selectManualServer(servers.get(which));
-                        })
-                .setNegativeButton(android.R.string.cancel, null)
-                .show();
+        LayoutInflater inflater = getLayoutInflater();
+        View content = inflater.inflate(R.layout.dialog_server_selector, null);
+        final Dialog dialog = new Dialog(this);
+        stylePopupHeaderIcon(content.findViewById(R.id.serverSelectorHeaderIcon));
+        LinearLayout list = content.findViewById(R.id.serverSelectorList);
+        for (String server : servers) {
+            final String clickedServer = server;
+            boolean isActive = server.equals(active);
+            String display = UrlRules.redactUserInfo(server);
+            View row = inflatePickerRow(inflater, list, display, null, isActive,
+                    isActive ? getString(R.string.toast_server_selected, display) : display);
+            row.setOnClickListener(v -> {
+                dialog.dismiss();
+                selectManualServer(clickedServer);
+            });
+            list.addView(row);
+        }
+        dialog.setOnDismissListener(dismissed -> {
+            if (serverSelectorDialog == dismissed) {
+                serverSelectorDialog = null;
+            }
+        });
+        Button cancel = content.findViewById(R.id.btnServerSelectorCancel);
+        stylePopupButton(cancel, Color.TRANSPARENT, popupOnSurfaceColor(), false);
+        cancel.setOnClickListener(v -> dialog.dismiss());
+        serverSelectorDialog = dialog;
+        showPopupDialog(dialog, content, content.findViewById(R.id.serverSelectorScroll));
     }
 
     private void selectManualServer(String url) {

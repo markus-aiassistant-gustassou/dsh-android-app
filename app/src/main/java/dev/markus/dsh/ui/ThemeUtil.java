@@ -95,6 +95,48 @@ public final class ThemeUtil {
         }
     }
 
+    public static int accentContainerColor(boolean dark, int accent) {
+        switch (SettingOptions.accentIndex(accent)) {
+            case 1:
+                return dark ? R.color.menu_emerald_dark_primary_container
+                        : R.color.menu_emerald_light_primary_container;
+            case 2:
+                return dark ? R.color.menu_amber_dark_primary_container
+                        : R.color.menu_amber_light_primary_container;
+            case 3:
+                return dark ? R.color.menu_rose_dark_primary_container
+                        : R.color.menu_rose_light_primary_container;
+            case 4:
+                return dark ? R.color.menu_blue_dark_primary_container
+                        : R.color.menu_blue_light_primary_container;
+            case 0:
+            default:
+                return dark ? R.color.menu_indigo_dark_primary_container
+                        : R.color.menu_indigo_light_primary_container;
+        }
+    }
+
+    public static int accentOnContainerColor(boolean dark, int accent) {
+        switch (SettingOptions.accentIndex(accent)) {
+            case 1:
+                return dark ? R.color.menu_emerald_dark_on_primary_container
+                        : R.color.menu_emerald_light_on_primary_container;
+            case 2:
+                return dark ? R.color.menu_amber_dark_on_primary_container
+                        : R.color.menu_amber_light_on_primary_container;
+            case 3:
+                return dark ? R.color.menu_rose_dark_on_primary_container
+                        : R.color.menu_rose_light_on_primary_container;
+            case 4:
+                return dark ? R.color.menu_blue_dark_on_primary_container
+                        : R.color.menu_blue_light_on_primary_container;
+            case 0:
+            default:
+                return dark ? R.color.menu_indigo_dark_on_primary_container
+                        : R.color.menu_indigo_light_on_primary_container;
+        }
+    }
+
     public static boolean isDark(Activity activity) {
         int mode = AppConfig.themeMode(activity);
         boolean systemDark = (activity.getResources().getConfiguration().uiMode

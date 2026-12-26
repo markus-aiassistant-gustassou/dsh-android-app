@@ -79,7 +79,11 @@ mostraria, com atalhos e avisos que faltam no navegador.
   os demais são adicionados pelo usuário. Tocar num perfil inativo aplica a
   conexão e recarrega a página; renomear não mexe na conexão. Trocar de perfil
   limpa cookies e histórico do servidor anterior, e a lista nunca mostra a
-  senha. Os outros perfis podem ser editados, renomeados ou excluídos, sendo
+  senha. O botão **Trocar perfil de acesso** da barra lateral abre um popup no
+  visual novo dos menus, com a cor de destaque, o nome e o endereço sem os
+  dados de acesso de cada perfil, confirmação no perfil ativo e botões para
+  cancelar, escolher um servidor do perfil ativo e abrir **Gerenciar
+  perfis**. Os outros perfis podem ser editados, renomeados ou excluídos, sendo
   que o único perfil salvo não pode ser excluído.
 - Em **Conta e recuperação**, **Endereços alternativos** abre a lista para
   edição e **Diagnóstico da conexão** mostra versão do app, Android, WebView,
@@ -621,7 +625,7 @@ app/src/main/
 │   └── ui/                         ChangelogActivity.java, ThemeUtil.java, FullscreenController.java
 └── res/                            layouts, textos, tema, ícones, scripts e estilos injetados e changelog.html
 
-app/src/test/java/dev/markus/dsh/  437 testes JVM das regras puras e dos recursos injetados
+app/src/test/java/dev/markus/dsh/  442 testes JVM das regras puras e dos recursos injetados
 docs/CHECKLIST.md
 ```
 

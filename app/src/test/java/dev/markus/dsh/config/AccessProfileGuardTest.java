@@ -122,4 +122,79 @@ public class AccessProfileGuardTest {
         assertFalse(rules.contains("\"Celular\""));
         assertFalse(rules.contains("\"PC\""));
     }
+
+    @Test
+    public void accessProfileSelectorUsesCustomPopupKeepingSwitchAndManageActions()
+            throws Exception {
+        String main = read("java/dev/markus/dsh/main/MainActivity.java");
+        String selector = methodBlock(main, "private void showAccessProfileSelector()");
+        assertTrue(selector.contains("R.layout.dialog_access_profiles"));
+        assertTrue(main.contains("R.layout.item_access_profile_picker"));
+        assertTrue(selector.contains("UrlRules.redactUserInfo(profile.url())"));
+        assertTrue(selector.contains("switchAccessProfile(clicked.id())"));
+        assertTrue(selector.contains("REQ_ACCESS_PROFILES"));
+        assertTrue(selector.contains("AccessProfilesActivity.class"));
+        assertTrue(selector.contains("configuredServers().size() > 1"));
+        assertTrue(selector.contains("showServerSelector()"));
+        assertFalse(selector.contains("setSingleChoiceItems"));
+    }
+
+    @Test
+    public void serverSelectorUsesCustomPopupKeepingManualSelect() throws Exception {
+        String main = read("java/dev/markus/dsh/main/MainActivity.java");
+        String selector = methodBlock(main, "private void showServerSelector()");
+        assertTrue(selector.contains("R.layout.dialog_server_selector"));
+        assertTrue(main.contains("R.layout.item_access_profile_picker"));
+        assertTrue(selector.contains("UrlRules.redactUserInfo(server)"));
+        assertTrue(selector.contains("selectManualServer(clickedServer)"));
+        assertFalse(selector.contains("setSingleChoiceItems"));
+    }
+
+    @Test
+    public void popupDialogFieldsAreDismissedOnDestroy() throws Exception {
+        String main = read("java/dev/markus/dsh/main/MainActivity.java");
+        String destroy = methodBlock(main, "protected void onDestroy()");
+        assertTrue(destroy.contains("serverSelectorDialog.dismiss()"));
+        assertTrue(destroy.contains("accessProfileDialog.dismiss()"));
+        assertTrue(main.contains("private Dialog serverSelectorDialog;"));
+        assertTrue(main.contains("private Dialog accessProfileDialog;"));
+    }
+
+    @Test
+    public void popupLayoutsHavePickerRowsAndTouchTargets() throws Exception {
+        String dialog = new String(
+                Files.readAllBytes(resourcePath("layout/dialog_access_profiles.xml")),
+                StandardCharsets.UTF_8);
+        assertTrue(dialog.contains("@+id/accessProfilePickerList"));
+        assertTrue(dialog.contains("@+id/btnAccessProfilePickerCancel"));
+        assertTrue(dialog.contains("@+id/btnAccessProfilePickerServers"));
+        assertTrue(dialog.contains("@+id/btnAccessProfilePickerManage"));
+        String row = new String(
+                Files.readAllBytes(resourcePath("layout/item_access_profile_picker.xml")),
+                StandardCharsets.UTF_8);
+        assertTrue(row.contains("@+id/accessProfilePickerIcon"));
+        assertTrue(row.contains("@+id/accessProfilePickerName"));
+        assertTrue(row.contains("@+id/accessProfilePickerUrl"));
+        assertTrue(row.contains("@+id/accessProfilePickerCheck"));
+        assertTrue(row.contains("android:minHeight=\"64dp\""));
+        assertTrue(row.contains("android:saveEnabled=\"false\""));
+        String servers = new String(
+                Files.readAllBytes(resourcePath("layout/dialog_server_selector.xml")),
+                StandardCharsets.UTF_8);
+        assertTrue(servers.contains("@+id/serverSelectorList"));
+        assertTrue(servers.contains("@+id/btnServerSelectorCancel"));
+    }
+
+    @Test
+    public void themeUtilMapsAccentContainersForPopup() throws Exception {
+        String theme = read("java/dev/markus/dsh/ui/ThemeUtil.java");
+        assertTrue(theme.contains("accentContainerColor(boolean dark, int accent)"));
+        assertTrue(theme.contains("accentOnContainerColor(boolean dark, int accent)"));
+        for (String accent : new String[]{"indigo", "emerald", "amber", "rose", "blue"}) {
+            assertTrue(theme.contains("menu_" + accent + "_light_primary_container"));
+            assertTrue(theme.contains("menu_" + accent + "_dark_primary_container"));
+            assertTrue(theme.contains("menu_" + accent + "_light_on_primary_container"));
+            assertTrue(theme.contains("menu_" + accent + "_dark_on_primary_container"));
+        }
+    }
 }
