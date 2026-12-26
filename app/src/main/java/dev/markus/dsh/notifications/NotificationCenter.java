@@ -183,7 +183,7 @@ public final class NotificationCenter {
 
         Notification.Builder builder = new Notification.Builder(
                 context, NotificationRules.channelFor(kind))
-                .setSmallIcon(R.drawable.ic_notification)
+                .setSmallIcon(R.drawable.ic_notification_whale)
                 .setContentTitle(safeTitle)
                 .setContentText(safeBody)
                 .setStyle(new Notification.BigTextStyle().bigText(safeBody))
@@ -224,7 +224,7 @@ public final class NotificationCenter {
         if (AppModules.isEnabled(context, ModuleId.NOTIFY_PRIVATE)) {
             Notification publicVersion = new Notification.Builder(
                     context, NotificationRules.channelFor(kind))
-                    .setSmallIcon(R.drawable.ic_notification)
+                    .setSmallIcon(R.drawable.ic_notification_whale)
                     .setContentTitle(context.getString(R.string.app_name))
                     .setContentText(context.getString(R.string.notify_private_body))
                     .setContentIntent(openAppIntent(context))
@@ -252,7 +252,7 @@ public final class NotificationCenter {
         String body = context.getString(R.string.notify_action_failed_body);
         Notification notification = new Notification.Builder(
                 context, NotificationRules.CHANNEL_ATTENTION)
-                .setSmallIcon(R.drawable.ic_notification)
+                .setSmallIcon(R.drawable.ic_notification_whale)
                 .setContentTitle(title)
                 .setContentText(body)
                 .setStyle(new Notification.BigTextStyle().bigText(body))
@@ -351,7 +351,7 @@ public final class NotificationCenter {
                         .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
                 PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
         return new Notification.Builder(context, NotificationRules.CHANNEL_SERVICE)
-                .setSmallIcon(R.drawable.ic_notification)
+                .setSmallIcon(R.drawable.ic_notification_whale)
                 .setContentTitle(context.getString(R.string.notify_service_title))
                 .setContentText(context.getString(R.string.notify_service_text))
                 .setContentIntent(openAppIntent(context))
@@ -371,7 +371,7 @@ public final class NotificationCenter {
         String body = context.getString(R.string.notify_service_timeout_body);
         Notification notification = new Notification.Builder(
                 context, NotificationRules.CHANNEL_SERVICE)
-                .setSmallIcon(R.drawable.ic_notification)
+                .setSmallIcon(R.drawable.ic_notification_whale)
                 .setContentTitle(context.getString(
                         R.string.notify_service_timeout_title))
                 .setContentText(body)
@@ -403,7 +403,7 @@ public final class NotificationCenter {
                 PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
         Notification notification = new Notification.Builder(context,
                 NotificationRules.CHANNEL_UPDATE)
-                .setSmallIcon(R.drawable.ic_notification)
+                .setSmallIcon(R.drawable.ic_notification_whale)
                 .setContentTitle(context.getString(R.string.update_notification_title))
                 .setContentText(body)
                 .setStyle(new Notification.BigTextStyle().bigText(body))
@@ -452,7 +452,7 @@ public final class NotificationCenter {
                 NotificationRules.compact(name, 80));
         Notification notification = new Notification.Builder(context,
                 NotificationRules.CHANNEL_DOWNLOAD)
-                .setSmallIcon(R.drawable.ic_notification)
+                .setSmallIcon(R.drawable.ic_notification_whale)
                 .setContentTitle(context.getString(R.string.download_saved_title))
                 .setContentText(body)
                 .setStyle(new Notification.BigTextStyle().bigText(body))
