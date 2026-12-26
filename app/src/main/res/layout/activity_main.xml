@@ -19,59 +19,18 @@
         </dev.markus.dsh.web.TopPullSwipeRefresh>
     </dev.markus.dsh.web.EdgeSwipeLayout>
 
-    <ProgressBar
-        android:id="@+id/progress"
-        style="?android:attr/progressBarStyleHorizontal"
+    <FrameLayout
+        android:id="@+id/progressHost"
         android:layout_width="match_parent"
-        android:layout_height="3dp"
-        android:layout_gravity="top"
-        android:max="100"
-        android:progress="0"
-        android:visibility="gone" />
+        android:layout_height="wrap_content"
+        android:layout_gravity="top" />
 
-    <LinearLayout
+    <FrameLayout
         android:id="@+id/errorPanel"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
         android:background="?android:attr/colorBackground"
-        android:gravity="center"
-        android:orientation="vertical"
-        android:padding="24dp"
-        android:visibility="gone">
-
-        <TextView
-            android:id="@+id/errorText"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:gravity="center"
-            android:textColor="?android:attr/textColorPrimary"
-            android:textSize="16sp" />
-
-        <Button
-            android:id="@+id/btnRetry"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="20dp"
-            android:text="@string/btn_retry" />
-
-        <Button
-            android:id="@+id/btnTailscale"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:text="@string/btn_open_tailscale" />
-
-        <Button
-            android:id="@+id/btnRecovery"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:text="@string/btn_recovery" />
-
-        <Button
-            android:id="@+id/btnCredentials"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:text="@string/btn_credentials" />
-    </LinearLayout>
+        android:visibility="gone" />
 
     <ImageButton
         android:id="@+id/restoreBar"

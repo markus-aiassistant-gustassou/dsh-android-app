@@ -10,6 +10,7 @@ import android.graphics.Color;
 import android.os.Build;
 import android.util.TypedValue;
 import android.view.View;
+import android.view.ContextThemeWrapper;
 import android.view.Window;
 import android.view.WindowManager;
 import androidx.core.graphics.Insets;
@@ -50,6 +51,18 @@ public final class ThemeUtil {
         } else {
             applyAccent(activity, dark, accent);
         }
+    }
+
+    public static Context settingsContext(Activity activity) {
+        boolean dark = isDark(activity);
+        ContextThemeWrapper wrapper = new ContextThemeWrapper(activity,
+                dark ? R.style.AppTheme_Settings_Dark : R.style.AppTheme_Settings);
+        int accent = SettingOptions.accentIndex(accentIndex(activity));
+        if (accent == SettingOptions.ACCENT_DYNAMIC) {
+            return DynamicColors.wrapContextIfAvailable(wrapper);
+        }
+        wrapper.getTheme().applyStyle(accentStyle(dark, accent), true);
+        return wrapper;
     }
 
     public static int accentIndex(android.content.Context context) {

@@ -1,11 +1,16 @@
 package dev.markus.dsh.main;
 
 import android.app.Activity;
+import android.content.Context;
 import android.content.res.ColorStateList;
 import android.graphics.Color;
+import android.view.LayoutInflater;
 import android.view.View;
-import android.widget.ProgressBar;
+import android.view.ViewGroup;
+import android.widget.ImageView;
 import android.widget.TextView;
+import com.google.android.material.button.MaterialButton;
+import com.google.android.material.progressindicator.LinearProgressIndicator;
 
 import dev.markus.dsh.R;
 import dev.markus.dsh.connection.ConnectivityRules;
@@ -18,16 +23,34 @@ import dev.markus.dsh.ui.ThemeUtil;
 final class MainViews {
 
     private final Activity activity;
-    private final ProgressBar progress;
+    private final LinearProgressIndicator progress;
     private final View errorPanel;
+    private final ImageView errorStatusIcon;
     private final TextView errorText;
+    private final MaterialButton btnRetry;
+    private final MaterialButton btnTailscale;
+    private final MaterialButton btnRecovery;
+    private final MaterialButton btnCredentials;
     private final View content;
 
     MainViews(Activity activity) {
         this.activity = activity;
-        progress = activity.findViewById(R.id.progress);
+        Context themed = ThemeUtil.settingsContext(activity);
+        LayoutInflater inflater = LayoutInflater.from(themed);
+        ViewGroup progressHost = activity.findViewById(R.id.progressHost);
+        View progressView = inflater.inflate(R.layout.view_main_progress, progressHost, false);
+        progressHost.addView(progressView);
+        progress = progressView.findViewById(R.id.progress);
         errorPanel = activity.findViewById(R.id.errorPanel);
-        errorText = activity.findViewById(R.id.errorText);
+        View errorContent = inflater.inflate(R.layout.view_main_error_panel,
+                (ViewGroup) errorPanel, false);
+        ((ViewGroup) errorPanel).addView(errorContent);
+        errorStatusIcon = errorContent.findViewById(R.id.errorStatusIcon);
+        errorText = errorContent.findViewById(R.id.errorText);
+        btnRetry = errorContent.findViewById(R.id.btnRetry);
+        btnTailscale = errorContent.findViewById(R.id.btnTailscale);
+        btnRecovery = errorContent.findViewById(R.id.btnRecovery);
+        btnCredentials = errorContent.findViewById(R.id.btnCredentials);
         content = activity.findViewById(android.R.id.content);
     }
 
@@ -52,7 +75,7 @@ final class MainViews {
     void showError(String message, boolean offline) {
         progress.setVisibility(View.GONE);
         errorText.setText(message);
-        activity.findViewById(R.id.btnTailscale).setVisibility(offline ? View.VISIBLE : View.GONE);
+        btnTailscale.setVisibility(offline ? View.VISIBLE : View.GONE);
         errorPanel.setVisibility(View.VISIBLE);
     }
 
@@ -79,19 +102,26 @@ final class MainViews {
 
     void applyThemeColors() {
         boolean dark = ThemeUtil.isDark(activity);
-        ColorStateList tint = ColorStateList.valueOf(dark ? Color.WHITE : Color.BLACK);
+        ColorStateList textTint = ColorStateList.valueOf(dark ? Color.WHITE : Color.BLACK);
         errorPanel.setBackgroundColor(dark ? Color.BLACK : Color.WHITE);
-        errorText.setTextColor(tint);
-        setTextColor(R.id.btnRetry, tint);
-        setTextColor(R.id.btnTailscale, tint);
-        setTextColor(R.id.btnRecovery, tint);
-        setTextColor(R.id.btnCredentials, tint);
+        errorText.setTextColor(textTint);
+        int accent = ThemeUtil.accentColor(activity);
+        btnRetry.setBackgroundTintList(ColorStateList.valueOf(accent));
+        btnRetry.setTextColor(ColorStateList.valueOf(dark ? Color.BLACK : Color.WHITE));
+        int secondaryText = activity.getColor(dark
+                ? R.color.menu_on_surface_dark : R.color.menu_on_surface_light);
+        int outline = activity.getColor(dark
+                ? R.color.menu_outline_dark : R.color.menu_outline_light);
+        styleOutlined(btnTailscale, secondaryText, outline);
+        styleOutlined(btnRecovery, secondaryText, outline);
+        styleOutlined(btnCredentials, secondaryText, outline);
+        errorStatusIcon.setImageTintList(ColorStateList.valueOf(activity.getColor(dark
+                ? R.color.menu_error_dark : R.color.menu_error_light)));
+        progress.setIndicatorColor(accent);
     }
 
-    private void setTextColor(int id, ColorStateList color) {
-        View view = activity.findViewById(id);
-        if (view instanceof TextView) {
-            ((TextView) view).setTextColor(color);
-        }
+    private static void styleOutlined(MaterialButton button, int textColor, int strokeColor) {
+        button.setTextColor(ColorStateList.valueOf(textColor));
+        button.setStrokeColor(ColorStateList.valueOf(strokeColor));
     }
 }

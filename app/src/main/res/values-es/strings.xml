@@ -387,6 +387,9 @@
     <string name="context_menu_copy_link">Copiar enlace</string>
     <string name="context_menu_open_browser">Abrir en el navegador</string>
     <string name="context_menu_download_image">Descargar imagen</string>
+    <string name="context_menu_title_link">Opciones del enlace</string>
+    <string name="context_menu_title_image">Opciones de la imagen</string>
+    <string name="context_menu_title_image_link">Opciones de la imagen y del enlace</string>
     <string name="toast_link_copied">Enlace copiado.</string>
     <string name="btn_check_update">comprobar actualización</string>
     <string name="label_update_notify">Actualizar notificaciones</string>

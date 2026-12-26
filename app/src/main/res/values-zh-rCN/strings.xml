@@ -383,6 +383,9 @@
     <string name="context_menu_copy_link">复制链接</string>
     <string name="context_menu_open_browser">在浏览器中打开</string>
     <string name="context_menu_download_image">下载图片</string>
+    <string name="context_menu_title_link">链接选项</string>
+    <string name="context_menu_title_image">图片选项</string>
+    <string name="context_menu_title_image_link">图片和链接选项</string>
     <string name="toast_link_copied">链接已复制。</string>
     <string name="btn_check_update">检查更新</string>
     <string name="label_update_notify">更新通知</string>

@@ -1,22 +1,16 @@
 package dev.markus.dsh.main;
 
-import android.annotation.SuppressLint;
 import android.app.Activity;
-import android.app.Dialog;
-import android.content.res.ColorStateList;
-import android.graphics.Color;
-import android.graphics.drawable.GradientDrawable;
-import android.util.DisplayMetrics;
-import android.view.Gravity;
+import android.content.Context;
 import android.view.LayoutInflater;
 import android.view.View;
-import android.view.Window;
-import android.view.WindowManager;
-import android.widget.Button;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
-import android.widget.ScrollView;
 import android.widget.TextView;
+import com.google.android.material.bottomsheet.BottomSheetDialog;
+import com.google.android.material.button.MaterialButton;
+import com.google.android.material.card.MaterialCardView;
+import com.google.android.material.color.MaterialColors;
 import java.util.List;
 import dev.markus.dsh.R;
 import dev.markus.dsh.config.AccessProfile;
@@ -48,8 +42,8 @@ public final class MainPickerDialogs {
 
     private final Activity activity;
     private final Host host;
-    private Dialog serverSelectorDialog;
-    private Dialog accessProfileDialog;
+    private BottomSheetDialog serverSelectorDialog;
+    private BottomSheetDialog accessProfileDialog;
 
     public MainPickerDialogs(Activity activity, Host host) {
         this.activity = activity;
@@ -71,7 +65,6 @@ public final class MainPickerDialogs {
         }
     }
 
-    @SuppressLint("InflateParams")
     void showAccessProfileSelector() {
         if (!host.hasSessionRouter()) {
             return;
@@ -82,16 +75,15 @@ public final class MainPickerDialogs {
         }
         long activeId = AccessProfileStore.activeId(activity);
         if (accessProfileDialog != null) {
-            if (accessProfileDialog.isShowing()) {
-                accessProfileDialog.dismiss();
-            }
+            accessProfileDialog.dismiss();
             accessProfileDialog = null;
         }
-        LayoutInflater inflater = activity.getLayoutInflater();
-        View content = inflater.inflate(R.layout.dialog_access_profiles, null);
-        final Dialog dialog = new Dialog(activity);
-        stylePopupHeaderIcon(content.findViewById(R.id.accessProfilePickerHeaderIcon));
-        LinearLayout list = content.findViewById(R.id.accessProfilePickerList);
+        Context context = ThemeUtil.settingsContext(activity);
+        final BottomSheetDialog dialog = new BottomSheetDialog(context);
+        dialog.setContentView(R.layout.dialog_access_profiles);
+        dialog.getBehavior().setSkipCollapsed(true);
+        LayoutInflater inflater = LayoutInflater.from(dialog.getContext());
+        LinearLayout list = dialog.findViewById(R.id.accessProfilePickerList);
         for (AccessProfile profile : profiles) {
             final AccessProfile clicked = profile;
             boolean active = profile.id() == activeId;
@@ -111,14 +103,11 @@ public final class MainPickerDialogs {
                 accessProfileDialog = null;
             }
         });
-        Button cancel = content.findViewById(R.id.btnAccessProfilePickerCancel);
-        stylePopupButton(cancel, Color.TRANSPARENT, popupOnSurfaceColor(), false);
+        MaterialButton cancel = dialog.findViewById(R.id.btnAccessProfilePickerCancel);
         cancel.setOnClickListener(v -> dialog.dismiss());
-        Button servers = content.findViewById(R.id.btnAccessProfilePickerServers);
+        MaterialButton servers = dialog.findViewById(R.id.btnAccessProfilePickerServers);
         if (host.configuredServers().size() > 1) {
             servers.setVisibility(View.VISIBLE);
-            stylePopupButton(servers, popupAccentContainerColor(),
-                    popupAccentOnContainerColor(), false);
             servers.setOnClickListener(v -> {
                 dialog.dismiss();
                 showServerSelector();
@@ -126,18 +115,15 @@ public final class MainPickerDialogs {
         } else {
             servers.setVisibility(View.GONE);
         }
-        Button manage = content.findViewById(R.id.btnAccessProfilePickerManage);
-        stylePopupButton(manage, popupAccentColor(), popupOnAccentColor(), false);
+        MaterialButton manage = dialog.findViewById(R.id.btnAccessProfilePickerManage);
         manage.setOnClickListener(v -> {
             dialog.dismiss();
             host.openAccessProfiles();
         });
         accessProfileDialog = dialog;
-        showPopupDialog(dialog, content,
-                content.findViewById(R.id.accessProfilePickerScroll));
+        dialog.show();
     }
 
-    @SuppressLint("InflateParams")
     void showServerSelector() {
         if (!host.hasSessionRouter()) {
             return;
@@ -149,12 +135,14 @@ public final class MainPickerDialogs {
         String active = host.activeServerUrl();
         if (serverSelectorDialog != null) {
             serverSelectorDialog.dismiss();
+            serverSelectorDialog = null;
         }
-        LayoutInflater inflater = activity.getLayoutInflater();
-        View content = inflater.inflate(R.layout.dialog_server_selector, null);
-        final Dialog dialog = new Dialog(activity);
-        stylePopupHeaderIcon(content.findViewById(R.id.serverSelectorHeaderIcon));
-        LinearLayout list = content.findViewById(R.id.serverSelectorList);
+        Context context = ThemeUtil.settingsContext(activity);
+        final BottomSheetDialog dialog = new BottomSheetDialog(context);
+        dialog.setContentView(R.layout.dialog_server_selector);
+        dialog.getBehavior().setSkipCollapsed(true);
+        LayoutInflater inflater = LayoutInflater.from(dialog.getContext());
+        LinearLayout list = dialog.findViewById(R.id.serverSelectorList);
         for (String server : servers) {
             final String clickedServer = server;
             boolean isActive = server.equals(active);
@@ -174,11 +162,10 @@ public final class MainPickerDialogs {
                 serverSelectorDialog = null;
             }
         });
-        Button cancel = content.findViewById(R.id.btnServerSelectorCancel);
-        stylePopupButton(cancel, Color.TRANSPARENT, popupOnSurfaceColor(), false);
+        MaterialButton cancel = dialog.findViewById(R.id.btnServerSelectorCancel);
         cancel.setOnClickListener(v -> dialog.dismiss());
         serverSelectorDialog = dialog;
-        showPopupDialog(dialog, content, content.findViewById(R.id.serverSelectorScroll));
+        dialog.show();
     }
 
     private int pickerIconFor(AccessProfile profile) {
@@ -202,10 +189,14 @@ public final class MainPickerDialogs {
                                   int iconRes, String description) {
         View row = inflater.inflate(R.layout.item_access_profile_picker, parent, false);
         row.setSaveFromParentEnabled(false);
+        MaterialCardView card = (MaterialCardView) row;
+        card.setCardBackgroundColor(active
+                ? MaterialColors.getColor(row,
+                        com.google.android.material.R.attr.colorSecondaryContainer)
+                : MaterialColors.getColor(row,
+                        com.google.android.material.R.attr.colorSurface));
         ImageView icon = row.findViewById(R.id.accessProfilePickerIcon);
         icon.setImageResource(iconRes);
-        icon.setBackground(popupTileBackground());
-        icon.setImageTintList(ColorStateList.valueOf(popupAccentColor()));
         TextView name = row.findViewById(R.id.accessProfilePickerName);
         name.setText(title);
         TextView url = row.findViewById(R.id.accessProfilePickerUrl);
@@ -217,126 +208,7 @@ public final class MainPickerDialogs {
         }
         ImageView check = row.findViewById(R.id.accessProfilePickerCheck);
         check.setVisibility(active ? View.VISIBLE : View.GONE);
-        if (active) {
-            check.setImageTintList(ColorStateList.valueOf(popupAccentColor()));
-        }
         row.setContentDescription(description);
         return row;
-    }
-
-    private void stylePopupHeaderIcon(ImageView icon) {
-        if (icon == null) {
-            return;
-        }
-        icon.setBackground(popupTileBackground());
-        icon.setImageTintList(ColorStateList.valueOf(popupAccentColor()));
-    }
-
-    private void stylePopupButton(Button button, int backgroundColor, int textColor,
-                                  boolean stroke) {
-        if (button == null) {
-            return;
-        }
-        button.setSaveEnabled(false);
-        button.setElevation(0f);
-        GradientDrawable background = new GradientDrawable();
-        background.setColor(backgroundColor);
-        background.setCornerRadius(dpFloat(24));
-        if (stroke) {
-            background.setStroke(Math.max(1, Math.round(dpFloat(1))),
-                    popupOutlineColor());
-        }
-        button.setBackground(background);
-        button.setTextColor(textColor);
-    }
-
-    private GradientDrawable popupTileBackground() {
-        GradientDrawable tile = new GradientDrawable();
-        tile.setColor(popupAccentContainerColor());
-        tile.setCornerRadius(dpFloat(12));
-        return tile;
-    }
-
-    private GradientDrawable popupWindowBackground() {
-        GradientDrawable background = new GradientDrawable();
-        background.setColor(popupSurfaceColor());
-        background.setStroke(Math.max(1, Math.round(dpFloat(1))), popupOutlineColor());
-        background.setCornerRadius(dpFloat(24));
-        return background;
-    }
-
-    private void showPopupDialog(Dialog dialog, View content, ScrollView scroll) {
-        dialog.setContentView(content);
-        dialog.setCanceledOnTouchOutside(true);
-        Window window = dialog.getWindow();
-        if (window == null) {
-            dialog.show();
-            return;
-        }
-        window.setBackgroundDrawable(popupWindowBackground());
-        DisplayMetrics metrics = activity.getResources().getDisplayMetrics();
-        WindowManager.LayoutParams params = window.getAttributes();
-        int sideMargins = Math.round(dpFloat(24) * 2f);
-        params.width = Math.max(0, metrics.widthPixels - sideMargins);
-        params.height = WindowManager.LayoutParams.WRAP_CONTENT;
-        params.gravity = Gravity.CENTER;
-        if (scroll != null) {
-            int widthSpec = android.view.View.MeasureSpec.makeMeasureSpec(
-                    params.width, android.view.View.MeasureSpec.AT_MOST);
-            int heightSpec = android.view.View.MeasureSpec.makeMeasureSpec(
-                    0, android.view.View.MeasureSpec.UNSPECIFIED);
-            content.measure(widthSpec, heightSpec);
-            int maxHeight = Math.round(metrics.heightPixels * 0.7f);
-            int excess = content.getMeasuredHeight() - maxHeight;
-            if (excess > 0) {
-                int newHeight = Math.max(0, scroll.getMeasuredHeight() - excess);
-                scroll.getLayoutParams().height = newHeight;
-            }
-        }
-        window.setAttributes(params);
-        dialog.show();
-    }
-
-    private float dpFloat(float value) {
-        return value * activity.getResources().getDisplayMetrics().density;
-    }
-
-    private boolean popupDark() {
-        return ThemeUtil.isDark(activity);
-    }
-
-    private int popupSurfaceColor() {
-        return activity.getColor(popupDark()
-                ? R.color.menu_surface_dark : R.color.menu_surface_light);
-    }
-
-    private int popupOutlineColor() {
-        return activity.getColor(popupDark()
-                ? R.color.menu_outline_dark : R.color.menu_outline_light);
-    }
-
-    private int popupOnSurfaceColor() {
-        return activity.getColor(popupDark() ? R.color.menu_on_surface_dark
-                : R.color.menu_on_surface_light);
-    }
-
-    private int popupAccentColor() {
-        return activity.getColor(ThemeUtil.accentColor(popupDark(),
-                ThemeUtil.accentIndex(activity)));
-    }
-
-    private int popupOnAccentColor() {
-        return activity.getColor(popupDark()
-                ? R.color.menu_background_dark : R.color.menu_surface_light);
-    }
-
-    private int popupAccentContainerColor() {
-        return activity.getColor(ThemeUtil.accentContainerColor(popupDark(),
-                ThemeUtil.accentIndex(activity)));
-    }
-
-    private int popupAccentOnContainerColor() {
-        return activity.getColor(ThemeUtil.accentOnContainerColor(popupDark(),
-                ThemeUtil.accentIndex(activity)));
     }
 }

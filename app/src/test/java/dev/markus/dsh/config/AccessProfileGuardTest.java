@@ -130,6 +130,8 @@ public class AccessProfileGuardTest {
         String selector = methodBlock(picker, "void showAccessProfileSelector()");
         assertTrue(selector.contains("R.layout.dialog_access_profiles"));
         assertTrue(picker.contains("R.layout.item_access_profile_picker"));
+        assertTrue(selector.contains("new BottomSheetDialog("));
+        assertTrue(selector.contains("ThemeUtil.settingsContext(activity)"));
         assertTrue(selector.contains("UrlRules.redactUserInfo(profile.url())"));
         assertTrue(picker.contains("AccessProfileIconRules.kindForName(profile.name())"));
         assertTrue(picker.contains("R.drawable.ic_device_monitor"));
@@ -144,6 +146,10 @@ public class AccessProfileGuardTest {
         assertTrue(selector.contains("host.configuredServers().size() > 1"));
         assertTrue(selector.contains("showServerSelector()"));
         assertFalse(selector.contains("setSingleChoiceItems"));
+        String dialogLayout = new String(Files.readAllBytes(
+                resourcePath("layout/dialog_access_profiles.xml")),
+                StandardCharsets.UTF_8);
+        assertTrue(dialogLayout.contains("BottomSheetDragHandleView"));
     }
 
     @Test
@@ -166,8 +172,8 @@ public class AccessProfileGuardTest {
         String dismiss = methodBlock(picker, "void dismissAll()");
         assertTrue(dismiss.contains("serverSelectorDialog.dismiss()"));
         assertTrue(dismiss.contains("accessProfileDialog.dismiss()"));
-        assertTrue(picker.contains("private Dialog serverSelectorDialog;"));
-        assertTrue(picker.contains("private Dialog accessProfileDialog;"));
+        assertTrue(picker.contains("private BottomSheetDialog serverSelectorDialog;"));
+        assertTrue(picker.contains("private BottomSheetDialog accessProfileDialog;"));
     }
 
     @Test

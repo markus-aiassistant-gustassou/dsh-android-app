@@ -50,8 +50,8 @@ public class Lote4MigrationGuardTest {
         String picker = read("java/dev/markus/dsh/main/MainPickerDialogs.java");
         assertTrue(picker.contains("class MainPickerDialogs"));
         assertTrue(picker.contains("void dismissAll()"));
-        assertTrue(picker.contains("private Dialog serverSelectorDialog;"));
-        assertTrue(picker.contains("private Dialog accessProfileDialog;"));
+        assertTrue(picker.contains("private BottomSheetDialog serverSelectorDialog;"));
+        assertTrue(picker.contains("private BottomSheetDialog accessProfileDialog;"));
         assertTrue(picker.contains("void showAccessProfileSelector()"));
         assertTrue(picker.contains("void showServerSelector()"));
         String main = read("java/dev/markus/dsh/main/MainActivity.java");

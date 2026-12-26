@@ -1,7 +1,6 @@
 package dev.markus.dsh.main;
 
 import android.app.Activity;
-import android.app.AlertDialog;
 import android.content.ClipData;
 import android.content.ClipboardManager;
 import android.content.Context;
@@ -11,6 +10,11 @@ import android.os.Handler;
 import android.os.Looper;
 import android.os.Message;
 import android.webkit.WebView;
+import android.view.LayoutInflater;
+import android.widget.LinearLayout;
+import android.widget.TextView;
+import com.google.android.material.bottomsheet.BottomSheetDialog;
+import com.google.android.material.button.MaterialButton;
 
 import java.util.List;
 
@@ -22,6 +26,7 @@ import dev.markus.dsh.downloads.DownloadRules;
 import dev.markus.dsh.downloads.NativeDownload;
 import dev.markus.dsh.web.ContextMenuRules;
 import dev.markus.dsh.web.PageScripts;
+import dev.markus.dsh.ui.ThemeUtil;
 
 /**
  * Menu de contexto de toque longo do WebView (link, imagem e imagem que é
@@ -49,7 +54,7 @@ final class WebContextMenuController {
     private final Activity activity;
     private final Host host;
     private WebView web;
-    private AlertDialog dialog;
+    private BottomSheetDialog dialog;
     private Handler hrefHandler;
     private Message hrefMessage;
     private Runnable hrefFallback;
@@ -158,33 +163,55 @@ final class WebContextMenuController {
         if (actions.isEmpty()) {
             return;
         }
-        String[] labels = new String[actions.size()];
-        for (int index = 0; index < actions.size(); index++) {
-            ContextMenuRules.Action action = actions.get(index);
-            int labelRes;
-            if (action == ContextMenuRules.Action.COPY_LINK) {
-                labelRes = R.string.context_menu_copy_link;
-            } else if (action == ContextMenuRules.Action.OPEN_BROWSER) {
-                labelRes = R.string.context_menu_open_browser;
-            } else {
-                labelRes = R.string.context_menu_download_image;
-            }
-            labels[index] = activity.getString(labelRes);
-        }
         if (dialog != null) {
             dialog.dismiss();
+            dialog = null;
         }
-        dialog = new AlertDialog.Builder(activity)
-                .setOnDismissListener(dismissed -> {
-                    if (dialog == dismissed) {
-                        dialog = null;
-                    }
-                })
-                .setItems(labels, (clicked, which) ->
-                        runAction(actions.get(which),
-                                ContextMenuRules.urlFor(actions.get(which), target,
-                                        linkUrl, imageUrl)))
-                .show();
+        Context context = ThemeUtil.settingsContext(activity);
+        final BottomSheetDialog sheet = new BottomSheetDialog(context);
+        sheet.setContentView(R.layout.bottom_sheet_context_menu);
+        sheet.getBehavior().setSkipCollapsed(true);
+        TextView title = sheet.findViewById(R.id.contextMenuTitle);
+        title.setText(contextMenuTitleRes(target));
+        LinearLayout list = sheet.findViewById(R.id.contextMenuList);
+        LayoutInflater inflater = LayoutInflater.from(sheet.getContext());
+        for (ContextMenuRules.Action action : actions) {
+            MaterialButton button = (MaterialButton) inflater.inflate(
+                    R.layout.item_context_menu_action, list, false);
+            button.setText(actionLabelRes(action));
+            final String actionUrl = ContextMenuRules.urlFor(action, target, linkUrl, imageUrl);
+            button.setOnClickListener(v -> {
+                sheet.dismiss();
+                runAction(action, actionUrl);
+            });
+            list.addView(button);
+        }
+        sheet.setOnDismissListener(dismissed -> {
+            if (dialog == dismissed) {
+                dialog = null;
+            }
+        });
+        dialog = sheet;
+        sheet.show();
+    }
+
+    private int contextMenuTitleRes(ContextMenuRules.Target target) {
+        if (target == ContextMenuRules.Target.LINK) {
+            return R.string.context_menu_title_link;
+        }
+        if (target == ContextMenuRules.Target.IMAGE) {
+            return R.string.context_menu_title_image;
+        }
+        return R.string.context_menu_title_image_link;
+    }
+
+    private int actionLabelRes(ContextMenuRules.Action action) {
+        if (action == ContextMenuRules.Action.COPY_LINK) {
+            return R.string.context_menu_copy_link;
+        } else if (action == ContextMenuRules.Action.OPEN_BROWSER) {
+            return R.string.context_menu_open_browser;
+        }
+        return R.string.context_menu_download_image;
     }
 
     private void runAction(ContextMenuRules.Action action, String url) {

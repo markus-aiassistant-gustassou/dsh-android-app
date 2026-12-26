@@ -1,7 +1,7 @@
 # Avisos de terceiros
 
 Os ícones vetoriais `ic_palette`, `ic_gesture`, `ic_lock`, `ic_extension`,
-`ic_account`, `ic_history`, `ic_restore`, `ic_battery`, `ic_info`, `ic_key`,
+`ic_account`, `ic_history`, `ic_restore`, `ic_battery`, `ic_info`, `ic_error_outline`, `ic_key`,
 `ic_export`, `ic_import`, `ic_check_circle`, `ic_device_monitor`,
 `ic_device_phone`, `ic_home` e `ic_work` foram derivados dos ícones do
 [Google Material Design Icons](https://github.com/google/material-design-icons),
