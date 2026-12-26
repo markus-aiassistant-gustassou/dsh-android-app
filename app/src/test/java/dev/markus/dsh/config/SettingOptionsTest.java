@@ -86,4 +86,14 @@ public class SettingOptionsTest {
         assertEquals(6, SettingOptions.accentCount());
         assertEquals(5, SettingOptions.ACCENT_DYNAMIC);
     }
+
+    @Test
+    public void motionDurationStaysShortAndRespectsConfiguredRange() {
+        assertEquals(150, SettingOptions.motionDuration(-10));
+        assertEquals(150, SettingOptions.motionDuration(0));
+        assertEquals(150, SettingOptions.motionDuration(120));
+        assertEquals(200, SettingOptions.motionDuration(200));
+        assertEquals(250, SettingOptions.motionDuration(350));
+        assertEquals(250, SettingOptions.motionDuration(5000));
+    }
 }

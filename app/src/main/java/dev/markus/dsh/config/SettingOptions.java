@@ -18,6 +18,8 @@ public final class SettingOptions {
     };
     public static final int ACCENT_DYNAMIC = 5;
     private static final int ACCENT_COUNT = ACCENT_DYNAMIC + 1;
+    private static final int MOTION_MIN_DURATION_MS = 150;
+    private static final int MOTION_MAX_DURATION_MS = 250;
 
     private SettingOptions() {
     }
@@ -71,5 +73,10 @@ public final class SettingOptions {
 
     public static int accentCount() {
         return ACCENT_COUNT;
+    }
+
+    public static int motionDuration(int configuredMs) {
+        return Math.max(MOTION_MIN_DURATION_MS,
+                Math.min(MOTION_MAX_DURATION_MS, configuredMs));
     }
 }

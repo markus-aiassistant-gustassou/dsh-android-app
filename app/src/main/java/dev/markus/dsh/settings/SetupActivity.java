@@ -13,7 +13,10 @@ import android.provider.Settings;
 import android.text.Editable;
 import android.text.TextUtils;
 import android.text.TextWatcher;
+import android.transition.AutoTransition;
+import android.transition.TransitionManager;
 import android.view.View;
+import android.view.ViewGroup;
 import android.view.inputmethod.EditorInfo;
 import android.view.inputmethod.InputMethodManager;
 import android.widget.Button;
@@ -34,6 +37,7 @@ import dev.markus.dsh.config.ModuleId;
 import dev.markus.dsh.config.ProfileSettings;
 import dev.markus.dsh.config.SettingsCatalog;
 import dev.markus.dsh.config.SettingsSearchRules;
+import dev.markus.dsh.config.SettingOptions;
 import dev.markus.dsh.connection.ServerAddresses;
 import dev.markus.dsh.credentials.AccessProfileEditorActivity;
 import dev.markus.dsh.credentials.AccessProfilesActivity;
@@ -293,6 +297,17 @@ public class SetupActivity extends AppCompatActivity {
     }
 
     private void setSearchExpanded(boolean expanded, boolean focusField) {
+        boolean changed = searchExpanded != expanded;
+        ViewGroup parent = settingsSearchParent();
+        boolean animate = changed && contentReady && parent != null
+                && settingsSearchLayout != null
+                && settingsSearchLayout.isAttachedToWindow();
+        if (animate) {
+            AutoTransition transition = new AutoTransition();
+            transition.setDuration(SettingOptions.motionDuration(
+                    AppConfig.animationDuration(this)));
+            TransitionManager.beginDelayedTransition(parent, transition);
+        }
         searchExpanded = expanded;
         if (settingsSearchLayout != null) {
             settingsSearchLayout.setVisibility(expanded ? View.VISIBLE : View.GONE);
@@ -310,6 +325,21 @@ public class SetupActivity extends AppCompatActivity {
             if (manager != null) {
                 manager.showSoftInput(settingsSearchInput, 0);
             }
+        }
+    }
+
+    private ViewGroup settingsSearchParent() {
+        if (settingsSearchLayout == null) {
+            return null;
+        }
+        Object parent = settingsSearchLayout.getParent();
+        return parent instanceof ViewGroup ? (ViewGroup) parent : null;
+    }
+
+    private void endSearchTransition() {
+        ViewGroup parent = settingsSearchParent();
+        if (parent != null) {
+            TransitionManager.endTransitions(parent);
         }
     }
 
@@ -491,6 +521,7 @@ public class SetupActivity extends AppCompatActivity {
 
     @Override
     protected void onSaveInstanceState(Bundle outState) {
+        endSearchTransition();
         if (scrollView != null) {
             outState.putInt(STATE_SCROLL_Y, scrollView.getScrollY());
         }
@@ -503,6 +534,7 @@ public class SetupActivity extends AppCompatActivity {
 
     @Override
     protected void onDestroy() {
+        endSearchTransition();
         dismissDialog(addressesDialog);
         addressesDialog = null;
         dismissDialog(resetDialog);

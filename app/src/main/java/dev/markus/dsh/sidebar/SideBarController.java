@@ -15,14 +15,14 @@ import android.view.Gravity;
 import android.view.MotionEvent;
 import android.view.VelocityTracker;
 import android.view.View;
-import android.view.animation.AccelerateInterpolator;
-import android.view.animation.DecelerateInterpolator;
 import android.widget.FrameLayout;
 import android.widget.ImageButton;
 import java.util.List;
+import androidx.interpolator.view.animation.FastOutSlowInInterpolator;
 import dev.markus.dsh.config.AppConfig;
 import dev.markus.dsh.config.AppModules;
 import dev.markus.dsh.config.ModuleId;
+import dev.markus.dsh.config.SettingOptions;
 import dev.markus.dsh.ui.ThemeUtil;
 
 
@@ -93,6 +93,8 @@ public final class SideBarController {
     private boolean appliedSidebarEnabled;
     private boolean updateBadgeVisible;
     private boolean draggingGear;
+    private boolean mutedIconBound;
+    private boolean fullscreenIconBound;
     private boolean floatingEnabled;
     private boolean floatingCollapsed;
     private boolean floatingDragging;
@@ -361,31 +363,70 @@ public final class SideBarController {
         if (sideFullscreen == null) {
             return;
         }
-        isFullscreen = fullscreen;
-        sideFullscreen.setImageResource(fullscreen
-                ? R.drawable.ic_fullscreen_exit : R.drawable.ic_fullscreen);
-        sideFullscreen.setContentDescription(activity.getString(fullscreen
+        boolean changed = isFullscreen != fullscreen;
+        String description = activity.getString(fullscreen
                 ? R.string.action_exit_fullscreen : R.string.action_fullscreen)
-                + (barDragEnabled ? ". " + activity.getString(R.string.drag_hint) : ""));
-        sideFullscreen.setAlpha(0.35f);
-        sideFullscreen.setTranslationY(dp(4));
-        sideFullscreen.animate()
-                .alpha(1f)
-                .translationY(0f)
-                .setDuration(160L)
-                .start();
+                + (barDragEnabled ? ". " + activity.getString(R.string.drag_hint) : "");
+        if (fullscreenIconBound && !changed) {
+            sideFullscreen.setContentDescription(description);
+            return;
+        }
+        isFullscreen = fullscreen;
+        boolean animate = fullscreenIconBound && changed
+                && sideFullscreen.isAttachedToWindow()
+                && sideFullscreen.getVisibility() == View.VISIBLE;
+        bindIconButton(sideFullscreen,
+                fullscreen ? R.drawable.ic_fullscreen_exit : R.drawable.ic_fullscreen,
+                description, animate);
+        fullscreenIconBound = true;
     }
 
     public void setMuted(boolean muted) {
         if (sideMute == null) {
             return;
         }
-        this.muted = muted;
-        sideMute.setImageResource(muted
-                ? R.drawable.ic_volume_off : R.drawable.ic_volume_up);
-        sideMute.setContentDescription(activity.getString(muted
+        boolean changed = this.muted != muted;
+        String description = activity.getString(muted
                 ? R.string.action_unmute : R.string.action_mute)
-                + (barDragEnabled ? ". " + activity.getString(R.string.drag_hint) : ""));
+                + (barDragEnabled ? ". " + activity.getString(R.string.drag_hint) : "");
+        if (mutedIconBound && !changed) {
+            sideMute.setContentDescription(description);
+            return;
+        }
+        this.muted = muted;
+        boolean animate = mutedIconBound && changed
+                && sideMute.isAttachedToWindow()
+                && sideMute.getVisibility() == View.VISIBLE;
+        bindIconButton(sideMute,
+                muted ? R.drawable.ic_volume_off : R.drawable.ic_volume_up,
+                description, animate);
+        mutedIconBound = true;
+    }
+
+    private void bindIconButton(ImageButton icon, int resId, String description,
+                                boolean animate) {
+        icon.animate().cancel();
+        icon.setImageResource(resId);
+        icon.setContentDescription(description);
+        icon.setTranslationX(0f);
+        icon.setTranslationY(0f);
+        if (!animate) {
+            icon.setScaleX(1f);
+            icon.setScaleY(1f);
+            icon.setAlpha(1f);
+            return;
+        }
+        icon.setScaleX(0.86f);
+        icon.setScaleY(0.86f);
+        icon.setAlpha(0.35f);
+        icon.animate()
+                .alpha(1f)
+                .scaleX(1f)
+                .scaleY(1f)
+                .setDuration(SettingOptions.motionDuration(
+                        AppConfig.animationDuration(activity)))
+                .setInterpolator(new FastOutSlowInInterpolator())
+                .start();
     }
 
     public void setPanelStates(boolean leftOpen, boolean rightOpen) {
@@ -869,7 +910,7 @@ public final class SideBarController {
                     .translationX(offset)
                     .alpha(0f)
                     .setDuration(duration)
-                    .setInterpolator(new AccelerateInterpolator())
+                    .setInterpolator(new FastOutSlowInInterpolator())
                     .withEndAction(new Runnable() {
                         @Override
                         public void run() {
@@ -909,7 +950,7 @@ public final class SideBarController {
                     .translationX(0f)
                     .alpha(1f)
                     .setDuration(duration)
-                    .setInterpolator(new DecelerateInterpolator())
+                    .setInterpolator(new FastOutSlowInInterpolator())
                     .start();
         }
     }
@@ -1141,15 +1182,15 @@ public final class SideBarController {
         floatingCenterY = targetCenterY;
         int duration = AppConfig.animationDuration(activity);
         restoreBar.animate().translationX(ballX).translationY(ballY)
-                .setDuration(duration).setInterpolator(new DecelerateInterpolator())
+                .setDuration(duration).setInterpolator(new FastOutSlowInInterpolator())
                 .withEndAction(this::applyFloatingPosition).start();
         floatingGrip.animate().translationX(ballX).translationY(ballY)
-                .setDuration(duration).setInterpolator(new DecelerateInterpolator()).start();
+                .setDuration(duration).setInterpolator(new FastOutSlowInInterpolator()).start();
         if (restoreBarBadge != null) {
             restoreBarBadge.animate()
                     .translationX(ballX + ball - dp(14))
                     .translationY(ballY + dp(4))
-                    .setDuration(duration).setInterpolator(new DecelerateInterpolator()).start();
+                    .setDuration(duration).setInterpolator(new FastOutSlowInInterpolator()).start();
         }
     }
 
