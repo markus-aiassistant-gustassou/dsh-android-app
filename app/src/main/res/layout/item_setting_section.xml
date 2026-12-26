@@ -48,14 +48,13 @@
             android:textColor="?attr/colorOnSurfaceVariant" />
     </LinearLayout>
 
-    <Switch
+    <com.google.android.material.materialswitch.MaterialSwitch
         android:id="@+id/cardSwitch"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_marginStart="8dp"
         android:saveEnabled="false"
-        android:visibility="gone"
-        tools:ignore="UseSwitchCompatOrMaterialXml" />
+        android:visibility="gone" />
 
     <ImageView
         android:id="@+id/cardChevron"

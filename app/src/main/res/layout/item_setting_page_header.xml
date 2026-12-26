@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
-    xmlns:tools="http://schemas.android.com/tools"
     android:id="@+id/pageHeader"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
@@ -34,14 +33,13 @@
             android:textAppearance="?attr/textAppearanceHeadlineSmall"
             android:textColor="?attr/colorOnSurface" />
 
-        <Switch
+        <com.google.android.material.materialswitch.MaterialSwitch
             android:id="@+id/pageHeaderSwitch"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginStart="8dp"
             android:saveEnabled="false"
-            android:visibility="gone"
-            tools:ignore="UseSwitchCompatOrMaterialXml" />
+            android:visibility="gone" />
     </LinearLayout>
 
     <TextView

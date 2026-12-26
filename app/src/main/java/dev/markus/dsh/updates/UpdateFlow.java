@@ -7,12 +7,12 @@ import android.content.Intent;
 import android.net.Uri;
 import android.provider.Settings;
 import android.view.View;
-import android.widget.ProgressBar;
 import android.widget.TextView;
 import android.widget.Toast;
 import androidx.appcompat.app.AlertDialog;
 import androidx.core.content.FileProvider;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
+import com.google.android.material.progressindicator.LinearProgressIndicator;
 import java.io.File;
 
 
@@ -32,7 +32,7 @@ public final class UpdateFlow {
     private AlertDialog updateDialog;
     private AlertDialog noticeDialog;
     private TextView updateProgressText;
-    private ProgressBar updateProgressBar;
+    private LinearProgressIndicator updateProgressBar;
     private UpdateDownloader.Task updateTask;
     private UpdateChecker.Task checkTask;
     private File pendingUpdateFile;

@@ -2,7 +2,6 @@ package dev.markus.dsh.settings;
 
 import dev.markus.dsh.R;
 
-import android.annotation.SuppressLint;
 import android.app.Activity;
 import android.app.KeyguardManager;
 import android.content.Context;
@@ -10,14 +9,13 @@ import android.graphics.drawable.GradientDrawable;
 import android.text.TextUtils;
 import android.view.LayoutInflater;
 import android.view.View;
-import android.widget.AdapterView;
-import android.widget.ArrayAdapter;
 import android.widget.Button;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
-import android.widget.Spinner;
-import android.widget.Switch;
 import android.widget.TextView;
+import androidx.appcompat.app.AlertDialog;
+import com.google.android.material.dialog.MaterialAlertDialogBuilder;
+import com.google.android.material.materialswitch.MaterialSwitch;
 import java.util.ArrayList;
 import java.util.List;
 import dev.markus.dsh.config.AppConfig;
@@ -36,7 +34,6 @@ import dev.markus.dsh.ui.ThemeUtil;
 /**
  * Cartões, linhas, resumos e opções da tela Configurar.
  */
-@SuppressLint("UseSwitchCompatOrMaterialCode")
 public final class SettingsPanel {
 
     interface Listener {
@@ -49,16 +46,13 @@ public final class SettingsPanel {
         void onCardOpen(String cardId, String focusKey);
     }
 
-    private interface ChoiceHandler {
-        void onSelected(int index);
-    }
-
     private static final class RowHolder {
         final SettingsCatalog.Row row;
         final View view;
-        final Switch toggle;
+        final MaterialSwitch toggle;
+        final View choiceRow;
+        final TextView choiceValue;
         final TextView summary;
-        final Spinner spinner;
         final TextView label;
         final View colorPreview;
         final String cardId;
@@ -66,16 +60,17 @@ public final class SettingsPanel {
         final String summaryText;
         final String focusKey;
 
-        RowHolder(SettingsCatalog.Row row, View view, Switch toggle,
-                  TextView summary, Spinner spinner, TextView label,
-                  View colorPreview,
+        RowHolder(SettingsCatalog.Row row, View view, MaterialSwitch toggle,
+                  View choiceRow, TextView choiceValue, TextView summary,
+                  TextView label, View colorPreview,
                   String cardId, String titleText, String summaryText,
                   String focusKey) {
             this.row = row;
             this.view = view;
             this.toggle = toggle;
+            this.choiceRow = choiceRow;
+            this.choiceValue = choiceValue;
             this.summary = summary;
-            this.spinner = spinner;
             this.label = label;
             this.colorPreview = colorPreview;
             this.cardId = cardId;
@@ -103,14 +98,14 @@ public final class SettingsPanel {
         final SettingsCatalog.Card card;
         final View root;
         final TextView summary;
-        final Switch toggle;
+        final MaterialSwitch toggle;
         final String titleText;
         TextView disabledNote;
         TextView securityNote;
         String searchFocusKey;
 
         CardHolder(SettingsCatalog.Card card, View root, TextView summary,
-                   Switch toggle, String titleText) {
+                   MaterialSwitch toggle, String titleText) {
             this.card = card;
             this.root = root;
             this.summary = summary;
@@ -129,6 +124,7 @@ public final class SettingsPanel {
     private boolean binding;
     private boolean confirmingDisable;
     private StepUpPrompt pendingStepUp;
+    private AlertDialog activeChoiceDialog;
     private boolean detailMode;
     private String filterQuery = "";
     private TextView notifyPermissionStatus;
@@ -211,6 +207,7 @@ public final class SettingsPanel {
 
     private void rebuildAll(String onlyCardId) {
         binding = true;
+        dismissChoiceDialog();
         rows.clear();
         cards.clear();
         searchIndex.clear();
@@ -328,7 +325,7 @@ public final class SettingsPanel {
         ImageView icon = view.findViewById(R.id.cardIcon);
         TextView title = view.findViewById(R.id.cardTitle);
         TextView summary = view.findViewById(R.id.cardSummary);
-        Switch toggle = view.findViewById(R.id.cardSwitch);
+        MaterialSwitch toggle = view.findViewById(R.id.cardSwitch);
         ImageView chevron = view.findViewById(R.id.cardChevron);
         icon.setImageResource(iconForCard(card.id));
         title.setText(card.titleRes);
@@ -352,7 +349,7 @@ public final class SettingsPanel {
         ImageView icon = header.findViewById(R.id.pageHeaderIcon);
         TextView title = header.findViewById(R.id.pageHeaderTitle);
         TextView summary = header.findViewById(R.id.pageHeaderSummary);
-        Switch toggle = header.findViewById(R.id.pageHeaderSwitch);
+        MaterialSwitch toggle = header.findViewById(R.id.pageHeaderSwitch);
         icon.setImageResource(iconForCard(card.id));
         title.setText(card.titleRes);
         summary.setText(summaryFor(card.id));
@@ -387,7 +384,7 @@ public final class SettingsPanel {
     }
 
     private void setupMasterToggle(SettingsCatalog.Card card, CardHolder holder) {
-        Switch toggle = holder.toggle;
+        MaterialSwitch toggle = holder.toggle;
         if (card.master == null) {
             toggle.setVisibility(View.GONE);
             return;
@@ -431,7 +428,7 @@ public final class SettingsPanel {
     private void addToggle(LayoutInflater inflater, LinearLayout parent,
                            SettingsCatalog.Card card, SettingsCatalog.Row row) {
         View view = inflater.inflate(R.layout.item_setting_toggle, parent, false);
-        Switch toggle = view.findViewById(R.id.settingToggle);
+        MaterialSwitch toggle = view.findViewById(R.id.settingToggle);
         TextView label = view.findViewById(R.id.settingToggleLabel);
         TextView summary = view.findViewById(R.id.settingSummary);
         view.setSaveFromParentEnabled(false);
@@ -446,32 +443,36 @@ public final class SettingsPanel {
             requestModuleChange(toggle, row.module, isChecked);
         });
         parent.addView(view);
-        rows.add(new RowHolder(row, view, toggle, summary, null, null, null, card.id,
+        rows.add(new RowHolder(row, view, toggle, null, null, summary, label, null, card.id,
                 textOf(row.titleRes), textOf(row.summaryRes), focusKeyFor(row)));
     }
 
     private void addChoice(LayoutInflater inflater, LinearLayout parent,
                            SettingsCatalog.Card card, SettingsCatalog.Row row) {
         View view = inflater.inflate(R.layout.item_setting_choice, parent, false);
+        View choiceRow = view.findViewById(R.id.settingChoiceRow);
         TextView label = view.findViewById(R.id.settingLabel);
+        TextView value = view.findViewById(R.id.settingChoiceValue);
         TextView summary = view.findViewById(R.id.settingSummary);
-        Spinner spinner = view.findViewById(R.id.settingSpinner);
         View preview = view.findViewById(R.id.settingColorPreview);
         view.setSaveFromParentEnabled(false);
-        spinner.setSaveEnabled(false);
+        choiceRow.setSaveEnabled(false);
+        value.setSaveEnabled(false);
         label.setText(row.titleRes);
+        label.setLabelFor(choiceRow.getId());
         if (row.summaryRes != 0) {
             summary.setText(row.summaryRes);
             summary.setVisibility(View.VISIBLE);
         }
         if (SettingsCatalog.CHOICE_ACCENT.equals(row.id)) {
             preview.setVisibility(View.VISIBLE);
-            setColorPreview(preview, AppConfig.accentColor(activity));
         }
         parent.addView(view);
-        rows.add(new RowHolder(row, view, null, summary, spinner, label, preview, card.id,
-                textOf(row.titleRes), textOf(row.summaryRes), focusKeyFor(row)));
-        bindChoice(row.id, spinner);
+        RowHolder holder = new RowHolder(row, view, null, choiceRow, value, summary,
+                label, preview, card.id, textOf(row.titleRes), textOf(row.summaryRes),
+                focusKeyFor(row));
+        rows.add(holder);
+        bindChoice(holder);
     }
 
     private void addAction(LayoutInflater inflater, LinearLayout parent,
@@ -493,7 +494,7 @@ public final class SettingsPanel {
                 ? R.drawable.ic_chevron_left : R.drawable.ic_chevron_right);
         view.setOnClickListener(v -> listener.onAction(row.id));
         parent.addView(view);
-        rows.add(new RowHolder(row, view, null, summary, null, null, null, card.id,
+        rows.add(new RowHolder(row, view, null, null, null, summary, null, null, card.id,
                 textOf(row.titleRes), textOf(row.summaryRes), focusKeyFor(row)));
     }
 
@@ -505,7 +506,7 @@ public final class SettingsPanel {
         btnNotifyPermission.setOnClickListener(v -> listener.onPermissionButton());
         parent.addView(view);
         String title = permissionTitleText();
-        rows.add(new RowHolder(row, view, null, null, null, null, null, card.id,
+        rows.add(new RowHolder(row, view, null, null, null, null, null, null, card.id,
                 title, "", focusKeyFor(row)));
     }
 
@@ -515,7 +516,7 @@ public final class SettingsPanel {
         ((Button) view.findViewById(R.id.btnResetDefaults))
                 .setOnClickListener(v -> listener.onAction(SettingsCatalog.ACTION_RESET));
         parent.addView(view);
-        rows.add(new RowHolder(row, view, null, null, null, null, null, card.id,
+        rows.add(new RowHolder(row, view, null, null, null, null, null, null, card.id,
                 textOf(row.titleRes), "", focusKeyFor(row)));
     }
 
@@ -553,13 +554,9 @@ public final class SettingsPanel {
                 } else {
                     parentOn = AppModules.isEnabled(activity, row.parent);
                 }
-                holder.spinner.setEnabled(parentOn);
-                float alpha = parentOn ? 1f : 0.5f;
-                holder.spinner.setAlpha(alpha);
-                holder.label.setAlpha(alpha);
-                if (holder.colorPreview != null) {
-                    holder.colorPreview.setAlpha(alpha);
-                }
+                holder.choiceRow.setEnabled(parentOn);
+                holder.choiceRow.setAlpha(parentOn ? 1f : 0.5f);
+                refreshChoiceValue(holder);
                 if (holder.summary != null) {
                     if (!parentOn) {
                         holder.summary.setText(R.string.option_requires_parent);
@@ -619,7 +616,8 @@ public final class SettingsPanel {
         binding = wasBinding;
     }
 
-    private void requestModuleChange(Switch switchView, ModuleId module, boolean isChecked) {
+    private void requestModuleChange(MaterialSwitch switchView, ModuleId module,
+                                     boolean isChecked) {
         if (!isChecked && confirmingDisable) {
             setSwitchChecked(switchView, true);
             return;
@@ -642,7 +640,7 @@ public final class SettingsPanel {
         return AppModules.isEnabled(activity, ModuleId.LOCK_CONFIRM_DISABLE);
     }
 
-    private void confirmDisable(final Switch switchView, final ModuleId module) {
+    private void confirmDisable(final MaterialSwitch switchView, final ModuleId module) {
         confirmingDisable = true;
         pendingStepUp = new StepUpPrompt(activity,
                 R.string.security_confirm_disable_title,
@@ -680,6 +678,7 @@ public final class SettingsPanel {
     }
 
     void shutdown() {
+        dismissChoiceDialog();
         if (pendingStepUp != null) {
             pendingStepUp.cancel();
             pendingStepUp = null;
@@ -687,13 +686,14 @@ public final class SettingsPanel {
         confirmingDisable = false;
     }
 
-    private void applyModuleChange(Switch switchView, ModuleId module, boolean enabled) {
+    private void applyModuleChange(MaterialSwitch switchView, ModuleId module,
+                                   boolean enabled) {
         AppModules.setEnabled(activity, module, enabled);
         setSwitchChecked(switchView, enabled);
         listener.onModuleChanged(module);
     }
 
-    private void setSwitchChecked(Switch switchView, boolean checked) {
+    private void setSwitchChecked(MaterialSwitch switchView, boolean checked) {
         boolean wasBinding = binding;
         binding = true;
         switchView.setChecked(checked);
@@ -786,90 +786,125 @@ public final class SettingsPanel {
         return values[safe];
     }
 
-    private void bindChoice(String id, Spinner spinner) {
-        if (SettingsCatalog.CHOICE_THEME.equals(id)) {
-            bindSpinner(spinner, R.array.theme_modes,
-                    AppConfig.themeMode(activity), index -> {
-                        AppConfig.setThemeMode(activity, index);
-                        listener.onThemeChanged();
-                    });
-        } else if (SettingsCatalog.CHOICE_ACCENT.equals(id)) {
-            bindSpinner(spinner, R.array.accent_colors,
-                    AppConfig.accentColor(activity), index -> {
-                        AppConfig.setAccentColor(activity, index);
-                        listener.onAccentChanged();
-                    });
-        } else if (SettingsCatalog.CHOICE_BAR_POSITION.equals(id)) {
-            int selected = SettingOptions.barPositionIndex(
-                    AppConfig.barPosition(activity));
-            bindSpinner(spinner, R.array.bar_positions, selected,
-                    index -> {
-                        AppConfig.setBarPosition(activity,
-                                SettingOptions.barPositionFor(index));
-                        listener.onOptionChanged();
-                    });
-        } else if (SettingsCatalog.CHOICE_BAR_SLOTS.equals(id)) {
-            bindSpinner(spinner, R.array.bar_slots,
-                    SettingOptions.slotsIndex(AppConfig.barSlots(activity)),
-                    index -> {
-                        AppConfig.setBarSlots(activity, SettingOptions.slotsFor(index));
-                        listener.onOptionChanged();
-                    });
-        } else if (SettingsCatalog.CHOICE_ANIMATION.equals(id)) {
-            int selected = SettingOptions.animationIndex(
-                    AppConfig.animationDuration(activity));
-            bindSpinner(spinner, R.array.animation_speeds, selected,
-                    index -> {
-                        AppConfig.setAnimationDuration(activity,
-                                SettingOptions.durationFor(index));
-                        listener.onOptionChanged();
-                    });
-        } else if (SettingsCatalog.CHOICE_TEXT_SIZE.equals(id)) {
-            bindSpinner(spinner, R.array.text_sizes, AppConfig.textSize(activity),
-                    index -> {
-                        AppConfig.setTextSize(activity, index);
-                        listener.onOptionChanged();
-                    });
-        } else if (SettingsCatalog.CHOICE_LOCK_TIMEOUT.equals(id)) {
-            bindSpinner(spinner, R.array.lock_timeout_options,
-                    SettingOptions.lockTimeoutIndex(AppConfig.lockTimeout(activity)),
-                    index -> {
-                        AppConfig.setLockTimeout(activity,
-                                SettingOptions.lockTimeoutFor(index));
-                        listener.onOptionChanged();
-                    });
+    private void bindChoice(final RowHolder holder) {
+        holder.choiceRow.setOnClickListener(v -> showChoiceDialog(holder));
+        refreshChoiceValue(holder);
+    }
+
+    private void refreshChoiceValue(RowHolder holder) {
+        int arrayRes = arrayResForChoice(holder.row.id);
+        if (arrayRes == 0 || holder.choiceValue == null) {
+            return;
+        }
+        String[] labels = activity.getResources().getStringArray(arrayRes);
+        if (labels.length == 0) {
+            return;
+        }
+        int selected = Math.max(0, Math.min(
+                selectedChoiceIndex(holder.row.id), labels.length - 1));
+        holder.choiceValue.setText(labels[selected]);
+        if (holder.colorPreview != null
+                && holder.colorPreview.getVisibility() == View.VISIBLE) {
+            setColorPreview(holder.colorPreview, selected);
         }
     }
 
-    private void bindSpinner(Spinner spinner, int arrayRes, int selected,
-                             ChoiceHandler handler) {
-        ArrayAdapter<CharSequence> adapter = ArrayAdapter.createFromResource(
-                activity, arrayRes, android.R.layout.simple_spinner_item);
-        adapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
-        spinner.setAdapter(adapter);
-        int safe = Math.max(0, Math.min(selected, adapter.getCount() - 1));
-        spinner.setSelection(safe, false);
-        final int[] current = { safe };
-        // O registro vai depois do vínculo inicial: um evento de seleção
-        // disparado pelo próprio Spinner ao receber o adaptador pode, em
-        // algumas versões do Android, chegar depois da escolha do usuário
-        // e gravar um valor errado por cima dela.
-        spinner.post(() -> spinner.setOnItemSelectedListener(
-                new AdapterView.OnItemSelectedListener() {
-                    @Override
-                    public void onItemSelected(AdapterView<?> parent, View view,
-                                               int position, long id) {
-                        if (binding || position == current[0]) {
-                            return;
-                        }
-                        current[0] = position;
-                        handler.onSelected(position);
-                    }
+    private int selectedChoiceIndex(String id) {
+        if (SettingsCatalog.CHOICE_THEME.equals(id)) {
+            return AppConfig.themeMode(activity);
+        }
+        if (SettingsCatalog.CHOICE_ACCENT.equals(id)) {
+            return AppConfig.accentColor(activity);
+        }
+        if (SettingsCatalog.CHOICE_BAR_POSITION.equals(id)) {
+            return SettingOptions.barPositionIndex(AppConfig.barPosition(activity));
+        }
+        if (SettingsCatalog.CHOICE_BAR_SLOTS.equals(id)) {
+            return SettingOptions.slotsIndex(AppConfig.barSlots(activity));
+        }
+        if (SettingsCatalog.CHOICE_ANIMATION.equals(id)) {
+            return SettingOptions.animationIndex(AppConfig.animationDuration(activity));
+        }
+        if (SettingsCatalog.CHOICE_TEXT_SIZE.equals(id)) {
+            return AppConfig.textSize(activity);
+        }
+        if (SettingsCatalog.CHOICE_LOCK_TIMEOUT.equals(id)) {
+            return SettingOptions.lockTimeoutIndex(AppConfig.lockTimeout(activity));
+        }
+        return 0;
+    }
 
-                    @Override
-                    public void onNothingSelected(AdapterView<?> parent) {
+    private void showChoiceDialog(final RowHolder holder) {
+        if (!holder.choiceRow.isEnabled()) {
+            return;
+        }
+        int arrayRes = arrayResForChoice(holder.row.id);
+        if (arrayRes == 0) {
+            return;
+        }
+        final CharSequence[] items = activity.getResources().getStringArray(arrayRes);
+        if (items.length == 0) {
+            return;
+        }
+        final int selected = Math.max(0, Math.min(
+                selectedChoiceIndex(holder.row.id), items.length - 1));
+        dismissChoiceDialog();
+        AlertDialog dialog = new MaterialAlertDialogBuilder(activity)
+                .setTitle(holder.row.titleRes)
+                .setSingleChoiceItems(items, selected, (choiceDialog, which) -> {
+                    choiceDialog.dismiss();
+                    if (which == selected || which < 0 || which >= items.length) {
+                        return;
                     }
-                }));
+                    holder.choiceValue.setText(items[which]);
+                    if (holder.colorPreview != null
+                            && holder.colorPreview.getVisibility() == View.VISIBLE) {
+                        setColorPreview(holder.colorPreview, which);
+                    }
+                    applyChoice(holder.row.id, which);
+                })
+                .create();
+        activeChoiceDialog = dialog;
+        dialog.setOnDismissListener(dismissed -> {
+            if (activeChoiceDialog == dismissed) {
+                activeChoiceDialog = null;
+            }
+        });
+        dialog.show();
+    }
+
+    private void dismissChoiceDialog() {
+        if (activeChoiceDialog != null) {
+            if (activeChoiceDialog.isShowing()) {
+                activeChoiceDialog.dismiss();
+            }
+            activeChoiceDialog = null;
+        }
+    }
+
+    private void applyChoice(String id, int index) {
+        if (SettingsCatalog.CHOICE_THEME.equals(id)) {
+            AppConfig.setThemeMode(activity, index);
+            listener.onThemeChanged();
+        } else if (SettingsCatalog.CHOICE_ACCENT.equals(id)) {
+            AppConfig.setAccentColor(activity, index);
+            listener.onAccentChanged();
+        } else if (SettingsCatalog.CHOICE_BAR_POSITION.equals(id)) {
+            AppConfig.setBarPosition(activity, SettingOptions.barPositionFor(index));
+            listener.onOptionChanged();
+        } else if (SettingsCatalog.CHOICE_BAR_SLOTS.equals(id)) {
+            AppConfig.setBarSlots(activity, SettingOptions.slotsFor(index));
+            listener.onOptionChanged();
+        } else if (SettingsCatalog.CHOICE_ANIMATION.equals(id)) {
+            AppConfig.setAnimationDuration(activity, SettingOptions.durationFor(index));
+            listener.onOptionChanged();
+        } else if (SettingsCatalog.CHOICE_TEXT_SIZE.equals(id)) {
+            AppConfig.setTextSize(activity, index);
+            listener.onOptionChanged();
+        } else if (SettingsCatalog.CHOICE_LOCK_TIMEOUT.equals(id)) {
+            AppConfig.setLockTimeout(activity, SettingOptions.lockTimeoutFor(index));
+            listener.onOptionChanged();
+        }
     }
 
     void updateNotifyUi() {

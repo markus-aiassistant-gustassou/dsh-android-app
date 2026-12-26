@@ -10,14 +10,8 @@ import static org.junit.Assert.assertTrue;
 
 
 /**
- * Guarda do vínculo dos seletores de Configurar e da sincronização do
- * estado de rede do WebView.
- *
- * O ouvinte de seleção do Spinner precisa ser registrado só depois do
- * vínculo inicial: um evento inicial de seleção, disparado pelo próprio
- * Spinner ao receber o adaptador, pode gravar um valor errado por cima da
- * escolha do usuário ou fazer a guarda de posição descartar a escolha real
- * (relato de barra presa em 8 atalhos na 0.50.1, sem o problema na 0.48.0).
+ * Guardas dos seletores de Configurar (hoje em diálogo Material) e da
+ * sincronização do estado de rede do WebView.
  *
  * A página do DSH lê `navigator.onLine` ao carregar e escuta os eventos
  * online e offline para reconectar. Se o Chromium começar uma carga com
@@ -44,14 +38,15 @@ public class SettingsSpinnerGuardTest {
     }
 
     @Test
-    public void spinnerListenerRegisteredAfterInitialBinding() throws IOException {
+    public void choicesUseMaterialDialogAndAreDismissedOnShutdown() throws IOException {
         String panel = read("java/dev/markus/dsh/settings/SettingsPanel.java");
-        String bind = region(panel,
-                "private void bindSpinner(",
-                "void updateNotifyUi()");
-        assertTrue(bind.contains("spinner.post("));
-        assertTrue(bind.indexOf("spinner.setSelection(safe, false);")
-                < bind.indexOf("spinner.post("));
+        assertTrue(!panel.contains("spinner.post("));
+        assertTrue(!panel.contains("import android.widget.Spinner;"));
+        assertTrue(panel.contains("new MaterialAlertDialogBuilder(activity)"));
+        assertTrue(panel.contains(".setSingleChoiceItems("));
+        assertTrue(panel.contains("activeChoiceDialog"));
+        String shutdown = region(panel, "void shutdown()", "private void applyModuleChange(");
+        assertTrue(shutdown.contains("dismissChoiceDialog()"));
     }
 
     @Test

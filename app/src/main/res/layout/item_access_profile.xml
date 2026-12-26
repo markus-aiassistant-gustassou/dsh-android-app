@@ -19,14 +19,16 @@
             android:layout_height="wrap_content"
             android:layout_weight="1"
             android:saveEnabled="false"
-            android:textColor="?android:attr/textColorPrimary"
-            android:textSize="16sp" />
+            android:textAppearance="?attr/textAppearanceBodyLarge"
+            android:textColor="?attr/colorOnSurface" />
 
-        <Button
+        <com.google.android.material.button.MaterialButton
             android:id="@+id/accessProfileOptions"
-            style="?android:attr/buttonBarButtonStyle"
+            style="@style/Widget.Material3.Button.TextButton"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
+            android:layout_marginStart="8dp"
+            android:minHeight="@dimen/settings_touch_min"
             android:minWidth="0dp"
             android:saveEnabled="false"
             android:text="@string/btn_profile_options" />
@@ -38,6 +40,6 @@
         android:layout_height="wrap_content"
         android:layout_marginStart="32dp"
         android:layout_marginEnd="8dp"
-        android:textColor="?android:attr/textColorSecondary"
-        android:textSize="12sp" />
+        android:textAppearance="?attr/textAppearanceBodySmall"
+        android:textColor="?attr/colorOnSurfaceVariant" />
 </LinearLayout>

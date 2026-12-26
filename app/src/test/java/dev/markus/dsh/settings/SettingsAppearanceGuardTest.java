@@ -40,7 +40,7 @@ public class SettingsAppearanceGuardTest {
         assertTrue(labels.contains("SettingsCatalog.CHOICE_ACCENT"));
         assertTrue(labels.contains("R.array.accent_colors"));
         String binding = region(panel, "private void bindChoice(",
-                "private void bindSpinner(");
+                "void updateNotifyUi()");
         assertTrue(binding.contains("SettingsCatalog.CHOICE_ACCENT"));
         assertTrue(binding.contains("AppConfig.setAccentColor("));
         assertTrue(binding.contains("listener.onAccentChanged()"));
