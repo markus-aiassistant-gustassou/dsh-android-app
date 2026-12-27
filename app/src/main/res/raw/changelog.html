@@ -1,3 +1,6 @@
+<h2>Version 1.2.7</h2>
+<p>Full screen in landscape no longer leaves a black strip on the side. With full screen on and the phone sideways, the camera hole sits on one side of the screen, and the safety margin around it was applied as empty padding across the whole height, leaving a black strip (white in the light theme) next to the app. The content now extends to every edge, including behind the camera cutout, while a bottom cutout still keeps its padding. The camera hole itself stays black, as it is part of the phone. No new permissions were added.</p>
+
 <h2>Version 1.2.6</h2>
 <p>Workspace picker that no longer reopens right after opening the app. The message box starts out as a workspace picker trigger while the workspace list is still loading, and a tap meant for typing could open the picker instead, which then stayed open over the focused editor once loading finished. The injected page script now closes that picker when the box becomes the focused editor, and a tap that closes the picker from outside no longer reopens it through the same gesture. Choosing a workspace in the picker and opening it from the workspace chip still work as before. No new permissions were added.</p>
 

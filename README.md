@@ -163,9 +163,10 @@ mostraria, com atalhos e avisos que faltam no navegador.
   cartão **Tela e gestos**.
 - Em **Configurar > Tela e gestos**, o módulo opcional **Tela cheia** oculta a
   barra de notificações e a barra de navegação enquanto o DSH está aberto. A
-  janela usa edge-to-edge com insets modernos: o conteúdo se estende até o
-  topo da tela, sem faixa preta no lugar da barra de status, e recortes
-  laterais e inferiores continuam virando padding. Deslizar da borda superior
+  janela usa edge-to-edge com insets modernos: o conteúdo se estende até
+  todas as bordas da tela, inclusive atrás do furo da câmera, sem faixa
+  preta no lugar da barra de status nem nas laterais em paisagem; só um
+  recorte inferior continua virando padding. Deslizar da borda superior
   mostra as barras por alguns instantes sem redimensionar nem deslocar o
   WebView. Com o teclado aberto, o Android mantém a barra de navegação visível
   e a página sobe acima do teclado. Em

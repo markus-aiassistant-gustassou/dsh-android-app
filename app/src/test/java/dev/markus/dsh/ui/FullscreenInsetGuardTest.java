@@ -22,15 +22,22 @@ public class FullscreenInsetGuardTest {
     }
 
     @Test
-    public void fullscreenBranchDoesNotPadTopForCutout() throws IOException {
+    public void fullscreenBranchDoesNotPadAnyEdgeForCutoutExceptBottom() throws IOException {
         String source = javaSource("FullscreenController.java");
         int enabledStart = source.indexOf("if (enabled) {");
         int elseStart = source.indexOf("} else {", enabledStart);
         assertTrue(enabledStart >= 0 && elseStart > enabledStart);
         String enabledBranch = source.substring(enabledStart, elseStart);
+        // Em paisagem o furo da câmera fica numa lateral; padding lateral
+        // vira uma faixa vazia de ponta a ponta (relato do Xiaomi 14T).
+        assertTrue(enabledBranch.contains("left = 0;"));
         assertTrue(enabledBranch.contains("top = 0;"));
-        assertTrue(!enabledBranch.contains("top = cutout.top;"));
-        assertTrue(enabledBranch.contains("cutout.left, 0, cutout.right, cutout.bottom"));
+        assertTrue(enabledBranch.contains("right = 0;"));
+        assertFalse(enabledBranch.contains("cutout.left"));
+        assertFalse(enabledBranch.contains("cutout.top"));
+        assertFalse(enabledBranch.contains("cutout.right"));
+        assertTrue(enabledBranch.contains("bottom = Math.max(cutout.bottom, ime.bottom);"));
+        assertTrue(enabledBranch.contains("0, 0, 0, cutout.bottom"));
     }
 
     @Test
