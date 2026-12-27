@@ -15,6 +15,9 @@
   var isRightOpen = false;
   var lastHorizontal = false;
   var lastPlanHandle = false;
+  var lastComposerTrigger = null;
+  var lastPickerOutsideCloseAt = -10000;
+  var REOPEN_GUARD_MS = 600;
 
   function send(message) {
     try {
@@ -203,6 +206,42 @@
     }
   }
 
+  function composerIsWorkspaceTrigger(composer) {
+    return !!composer && composer.getAttribute('aria-haspopup') === 'menu';
+  }
+
+  function expandedWorkspaceChip() {
+    var buttons = document.querySelectorAll(
+      'button[aria-haspopup="menu"][aria-expanded="true"]');
+    for (var i = 0; i < buttons.length; i++) {
+      if (!buttons[i].closest('[data-composer-card]')) {
+        return buttons[i];
+      }
+    }
+    return null;
+  }
+
+  function syncWorkspacePickerAfterResolve() {
+    var composer = document.querySelector('[data-composer-input]');
+    var trigger = composerIsWorkspaceTrigger(composer);
+    var becameEditable = lastComposerTrigger === true && !trigger
+      && !!composer && composer.contentEditable === 'true'
+      && document.activeElement === composer;
+    lastComposerTrigger = trigger;
+    if (!becameEditable || !expandedWorkspaceChip() || !document.body) {
+      return;
+    }
+    // O toque que abriu o seletor começou quando a caixa ainda era o
+    // gatilho de espaço (a lista de espaços terminou de carregar depois
+    // do clique). Com o editor focado e editável, o seletor não deve
+    // continuar aberto por cima da digitação: um pointerdown sintético
+    // fora do menu pede o fechamento pelo handler do próprio DSH.
+    document.body.dispatchEvent(new PointerEvent('pointerdown', {
+      bubbles: true,
+      cancelable: true
+    }));
+  }
+
   function refreshPanels() {
     refreshTimer = null;
     refreshFrame = null;
@@ -211,6 +250,7 @@
     reportBack(false);
     reportSidebarChat(false, rightState);
     syncPlanSelection();
+    syncWorkspacePickerAfterResolve();
   }
 
   function scheduleRefresh() {
@@ -339,6 +379,39 @@
     reportPlanHandle(false);
   }, { capture: true, passive: true });
 
+  document.addEventListener('pointerdown', function (event) {
+    var chip = expandedWorkspaceChip();
+    if (!chip) {
+      return;
+    }
+    var target = event.target;
+    if (!target || typeof target.closest !== 'function') {
+      return;
+    }
+    if (target.closest('[role="menu"]') || chip.contains(target)) {
+      return;
+    }
+    lastPickerOutsideCloseAt = performance.now();
+  }, true);
+  document.addEventListener('click', function (event) {
+    if (performance.now() - lastPickerOutsideCloseAt > REOPEN_GUARD_MS) {
+      return;
+    }
+    var target = event.target;
+    if (!target || typeof target.closest !== 'function') {
+      return;
+    }
+    var composer = target.closest('[data-composer-input]');
+    if (!composerIsWorkspaceTrigger(composer)) {
+      return;
+    }
+    // O seletor acabou de fechar por um toque fora dele; o clique do
+    // mesmo gesto não deve reabri-lo pela caixa ainda em modo gatilho.
+    // O chip do espaço continua abrindo o seletor na hora.
+    event.preventDefault();
+    event.stopPropagation();
+  }, true);
+
   var observer = new MutationObserver(scheduleRefresh);
   observer.observe(document.documentElement, {
     subtree: true,
@@ -371,6 +444,8 @@
     isRightOpen = false;
     last = '00';
     lastPlanFullscreen = false;
+    lastComposerTrigger = null;
+    lastPickerOutsideCloseAt = -10000;
     var root = document.documentElement;
     if (root && root.classList) {
       root.classList.remove('dsh-plan-preview-fullscreen');
@@ -388,6 +463,7 @@
     reportBack(true);
     reportSidebarChat(true, rightState);
     syncPlanSelection();
+    syncWorkspacePickerAfterResolve();
   });
   var initialRightState = rightPanelState();
   report(true, initialRightState);

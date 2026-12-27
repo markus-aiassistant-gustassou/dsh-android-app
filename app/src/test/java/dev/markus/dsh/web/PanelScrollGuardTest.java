@@ -138,6 +138,29 @@ public class PanelScrollGuardTest {
     }
 
     @Test
+    public void panelScriptClosesWorkspacePickerWhenComposerBecomesEditable() throws IOException {
+        String js = raw("panel_state.js");
+        assertTrue(js.contains("function composerIsWorkspaceTrigger"));
+        assertTrue(js.contains("function syncWorkspacePickerAfterResolve"));
+        assertTrue(js.contains("lastComposerTrigger"));
+        assertTrue(js.contains("REOPEN_GUARD_MS = 600"));
+        assertTrue(js.contains("lastPickerOutsideCloseAt"));
+        assertTrue(js.contains("new PointerEvent('pointerdown'"));
+        assertTrue(js.contains("[data-composer-input]"));
+        assertTrue(js.contains("aria-haspopup"));
+        int refresh = js.indexOf("function refreshPanels()");
+        assertTrue(refresh >= 0);
+        String refreshBody = js.substring(refresh, js.indexOf("function scheduleRefresh", refresh));
+        assertTrue(refreshBody.contains("syncWorkspacePickerAfterResolve()"));
+        int pagehide = js.indexOf("window.addEventListener('pagehide'");
+        assertTrue(pagehide >= 0);
+        String exit = js.substring(pagehide);
+        assertTrue(exit.contains("lastComposerTrigger = null"));
+        assertTrue(exit.contains("lastPickerOutsideCloseAt = -10000"));
+        assertFalse(js.contains("addEventListener('keydown'"));
+    }
+
+    @Test
     public void panelCssLetsTheWholeWorkspaceListUseTheOuterScroll() throws IOException {
         String css = raw("panel_scroll.css");
         assertTrue(css.contains("[data-slot=\"sidebar.workspaces\"]"));
