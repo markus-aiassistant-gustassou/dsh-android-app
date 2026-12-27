@@ -114,6 +114,86 @@ public final class UrlRules {
     }
 
     /**
+     * Verdadeiro só para a faixa CGNAT 100.64/10 e para nomes `.ts.net` do
+     * Tailscale. Rede local comum e loopback voltam falso: sem a VPN eles
+     * continuam alcançáveis pela rede atual.
+     */
+    public static boolean looksLikeTailscaleAddress(String raw) {
+        String host = hostOf(raw);
+        if (host == null || host.isEmpty()) {
+            return false;
+        }
+        if (host.endsWith(".ts.net")) {
+            return true;
+        }
+        String[] parts = host.split("\\.");
+        if (parts.length != 4) {
+            return false;
+        }
+        try {
+            int first = Integer.parseInt(parts[0]);
+            int second = Integer.parseInt(parts[1]);
+            int third = Integer.parseInt(parts[2]);
+            int fourth = Integer.parseInt(parts[3]);
+            return first == 100 && second >= 64 && second <= 127
+                    && third >= 0 && third <= 255 && fourth >= 0 && fourth <= 255;
+        } catch (NumberFormatException ignored) {
+            return false;
+        }
+    }
+
+    /**
+     * Verdadeiro para a própria máquina (`localhost`, `127.x` e `::1`).
+     * Serve para nunca bloquear a carga local na pré-checagem de conexão.
+     */
+    public static boolean isLoopbackAddress(String raw) {
+        String host = hostOf(raw);
+        if (host == null || host.isEmpty()) {
+            return false;
+        }
+        if ("localhost".equals(host) || "::1".equals(host)) {
+            return true;
+        }
+        String[] parts = host.split("\\.");
+        if (parts.length != 4) {
+            return false;
+        }
+        try {
+            if (Integer.parseInt(parts[0]) != 127) {
+                return false;
+            }
+            for (int index = 1; index < 4; index++) {
+                int octet = Integer.parseInt(parts[index]);
+                if (octet < 0 || octet > 255) {
+                    return false;
+                }
+            }
+            return true;
+        } catch (NumberFormatException ignored) {
+            return false;
+        }
+    }
+
+    private static String hostOf(String raw) {
+        if (raw == null || raw.trim().isEmpty()) {
+            return null;
+        }
+        try {
+            String host = new URI(normalize(raw)).getHost();
+            if (host == null) {
+                return null;
+            }
+            host = host.toLowerCase(Locale.ROOT);
+            if (host.startsWith("[") && host.endsWith("]") && host.length() > 2) {
+                host = host.substring(1, host.length() - 1);
+            }
+            return host;
+        } catch (URISyntaxException ignored) {
+            return null;
+        }
+    }
+
+    /**
      * Verdadeiro quando o endereço aponta para a própria máquina, para a rede
      * local ou para a faixa CGNAT usada pelo Tailscale. Nomes públicos e IPs
      * de internet voltam falso.

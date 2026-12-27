@@ -13,6 +13,7 @@ import android.os.Looper;
 import android.os.SystemClock;
 import android.util.Log;
 import android.view.HapticFeedbackConstants;
+import android.view.View;
 import android.view.ViewGroup;
 import android.view.WindowManager;
 import android.webkit.CookieManager;
@@ -27,7 +28,11 @@ import androidx.swiperefreshlayout.widget.SwipeRefreshLayout;
 import androidx.webkit.WebViewCompat;
 import androidx.webkit.WebViewFeature;
 import java.util.List;
+import java.util.Locale;
 import java.util.Set;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.Future;
 import dev.markus.dsh.DshApp;
 import dev.markus.dsh.config.AccessProfile;
 import dev.markus.dsh.config.AccessProfileRules;
@@ -35,9 +40,16 @@ import dev.markus.dsh.config.AccessProfileStore;
 import dev.markus.dsh.config.AppConfig;
 import dev.markus.dsh.config.AppModules;
 import dev.markus.dsh.config.ModuleId;
+import dev.markus.dsh.connection.ConnectionMessages;
 import dev.markus.dsh.connection.ConnectivityInspector;
 import dev.markus.dsh.connection.ConnectivityRules;
+import dev.markus.dsh.connection.CredentialsProbe;
+import dev.markus.dsh.connection.ProbeConnectionTracker;
 import dev.markus.dsh.connection.ServerAddresses;
+import dev.markus.dsh.connection.ServerRules;
+import dev.markus.dsh.connection.UrlRules;
+import dev.markus.dsh.connection.UserAgent;
+import dev.markus.dsh.diagnostics.DiagnosticsActivity;
 import dev.markus.dsh.credentials.AccessProfileEditorActivity;
 import dev.markus.dsh.credentials.AccessProfilesActivity;
 import dev.markus.dsh.credentials.CredentialsActivity;
@@ -64,6 +76,7 @@ import dev.markus.dsh.web.NotifyBridgeRules;
 import dev.markus.dsh.web.PageFeatures;
 import dev.markus.dsh.web.PageScripts;
 import dev.markus.dsh.web.PageState;
+import dev.markus.dsh.web.WebErrorRules;
 
 /**
  * Tela principal: mostra a interface do DSH dentro de um WebView e resolve o
@@ -111,6 +124,17 @@ public class MainActivity extends Activity {
     private boolean pageBackAvailable;
     private boolean clearHistoryAfterLoad;
     private int reloadGeneration;
+    private final ExecutorService connectionTestExecutor =
+            Executors.newSingleThreadExecutor(r -> {
+                Thread thread = new Thread(r, "dsh-error-panel-test");
+                thread.setDaemon(true);
+                return thread;
+            });
+    private Future<?> connectionTestTask;
+    private volatile ProbeConnectionTracker connectionTestTracker;
+    private int connectionTestGeneration;
+    private boolean connectionTestRetried;
+    private boolean connectivityGateBypassNextLoad;
     private long lastExitBackAt;
     private KeyboardWatcher keyboardWatcher;
     private volatile NativeDownload nativeDownload;
@@ -531,6 +555,7 @@ public class MainActivity extends Activity {
                     // Mantém o endereço completo como identificação.
                 }
                 toast(getString(R.string.toast_failover_active, host));
+                connectivityGateBypassNextLoad = true;
                 retryNow();
             }
 
@@ -541,9 +566,7 @@ public class MainActivity extends Activity {
 
             @Override
             public void onFailoverAllFailed() {
-                showError(getString(R.string.failover_all_failed),
-                        ConnectivityRules.shouldOfferTailscale(
-                                ConnectivityInspector.read(MainActivity.this)));
+                showMainFrameError(WebErrorRules.Kind.FAILOVER_ALL_FAILED, 0, 0);
                 sessionRouter.scheduleReconnect();
             }
         });
@@ -611,6 +634,9 @@ public class MainActivity extends Activity {
         views.showLoading();
         resetTouchBlockers();
         syncWebViewNetworkAvailable();
+        if (blockLoadForConnectivity(target)) {
+            return;
+        }
         web.loadUrl(target);
     }
 
@@ -839,6 +865,9 @@ public class MainActivity extends Activity {
 
     private void installMainButtonsAndKeyboard() {
         findViewById(R.id.btnRetry).setOnClickListener(v -> retry());
+        findViewById(R.id.btnTestConnection).setOnClickListener(v -> runConnectionTest());
+        findViewById(R.id.btnDiagnostics).setOnClickListener(v -> startActivity(
+                new Intent(MainActivity.this, DiagnosticsActivity.class)));
         findViewById(R.id.btnTailscale).setOnClickListener(v -> openTailscale());
         findViewById(R.id.btnRecovery).setOnClickListener(v -> loadPath("/__dsh-recovery"));
         findViewById(R.id.btnCredentials).setOnClickListener(v -> startActivityForResult(
@@ -902,7 +931,12 @@ public class MainActivity extends Activity {
         syncWebViewNetworkAvailable();
         pageUrl = null;
         pageLoaded = false;
-        web.loadUrl(path.isEmpty() ? sessionRouter.baseUrl() : sessionRouter.baseUrl() + path);
+        String target = path.isEmpty() ? sessionRouter.baseUrl()
+                : sessionRouter.baseUrl() + path;
+        if (blockLoadForConnectivity(target)) {
+            return;
+        }
+        web.loadUrl(target);
     }
 
     private void resetTouchBlockers() {
@@ -974,13 +1008,149 @@ public class MainActivity extends Activity {
         }
     }
 
-    private void showError(String message, boolean offline) {
-        views.showError(message, offline);
+    /**
+     * Pré-checagem antes de qualquer carga: sem internet, ou com internet
+     * sem VPN para endereço na faixa do Tailscale, o painel de ajuda abre na
+     * hora em vez de deixar o WebView pendurado numa conexão sem resposta
+     * (ou mostrando a página padrão de erro do Chromium).
+     */
+    private boolean blockLoadForConnectivity(String targetUrl) {
+        if (connectivityGateBypassNextLoad) {
+            connectivityGateBypassNextLoad = false;
+            return false;
+        }
+        ConnectivityRules.State state = ConnectivityInspector.read(this);
+        boolean tailscaleRange = UrlRules.looksLikeTailscaleAddress(targetUrl);
+        boolean loopback = UrlRules.isLoopbackAddress(targetUrl);
+        if (!WebErrorRules.shouldBlockLoad(state, tailscaleRange, loopback)) {
+            return false;
+        }
+        WebErrorRules.Kind kind = state == ConnectivityRules.State.OFFLINE
+                ? WebErrorRules.Kind.NO_INTERNET
+                : WebErrorRules.Kind.NO_VPN;
+        clearSessionActive();
+        clearPageState();
+        showMainFrameError(kind, 0, 0);
+        if (externalIntents != null) {
+            externalIntents.onMainFrameError();
+        }
+        if (!startFailover()) {
+            sessionRouter.scheduleReconnect();
+        }
+        return true;
+    }
+
+    private void showMainFrameError(WebErrorRules.Kind kind, int httpStatus, int webErrorCode) {
+        if (views == null) {
+            return;
+        }
+        cancelConnectionTest();
+        connectionTestRetried = false;
+        ConnectivityRules.State state = ConnectivityInspector.read(this);
+        views.showTroubleshooting(kind, httpStatus, webErrorCode,
+                UrlRules.redactUserInfo(activeAddressForError()), state);
+        if (web != null) {
+            web.setVisibility(View.INVISIBLE);
+        }
+        if (shouldAutoRunConnectionTest(kind)) {
+            runConnectionTest();
+        }
+    }
+
+    private boolean shouldAutoRunConnectionTest(WebErrorRules.Kind kind) {
+        return kind == WebErrorRules.Kind.SERVER_UNREACHABLE
+                || kind == WebErrorRules.Kind.SERVER_ERROR
+                || kind == WebErrorRules.Kind.FAILOVER_ALL_FAILED
+                || kind == WebErrorRules.Kind.GENERIC;
+    }
+
+    private String activeAddressForError() {
+        String active = sessionRouter != null ? sessionRouter.baseUrl() : null;
+        if (active == null || active.isEmpty()) {
+            active = AppConfig.url(this);
+        }
+        return active == null ? "" : active;
     }
 
     private void hideError() {
+        cancelConnectionTest();
         if (views != null) {
             views.hideError();
+        }
+        if (web != null) {
+            web.setVisibility(View.VISIBLE);
+        }
+    }
+
+    private void runConnectionTest() {
+        if (views == null || !views.isErrorVisible() || isFinishing() || isDestroyed()) {
+            return;
+        }
+        if (connectionTestTask != null && !connectionTestTask.isDone()) {
+            return;
+        }
+        final String url = activeAddressForError();
+        if (url.isEmpty()) {
+            views.setDiagnosisText(getString(R.string.diagnostics_connect_unreachable));
+            return;
+        }
+        if (connectionTestTracker != null) {
+            connectionTestTracker.disconnect();
+            connectionTestTracker = null;
+        }
+        final ProbeConnectionTracker tracker = new ProbeConnectionTracker();
+        connectionTestTracker = tracker;
+        final int generation = ++connectionTestGeneration;
+        views.setTestRunning(true);
+        views.setDiagnosisText(getString(R.string.diagnostics_testing));
+        final String cookie = CookieManager.getInstance().getCookie(url);
+        final String userAgent = UserAgent.defaultUserAgent(this);
+        try {
+            connectionTestTask = connectionTestExecutor.submit(() -> {
+                String authorization = ServerRules.optionalAuthorization(
+                        AppConfig.user(this), AppConfig.passUncached(this));
+                CredentialsProbe.Result result = CredentialsProbe.test(
+                        url, authorization, cookie, userAgent, 3000,
+                        Locale.getDefault(), tracker);
+                String message = ConnectionMessages.diagnosticsMessage(this, result);
+                mainHandler.post(() -> {
+                    if (isFinishing() || isDestroyed() || generation != connectionTestGeneration
+                            || views == null) {
+                        return;
+                    }
+                    views.setTestRunning(false);
+                    views.setDiagnosisText(message);
+                    if (result.outcome == CredentialsProbe.Outcome.UNAUTHORIZED) {
+                        views.setCredentialsVisible(true);
+                    }
+                    if ((result.outcome == CredentialsProbe.Outcome.STATUS_OK
+                            || result.outcome == CredentialsProbe.Outcome.ROOT_OK)
+                            && !connectionTestRetried) {
+                        connectionTestRetried = true;
+                        connectivityGateBypassNextLoad = true;
+                        retryNow();
+                    }
+                });
+            });
+        } catch (RuntimeException rejected) {
+            connectionTestTask = null;
+            views.setTestRunning(false);
+            views.setDiagnosisText(getString(R.string.diagnostics_connect_unreachable));
+        }
+    }
+
+    private void cancelConnectionTest() {
+        connectionTestGeneration++;
+        if (connectionTestTracker != null) {
+            connectionTestTracker.disconnect();
+            connectionTestTracker = null;
+        }
+        if (connectionTestTask != null) {
+            connectionTestTask.cancel(true);
+            connectionTestTask = null;
+        }
+        if (views != null) {
+            views.setTestRunning(false);
         }
     }
 
@@ -1216,6 +1386,7 @@ public class MainActivity extends Activity {
             sessionRouter.setResumed(false);
             sessionRouter.cancelFailover();
         }
+        cancelConnectionTest();
         if (web != null && NotificationRules.shouldPauseWebViewInBackground(
                 false, notifyServiceStarted,
                 AppModules.isEnabled(this, ModuleId.NOTIFY_BACKGROUND_SMART),
@@ -1259,6 +1430,8 @@ public class MainActivity extends Activity {
             sessionRouter.shutdown();
         }
         mainHandler.removeCallbacks(recoveryRunnable);
+        cancelConnectionTest();
+        connectionTestExecutor.shutdownNow();
         if (externalIntents != null) {
             externalIntents.shutdown();
         }
@@ -1675,10 +1848,10 @@ public class MainActivity extends Activity {
     public void showAuthError() {
         clearSessionActive();
         clearPageState();
-        String message = AppConfig.hasPasswordError(this)
-                ? getString(R.string.error_pass_unreadable)
-                : getString(R.string.error_auth);
-        showError(message, false);
+        WebErrorRules.Kind kind = AppConfig.hasPasswordError(this)
+                ? WebErrorRules.Kind.PASSWORD_UNREADABLE
+                : WebErrorRules.Kind.AUTH;
+        showMainFrameError(kind, 0, 0);
         if (externalIntents != null) {
             externalIntents.onMainFrameError();
         }
@@ -1691,20 +1864,23 @@ public class MainActivity extends Activity {
             sessionRouter.cancelReconnect();
             sessionRouter.cancelFailover();
         }
-        showError(getString(R.string.error_ssl), false);
+        showMainFrameError(WebErrorRules.Kind.SSL, 0, 0);
         if (externalIntents != null) {
             externalIntents.onMainFrameError();
         }
     }
 
-    public void onWebError(boolean mainFrame) {
+    public void onWebError(boolean mainFrame, int errorCode) {
         if (swipe != null) {
             swipe.setRefreshing(false);
         }
         if (mainFrame) {
             clearSessionActive();
             clearPageState();
-            views.showOfflineError(ConnectivityInspector.read(this));
+            WebErrorRules.Kind kind = WebErrorRules.classifyNetwork(errorCode,
+                    ConnectivityInspector.read(this),
+                    UrlRules.looksLikeTailscaleAddress(activeAddressForError()));
+            showMainFrameError(kind, 0, errorCode);
             if (!startFailover()) {
                 sessionRouter.scheduleReconnect();
             }
@@ -1721,7 +1897,7 @@ public class MainActivity extends Activity {
         if (mainFrame && statusCode >= 500) {
             clearSessionActive();
             clearPageState();
-            showError(getString(R.string.error_server), false);
+            showMainFrameError(WebErrorRules.classifyHttp(statusCode), statusCode, 0);
             if (!startFailover()) {
                 sessionRouter.scheduleReconnect();
             }
@@ -1751,9 +1927,7 @@ public class MainActivity extends Activity {
         clearSessionActive();
         clearPageState();
         rendererGone = true;
-        showError(getString(R.string.error_interface),
-                ConnectivityRules.shouldOfferTailscale(
-                        ConnectivityInspector.read(this)));
+        showMainFrameError(WebErrorRules.Kind.INTERFACE, 0, 0);
         if (externalIntents != null) {
             externalIntents.onMainFrameError();
         }

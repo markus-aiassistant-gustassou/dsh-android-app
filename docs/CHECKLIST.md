@@ -1050,3 +1050,21 @@ APK sem assinatura para validar R8 e `shrinkResources`.
 - [ ] Conferir barra oculta e barra flutuante aplicadas por perfil sem reabrir o app, nos temas claro e escuro e nos quatro idiomas.
 - [ ] No Xiaomi 14T, com o dedo: salvar e aplicar perfil completo, confirmar substituição de perfis de acesso e o pedido de biometria ao desligar o bloqueio por perfil.
 - Publicação 1.1.0 (versionCode 126): commit a7582b3 na `main`, com hashes local e remoto idênticos. Release v1.1.0 publicada com o asset único `dsh-android-1.1.0-release.apk` de 3254711 bytes, SHA-256 `12d1346b9e3ee2c4df800b6cebecf03d91aec721b5d4567128901f6d2c36ba01`, assinado com o mesmo certificado de release da 1.0.0 (SHA-256 `30af32429b08195124013a1d56c3e71d07ace6956a8dc1ede58df86c41bc4246`). Download público respondido com HTTP 200, tamanho e SHA-256 iguais ao arquivo local. Suíte: 576 testes JVM sem falhas em debug e release, lint sem erros de código. Conferência manual no aparelho ficou pendente nos itens acima.
+
+## Tela de ajuda para erros de conexão (1.2.0)
+
+- [x] Tailscale desligado, abertura a frio no Moto G52: o painel de ajuda abre na hora pela pré-checagem, sem a página padrão do WebView e sem a espera longa de conexão. Título, lista com o passo de abrir o Tailscale, detalhes com VPN desligada e botões Tentar de novo, Testar conexão, Abrir Tailscale e Diagnóstico. O botão Abrir Tailscale abre o aplicativo (declarado `<queries>` no manifesto; antes retornava “não encontrado” pela visibilidade de pacotes do Android). Conectar e tocar em Tentar de novo carrega o DSH.
+- [x] Tailscale desligado no meio da sessão e recarregar pela barra lateral: o mesmo painel abre na hora.
+- [x] Sem internet nenhuma (VPN desligada e Wi-Fi desligado, operado pelo USB): painel de falta de internet, detalhes “Sem rede”, e só Tentar de novo, Testar conexão e Diagnóstico visíveis.
+- [x] VPN ligada sem rota para o servidor: painel de servidor que não respondeu com código -8 nos detalhes, teste automático “Sem resposta” e botão Recuperação visível.
+- [x] Senha errada salva: painel de autenticação com botão Credenciais visível e teste manual respondendo “Usuário ou senha recusados”. Preferências restauradas ao fim, com SHA-256 iguais ao backup.
+- [x] Servidor HTTPS inválido na porta HTTP: painel de conexão segura com código -11, aviso para não prosseguir e botão Credenciais para corrigir o endereço.
+- [x] Resposta HTTP 503 de servidor externo: painel de erro do servidor, teste automático “O servidor respondeu 503” e código HTTP 503 nos detalhes.
+- [x] Tema escuro (`cmd uimode night yes`), paisagem com o painel rolável e texto do sistema em 1.3: nada cortado além da barra lateral existente sobrepondo a borda direita, como no painel anterior.
+- [x] Idiomas por aplicativo `en`, `es` e `zh-CN`: título, lista, diagnóstico, detalhes e botões sem corte. A frase em espanhol reaproveitada com “escala de cola” foi corrigida para Tailscale.
+- [x] Botão Diagnóstico do painel abre a tela de Diagnóstico da conexão, que mostra a versão do WebView Chrome 159 e o estado VPN/Tailscale desligada no momento do teste.
+- [x] **Reconectar sozinho** ligado com o painel visível: religar o Tailscale e voltar ao app carregou o DSH sem toque em Tentar de novo, dentro do intervalo crescente da reconexão. Com o módulo desligado, a volta é pelo toque manual.
+- [ ] Xiaomi 14T: conferir o painel nos temas claro e escuro com o dedo.
+- [ ] Renderer do WebView morto ao vivo: conferir o tipo de interface e a recuperação automática com o módulo ligado (o caminho está coberto pelos guardas de teste).
+- [ ] Failover com todos os endereços mortos ao vivo: conferir o tipo de falha de todos os endereços no painel.
+- [ ] Instalação da build de release assinada no aparelho (migração única do debug) e fumaça completa pela release.

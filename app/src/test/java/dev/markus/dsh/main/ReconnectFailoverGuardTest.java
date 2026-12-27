@@ -65,9 +65,9 @@ public class ReconnectFailoverGuardTest {
         String main = readMain();
         String callback = region(main,
                 "public void onFailoverAllFailed()", "});");
-        assertTrue(callback.contains("showError("));
+        assertTrue(callback.contains("showMainFrameError("));
         assertTrue(callback.contains("sessionRouter.scheduleReconnect()"));
-        assertTrue(callback.indexOf("showError(")
+        assertTrue(callback.indexOf("showMainFrameError(")
                 < callback.indexOf("sessionRouter.scheduleReconnect()"));
     }
 }

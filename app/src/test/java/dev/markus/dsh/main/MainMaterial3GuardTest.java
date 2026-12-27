@@ -146,7 +146,8 @@ public class MainMaterial3GuardTest {
         assertTrue(views.contains("ThemeUtil.accentColor(activity)"));
         assertTrue(views.contains("setIndicatorColor(accent)"));
         assertTrue(views.contains("setBackgroundTintList("));
-        assertTrue(views.contains("btnTailscale.setVisibility(offline ? View.VISIBLE : View.GONE)"));
+        assertTrue(views.contains("void showTroubleshooting("));
+        assertTrue(views.contains("btnTailscale.setVisibility(offerTailscale ? View.VISIBLE : View.GONE)"));
         String notice = read("THIRD_PARTY_NOTICES.md");
         assertTrue(notice.contains("ic_error_outline"));
     }

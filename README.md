@@ -98,7 +98,10 @@ mostraria, com atalhos e avisos que faltam no navegador.
   de 0,3 s, juntando rede padrão e VPN numa única tentativa e zerando a espera
   crescente; ao retomar o app com redes já ativas, não reconecta nem zera a
   espera. O painel de erro separa a falta de internet de uma internet ativa sem
-  VPN/Tailscale.
+  VPN/Tailscale e, para cada tipo de falha, mostra o que conferir primeiro,
+  testa a conexão quando ajuda e oferece só os botões daquele caso (Abrir
+  Tailscale, Credenciais, Recuperação e Diagnóstico), nunca a página padrão
+  de erro do WebView.
 - Os avisos de pergunta, plano e fim de resposta têm resposta rápida nas
   notificações, além dos botões de autorização. O compartilhamento aceita
   texto, links, imagens, PDFs, documentos comuns e vários arquivos, enviados

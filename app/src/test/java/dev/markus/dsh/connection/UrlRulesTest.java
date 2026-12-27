@@ -101,6 +101,46 @@ public class UrlRulesTest {
     }
 
     @Test
+    public void reconheceEnderecoNaFaixaDoTailscale() {
+        assertTrue(UrlRules.looksLikeTailscaleAddress(
+                String.format("http://%d.%d.%d.%d:3080", 100, 68, 1, 2)));
+        assertTrue(UrlRules.looksLikeTailscaleAddress(
+                String.format("http://%d.%d.0.1:3080", 100, 64)));
+        assertTrue(UrlRules.looksLikeTailscaleAddress(
+                String.format("http://%d.%d.0.1:3080", 100, 127)));
+        assertTrue(UrlRules.looksLikeTailscaleAddress(
+                "http://meu-pc.minha-tailscale.ts.net:3080"));
+        assertFalse(UrlRules.looksLikeTailscaleAddress(
+                String.format("http://%d.%d.0.1:3080", 100, 63)));
+        assertFalse(UrlRules.looksLikeTailscaleAddress(
+                String.format("http://%d.%d.0.1:3080", 100, 128)));
+        assertFalse(UrlRules.looksLikeTailscaleAddress(
+                String.format("http://%d.%d.%d.%d:3080", 192, 168, 1, 5)));
+        assertFalse(UrlRules.looksLikeTailscaleAddress(
+                String.format("http://%d.%d.%d.%d:3080", 10, 0, 0, 5)));
+        assertFalse(UrlRules.looksLikeTailscaleAddress("http://localhost:3080"));
+        assertFalse(UrlRules.looksLikeTailscaleAddress("https://example.com"));
+        assertFalse(UrlRules.looksLikeTailscaleAddress(""));
+        assertFalse(UrlRules.looksLikeTailscaleAddress(null));
+    }
+
+    @Test
+    public void reconheceLoopback() {
+        assertTrue(UrlRules.isLoopbackAddress("http://localhost:3080"));
+        assertTrue(UrlRules.isLoopbackAddress("http://127.0.0.1:3080"));
+        assertTrue(UrlRules.isLoopbackAddress(
+                String.format("http://%d.%d.%d.%d:3080", 127, 1, 2, 3)));
+        assertTrue(UrlRules.isLoopbackAddress("http://[::1]:3080"));
+        assertFalse(UrlRules.isLoopbackAddress(
+                String.format("http://%d.%d.%d.%d:3080", 192, 168, 1, 5)));
+        assertFalse(UrlRules.isLoopbackAddress(
+                String.format("http://%d.%d.%d.%d:3080", 100, 68, 1, 2)));
+        assertFalse(UrlRules.isLoopbackAddress("https://example.com"));
+        assertFalse(UrlRules.isLoopbackAddress(""));
+        assertFalse(UrlRules.isLoopbackAddress(null));
+    }
+
+    @Test
     public void reconheceIpv6LocalEntreColchetes() {
         assertTrue(UrlRules.isPrivateOrLocalHost("http://[::1]:3080"));
         assertTrue(UrlRules.isPrivateOrLocalHost("http://[fc" + "00::1]:3080"));

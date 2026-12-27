@@ -32,8 +32,10 @@ public class SslErrorGuardTest {
         String main = read("java/dev/markus/dsh/main/MainActivity.java");
         String ssl = main.substring(main.indexOf("public void onSslError("),
                 main.indexOf("public void onWebError("));
-        assertTrue(ssl.contains("R.string.error_ssl"));
+        assertTrue(ssl.contains("WebErrorRules.Kind.SSL"));
         assertTrue(ssl.contains("clearPageState()"));
+        String views = read("java/dev/markus/dsh/main/MainViews.java");
+        assertTrue(views.contains("R.string.error_ssl"));
         for (String locale : new String[]{
                 "values", "values-pt-rBR", "values-es", "values-zh-rCN"}) {
             String strings = read("res/" + locale + "/strings.xml");

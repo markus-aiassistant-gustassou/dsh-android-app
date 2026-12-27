@@ -110,7 +110,7 @@ public final class DshWebViewClient extends WebViewClient {
     public void onReceivedError(WebView view, WebResourceRequest request,
                                 WebResourceError error) {
         if (WebErrorRules.shouldReport(error.getErrorCode())) {
-            activity.onWebError(request.isForMainFrame());
+            activity.onWebError(request.isForMainFrame(), error.getErrorCode());
         }
     }
 
