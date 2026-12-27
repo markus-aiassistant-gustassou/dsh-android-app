@@ -196,6 +196,14 @@ public class SideBarOrderTest {
     }
 
     @Test
+    public void arrastarNoRamoCompactoPreservaPosicoesEVazios() {
+        String raw = "reload,empty,mute,empty,gear,empty,empty,empty";
+        String result = SideBarOrder.swapVisible(
+                raw, 4, 2, 0, true, true, false, false, false);
+        assertEquals("gear,empty,mute,empty,reload,empty,empty,empty", result);
+    }
+
+    @Test
     public void swapVisibleNaoDuplicaChaveOcultaReinseridaPorFitOrder() {
         String raw = "servers,panelLeft,panelRight,mute,reload,gear,fullscreen,empty";
         String result = SideBarOrder.swapVisible(

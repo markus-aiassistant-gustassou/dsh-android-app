@@ -460,11 +460,11 @@ public final class SideBarController {
         if (sidePanelLeft == null || sidePanelRight == null) {
             return;
         }
-        String suffix = barDragEnabled ? ". " + activity.getString(R.string.drag_hint) : "";
+        String reorderSuffix = ". " + activity.getString(R.string.drag_hint);
         sidePanelLeft.setContentDescription(activity.getString(panelLeftOpen
-                ? R.string.action_close_left_panel : R.string.action_open_left_panel) + suffix);
+                ? R.string.action_close_left_panel : R.string.action_open_left_panel) + reorderSuffix);
         sidePanelRight.setContentDescription(activity.getString(panelRightOpen
-                ? R.string.action_close_right_panel : R.string.action_open_right_panel) + suffix);
+                ? R.string.action_close_right_panel : R.string.action_open_right_panel) + reorderSuffix);
     }
 
     public void setUpdateBadgeVisible(boolean visible) {
@@ -516,9 +516,9 @@ public final class SideBarController {
     }
 
     public void destroy() {
+        dragController.cancelDrag();
         cancelFloatingIdle();
         cancelBarAnimations();
-        dragController.cancelDrag();
         if (floatingTouch != null) {
             floatingTouch.recycleTracker();
         }
@@ -762,6 +762,8 @@ public final class SideBarController {
             } else if (floatingCollapsed) {
                 sideBar.setVisibility(View.GONE);
                 restoreBar.setVisibility(View.VISIBLE);
+                restoreBar.setImportantForAccessibility(
+                        View.IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS);
                 floatingGrip.setVisibility(View.VISIBLE);
                 sideHide.setVisibility(View.GONE);
             } else {
@@ -781,6 +783,7 @@ public final class SideBarController {
         floatingGrip.setVisibility(View.GONE);
         restoreBarBadge.setVisibility(View.GONE);
         sideHide.setVisibility(View.VISIBLE);
+        restoreBar.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_AUTO);
         restoreBar.setTranslationX(0f);
         restoreBar.setTranslationY(0f);
         restoreBar.setContentDescription(activity.getString(R.string.restore_bar));
@@ -1323,11 +1326,9 @@ public final class SideBarController {
                     return true;
                 case MotionEvent.ACTION_CANCEL:
                     view.setPressed(false);
-                    if (dragging) {
-                        snapFloatingFromVelocity();
-                    } else {
-                        recycleTracker();
-                    }
+                    floatingDragging = false;
+                    dragging = false;
+                    recycleTracker();
                     return true;
                 default:
                     return true;
@@ -1453,15 +1454,16 @@ public final class SideBarController {
         // Com o deslize desligado, a barra só responde a toques; sem a dica de
         // arrasto na descrição acessível.
         String suffix = barDragEnabled ? ". " + activity.getString(R.string.drag_hint) : "";
+        String reorderSuffix = ". " + activity.getString(R.string.drag_hint);
         if (floatingEnabled) {
             updateFloatingDescriptions();
         } else {
             sideHide.setContentDescription(activity.getString(R.string.hide_bar) + suffix);
         }
         sideMute.setContentDescription(activity.getString(muted
-                ? R.string.action_unmute : R.string.action_mute) + suffix);
+                ? R.string.action_unmute : R.string.action_mute) + reorderSuffix);
         sideFullscreen.setContentDescription(activity.getString(isFullscreen
-                ? R.string.action_exit_fullscreen : R.string.action_fullscreen) + suffix);
+                ? R.string.action_exit_fullscreen : R.string.action_fullscreen) + reorderSuffix);
         refreshPanelDescriptions();
     }
 

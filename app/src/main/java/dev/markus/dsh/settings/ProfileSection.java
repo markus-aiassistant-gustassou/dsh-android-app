@@ -6,6 +6,7 @@ import android.app.Activity;
 import android.content.DialogInterface;
 import android.content.Intent;
 import android.net.Uri;
+import android.os.Bundle;
 import android.text.InputFilter;
 import android.text.SpannableString;
 import android.text.Spanned;
@@ -126,6 +127,23 @@ public final class ProfileSection {
         } else {
             profileStatus.setText(activity.getString(R.string.profile_current,
                     activity.getString(R.string.profile_custom)));
+        }
+    }
+
+    void saveImportState(Bundle outState) {
+        if (outState != null && pendingImportRaw != null) {
+            outState.putString("profileSection.pendingImportRaw", pendingImportRaw);
+        }
+    }
+
+    void restoreImportState(Bundle savedInstanceState) {
+        if (savedInstanceState == null) {
+            return;
+        }
+        String raw = savedInstanceState.getString("profileSection.pendingImportRaw");
+        if (raw != null && !raw.isEmpty()) {
+            pendingImportRaw = raw;
+            showImportPasswordDialog();
         }
     }
 
@@ -477,7 +495,8 @@ public final class ProfileSection {
 
     private void finishImport(CustomProfileBundleCodec.Decoded decoded) {
         if (decoded == null) {
-            finishImport(new ArrayList<>(), 0, false);
+            Toast.makeText(activity, R.string.profile_import_failed,
+                    Toast.LENGTH_SHORT).show();
             return;
         }
         finishImport(decoded.profiles, decoded.ignored, false);
@@ -523,9 +542,15 @@ public final class ProfileSection {
     }
 
     private void applyCustomProfile(long id) {
-        CustomProfile profile = findProfile(CustomProfileStore.loadAll(activity), id);
+        List<CustomProfile> profiles = CustomProfileStore.loadAll(activity);
+        CustomProfile profile = findProfile(profiles, id);
         if (profile == null) {
             refresh();
+            return;
+        }
+        CustomProfile currentMatched = CustomProfileRules.findCurrent(
+                profiles, AppProfiles.capture(activity));
+        if (currentMatched != null && currentMatched.id() == profile.id()) {
             return;
         }
         listener.onApplyProfile(profile.settings(), profile.name());

@@ -85,6 +85,34 @@ public class SetupSyncGuardTest {
     }
 
     @Test
+    public void applyProfileNowAppliesSettingsLiveBeforeAccessReload() throws IOException {
+        String setup = readSetup();
+        String apply = region(setup, "private void applyProfileNow(",
+                "private void onModuleChanged(");
+        int live = apply.indexOf("MainActivityRef.applySettingsLive()");
+        int reload = apply.indexOf("reloadActiveAccess(result.clearCookies)");
+        assertTrue(live >= 0 && reload > live);
+    }
+
+    @Test
+    public void dialogsAndImportSurviveRecreateViaBundle() throws IOException {
+        String setup = readSetup();
+        String save = region(setup, "protected void onSaveInstanceState(",
+                "protected void onDestroy()");
+        assertTrue(save.contains("profileSection.saveImportState(outState)"));
+        assertTrue(save.contains("STATE_ADDRESSES_TEXT"));
+        assertTrue(setup.contains("restoreImportState(savedInstanceState)"));
+        assertTrue(setup.contains("addressesInput"));
+        Path path = Paths.get("app/src/main/java/dev/markus/dsh/settings/ProfileSection.java");
+        if (!Files.exists(path)) {
+            path = Paths.get("src/main/java/dev/markus/dsh/settings/ProfileSection.java");
+        }
+        String section = new String(Files.readAllBytes(path), StandardCharsets.UTF_8);
+        assertTrue(section.contains("void saveImportState(Bundle"));
+        assertTrue(section.contains("void restoreImportState(Bundle"));
+    }
+
+    @Test
     public void profileImportUsesBroadSafMimeSelector() throws IOException {
         Path path = Paths.get("src/main/java/dev/markus/dsh/settings/ProfileSection.java");
         if (!Files.exists(path)) {

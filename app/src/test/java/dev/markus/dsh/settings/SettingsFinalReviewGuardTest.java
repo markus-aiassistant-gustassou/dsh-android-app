@@ -180,6 +180,23 @@ public class SettingsFinalReviewGuardTest {
     }
 
     @Test
+    public void tappingCurrentProfileDoesNotReapplyIt() throws IOException {
+        String section = read("java/dev/markus/dsh/settings/ProfileSection.java");
+        String apply = region(section, "private void applyCustomProfile(long id)",
+                "private void showRenameProfileDialog(");
+        assertTrue(apply.contains("currentMatched.id() == profile.id()"));
+    }
+
+    @Test
+    public void corruptLegacyImportShowsFailureInsteadOfZeroCounts() throws IOException {
+        String section = read("java/dev/markus/dsh/settings/ProfileSection.java");
+        String finish = region(section, "private void finishImport(CustomProfileBundleCodec.Decoded decoded)",
+                "private void finishImport(List<CustomProfile> importedProfiles,");
+        assertTrue(finish.contains("R.string.profile_import_failed"));
+        assertFalse(finish.contains("new ArrayList<>()"));
+    }
+
+    @Test
     public void updateDownloaderCallbacksCheckCancellation() throws IOException {
         String downloader = read("java/dev/markus/dsh/updates/UpdateDownloader.java");
         assertTrue(downloader.contains("main.post(() -> {"));

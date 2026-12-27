@@ -103,8 +103,47 @@ public class CustomProfileRulesTest {
         CustomProfile old = new CustomProfile(3, "Antigo",
                 ProfileSettings.from(onlyTheme));
         fixture.profiles.add(old);
+        Map<String, String> currentValues =
+                new HashMap<>(ProfileSettings.defaults().values());
+        currentValues.put(ProfileSettings.KEY_THEME, "1");
         assertSame(old, CustomProfileRules.findCurrent(
-                fixture.profiles, settings("1", "8")));
+                fixture.profiles, ProfileSettings.from(currentValues)));
+    }
+
+    @Test
+    public void partialProfileWithOnlyTouchModeOffDoesNotMatchDarkThemeCurrent() {
+        Map<String, String> onlyTouchMode = new HashMap<>();
+        onlyTouchMode.put(ModuleId.TOUCH.key(), "false");
+        CustomProfile partial = new CustomProfile(4, "Legado",
+                ProfileSettings.from(onlyTouchMode));
+        List<CustomProfile> profiles = new ArrayList<>();
+        profiles.add(partial);
+
+        Map<String, String> currentValues =
+                new HashMap<>(ProfileSettings.defaults().values());
+        currentValues.put(ModuleId.TOUCH.key(), "false");
+        currentValues.put(ProfileSettings.KEY_THEME,
+                String.valueOf(AppConfig.THEME_DARK));
+        ProfileSettings current = ProfileSettings.from(currentValues);
+
+        assertNull(CustomProfileRules.findCurrent(profiles, current));
+    }
+
+    @Test
+    public void partialProfileWithOnlyTouchModeOffMatchesDefaultsWithTouchModeOff() {
+        Map<String, String> onlyTouchMode = new HashMap<>();
+        onlyTouchMode.put(ModuleId.TOUCH.key(), "false");
+        CustomProfile partial = new CustomProfile(4, "Legado",
+                ProfileSettings.from(onlyTouchMode));
+        List<CustomProfile> profiles = new ArrayList<>();
+        profiles.add(partial);
+
+        Map<String, String> currentValues =
+                new HashMap<>(ProfileSettings.defaults().values());
+        currentValues.put(ModuleId.TOUCH.key(), "false");
+        ProfileSettings current = ProfileSettings.from(currentValues);
+
+        assertSame(partial, CustomProfileRules.findCurrent(profiles, current));
     }
 
     @Test

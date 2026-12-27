@@ -323,9 +323,9 @@ public final class SideBarOrder {
 
     /**
      * Troca duas posições da barra exibida sem descartar os botões
-     * temporariamente ocultos. Eles continuam guardados nas posições
-     * originais da ordem completa; só espaços vazios são reduzidos para
-     * acomodar a troca.
+     * temporariamente ocultos. Só as duas posições exibidas trocam na
+     * ordem completa; todas as demais posições, inclusive espaços vazios
+     * e botões ocultos, ficam onde estavam.
      */
     static String swapVisible(String raw, int slots, int fromVisible, int toVisible,
                               boolean showMute, boolean showReload,
@@ -341,42 +341,120 @@ public final class SideBarOrder {
         List<String> original = parse(raw);
         List<String> fitted = split(fitOrder(raw, slots, showMute, showReload,
                 showFullscreen, showServers, showPanels));
-        List<String> swapped = split(swap(join(fitted), fromVisible, toVisible));
-        int visibleOriginalCount = 0;
-        for (String key : original) {
-            if (!isHidden(key, showMute, showReload, showFullscreen, showServers,
-                    showPanels)) {
-                visibleOriginalCount++;
-            }
+        if (fitted.isEmpty()) {
+            return join(original);
         }
-        // fitOrder pode reinserir chaves legadas mesmo desligadas: elas não
-        // podem ser gravadas nas posições visíveis nem duplicar a ordem salva.
-        List<String> visible = new ArrayList<>();
-        for (String key : swapped) {
-            if (!isHidden(key, showMute, showReload, showFullscreen, showServers,
-                    showPanels)) {
-                visible.add(key);
-            }
+        int fromPos = Math.max(0, Math.min(fromVisible, fitted.size() - 1));
+        int toPos = Math.max(0, Math.min(toVisible, fitted.size() - 1));
+        if (fromPos == toPos) {
+            return join(original);
         }
-        int toRemove = visible.size() - visibleOriginalCount;
-        for (int index = visible.size() - 1; index >= 0 && toRemove > 0; index--) {
-            if (EMPTY.equals(visible.get(index))) {
-                visible.remove(index);
-                toRemove--;
-            }
+        String fromKey = fitted.get(fromPos);
+        String toKey = fitted.get(toPos);
+        // fitOrder pode reinserir chaves legadas mesmo desligadas: uma chave
+        // oculta nunca é gravada numa posição visível nem duplicada.
+        if (isHidden(fromKey, showMute, showReload, showFullscreen, showServers,
+                showPanels)
+                || isHidden(toKey, showMute, showReload, showFullscreen, showServers,
+                        showPanels)) {
+            return join(original);
+        }
+        int fromOrig = visiblePositionToOriginal(fitted, original, fromPos,
+                showMute, showReload, showFullscreen, showServers, showPanels);
+        int toOrig = visiblePositionToOriginal(fitted, original, toPos,
+                showMute, showReload, showFullscreen, showServers, showPanels);
+        if (fromOrig < 0) {
+            fromOrig = fallbackOriginalPosition(original, toOrig, showMute, showReload,
+                    showFullscreen, showServers, showPanels);
+        }
+        if (toOrig < 0) {
+            toOrig = fallbackOriginalPosition(original, fromOrig, showMute, showReload,
+                    showFullscreen, showServers, showPanels);
+        }
+        if (fromOrig < 0 || toOrig < 0 || fromOrig == toOrig) {
+            return join(original);
         }
         List<String> result = new ArrayList<>(original);
-        int cursor = 0;
-        for (int index = 0; index < result.size(); index++) {
-            if (isHidden(original.get(index), showMute, showReload,
-                    showFullscreen, showServers, showPanels)) {
-                continue;
+        result.set(fromOrig, toKey);
+        result.set(toOrig, fromKey);
+        return join(result);
+    }
+
+    /**
+     * Mapeia uma posição da lista exibida (já ajustada por fitOrder) para a
+     * posição correspondente na ordem salva. Botões são únicos, então a
+     * chave localiza a posição; espaços vazios e chaves visíveis inseridas
+     * por fitOrder são casados na ordem em que aparecem. Espaço criado só
+     * para completar a lista exibida não tem posição salva e devolve -1.
+     */
+    private static int visiblePositionToOriginal(List<String> fitted,
+                                                 List<String> original, int pos,
+                                                 boolean showMute, boolean showReload,
+                                                 boolean showFullscreen,
+                                                 boolean showServers,
+                                                 boolean showPanels) {
+        String key = fitted.get(pos);
+        if (!EMPTY.equals(key)) {
+            int index = original.indexOf(key);
+            if (index >= 0) {
+                return index;
             }
-            if (cursor < visible.size()) {
-                result.set(index, visible.get(cursor++));
+            int inserted = 0;
+            for (int i = 0; i <= pos; i++) {
+                String shown = fitted.get(i);
+                if (!EMPTY.equals(shown) && !original.contains(shown)
+                        && isVisible(shown, showMute, showReload, showFullscreen,
+                                showServers, showPanels)) {
+                    inserted++;
+                }
+            }
+            return nthEmpty(original, inserted);
+        }
+        int empties = 0;
+        int inserted = 0;
+        for (int i = 0; i <= pos; i++) {
+            String shown = fitted.get(i);
+            if (EMPTY.equals(shown)) {
+                empties++;
+            } else if (!original.contains(shown)
+                    && isVisible(shown, showMute, showReload, showFullscreen,
+                            showServers, showPanels)) {
+                inserted++;
             }
         }
-        return join(result);
+        return nthEmpty(original, empties + inserted);
+    }
+
+    private static int nthEmpty(List<String> original, int nth) {
+        int seen = 0;
+        for (int index = 0; index < original.size(); index++) {
+            if (EMPTY.equals(original.get(index))) {
+                seen++;
+                if (seen == nth) {
+                    return index;
+                }
+            }
+        }
+        return -1;
+    }
+
+    private static int fallbackOriginalPosition(List<String> original, int exclude,
+                                                boolean showMute, boolean showReload,
+                                                boolean showFullscreen,
+                                                boolean showServers,
+                                                boolean showPanels) {
+        for (int index = original.size() - 1; index >= 0; index--) {
+            if (index != exclude && EMPTY.equals(original.get(index))) {
+                return index;
+            }
+        }
+        for (int index = original.size() - 1; index >= 0; index--) {
+            if (index != exclude && !isHidden(original.get(index), showMute, showReload,
+                    showFullscreen, showServers, showPanels)) {
+                return index;
+            }
+        }
+        return -1;
     }
 
     private static boolean isHidden(String key, boolean showMute, boolean showReload,

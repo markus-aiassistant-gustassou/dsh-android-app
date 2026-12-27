@@ -79,6 +79,8 @@ public class SetupActivity extends AppCompatActivity {
     private static final String STATE_SCROLL_Y = "scrollY";
     private static final String STATE_SEARCH_QUERY = "searchQuery";
     private static final String STATE_PENDING_ACTION = "pendingDetailAction";
+    private static final String STATE_ADDRESSES_OPEN = "addressesDialogOpen";
+    private static final String STATE_ADDRESSES_TEXT = "addressesDialogText";
 
     private ProfileSection profileSection;
     private SettingsPanel settingsPanel;
@@ -98,6 +100,7 @@ public class SetupActivity extends AppCompatActivity {
     private View updateBanner;
     private TextView updateBannerText;
     private AlertDialog addressesDialog;
+    private EditText addressesInput;
     private AlertDialog resetDialog;
     private AlertDialog replaceAccessDialog;
     private StepUpPrompt pendingProfileStepUp;
@@ -252,6 +255,16 @@ public class SetupActivity extends AppCompatActivity {
                         rebuildUi();
                     }
                 });
+        if (savedInstanceState != null) {
+            profileSection.restoreImportState(savedInstanceState);
+            if (savedInstanceState.getBoolean(STATE_ADDRESSES_OPEN, false)) {
+                showAddressesDialog();
+                if (addressesInput != null) {
+                    addressesInput.setText(
+                            savedInstanceState.getString(STATE_ADDRESSES_TEXT, ""));
+                }
+            }
+        }
         Button btnSaveProfile = findViewById(R.id.btnSaveProfile);
         btnSaveProfile.setOnClickListener(v -> profileSection.showSaveDialog());
         findViewById(R.id.btnProfileResetDefaults).setOnClickListener(
@@ -533,10 +546,9 @@ public class SetupActivity extends AppCompatActivity {
         }
         syncAllModules();
         SecureScreen.apply(this);
+        MainActivityRef.applySettingsLive();
         if (result.reloadActiveAccess) {
             MainActivityRef.reloadActiveAccess(result.clearCookies);
-        } else {
-            MainActivityRef.applySettingsLive();
         }
         Toast.makeText(this,
                 getString(R.string.toast_profile_applied, name),
@@ -680,6 +692,14 @@ public class SetupActivity extends AppCompatActivity {
         }
         if (updateFlow != null) {
             updateFlow.savePendingState(outState);
+        }
+        if (profileSection != null) {
+            profileSection.saveImportState(outState);
+        }
+        if (addressesDialog != null && addressesDialog.isShowing()) {
+            outState.putBoolean(STATE_ADDRESSES_OPEN, true);
+            outState.putString(STATE_ADDRESSES_TEXT,
+                    addressesInput == null ? "" : addressesInput.getText().toString());
         }
         super.onSaveInstanceState(outState);
     }
@@ -834,9 +854,11 @@ public class SetupActivity extends AppCompatActivity {
                 .setNegativeButton(android.R.string.cancel, null)
                 .create();
         addressesDialog = dialog;
+        addressesInput = input;
         dialog.setOnDismissListener(dismissed -> {
             if (addressesDialog == dismissed) {
                 addressesDialog = null;
+                addressesInput = null;
             }
         });
         dialog.setOnShowListener(ignored -> dialog.getButton(

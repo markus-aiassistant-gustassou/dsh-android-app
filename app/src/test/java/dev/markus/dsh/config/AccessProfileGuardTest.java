@@ -204,6 +204,12 @@ public class AccessProfileGuardTest {
     }
 
     @Test
+    public void editorKeepsStoredPasswordWhenPasswordUnchanged() throws Exception {
+        String editor = read("java/dev/markus/dsh/credentials/AccessProfileEditorActivity.java");
+        assertTrue(editor.contains("passwordChanged ? plain : null"));
+    }
+
+    @Test
     public void themeUtilMapsAccentContainersForPopup() throws Exception {
         String theme = read("java/dev/markus/dsh/ui/ThemeUtil.java");
         assertTrue(theme.contains("accentContainerColor(boolean dark, int accent)"));

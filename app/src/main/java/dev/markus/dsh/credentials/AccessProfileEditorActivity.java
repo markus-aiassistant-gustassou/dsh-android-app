@@ -286,7 +286,7 @@ public class AccessProfileEditorActivity extends AppCompatActivity {
         boolean passwordChanged = !keepPassword
                 && (originalPasswordPlain == null || !originalPasswordPlain.equals(plain));
         boolean updated = AccessProfileStore.update(this, existing.id(), rawName, url,
-                alternatives.urls, user, keepPassword ? null : plain);
+                alternatives.urls, user, passwordChanged ? plain : null);
         if (!updated) {
             status.setText(R.string.access_profile_save_failed);
             return;

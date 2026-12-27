@@ -162,6 +162,43 @@ public class FloatingBarGuardTest {
     }
 
     @Test
+    public void floatingCancelDoesNotSnapOrSavePosition() throws IOException {
+        String controller = read("java/dev/markus/dsh/sidebar/SideBarController.java");
+        String cancel = region(controller, "case MotionEvent.ACTION_CANCEL:",
+                "private void snapFloatingFromVelocity()");
+        assertFalse(cancel.contains("snapFloatingFromVelocity()"));
+        assertFalse(cancel.contains("saveFloatingRatios()"));
+    }
+
+    @Test
+    public void destroyCancelsDragBeforeFloatingIdle() throws IOException {
+        String controller = read("java/dev/markus/dsh/sidebar/SideBarController.java");
+        String destroy = region(controller, "public void destroy()",
+                "private void setBarHidden(boolean hidden)");
+        assertTrue(destroy.indexOf("dragController.cancelDrag()")
+                < destroy.indexOf("cancelFloatingIdle()"));
+    }
+
+    @Test
+    public void collapsedBallExposesSingleAccessibilityTarget() throws IOException {
+        String controller = read("java/dev/markus/dsh/sidebar/SideBarController.java");
+        assertTrue(controller.contains("IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS"));
+    }
+
+    @Test
+    public void reorderHintAnnouncedOnEveryReorderableButton() throws IOException {
+        String controller = read("java/dev/markus/dsh/sidebar/SideBarController.java");
+        String touch = region(controller, "private void applyBarTouch()",
+                "private boolean isBarDragEnabledNow()");
+        assertTrue(touch.contains("reorderSuffix"));
+        assertTrue(touch.contains("sideMute.setContentDescription"));
+        String panels = region(controller, "private void refreshPanelDescriptions()",
+                "public void setUpdateBadgeVisible(boolean visible)");
+        assertTrue(panels.contains("reorderSuffix"));
+        assertFalse(panels.contains("barDragEnabled ?"));
+    }
+
+    @Test
     public void floatingBarRoundsAllCornersAndBadgeMatchesSurfaceBorder() throws IOException {
         String controller = read("java/dev/markus/dsh/sidebar/SideBarController.java");
         String configure = region(controller, "private void configureSideBar()", "private int menuSurfaceColor()");

@@ -75,8 +75,12 @@ public final class CustomProfileRules {
     }
 
     /**
-     * Um perfil antigo pode não ter todos os campos atuais. Por isso só os
-     * valores guardados no perfil precisam bater com os atuais.
+     * Um perfil antigo pode não ter todos os campos atuais. Os campos
+     * ausentes são completados com os padrões de fábrica antes de comparar,
+     * então o perfil parcial só casa quando o estado atual completo é igual
+     * ao perfil completado. A igualdade exata continua com precedência.
+     * {@code accessProfiles} não tem padrão de fábrica e fica fora desta
+     * passagem; a igualdade exata acima já o considera.
      */
     public static CustomProfile findCurrent(List<CustomProfile> profiles, ProfileSettings current) {
         if (profiles == null || current == null) {
@@ -88,14 +92,19 @@ public final class CustomProfileRules {
                 return profile;
             }
         }
+        ProfileSettings defaults = ProfileSettings.defaults();
         for (CustomProfile profile : profiles) {
             ProfileSettings saved = profile.settings();
             if (saved.isEmpty()) {
                 continue;
             }
             boolean matches = true;
-            for (Map.Entry<String, String> entry : saved.values().entrySet()) {
-                if (!entry.getValue().equals(current.get(entry.getKey()))) {
+            for (Map.Entry<String, String> entry : defaults.values().entrySet()) {
+                String expected = saved.get(entry.getKey());
+                if (expected == null) {
+                    expected = entry.getValue();
+                }
+                if (!expected.equals(current.get(entry.getKey()))) {
                     matches = false;
                     break;
                 }
