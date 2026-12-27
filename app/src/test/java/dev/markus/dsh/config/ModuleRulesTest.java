@@ -81,6 +81,16 @@ public class ModuleRulesTest {
     }
 
     @Test
+    public void topLandscapeBarStartsOnAndDependsOnSidebar() {
+        assertTrue(ModuleId.SIDEBAR_TOP_LANDSCAPE.defaultEnabled());
+        assertEquals(ModuleId.SIDEBAR, ModuleId.SIDEBAR_TOP_LANDSCAPE.parent());
+        Map<ModuleId, Boolean> raw = new EnumMap<>(ModuleId.class);
+        raw.put(ModuleId.SIDEBAR, false);
+        raw.put(ModuleId.SIDEBAR_TOP_LANDSCAPE, true);
+        assertFalse(ModuleRules.effective(ModuleId.SIDEBAR_TOP_LANDSCAPE, raw));
+    }
+
+    @Test
     public void missingRawValueUsesDefault() {
         Map<ModuleId, Boolean> raw = new EnumMap<>(ModuleId.class);
         assertTrue(ModuleRules.effective(ModuleId.SIDEBAR, raw));

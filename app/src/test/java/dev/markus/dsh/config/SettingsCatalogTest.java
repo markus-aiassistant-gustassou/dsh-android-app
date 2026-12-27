@@ -215,6 +215,26 @@ public class SettingsCatalogTest {
     }
 
     @Test
+    public void topLandscapeIsInTheSidebarCard() {
+        boolean found = false;
+        for (SettingsCatalog.Card card : SettingsCatalog.cards()) {
+            if (!SettingsCatalog.CARD_SIDEBAR.equals(card.id)) {
+                continue;
+            }
+            for (SettingsCatalog.Row row : card.rows) {
+                if (row.module == ModuleId.SIDEBAR_TOP_LANDSCAPE) {
+                    found = true;
+                    assertEquals(SettingsCatalog.Type.MODULE_TOGGLE, row.type);
+                    assertEquals(ModuleId.SIDEBAR, row.parent);
+                    assertEquals(true, row.titleRes != 0);
+                    assertEquals(true, row.summaryRes != 0);
+                }
+            }
+        }
+        assertEquals(true, found);
+    }
+
+    @Test
     public void sidebarBarDragIsInTheSidebarCard() {
         boolean found = false;
         for (SettingsCatalog.Card card : SettingsCatalog.cards()) {

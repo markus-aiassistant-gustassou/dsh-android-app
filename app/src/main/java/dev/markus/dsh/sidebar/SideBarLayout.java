@@ -29,6 +29,19 @@ final class SideBarLayout {
         return availableHeight > 0 ? Math.min(height, availableHeight) : height;
     }
 
+    /**
+     * A barra fixa vai para a borda superior na paisagem quando a opção
+     * está ligada; no modo flutuante a bolinha continua solta na borda.
+     */
+    static boolean topLandscape(boolean optionEnabled, boolean floatingEnabled,
+                                boolean landscape) {
+        return optionEnabled && !floatingEnabled && landscape;
+    }
+
+    static int barLengthPx(int slots, int availableWidth, float density) {
+        return barHeightPx(slots, availableWidth, density);
+    }
+
     static int slotHeight(int barHeight, int slots, float density) {
         int available = barHeight - dp(density, ARROW_HEIGHT_DP) - dp(density, PADDING_DP);
         int height = available / Math.max(slots, 1);
@@ -46,6 +59,11 @@ final class SideBarLayout {
         }
         int slotIndex = index - aboveCount;
         return center + arrowHalf + slot / 2 + slotIndex * slot;
+    }
+
+    static int slotCenterX(int index, int barLength, List<String> slots, int aboveCount,
+                           float density) {
+        return slotCenter(index, barLength, slots, aboveCount, density);
     }
 
     static int targetIndex(float y, int barHeight, List<String> slots, int aboveCount,

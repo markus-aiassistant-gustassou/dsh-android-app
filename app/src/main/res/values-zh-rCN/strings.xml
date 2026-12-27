@@ -213,6 +213,8 @@
     <string name="summary_transparent_handle">当该栏隐藏时，箭头只有图标，没有圆形背景。</string>
     <string name="label_bar_drag">滑动手势打开和关闭栏</string>
     <string name="summary_bar_drag">开启后，拖动隐藏栏的箭头可显示该栏，向一侧滑动该栏、其按钮或箭头可将其隐藏。默认关闭：该栏只能通过点按打开和关闭。</string>
+    <string name="label_sidebar_top_landscape">横屏时栏置顶</string>
+    <string name="summary_sidebar_top_landscape">开启后，手机横放时固定栏会移到顶部边缘，无论设置为左侧还是右侧。关闭时，横屏下仍留在侧边。不适用于浮动菜单。</string>
     <string name="label_floating_bar_menu">浮动栏菜单</string>
     <string name="summary_floating_bar_menu">开启后，栏会变成边缘上可拖动的圆点。点按展开其按钮；3 秒未触碰栏时会自动收回为圆点。默认关闭。</string>
     <string name="floating_bar_expand">展开栏菜单</string>

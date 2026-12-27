@@ -29,7 +29,11 @@ final class SideBarDragController {
 
         int aboveCount(List<String> slots);
 
-        int barHeight();
+        int barLength();
+
+        int barCrossLength();
+
+        boolean horizontalBar();
 
         float density();
 
@@ -68,7 +72,7 @@ final class SideBarDragController {
     private float pressDownY;
     private List<String> dragSlots;
     private int dragAbove;
-    private int dragBarHeight;
+    private int dragBarLength;
 
     SideBarDragController(Activity activity, Host host, View sideBar, View content) {
         this.activity = activity;
@@ -193,7 +197,7 @@ final class SideBarDragController {
         }
         dragSlots = host.visibleSlots();
         dragAbove = host.aboveCount(dragSlots);
-        dragBarHeight = host.barHeight();
+        dragBarLength = host.barLength();
         dragActive = true;
         draggedKey = key;
         dragButton = button;
@@ -239,9 +243,10 @@ final class SideBarDragController {
 
         int[] barLoc = new int[2];
         sideBar.getLocationInWindow(barLoc);
-        float iconCenterY = lp.topMargin + contentLoc[1] - barLoc[1]
-                + dragIcon.getHeight() / 2f;
-        showDropLine(iconCenterY);
+        float iconCenter = host.horizontalBar()
+                ? lp.leftMargin + contentLoc[0] - barLoc[0] + dragIcon.getWidth() / 2f
+                : lp.topMargin + contentLoc[1] - barLoc[1] + dragIcon.getHeight() / 2f;
+        showDropLine(iconCenter);
     }
 
     private void endSideDrag(float rawX, float rawY, boolean apply) {
@@ -255,8 +260,9 @@ final class SideBarDragController {
             int[] contentLoc = new int[2];
             content.getLocationInWindow(contentLoc);
             FrameLayout.LayoutParams lp = (FrameLayout.LayoutParams) dragIcon.getLayoutParams();
-            float iconCenterY = lp.topMargin + contentLoc[1] - barLoc[1]
-                    + dragIcon.getHeight() / 2f;
+            float iconCenterY = host.horizontalBar()
+                    ? lp.leftMargin + contentLoc[0] - barLoc[0] + dragIcon.getWidth() / 2f
+                    : lp.topMargin + contentLoc[1] - barLoc[1] + dragIcon.getHeight() / 2f;
             boolean inside = rawX >= barLoc[0]
                     && rawX <= barLoc[0] + sideBar.getWidth()
                     && rawY >= barLoc[1]
@@ -300,7 +306,7 @@ final class SideBarDragController {
         host.onDragEnded();
     }
 
-    private void showDropLine(float y) {
+    private void showDropLine(float coord) {
         if (dropLine == null) {
             return;
         }
@@ -308,13 +314,25 @@ final class SideBarDragController {
         if (slots.isEmpty()) {
             return;
         }
-        int target = Math.max(0, Math.min(targetIndex(y), slots.size() - 1));
+        int target = Math.max(0, Math.min(targetIndex(coord), slots.size() - 1));
         int above = dragSlots != null ? dragAbove : host.aboveCount(slots);
-        int barHeight = dragSlots != null ? dragBarHeight : host.barHeight();
-        int centerY = SideBarLayout.slotCenter(target, barHeight, slots,
-                above, host.density());
+        int barLength = dragSlots != null ? dragBarLength : host.barLength();
         FrameLayout.LayoutParams lp = (FrameLayout.LayoutParams) dropLine.getLayoutParams();
-        lp.topMargin = centerY - host.dp(SideBarLayout.DROP_LINE_DP / 2);
+        int half = host.dp(SideBarLayout.DROP_LINE_DP / 2);
+        int crossCentered = (host.barCrossLength() - host.dp(SideBarLayout.DROP_LINE_DP)) / 2;
+        if (host.horizontalBar()) {
+            int centerX = SideBarLayout.slotCenterX(target, barLength, slots,
+                    above, host.density());
+            lp.gravity = Gravity.TOP | Gravity.LEFT;
+            lp.leftMargin = centerX - half;
+            lp.topMargin = crossCentered;
+        } else {
+            int centerY = SideBarLayout.slotCenter(target, barLength, slots,
+                    above, host.density());
+            lp.gravity = Gravity.TOP | Gravity.CENTER_HORIZONTAL;
+            lp.leftMargin = 0;
+            lp.topMargin = centerY - half;
+        }
         dropLine.setLayoutParams(lp);
         dropLine.setVisibility(View.VISIBLE);
     }
@@ -325,14 +343,14 @@ final class SideBarDragController {
         }
     }
 
-    private int targetIndex(float y) {
+    private int targetIndex(float coord) {
         List<String> slots = dragSlots != null ? dragSlots : host.visibleSlots();
-        int barHeight = dragSlots != null ? dragBarHeight : host.barHeight();
+        int barLength = dragSlots != null ? dragBarLength : host.barLength();
         int above = dragSlots != null ? dragAbove : host.aboveCount(slots);
-        return SideBarLayout.targetIndex(y, barHeight, slots, above, host.density());
+        return SideBarLayout.targetIndex(coord, barLength, slots, above, host.density());
     }
 
-    private void applyDrop(float y) {
+    private void applyDrop(float coord) {
         if (draggedKey == null) {
             return;
         }
@@ -341,7 +359,7 @@ final class SideBarDragController {
         if (from < 0) {
             return;
         }
-        int target = Math.max(0, Math.min(targetIndex(y), slots.size() - 1));
+        int target = Math.max(0, Math.min(targetIndex(coord), slots.size() - 1));
         host.applyDrop(draggedKey, target);
     }
 }

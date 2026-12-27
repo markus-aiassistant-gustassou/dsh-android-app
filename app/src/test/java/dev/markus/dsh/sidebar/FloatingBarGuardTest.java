@@ -128,7 +128,7 @@ public class FloatingBarGuardTest {
         String begin = region(drag, "private void beginSideDrag(", "private void moveSideDrag(");
         assertTrue(begin.contains("dragSlots = host.visibleSlots();"));
         assertTrue(begin.contains("dragAbove = host.aboveCount(dragSlots);"));
-        assertTrue(begin.contains("dragBarHeight = host.barHeight();"));
+        assertTrue(begin.contains("dragBarLength = host.barLength();"));
         String drop = region(drag, "private void showDropLine(", "private void applyDrop(");
         assertFalse(drop.contains("List<String> slots = host.visibleSlots();"));
         assertTrue(drop.contains("dragSlots"));

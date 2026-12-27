@@ -14,6 +14,7 @@ public enum ModuleId {
     SIDEBAR_SHOW_SERVERS("showServers", true, SIDEBAR),
     SIDEBAR_TRANSPARENT_HANDLE("transparentHandle", true, SIDEBAR),
     SIDEBAR_BAR_DRAG("sidebarBarDrag", false, SIDEBAR),
+    SIDEBAR_TOP_LANDSCAPE("sidebarTopLandscape", true, SIDEBAR),
     SIDEBAR_FLOATING_MENU("sidebarFloatingMenu", false, SIDEBAR),
     SIDEBAR_SHOW_PANELS("showPanels", false, SIDEBAR),
     TOUCH("touchMode", true, null),

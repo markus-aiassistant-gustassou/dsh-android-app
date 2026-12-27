@@ -147,6 +147,11 @@ mostraria, com atalhos e avisos que faltam no navegador.
   padrão, fundo transparente; a opção **Seta da barra oculta com fundo
   transparente**, em **Configurar > Barra lateral**, pode ser desligada para
   devolver o fundo semitransparente.
+- Com o celular deitado, a barra fixa vai para a borda superior, esteja ela
+  escolhida à esquerda ou à direita. A opção **Barra no topo na horizontal**,
+  em **Configurar > Barra lateral**, vem ligada por padrão e pode ser
+  desligada para a barra continuar na lateral também deitado; o menu
+  flutuante não muda.
 - No modo toque, os botões do cabeçalho ficam maiores e continuam alinhados
   com o título do chat. No navegador embutido, o X de fechar a aba mantém o
   tamanho original para não sair do lugar. O tamanho do texto do DSH em

@@ -1,6 +1,8 @@
 package dev.markus.dsh.sidebar;
 
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertTrue;
 
 import java.util.Arrays;
 import java.util.List;
@@ -38,5 +40,27 @@ public class SideBarLayoutTest {
         assertEquals(2, SideBarLayout.targetIndex(148, 400, SLOTS, 3, 1f));
         assertEquals(3, SideBarLayout.targetIndex(252, 400, SLOTS, 3, 1f));
         assertEquals(0, SideBarLayout.targetIndex(0, 400, SLOTS, 3, 1f));
+    }
+
+    @Test
+    public void topLandscapeNeedsOptionLandscapeAndNonFloating() {
+        assertTrue(SideBarLayout.topLandscape(true, false, true));
+        assertFalse(SideBarLayout.topLandscape(false, false, true));
+        assertFalse(SideBarLayout.topLandscape(true, false, false));
+        assertFalse(SideBarLayout.topLandscape(true, true, true));
+    }
+
+    @Test
+    public void barLengthUsesTheSameSlotFormulaAsBarHeight() {
+        assertEquals(400, SideBarLayout.barLengthPx(6, 0, 1f));
+        assertEquals(300, SideBarLayout.barLengthPx(6, 300, 1f));
+        assertEquals(176, SideBarLayout.barLengthPx(2, 0, 1f));
+    }
+
+    @Test
+    public void slotCenterXStacksLeftAndRightOfArrow() {
+        assertEquals(36, SideBarLayout.slotCenterX(0, 400, SLOTS, 3, 1f));
+        assertEquals(148, SideBarLayout.slotCenterX(2, 400, SLOTS, 3, 1f));
+        assertEquals(252, SideBarLayout.slotCenterX(3, 400, SLOTS, 3, 1f));
     }
 }

@@ -36,6 +36,24 @@ public class SideBarDragRulesTest {
     }
 
     @Test
+    public void topHideSwipeGoesUp() {
+        // barra no topo: arrastar para cima esconde
+        assertTrue(SideBarDragRules.isHideSwipeTop(0f, -30f, 24));
+        assertFalse(SideBarDragRules.isHideSwipeTop(0f, 30f, 24));
+        assertFalse(SideBarDragRules.isHideSwipeTop(0f, -10f, 24));
+        // movimento mais horizontal que vertical não esconde
+        assertFalse(SideBarDragRules.isHideSwipeTop(40f, -30f, 24));
+    }
+
+    @Test
+    public void topArrowHideSwipeAcceptsBothVerticalSides() {
+        assertTrue(SideBarDragRules.isArrowHideSwipeTop(0f, 30f, 16));
+        assertTrue(SideBarDragRules.isArrowHideSwipeTop(0f, -30f, 16));
+        assertFalse(SideBarDragRules.isArrowHideSwipeTop(0f, 10f, 16));
+        assertFalse(SideBarDragRules.isArrowHideSwipeTop(40f, 30f, 16));
+    }
+
+    @Test
     public void arrowHideSwipeAcceptsBothHorizontalSides() {
         assertTrue(SideBarDragRules.isArrowHideSwipe(30f, 0f, 16));
         assertTrue(SideBarDragRules.isArrowHideSwipe(-30f, 0f, 16));

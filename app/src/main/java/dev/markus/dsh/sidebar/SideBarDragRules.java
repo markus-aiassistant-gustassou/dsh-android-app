@@ -16,6 +16,14 @@ public final class SideBarDragRules {
         return Math.abs(dx) > Math.abs(dy) && dx > threshold;
     }
 
+    public static boolean isHideSwipeTop(float dx, float dy, int threshold) {
+        return Math.abs(dy) > Math.abs(dx) && dy < -threshold;
+    }
+
+    public static boolean isArrowHideSwipeTop(float dx, float dy, int threshold) {
+        return Math.abs(dy) > Math.abs(dx) && Math.abs(dy) > threshold;
+    }
+
     public static boolean isTap(float dx, float dy, int threshold) {
         return Math.abs(dx) < threshold && Math.abs(dy) < threshold;
     }

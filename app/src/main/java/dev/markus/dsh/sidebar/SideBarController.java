@@ -5,6 +5,7 @@ import dev.markus.dsh.R;
 import android.annotation.SuppressLint;
 import android.app.Activity;
 import android.content.res.ColorStateList;
+import android.content.res.Configuration;
 import android.graphics.Color;
 import android.graphics.drawable.GradientDrawable;
 import android.graphics.drawable.InsetDrawable;
@@ -97,6 +98,7 @@ public final class SideBarController {
     private boolean mutedIconBound;
     private boolean fullscreenIconBound;
     private boolean floatingEnabled;
+    private boolean topLandscapeEnabled;
     private boolean floatingCollapsed;
     private boolean floatingDragging;
     private float floatingCenterX;
@@ -146,8 +148,18 @@ public final class SideBarController {
             }
 
             @Override
-            public int barHeight() {
-                return sideBar.getHeight();
+            public int barLength() {
+                return isTopBar() ? sideBar.getWidth() : sideBar.getHeight();
+            }
+
+            @Override
+            public int barCrossLength() {
+                return isTopBar() ? sideBar.getHeight() : sideBar.getWidth();
+            }
+
+            @Override
+            public boolean horizontalBar() {
+                return isTopBar();
             }
 
             @Override
@@ -213,6 +225,7 @@ public final class SideBarController {
         showServers = AppModules.isEnabled(activity, ModuleId.SIDEBAR_SHOW_SERVERS);
         showPanels = AppModules.isEnabled(activity, ModuleId.SIDEBAR_SHOW_PANELS);
         floatingEnabled = AppModules.isEnabled(activity, ModuleId.SIDEBAR_FLOATING_MENU);
+        topLandscapeEnabled = AppModules.isEnabled(activity, ModuleId.SIDEBAR_TOP_LANDSCAPE);
         floatingCollapsed = floatingEnabled && barHidden;
         buildLayout();
         appliedFloatingXRatio = AppConfig.floatingBarCenterXRatio(activity);
@@ -260,6 +273,8 @@ public final class SideBarController {
                 activity, ModuleId.SIDEBAR_SHOW_PANELS);
         boolean newFloatingEnabled = AppModules.isEnabled(
                 activity, ModuleId.SIDEBAR_FLOATING_MENU);
+        boolean newTopLandscape = AppModules.isEnabled(
+                activity, ModuleId.SIDEBAR_TOP_LANDSCAPE);
         String newSideOrder = AppConfig.sideOrder(activity);
         boolean newBarHidden = AppConfig.isBarHidden(activity);
         boolean barHiddenChanged = newBarHidden != barHidden;
@@ -277,6 +292,7 @@ public final class SideBarController {
                 || newShowServers != showServers
                 || newShowPanels != showPanels
                 || newFloatingEnabled != floatingEnabled
+                || newTopLandscape != topLandscapeEnabled
                 || newSidebarEnabled != appliedSidebarEnabled
                 || barHiddenChanged
                 || floatingRatioChanged;
@@ -299,6 +315,7 @@ public final class SideBarController {
         showPanels = newShowPanels;
         boolean floatingChanged = newFloatingEnabled != floatingEnabled;
         floatingEnabled = newFloatingEnabled;
+        topLandscapeEnabled = newTopLandscape;
         if (floatingChanged && !floatingEnabled) {
             cancelFloatingIdle();
             floatingCollapsed = false;
@@ -372,8 +389,10 @@ public final class SideBarController {
                     : Color.argb(190, 255, 255, 255));
             handleBackground.setCornerRadius(dp(18));
             int inset = dp((HANDLE_TOUCH_HEIGHT_DP - HANDLE_VISUAL_HEIGHT_DP) / 2);
-            restoreBar.setBackground(new InsetDrawable(
-                    handleBackground, dp(6), inset, dp(6), inset));
+            restoreBar.setBackground(isTopBar()
+                    ? new InsetDrawable(handleBackground, inset, dp(6), inset, dp(6))
+                    : new InsetDrawable(
+                            handleBackground, dp(6), inset, dp(6), inset));
         }
         applyUpdateBadgeTheme();
         positionSideOverflowBadge();
@@ -542,6 +561,12 @@ public final class SideBarController {
         animateSideBar(hidden);
     }
 
+    private boolean isTopBar() {
+        return SideBarLayout.topLandscape(topLandscapeEnabled, floatingEnabled,
+                activity.getResources().getConfiguration().orientation
+                        == Configuration.ORIENTATION_LANDSCAPE);
+    }
+
     @SuppressLint("RtlHardcoded")
     private void buildLayout() {
         dragController.cancelDrag();
@@ -577,6 +602,27 @@ public final class SideBarController {
             return;
         }
 
+        boolean top = SideBarLayout.topLandscape(topLandscapeEnabled, floatingEnabled,
+                activity.getResources().getConfiguration().orientation
+                        == Configuration.ORIENTATION_LANDSCAPE);
+        if (top) {
+            sideBar.setVisibility(View.VISIBLE);
+            int usableWidth = content.getWidth()
+                    - content.getPaddingLeft() - content.getPaddingRight();
+            if (usableWidth <= 0) {
+                usableWidth = content.getWidth();
+            }
+            int barLength = SideBarLayout.barLengthPx(barSlots, usableWidth, density());
+            FrameLayout.LayoutParams topLp = new FrameLayout.LayoutParams(
+                    barLength, dp(SideBarLayout.BAR_WIDTH_DP));
+            topLp.gravity = Gravity.TOP | Gravity.CENTER_HORIZONTAL;
+            sideBar.setLayoutParams(topLp);
+            configureSideBar();
+            configureHandle();
+            layoutSideButtons(barLength);
+            return;
+        }
+
         sideBar.setVisibility(View.VISIBLE);
         int barHeight = SideBarLayout.barHeightPx(barSlots, usableHeight, density());
         FrameLayout.LayoutParams lp = new FrameLayout.LayoutParams(
@@ -602,7 +648,7 @@ public final class SideBarController {
                         showFullscreen, showServers, showPanels));
     }
 
-    private void layoutSideButtons(int barHeight) {
+    private void layoutSideButtons(int barLength) {
         sideReload.setVisibility(View.GONE);
         sideMute.setVisibility(View.GONE);
         sideFullscreen.setVisibility(View.GONE);
@@ -618,8 +664,10 @@ public final class SideBarController {
                 continue;
             }
             button.setVisibility(View.VISIBLE);
-            int centerY = SideBarLayout.slotCenter(i, barHeight, slots, aboveCount, density());
-            placeSideButton(button, centerY);
+            int center = isTopBar()
+                    ? SideBarLayout.slotCenterX(i, barLength, slots, aboveCount, density())
+                    : SideBarLayout.slotCenter(i, barLength, slots, aboveCount, density());
+            placeSideButton(button, center);
         }
         positionSideOverflowBadge();
         updateBadgeVisibility();
@@ -667,24 +715,36 @@ public final class SideBarController {
         layoutSideButtons(sideBar.getHeight());
     }
 
-    private void placeSideButton(View button, int centerY) {
+    private void placeSideButton(View button, int center) {
         FrameLayout.LayoutParams lp = (FrameLayout.LayoutParams) button.getLayoutParams();
-        lp.gravity = Gravity.TOP | Gravity.CENTER_HORIZONTAL;
-        lp.bottomMargin = 0;
-        lp.topMargin = centerY - lp.height / 2;
+        if (isTopBar()) {
+            lp.gravity = Gravity.TOP | Gravity.LEFT;
+            lp.leftMargin = center - lp.width / 2;
+            lp.bottomMargin = 0;
+            lp.topMargin = (dp(SideBarLayout.BAR_WIDTH_DP) - lp.height) / 2;
+        } else {
+            lp.gravity = Gravity.TOP | Gravity.CENTER_HORIZONTAL;
+            lp.leftMargin = 0;
+            lp.bottomMargin = 0;
+            lp.topMargin = center - lp.height / 2;
+        }
         button.setLayoutParams(lp);
     }
 
     private void configureSideBar() {
         boolean left = position == AppConfig.POSITION_LEFT;
-        sideHide.setImageResource(left
-                ? R.drawable.ic_chevron_left : R.drawable.ic_chevron_right);
+        boolean top = isTopBar();
+        sideHide.setImageResource(top ? R.drawable.ic_chevron_up
+                : (left ? R.drawable.ic_chevron_left : R.drawable.ic_chevron_right));
         GradientDrawable background = new GradientDrawable();
         background.setColor(menuSurfaceColor());
         background.setStroke(Math.max(1, Math.round(density())), menuOutlineColor());
         float radius = dp(16);
         if (floatingEnabled) {
             background.setCornerRadius(radius);
+        } else if (top) {
+            background.setCornerRadii(new float[]{
+                    0f, 0f, 0f, 0f, radius, radius, radius, radius});
         } else if (left) {
             background.setCornerRadii(new float[]{
                     0f, 0f, radius, radius, radius, radius, 0f, 0f});
@@ -721,7 +781,15 @@ public final class SideBarController {
             restoreBar.setLayoutParams(lp);
             return;
         }
-        if (position == AppConfig.POSITION_LEFT) {
+        if (isTopBar()) {
+            // Mesma área de toque da alça lateral, girada: larga no eixo da
+            // barra e baixa na travessia.
+            lp.width = dp(HANDLE_TOUCH_HEIGHT_DP);
+            lp.height = dp(HANDLE_TOUCH_WIDTH_DP);
+            lp.gravity = Gravity.TOP | Gravity.CENTER_HORIZONTAL;
+            restoreBar.setImageResource(R.drawable.ic_chevron_down);
+            restoreBar.setPadding(dp(6), dp(6), dp(6), dp(6));
+        } else if (position == AppConfig.POSITION_LEFT) {
             lp.width = dp(HANDLE_TOUCH_WIDTH_DP);
             lp.height = dp(HANDLE_TOUCH_HEIGHT_DP);
             lp.gravity = Gravity.LEFT | Gravity.CENTER_VERTICAL;
@@ -894,7 +962,14 @@ public final class SideBarController {
         // posição da barra também é física, então não deve espelhar em RTL.
         badge.gravity = Gravity.TOP | Gravity.RIGHT;
         badge.topMargin = gear.topMargin + dp(6);
-        badge.rightMargin = Math.max(0, (barWidth - gearWidth) / 2) + dp(4);
+        if (isTopBar()) {
+            int barLength = sideBar.getWidth() > 0 ? sideBar.getWidth()
+                    : SideBarLayout.barLengthPx(barSlots, 0, density());
+            badge.rightMargin = Math.max(0, barLength - gear.leftMargin - gearWidth)
+                    + dp(4);
+        } else {
+            badge.rightMargin = Math.max(0, (barWidth - gearWidth) / 2) + dp(4);
+        }
         badge.leftMargin = 0;
         badge.bottomMargin = 0;
         sideOverflowBadge.setLayoutParams(badge);
@@ -926,12 +1001,19 @@ public final class SideBarController {
         final int extent = dp(SideBarLayout.BAR_WIDTH_DP);
         final int duration = AppConfig.animationDuration(activity);
         final int handleDuration = Math.max(80, duration / 2);
-        final float offset = position == AppConfig.POSITION_RIGHT ? extent : -extent;
+        final boolean top = isTopBar();
+        final float offset = top ? -extent
+                : (position == AppConfig.POSITION_RIGHT ? extent : -extent);
         cancelBarAnimations();
 
         if (hidden) {
-            sideBar.animate()
-                    .translationX(offset)
+            android.view.ViewPropertyAnimator hideAnimation = sideBar.animate();
+            if (top) {
+                hideAnimation.translationY(offset);
+            } else {
+                hideAnimation.translationX(offset);
+            }
+            hideAnimation
                     .alpha(0f)
                     .setDuration(duration)
                     .setInterpolator(new FastOutSlowInInterpolator())
@@ -943,6 +1025,7 @@ public final class SideBarController {
                             }
                             sideBar.setVisibility(View.GONE);
                             sideBar.setTranslationX(0f);
+                            sideBar.setTranslationY(0f);
                             sideBar.setAlpha(1f);
                             restoreBar.setVisibility(View.VISIBLE);
                             restoreBar.setAlpha(0f);
@@ -952,7 +1035,13 @@ public final class SideBarController {
                     .start();
         } else {
             sideBar.setVisibility(View.VISIBLE);
-            sideBar.setTranslationX(offset);
+            if (top) {
+                sideBar.setTranslationX(0f);
+                sideBar.setTranslationY(offset);
+            } else {
+                sideBar.setTranslationY(0f);
+                sideBar.setTranslationX(offset);
+            }
             sideBar.setAlpha(0f);
             if (restoreBar.getVisibility() == View.VISIBLE) {
                 restoreBar.animate()
@@ -970,8 +1059,13 @@ public final class SideBarController {
                         })
                         .start();
             }
-            sideBar.animate()
-                    .translationX(0f)
+            android.view.ViewPropertyAnimator showAnimation = sideBar.animate();
+            if (top) {
+                showAnimation.translationY(0f);
+            } else {
+                showAnimation.translationX(0f);
+            }
+            showAnimation
                     .alpha(1f)
                     .setDuration(duration)
                     .setInterpolator(new FastOutSlowInInterpolator())
@@ -1429,7 +1523,7 @@ public final class SideBarController {
                         if (tap) {
                             view.performClick();
                         } else if (isBarDragEnabledNow()
-                                && SideBarDragRules.isArrowHideSwipe(dx, dy,
+                                && isArrowHideSwipeNow(dx, dy,
                                         dp(ARROW_HIDE_THRESHOLD_DP))) {
                             setBarHidden(true);
                         }
@@ -1472,11 +1566,20 @@ public final class SideBarController {
     }
 
     private boolean isHideSwipe(float dx, float dy, int threshold) {
+        if (isTopBar()) {
+            return SideBarDragRules.isHideSwipeTop(dx, dy, threshold);
+        }
         boolean leftBar = position == AppConfig.POSITION_LEFT;
         if (floatingEnabled) {
             leftBar = floatingCenterX < floatingBounds()[0] / 2f;
         }
         return SideBarDragRules.isHideSwipe(leftBar, dx, dy, threshold);
+    }
+
+    private boolean isArrowHideSwipeNow(float dx, float dy, int threshold) {
+        return isTopBar()
+                ? SideBarDragRules.isArrowHideSwipeTop(dx, dy, threshold)
+                : SideBarDragRules.isArrowHideSwipe(dx, dy, threshold);
     }
 
     @SuppressLint("ClickableViewAccessibility")

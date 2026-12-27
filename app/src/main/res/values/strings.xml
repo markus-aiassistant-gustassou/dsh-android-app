@@ -215,6 +215,8 @@
     <string name="summary_transparent_handle">When the bar is hidden, the arrow has just the icon, without the rounded background.</string>
     <string name="label_bar_drag">Drag on the bar to open and close</string>
     <string name="summary_bar_drag">When on, drag the hidden-bar arrow to show the bar and swipe the bar, its buttons or the arrow sideways to hide it. Off by default: the bar only opens and closes with a tap.</string>
+    <string name="label_sidebar_top_landscape">Bar at the top in landscape</string>
+    <string name="summary_sidebar_top_landscape">When on, the fixed bar moves to the top edge when the phone is sideways, whether it is set to the left or the right. When off, it stays on the side in landscape too. Does not apply to the floating menu.</string>
     <string name="label_floating_bar_menu">Floating bar menu</string>
     <string name="summary_floating_bar_menu">When on, the bar becomes a draggable ball on the edge. Tap to expand its buttons; it collapses on its own after 3 seconds without touching the bar. Off by default.</string>
     <string name="floating_bar_expand">Expand bar menu</string>

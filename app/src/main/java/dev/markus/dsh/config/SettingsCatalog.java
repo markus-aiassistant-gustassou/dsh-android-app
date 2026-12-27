@@ -129,6 +129,10 @@ public final class SettingsCatalog {
         List<Row> sidebar = new ArrayList<>();
         sidebar.add(grouped(choice(CHOICE_BAR_POSITION, R.string.label_bar_position,
                 ModuleId.SIDEBAR), R.string.group_sidebar_position));
+        sidebar.add(grouped(toggle(ModuleId.SIDEBAR_TOP_LANDSCAPE,
+                R.string.label_sidebar_top_landscape,
+                R.string.summary_sidebar_top_landscape),
+                R.string.group_sidebar_position));
         sidebar.add(grouped(choice(CHOICE_BAR_SLOTS, R.string.label_bar_slots,
                 ModuleId.SIDEBAR), R.string.group_sidebar_position));
         sidebar.add(grouped(choice(CHOICE_ANIMATION, R.string.label_animation,
