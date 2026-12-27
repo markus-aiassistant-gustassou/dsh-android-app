@@ -1,3 +1,6 @@
+<h2>Version 1.2.2</h2>
+<p>Background service reliability. Leaving and reopening the app very quickly could close the app when the background service was still starting; the start request now waits until the service is foreground before any stop is sent, and asking again while a start is pending no longer queues extra starts. The screen-off locks now follow the session while the service is already running, renew before they expire, and the Wi-Fi lock is released and retaken at each renewal instead of being held indefinitely. No new permissions were added.</p>
+
 <h2>Version 1.2.1</h2>
 <p>Safer profile export by default. The new Include access profile passwords when exporting option in Account and recovery is off by default, so the exported file no longer carries your access profile passwords, and you type the password again after importing. Turn it on to include the passwords inside the protected file again, as in 1.1.0. The file password is still asked when exporting and importing.</p>
 

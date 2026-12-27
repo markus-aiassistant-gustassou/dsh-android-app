@@ -167,6 +167,16 @@ public final class NotificationRules {
     }
 
     /**
+     * Os locks de tela desligada são renovados na metade do timeout: o
+     * wake lock expira sozinho no prazo cheio, então renovar só no fim
+     * deixaria uma janela sem lock; renovar no meio mantém a sessão
+     * protegida sem segurar o lock além do necessário entre renovações.
+     */
+    static long lockRenewDelayMs(long timeoutMs) {
+        return timeoutMs > 0L ? timeoutMs / 2L : 0L;
+    }
+
+    /**
      * Decide se o WebView deve ser pausado ao ir para segundo plano. O serviço
      * ativo segura o processo; em modo inteligente com sessão ativa, o Android
      * 12+ pode recusar o startForegroundService já em segundo plano, então

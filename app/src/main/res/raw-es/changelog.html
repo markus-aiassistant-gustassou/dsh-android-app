@@ -1,3 +1,6 @@
+<h2>Versión 1.2.2</h2>
+<p>Fiabilidad del servicio en segundo plano. Salir y volver a la aplicación muy rápido podía cerrarla cuando el servicio en segundo plano todavía estaba arrancando: ahora la solicitud de inicio espera a que el servicio esté en primer plano antes de enviar cualquier parada, y pedir de nuevo mientras un inicio está pendiente ya no encola inicios extra. Los bloqueos con la pantalla apagada ahora siguen la sesión con el servicio ya en ejecución, se renuevan antes de expirar y el bloqueo de wifi se libera y se vuelve a tomar en cada renovación en lugar de mantenerse por tiempo indeterminado. No se añadieron permisos nuevos.</p>
+
 <h2>Versión 1.2.1</h2>
 <p>Exportar perfiles más seguro de forma predeterminada. La nueva opción Incluir contraseñas de los perfiles de acceso al exportar, en Cuenta y recuperación, viene desactivada: el archivo exportado ya no incluye las contraseñas de tus perfiles de acceso, y escribes la contraseña de nuevo después de importar. Activada, vuelve a incluir las contraseñas dentro del archivo protegido, como en la 1.1.0. La contraseña del archivo se sigue pidiendo al exportar y al importar.</p>
 

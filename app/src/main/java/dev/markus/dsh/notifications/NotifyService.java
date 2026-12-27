@@ -6,6 +6,8 @@ import android.content.Intent;
 import android.content.pm.ServiceInfo;
 import android.net.wifi.WifiManager;
 import android.os.IBinder;
+import android.os.Handler;
+import android.os.Looper;
 import android.os.PowerManager;
 import android.util.Log;
 import java.util.concurrent.atomic.AtomicBoolean;
@@ -29,23 +31,37 @@ public class NotifyService extends Service {
     private static final String LOCK_TAG = "DSH:avisos";
     private static final long WAKE_LOCK_TIMEOUT_MS = 60L * 60L * 1000L;
     private static final AtomicBoolean RUNNING = new AtomicBoolean(false);
+    private static final ForegroundStartGate START_GATE = new ForegroundStartGate();
+    private static volatile NotifyService current;
 
     private PowerManager.WakeLock wakeLock;
     private WifiManager.WifiLock wifiLock;
+    private final Handler lockHandler = new Handler(Looper.getMainLooper());
+    private final Runnable renewLocksRunnable = () -> updateLocks();
+    private volatile boolean destroyed;
 
     public static boolean isRunning() {
         return RUNNING.get();
     }
 
     static boolean start(Context context) {
-        if (RUNNING.get()) {
+        if (START_GATE.isPending()) {
+            // Já há um startForegroundService aguardando entrega: repetir o
+            // pedido só multiplicaria as entregas que o sistema espera.
             return true;
+        }
+        if (RUNNING.get()) {
+            reconcileLocks();
+            return true;
+        }
+        if (!START_GATE.beginStart()) {
+            return START_GATE.isForegroundStarted();
         }
         try {
             context.startForegroundService(new Intent(context, NotifyService.class));
-            DshTileService.refresh(context);
             return true;
         } catch (Exception error) {
+            START_GATE.onStartFailed();
             // No Android 12+ o sistema pode recusar o start em segundo plano
             // (ForegroundServiceStartNotAllowedException); o host decide se
             // pausa o WebView conforme NotificationRules.
@@ -54,7 +70,25 @@ public class NotifyService extends Service {
         }
     }
 
+    /**
+     * Sobre um serviço já rodando, a reconciliação não manda intento novo:
+     * ela posta a revisão dos locks na thread do serviço. Mandar um intento
+     * a cada sync reabriria a janela de prazo do foreground por nada.
+     */
+    private static void reconcileLocks() {
+        NotifyService service = current;
+        if (service != null && !service.destroyed) {
+            service.lockHandler.post(() -> service.updateLocks());
+        }
+    }
+
     public static void stop(Context context) {
+        if (!START_GATE.shouldStopService()) {
+            // Start ainda pendente de entrega: parar agora disputaria com o
+            // startForeground que o sistema espera. A reverificação dentro
+            // do onStartCommand para o serviço quando ele não deve ficar.
+            return;
+        }
         try {
             context.stopService(new Intent(context, NotifyService.class));
             DshTileService.refresh(context);
@@ -86,23 +120,32 @@ public class NotifyService extends Service {
     @Override
     public void onCreate() {
         super.onCreate();
-        RUNNING.set(true);
-        NotificationCenter.ensureChannels(this);
-        DshTileService.refresh(this);
+        current = this;
+        destroyed = false;
     }
 
     @Override
     public int onStartCommand(Intent intent, int flags, int startId) {
         try {
+            NotificationCenter.ensureChannels(this);
+        } catch (RuntimeException error) {
+            Log.w(TAG, "aviso: canais não criados: " + error.getMessage());
+        }
+        try {
             startForeground(NotificationRules.ID_SERVICE,
                     NotificationCenter.buildServiceNotification(this),
                     ServiceInfo.FOREGROUND_SERVICE_TYPE_DATA_SYNC);
         } catch (RuntimeException error) {
+            START_GATE.onStartFailed();
+            RUNNING.set(false);
             Log.w(TAG, "serviço em primeiro plano não iniciou: " + error.getMessage());
             releaseLocks();
             stopSelf();
             return START_NOT_STICKY;
         }
+        START_GATE.onForegroundStarted();
+        RUNNING.set(true);
+        DshTileService.refresh(this);
         if (!NotificationCenter.shouldKeepService(this)) {
             releaseLocks();
             stopForeground(STOP_FOREGROUND_REMOVE);
@@ -130,6 +173,12 @@ public class NotifyService extends Service {
 
     @Override
     public void onDestroy() {
+        destroyed = true;
+        if (current == this) {
+            current = null;
+        }
+        lockHandler.removeCallbacksAndMessages(null);
+        START_GATE.onStopped();
         RUNNING.set(false);
         releaseLocks();
         DshTileService.refresh(this);
@@ -143,12 +192,16 @@ public class NotifyService extends Service {
     }
 
     private void updateLocks() {
+        if (destroyed) {
+            return;
+        }
         boolean wanted = NotificationRules.shouldHoldScreenOffLocks(
                 AppModules.isEnabled(this, ModuleId.NOTIFICATIONS),
                 AppModules.isEnabled(this, ModuleId.NOTIFY_BACKGROUND),
                 AppModules.isEnabled(this, ModuleId.NOTIFY_SCREEN_OFF),
                 NotificationCenter.isSessionActive());
         if (!wanted) {
+            lockHandler.removeCallbacks(renewLocksRunnable);
             releaseLocks();
             return;
         }
@@ -160,7 +213,38 @@ public class NotifyService extends Service {
             }
         }
         if (wakeLock != null) {
+            if (wakeLock.isHeld()) {
+                wakeLock.release();
+            }
             wakeLock.acquire(WAKE_LOCK_TIMEOUT_MS);
+        }
+        acquireWifiLock();
+        lockHandler.removeCallbacks(renewLocksRunnable);
+        long renewDelayMs = NotificationRules.lockRenewDelayMs(WAKE_LOCK_TIMEOUT_MS);
+        if (renewDelayMs > 0L) {
+            lockHandler.postDelayed(renewLocksRunnable, renewDelayMs);
+        }
+    }
+
+    private void acquireWifiLock() {
+        if (wifiLock != null) {
+            try {
+                if (wifiLock.isHeld()) {
+                    wifiLock.release();
+                }
+                wifiLock.acquire();
+            } catch (RuntimeException error) {
+                try {
+                    if (wifiLock.isHeld()) {
+                        wifiLock.release();
+                    }
+                } catch (RuntimeException ignored) {
+                    // O lock pode já ter sido liberado pelo sistema.
+                }
+                wifiLock = null;
+                Log.w(TAG, "aviso: wifi lock indisponível: " + error.getMessage());
+            }
+            return;
         }
         if (wifiLock == null) {
             WifiManager.WifiLock candidate = null;
@@ -189,6 +273,7 @@ public class NotifyService extends Service {
     }
 
     private void releaseLocks() {
+        lockHandler.removeCallbacks(renewLocksRunnable);
         if (wakeLock != null) {
             if (wakeLock.isHeld()) {
                 wakeLock.release();

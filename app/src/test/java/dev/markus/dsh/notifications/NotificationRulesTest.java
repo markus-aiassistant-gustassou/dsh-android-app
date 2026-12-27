@@ -256,6 +256,13 @@ public class NotificationRulesTest {
     }
 
     @Test
+    public void lockRenewDelayIsHalfOfTheLockTimeout() {
+        assertEquals(1_800_000L, NotificationRules.lockRenewDelayMs(3_600_000L));
+        assertEquals(0L, NotificationRules.lockRenewDelayMs(0L));
+        assertEquals(0L, NotificationRules.lockRenewDelayMs(-1L));
+    }
+
+    @Test
     public void pendingReplyFreshOnlyInsideTheRetentionWindow() {
         long ttl = NotificationRules.PENDING_REPLY_TTL_MS;
         assertTrue(NotificationRules.isPendingReplyFresh(1000L, 1000L));

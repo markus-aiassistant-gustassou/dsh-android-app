@@ -1,3 +1,6 @@
+<h2>Versão 1.2.2</h2>
+<p>Confiabilidade do serviço em segundo plano. Sair e voltar ao app muito depressa podia fechar o app quando o serviço de segundo plano ainda estava começando: agora o pedido de início espera o serviço ficar em primeiro plano antes de qualquer parada ser enviada, e pedir de novo enquanto um início está pendente não enfileira inícios extras. Os locks de tela desligada agora acompanham a sessão com o serviço já rodando, se renovam antes de expirar, e o lock de Wi-Fi é liberado e retomado a cada renovação em vez de ficar seguro por tempo indeterminado. Nenhuma permissão nova foi adicionada.</p>
+
 <h2>Versão 1.2.1</h2>
 <p>Exportar perfis mais seguro por padrão. A nova opção Incluir senhas dos perfis de acesso ao exportar, em Conta e recuperação, vem desligada: o arquivo exportado não leva mais as senhas dos perfis de acesso, e você digita a senha de novo depois de importar. Ligada, ela volta a incluir as senhas dentro do arquivo protegido, como na 1.1.0. A senha do arquivo continua sendo pedida ao exportar e ao importar.</p>
 
