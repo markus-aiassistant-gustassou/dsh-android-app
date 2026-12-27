@@ -54,7 +54,8 @@ public enum ModuleId {
     SERVER_FAILOVER("serverFailover", false, null),
     UPDATE_NOTIFY("updateNotify", true, null),
     UPDATE_BANNER("updateBanner", true, UPDATE_NOTIFY),
-    UPDATE_NOTIFY_ANDROID("updateNotifyAndroid", true, UPDATE_NOTIFY);
+    UPDATE_NOTIFY_ANDROID("updateNotifyAndroid", true, UPDATE_NOTIFY),
+    EXPORT_PROFILE_PASSWORDS("exportProfilePasswords", false, null);
 
     private final String key;
     private final boolean defaultEnabled;

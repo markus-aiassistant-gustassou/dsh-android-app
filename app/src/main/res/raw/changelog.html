@@ -1,3 +1,6 @@
+<h2>Version 1.2.1</h2>
+<p>Safer profile export by default. The new Include access profile passwords when exporting option in Account and recovery is off by default, so the exported file no longer carries your access profile passwords, and you type the password again after importing. Turn it on to include the passwords inside the protected file again, as in 1.1.0. The file password is still asked when exporting and importing.</p>
+
 <h2>Version 1.2.0</h2>
 <p>Connection errors now show a help screen instead of the WebView error page. The panel says what happened in plain words, lists what to check first for that case (no internet, Tailscale turned off, server not answering, server error, refused password or invalid certificate), tests the connection when that helps, and shows only the buttons that make sense for that case, including Open Tailscale, Credentials, Recovery and Connection diagnostics. With no internet, or with an address in the Tailscale range and no VPN, the help opens right away instead of waiting for a long connection timeout. The Open Tailscale button also opens the app again: the app now declares the Tailscale package visibility Android requires to find it. No new permissions were added.</p>
 

@@ -264,6 +264,9 @@ public final class SettingsCatalog {
                 R.string.group_account_connection));
         account.add(grouped(action(ACTION_RECOVERY, R.string.btn_recovery),
                 R.string.group_account_connection));
+        account.add(grouped(toggle(ModuleId.EXPORT_PROFILE_PASSWORDS,
+                R.string.label_export_profile_passwords,
+                R.string.summary_export_profile_passwords), R.string.group_account_profiles));
         account.add(grouped(action(ACTION_EXPORT_PROFILES,
                 R.string.btn_export_profiles), R.string.group_account_profiles));
         account.add(grouped(action(ACTION_IMPORT_PROFILES,

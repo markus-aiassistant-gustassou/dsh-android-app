@@ -4,6 +4,7 @@ import java.util.EnumMap;
 import java.util.List;
 import java.util.Map;
 import org.junit.Test;
+import dev.markus.dsh.R;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertNotNull;
 
@@ -351,6 +352,33 @@ public class SettingsCatalogTest {
         }
         assertEquals(true, exportProfiles);
         assertEquals(true, importProfiles);
+    }
+
+    @Test
+    public void exportProfilePasswordsToggleIsInAccountProfilesGroupBeforeExport() {
+        int toggleIndex = -1;
+        int exportIndex = -1;
+        for (SettingsCatalog.Card card : SettingsCatalog.cards()) {
+            if (!SettingsCatalog.CARD_ACCOUNT.equals(card.id)) {
+                continue;
+            }
+            for (int index = 0; index < card.rows.size(); index++) {
+                SettingsCatalog.Row row = card.rows.get(index);
+                if (row.module == ModuleId.EXPORT_PROFILE_PASSWORDS) {
+                    toggleIndex = index;
+                    assertEquals(SettingsCatalog.Type.MODULE_TOGGLE, row.type);
+                    assertEquals(null, row.parent);
+                    assertEquals(true, row.titleRes != 0);
+                    assertEquals(true, row.summaryRes != 0);
+                    assertEquals(R.string.group_account_profiles, row.groupTitleRes);
+                }
+                if (SettingsCatalog.ACTION_EXPORT_PROFILES.equals(row.id)) {
+                    exportIndex = index;
+                }
+            }
+        }
+        assertEquals(true, toggleIndex >= 0);
+        assertEquals(true, exportIndex > toggleIndex);
     }
 
     @Test

@@ -180,6 +180,12 @@ public class LocalizationResourcesTest {
         assertEquals("Reload", en.strings.get("shortcut_reload_short"));
         assertEquals("No", en.strings.get("state_no"));
         assertEquals("DSH locked", en.strings.get("lock_title"));
+        assertEquals("Include access profile passwords when exporting",
+                en.strings.get("label_export_profile_passwords"));
+
+        Resources pt = readStrings(res.resolve("values-pt-rBR").resolve("strings.xml"));
+        assertEquals("Incluir senhas dos perfis de acesso ao exportar",
+                pt.strings.get("label_export_profile_passwords"));
 
         Resources es = readStrings(res.resolve("values-es").resolve("strings.xml"));
         assertEquals("Claro", es.strings.get("theme_light"));

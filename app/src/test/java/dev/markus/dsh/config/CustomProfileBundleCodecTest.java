@@ -97,7 +97,8 @@ public class CustomProfileBundleCodecTest {
     public void legacyFileIgnoresNewFieldsInjectedByHand() throws Exception {
         String inner = "version=1\nname=Antigo\nsetting.theme=2\n"
                 + "setting.appLock=true\nsetting.accessProfiles=lixo\n"
-                + "setting.lockTimeout=0\nsetting.barHidden=true\n";
+                + "setting.lockTimeout=0\nsetting.barHidden=true\n"
+                + "setting.exportProfilePasswords=true\n";
         Properties bundle = new Properties();
         bundle.setProperty("version", "1");
         bundle.setProperty("count", "1");
@@ -119,5 +120,7 @@ public class CustomProfileBundleCodecTest {
                 .get(ProfileSettings.KEY_LOCK_TIMEOUT));
         assertNull(decoded.profiles.get(0).settings()
                 .get(ProfileSettings.KEY_BAR_HIDDEN));
+        assertNull(decoded.profiles.get(0).settings()
+                .get(ModuleId.EXPORT_PROFILE_PASSWORDS.key()));
     }
 }

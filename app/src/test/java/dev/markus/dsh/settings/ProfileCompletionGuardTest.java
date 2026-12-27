@@ -76,6 +76,20 @@ public class ProfileCompletionGuardTest {
         assertTrue(section.contains("ProfileExportCodec.decrypt(raw, password)"));
         assertTrue(section.contains("CustomProfileBundleCodec.decodePortable(plain)"));
         assertTrue(section.contains("ProfileCredentialTransfer.toStoredSettings("));
+        assertTrue(section.contains("AppModules.isEnabled(activity,"));
+        assertTrue(section.contains("ModuleId.EXPORT_PROFILE_PASSWORDS"));
+        assertTrue(section.contains("profile_export_password_message_without_passwords"));
+        assertTrue(section.contains("? R.string.profile_export_password_message\n"));
+        assertTrue(section.contains(
+                ": R.string.profile_export_password_message_without_passwords"));
+        String export = region(section,
+                "private void exportTo(Uri uri, char[] password, boolean includePasswords)",
+                "private void importFrom(Uri uri)");
+        assertTrue(export.indexOf("CustomProfileStore.loadAll(activity)")
+                < export.indexOf("ioExecutor.execute("));
+        assertTrue(export.contains("toPortableSettings("));
+        assertTrue(export.contains("includePasswords"));
+        assertTrue(export.contains("profile.settings(), includePasswords"));
         assertTrue(section.contains("Arrays.fill(password,"));
         assertTrue(section.contains("importGeneration++"));
         for (String line : section.split("\n")) {

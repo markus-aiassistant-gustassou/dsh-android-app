@@ -176,4 +176,11 @@ public class ModuleRulesTest {
         assertTrue(ModuleRules.effective(ModuleId.LOCK_HIDE_NOTIFICATION_ACTIONS, raw));
         assertTrue(ModuleRules.effective(ModuleId.LOCK_SECURE_SCREEN, raw));
     }
+
+    @Test
+    public void exportProfilePasswordsStartsOffAndHasNoParent() {
+        assertFalse(ModuleId.EXPORT_PROFILE_PASSWORDS.defaultEnabled());
+        assertEquals(null, ModuleId.EXPORT_PROFILE_PASSWORDS.parent());
+        assertEquals("exportProfilePasswords", ModuleId.EXPORT_PROFILE_PASSWORDS.key());
+    }
 }

@@ -87,7 +87,8 @@ public final class ProfileSettings {
     /**
      * Leitura de arquivo exportado antigo (0.56.0/1.0.0): só entram as chaves
      * que existiam antes dos perfis completos. Um arquivo antigo não pode
-     * injetar opções de Segurança nem perfis de acesso sem a senha do arquivo.
+     * injetar opções de Segurança, perfis de acesso nem a opção de incluir
+     * senhas na exportação sem a senha do arquivo.
      */
     static ProfileSettings fromLegacy(Map<String, String> raw) {
         Map<String, String> kept = new LinkedHashMap<>();
@@ -160,7 +161,8 @@ public final class ProfileSettings {
     private static Set<String> buildLegacyKeys() {
         Set<String> keys = new HashSet<>();
         for (ModuleId module : ModuleId.values()) {
-            if (!isLegacySecurityOnly(module)) {
+            if (!isLegacySecurityOnly(module)
+                    && module != ModuleId.EXPORT_PROFILE_PASSWORDS) {
                 keys.add(module.key());
             }
         }

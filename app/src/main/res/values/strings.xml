@@ -30,6 +30,9 @@
     <string name="profile_import_failed">Unable to import profiles.</string>
     <string name="profile_export_password_title">Protect the profiles file</string>
     <string name="profile_export_password_message">The file will include all your settings and access profiles, with their passwords, encrypted with this password. You will need it to import the file. If you lose it, the file cannot be opened.</string>
+    <string name="profile_export_password_message_without_passwords">The file will include all your settings and the access profiles, without their passwords, encrypted with this password. You will need it to import the file. If you lose it, the file cannot be opened.</string>
+    <string name="label_export_profile_passwords">Include access profile passwords when exporting</string>
+    <string name="summary_export_profile_passwords">Off by default: the exported file leaves out access profile passwords, and you type the password again after importing. On: passwords go inside the protected file.</string>
     <string name="profile_import_password_title">Profiles file password</string>
     <string name="profile_import_password_message">This file is protected by a password. Enter it to import the profiles.</string>
     <string name="profile_password_label">Password</string>

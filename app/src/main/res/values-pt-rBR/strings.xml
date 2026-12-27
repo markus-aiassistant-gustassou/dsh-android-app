@@ -30,6 +30,9 @@
     <string name="profile_import_failed">Não foi possível importar os perfis.</string>
     <string name="profile_export_password_title">Proteger o arquivo de perfis</string>
     <string name="profile_export_password_message">O arquivo vai incluir todas as suas configurações e os perfis de acesso, com as senhas, cifrados com esta senha. Você vai precisar dela para importar o arquivo. Se perder a senha, o arquivo não poderá ser aberto.</string>
+    <string name="profile_export_password_message_without_passwords">O arquivo vai incluir todas as suas configurações e os perfis de acesso, sem as senhas deles, cifrados com esta senha. Você vai precisar dela para importar o arquivo. Se perder a senha, o arquivo não poderá ser aberto.</string>
+    <string name="label_export_profile_passwords">Incluir senhas dos perfis de acesso ao exportar</string>
+    <string name="summary_export_profile_passwords">Desligado por padrão: o arquivo exportado não leva as senhas dos perfis de acesso, e você digita a senha de novo depois de importar. Ligado: as senhas vão dentro do arquivo protegido.</string>
     <string name="profile_import_password_title">Senha do arquivo de perfis</string>
     <string name="profile_import_password_message">Este arquivo está protegido por uma senha. Digite a senha para importar os perfis.</string>
     <string name="profile_password_label">Senha</string>

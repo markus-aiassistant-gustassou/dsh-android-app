@@ -33,6 +33,7 @@ import java.util.List;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.RejectedExecutionException;
+import dev.markus.dsh.config.AppModules;
 import dev.markus.dsh.config.AppProfiles;
 import dev.markus.dsh.config.CustomProfile;
 import dev.markus.dsh.config.CustomProfileBundleCodec;
@@ -41,6 +42,7 @@ import dev.markus.dsh.config.ProfileExportCodec;
 import dev.markus.dsh.config.CustomProfileImportRules;
 import dev.markus.dsh.config.CustomProfileRules;
 import dev.markus.dsh.config.CustomProfileStore;
+import dev.markus.dsh.config.ModuleId;
 import dev.markus.dsh.config.ProfileSettings;
 import dev.markus.dsh.ui.ThemeUtil;
 
@@ -231,7 +233,11 @@ public final class ProfileSection {
         EditText input = content.findViewById(R.id.profilePasswordInput);
         EditText confirm = content.findViewById(R.id.profilePasswordConfirmInput);
         TextView errorView = content.findViewById(R.id.profilePasswordError);
-        message.setText(R.string.profile_export_password_message);
+        final boolean includePasswords = AppModules.isEnabled(activity,
+                ModuleId.EXPORT_PROFILE_PASSWORDS);
+        message.setText(includePasswords
+                ? R.string.profile_export_password_message
+                : R.string.profile_export_password_message_without_passwords);
         AlertDialog dialog = new MaterialAlertDialogBuilder(activity)
                 .setTitle(R.string.profile_export_password_title)
                 .setView(content)
@@ -258,12 +264,12 @@ public final class ProfileSection {
                     input.setText("");
                     confirm.setText("");
                     dialog.dismiss();
-                    exportTo(uri, password);
+                    exportTo(uri, password, includePasswords);
                 }));
         dialog.show();
     }
 
-    private void exportTo(Uri uri, char[] password) {
+    private void exportTo(Uri uri, char[] password, boolean includePasswords) {
         final List<CustomProfile> profiles = CustomProfileStore.loadAll(activity);
         final android.content.Context appContext = activity.getApplicationContext();
         try {
@@ -274,7 +280,7 @@ public final class ProfileSection {
                     for (CustomProfile profile : profiles) {
                         portable.add(profile.withSettings(
                                 ProfileCredentialTransfer.toPortableSettings(
-                                        appContext, profile.settings())));
+                                        appContext, profile.settings(), includePasswords)));
                     }
                     String plain = CustomProfileBundleCodec.encodePortable(portable);
                     String envelope = ProfileExportCodec.encrypt(plain, password);

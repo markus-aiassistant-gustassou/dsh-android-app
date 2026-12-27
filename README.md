@@ -545,12 +545,14 @@ adb install -r app/build/outputs/apk/debug/app-debug.apk
   diretório é limpo ao terminar, ao iniciar outro compartilhamento ou ao
   fechar a tela.
 - A exportação de perfis grava todas as configurações, inclusive opções de
-  Segurança e perfis de acesso com endereço, usuário e senha, dentro de um
-  arquivo cifrado com a senha escolhida ao exportar (PBKDF2 com HMAC-SHA256
-  e AES-GCM); a senha do arquivo não fica guardada no aparelho. Arquivos
-  antigos da 0.56.0/1.0.0, sem senha e sem credenciais, continuam importando
-  sem pedir senha. Os arquivos protegidos novos só abrem na 1.1.0 ou em
-  versões seguintes.
+  Segurança e perfis de acesso com endereço e usuário, dentro de um arquivo
+  cifrado com a senha escolhida ao exportar (PBKDF2 com HMAC-SHA256 e
+  AES-GCM); a senha do arquivo não fica guardada no aparelho. As senhas dos
+  perfis de acesso só vão nesse arquivo quando a opção Incluir senhas dos
+  perfis de acesso ao exportar está ligada; o padrão é desligado, e a senha
+  é digitada de novo depois de importar. Arquivos antigos da 0.56.0/1.0.0,
+  sem senha e sem credenciais, continuam importando sem pedir senha. Os
+  arquivos protegidos novos só abrem na 1.1.0 ou em versões seguintes.
 - Os downloads HTTP usam o gerenciador do Android e ficam em `Downloads/DSH`.
   Arquivos apresentados no chat baixam pela rota autenticada do plugin
   `dsh-present-download`, com o nome vindo do `Content-Disposition`.

@@ -30,6 +30,9 @@
     <string name="profile_import_failed">无法导入配置方案。</string>
     <string name="profile_export_password_title">保护配置文件</string>
     <string name="profile_export_password_message">该文件将包含你的全部设置和访问配置（包括其密码），并用此密码加密。你导入文件时需要此密码。如果丢失密码，文件将无法打开。</string>
+    <string name="profile_export_password_message_without_passwords">该文件将包含你的全部设置和访问配置（不包含其密码），并用此密码加密。你导入文件时需要此密码。如果丢失密码，文件将无法打开。</string>
+    <string name="label_export_profile_passwords">导出时包含访问配置的密码</string>
+    <string name="summary_export_profile_passwords">默认关闭：导出文件不包含访问配置的密码，导入后需重新输入密码。开启：密码将包含在受保护的文件内。</string>
     <string name="profile_import_password_title">配置文件密码</string>
     <string name="profile_import_password_message">此文件受密码保护。请输入密码以导入配置方案。</string>
     <string name="profile_password_label">密码</string>

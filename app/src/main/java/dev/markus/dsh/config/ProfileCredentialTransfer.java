@@ -9,7 +9,9 @@ import java.util.Map;
 /**
  * Converte as senhas dos perfis de acesso entre o formato guardado no
  * aparelho (cifrado com a chave do aparelho) e o formato portátil (legível,
- * só dentro do payload cifrado da exportação).
+ * só dentro do payload cifrado da exportação). Quando o usuário escolhe
+ * não incluir as senhas na exportação, elas vão em branco no pacote
+ * portátil.
  */
 public final class ProfileCredentialTransfer {
 
@@ -112,6 +114,12 @@ public final class ProfileCredentialTransfer {
 
     public static ProfileSettings toPortableSettings(Context context,
                                                       ProfileSettings settings) {
+        return toPortableSettings(context, settings, true);
+    }
+
+    public static ProfileSettings toPortableSettings(Context context,
+                                                      ProfileSettings settings,
+                                                      boolean includePasswords) {
         String rawAccess = settings.get(ProfileSettings.KEY_ACCESS_PROFILES);
         if (rawAccess == null) {
             return settings;
@@ -120,11 +128,31 @@ public final class ProfileCredentialTransfer {
         if (stored == null) {
             return settings;
         }
+        AccessProfileSnapshot portable = includePasswords
+                ? toPortableSnapshot(context, stored)
+                : withoutPasswords(stored);
         Map<String, String> values = new LinkedHashMap<>(settings.values());
         values.put(ProfileSettings.KEY_ACCESS_PROFILES,
-                AccessProfileSnapshotCodec.encodePortable(
-                        toPortableSnapshot(context, stored)));
+                AccessProfileSnapshotCodec.encodePortable(portable));
         return ProfileSettings.from(values);
+    }
+
+    /**
+     * Mesmo conjunto de perfis de acesso, com as senhas em branco e sem a
+     * marca de ilegível: é a forma que o arquivo exportado leva quando o
+     * usuário não escolheu incluir as senhas. A pessoa digita a senha de
+     * novo depois de importar.
+     */
+    public static AccessProfileSnapshot withoutPasswords(AccessProfileSnapshot snapshot) {
+        if (snapshot == null) {
+            return null;
+        }
+        List<AccessProfile> stripped = new ArrayList<>();
+        for (AccessProfile profile : snapshot.profiles()) {
+            stripped.add(profile.withDetails(profile.name(), profile.url(),
+                    profile.alternativeUrls(), profile.username(), "", false));
+        }
+        return new AccessProfileSnapshot(stripped, snapshot.activeId());
     }
 
     public static SettingsConversion toStoredSettings(Context context,

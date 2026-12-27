@@ -38,6 +38,7 @@ public class ProfileSettingsTest {
         assertNotNull(ProfileSettings.field(ModuleId.LOCK_SECURE_SCREEN.key()));
         assertNotNull(ProfileSettings.field(ModuleId.NOTIFY_PRIVATE.key()));
         assertNotNull(ProfileSettings.field(ModuleId.SECURITY_WARNINGS.key()));
+        assertNotNull(ProfileSettings.field(ModuleId.EXPORT_PROFILE_PASSWORDS.key()));
         assertNotNull(ProfileSettings.field(ProfileSettings.KEY_THEME));
         assertNotNull(ProfileSettings.field(ProfileSettings.KEY_BAR_POSITION));
         assertNotNull(ProfileSettings.field(ProfileSettings.KEY_BAR_SLOTS));
@@ -84,6 +85,7 @@ public class ProfileSettingsTest {
         assertEquals("false", defaults.get(ModuleId.APP_LOCK.key()));
         assertEquals("false", defaults.get(ModuleId.NOTIFY_PRIVATE.key()));
         assertEquals("false", defaults.get(ModuleId.SECURITY_WARNINGS.key()));
+        assertEquals("false", defaults.get(ModuleId.EXPORT_PROFILE_PASSWORDS.key()));
         assertEquals("false", defaults.get(ModuleId.LOCK_CONFIRM_DISABLE.key()));
         assertEquals("false", defaults.get(ModuleId.LOCK_HIDE_NOTIFICATION_ACTIONS.key()));
         assertEquals("false", defaults.get(ModuleId.LOCK_SECURE_SCREEN.key()));
