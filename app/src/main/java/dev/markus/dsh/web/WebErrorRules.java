@@ -58,6 +58,30 @@ public final class WebErrorRules {
         return Kind.SERVER_UNREACHABLE;
     }
 
+    /**
+     * O erro SSL não diz se veio do quadro principal. Sem navegação
+     * conhecida vale o comportamento antigo de escalar para o painel; com
+     * a navegação principal em curso, só a URL dela é quadro principal, e
+     * o sub-recurso fica só no cancelamento do carregamento.
+     */
+    static boolean isMainFrameSslError(String errorUrl, String navigationUrl) {
+        if (navigationUrl == null || navigationUrl.isEmpty()) {
+            return true;
+        }
+        return navigationUrl.equals(errorUrl);
+    }
+
+    /**
+     * O painel abre para erro de servidor e para 401 seco, sem desafio de
+     * autenticação. Com o desafio presente, quem trata é o fluxo de
+     * autenticação do WebView, como já acontece com o proxy.
+     */
+    public static boolean shouldShowHttpErrorPanel(boolean mainFrame, int statusCode,
+                                                   boolean hasAuthChallenge) {
+        return mainFrame && (statusCode >= 500
+                || (statusCode == 401 && !hasAuthChallenge));
+    }
+
     public static Kind classifyHttp(int statusCode) {
         if (statusCode == 401) {
             return Kind.AUTH;

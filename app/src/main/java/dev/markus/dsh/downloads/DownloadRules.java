@@ -44,6 +44,15 @@ public final class DownloadRules {
     }
 
     /**
+     * A conclusão de um download blob só vale quando o total escrito bate
+     * com o tamanho que a página declarou no início. Declarado inválido
+     * (negativo) nunca fecha a conta.
+     */
+    public static boolean matchesDeclaredSize(long expected, long written) {
+        return expected >= 0 && written == expected;
+    }
+
+    /**
      * Lê um tamanho declarado pela página sem aceitar NaN, infinito,
      * negativos ou frações. JSONObject.optLong converte Double.NaN em 0L,
      * então a checagem precisa acontecer antes da conversão.

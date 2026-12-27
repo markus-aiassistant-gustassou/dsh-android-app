@@ -283,6 +283,8 @@ public class ScriptBehaviorTest {
         assertTrue(method.contains("el.dispatchEvent(synthetic)"));
         assertFalse(method.contains("insertLineBreak"));
         assertTrue(source.contains("public void clearReplyInsertState("));
+        assertTrue(method.contains("[data-conversation-session]"));
+        assertTrue(method.contains("state.session"));
         String coordinator = javaSource("../main/ExternalIntentsCoordinator.java");
         assertTrue(coordinator.contains("insertReplyAndSend(text, attemptId, callback)"));
         assertTrue(coordinator.contains("clearReplyInsertState("));

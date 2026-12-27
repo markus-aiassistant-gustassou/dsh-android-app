@@ -65,6 +65,52 @@ public class PendingIntentsRecreationGuardTest {
         assertTrue(coordinator.contains("pendingShareFiles"));
     }
 
+    private static String readMain() throws IOException {
+        Path path = Paths.get("src/main/java/dev/markus/dsh/main/MainActivity.java");
+        if (!Files.exists(path)) {
+            path = Paths.get("app/src/main/java/dev/markus/dsh/main/MainActivity.java");
+        }
+        return new String(Files.readAllBytes(path), StandardCharsets.UTF_8);
+    }
+
+    @Test
+    public void pageStartedCancelsRetriersWithoutClearingPendings() throws IOException {
+        String coordinator = readCoordinator();
+        String onStarted = region(coordinator, "void onPageStarted()",
+                "void onMainFrameError()");
+        assertTrue(onStarted.contains("shareRetrier.cancel()"));
+        assertTrue(onStarted.contains("approvalRetrier.cancel()"));
+        assertTrue(onStarted.contains("replyRetrier.cancel()"));
+        assertTrue(onStarted.contains("newChatRetrier.cancel()"));
+        assertFalse(onStarted.contains("pendingShareText = null"));
+        assertFalse(onStarted.contains("pendingReplyText = null"));
+        String main = readMain();
+        String pageStarted = region(main, "public void onPageStarted(String url)",
+                "public void onPageFinished(String url)");
+        assertTrue(pageStarted.contains("externalIntents.onPageStarted()"));
+    }
+
+    @Test
+    public void pendingIntentsSurviveProcessDeathThroughBundle() throws IOException {
+        String coordinator = readCoordinator();
+        String save = region(coordinator, "void saveState(Bundle",
+                "void restoreState(Bundle");
+        assertTrue(save.contains("pendingShareText"));
+        assertTrue(save.contains("pendingShortcut"));
+        assertTrue(save.contains("pendingApprovalId"));
+        assertTrue(save.contains("pendingReplyText"));
+        assertTrue(save.contains("shareSourceUris"));
+        assertTrue(save.contains("shareInboxDir"));
+        String restore = region(coordinator, "void restoreState(Bundle",
+                "private void restoreRetained()");
+        assertTrue(restore.contains("pendingShareText"));
+        assertTrue(restore.contains("pendingReplyText"));
+        assertTrue(restore.contains("previous"));
+        String main = readMain();
+        assertTrue(main.contains("STATE_EXT_INTENTS"));
+        assertTrue(main.contains("externalIntents.saveState("));
+    }
+
     @Test
     public void onMainFrameErrorStillCancelsAndClearsEveryRetrier() throws IOException {
         String coordinator = readCoordinator();

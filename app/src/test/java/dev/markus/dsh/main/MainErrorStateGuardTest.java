@@ -132,7 +132,8 @@ public class MainErrorStateGuardTest {
         String main = read("java/dev/markus/dsh/main/MainActivity.java");
         String register = region(main, "private boolean registerNotifyBridge()",
                 "private boolean reloadServerPreferences()");
-        assertTrue(register.contains("NotifyBridgeRules.shouldReload(hadRegistration, pageLoaded)"));
+        assertTrue(register.contains("NotifyBridgeRules.shouldReload(newlyRegistered, pageLoaded)"));
+        assertFalse(register.contains("removeWebMessageListener"));
     }
 
     @Test

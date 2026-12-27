@@ -70,12 +70,21 @@ final class DownloadBridgeController {
     boolean downloadChunk(String token, String base64) {
         NativeDownload download = host.nativeDownload();
         return host.isCurrentPageConfigured()
+                && AppModules.isEnabled(activity, ModuleId.NATIVE_DOWNLOAD)
                 && download != null && download.appendBlob(token, base64);
     }
 
     boolean downloadFinish(String token) {
         NativeDownload download = host.nativeDownload();
-        return download != null && download.finishBlob(token);
+        if (download == null) {
+            return false;
+        }
+        if (!AppModules.isEnabled(activity, ModuleId.NATIVE_DOWNLOAD)) {
+            download.cancelBlob(token);
+            host.toast(activity.getString(R.string.download_failed));
+            return false;
+        }
+        return download.finishBlob(token);
     }
 
     void downloadCancel(String token) {

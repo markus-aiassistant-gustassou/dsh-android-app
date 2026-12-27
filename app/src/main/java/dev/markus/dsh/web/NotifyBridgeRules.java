@@ -1,38 +1,33 @@
 package dev.markus.dsh.web;
 
-import java.util.Set;
-
 /**
  * Regras puras do registro da ponte DSHNotify (WebMessageListener).
  *
- * O listener não pode ser removido e recriado com um documento aberto: o
- * Chromium guarda o host Mojo ligado ao documento e um recadastro em voo
- * provoca falha nativa quando chega a próxima mensagem. Só recadastre quando
- * as origens dos servidores mudarem e recarregue a página carregada depois.
+ * O listener é registrado uma única vez por WebView, com a regra coringa de
+ * origens, e nunca é recadastrado. Remover e recriar o listener com documento aberto
+ * derruba o processo no Chromium quando a próxima mensagem chega (provado
+ * no aparelho ao trocar um endereço alternativo com a página carregada), e
+ * recarregar logo depois não fecha a janela, porque as mensagens da página
+ * antiga ainda disputam com o host trocado durante a navegação.
+ *
+ * Com a regra coringa no registro, quem decide o que entra é o callback da
+ * ponte, que confere quadro principal e servidor configurado na origem de
+ * cada mensagem, com a configuração do momento.
  */
 public final class NotifyBridgeRules {
 
     private NotifyBridgeRules() {
     }
 
-    public static boolean needsRegistration(Set<String> registeredOrigins,
-                                            Set<String> nextOrigins) {
-        return registeredOrigins == null || !registeredOrigins.equals(nextOrigins);
-    }
-
-    public static boolean needsRemoval(Set<String> registeredOrigins) {
-        return registeredOrigins != null;
-    }
-
-    public static boolean shouldReload(boolean reRegistered) {
-        return reRegistered;
+    public static boolean needsRegistration(boolean registered) {
+        return !registered;
     }
 
     /**
-     * A primeira instalação do listener em uma página já carregada também
-     * precisa de recarga: o documento aberto não recebeu window.DSHNotify.
+     * Só a primeira instalação com página já carregada pede recarga: o
+     * documento aberto nasceu sem {@code window.DSHNotify}.
      */
-    public static boolean shouldReload(boolean reRegistered, boolean pageLoaded) {
-        return reRegistered || pageLoaded;
+    public static boolean shouldReload(boolean newlyRegistered, boolean pageLoaded) {
+        return newlyRegistered && pageLoaded;
     }
 }

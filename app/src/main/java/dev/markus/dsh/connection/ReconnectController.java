@@ -49,7 +49,7 @@ public final class ReconnectController {
         @Override
         public void run() {
             scheduled = false;
-            if (!enabled || !resumed || !host.canRetry()) {
+            if (!enabled || !resumed || !host.isErrorVisible() || !host.canRetry()) {
                 return;
             }
             attempt++;

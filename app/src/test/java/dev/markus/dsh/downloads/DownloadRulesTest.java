@@ -133,6 +133,15 @@ public class DownloadRulesTest {
     }
 
     @Test
+    public void declaredSizeMustMatchWrittenBytes() {
+        assertTrue(DownloadRules.matchesDeclaredSize(10L, 10L));
+        assertTrue(DownloadRules.matchesDeclaredSize(0L, 0L));
+        assertFalse(DownloadRules.matchesDeclaredSize(10L, 9L));
+        assertFalse(DownloadRules.matchesDeclaredSize(10L, 11L));
+        assertFalse(DownloadRules.matchesDeclaredSize(-1L, -1L));
+    }
+
+    @Test
     public void respectsBlobSizeLimit() {
         assertTrue(DownloadRules.isAllowedBlobSize(0));
         assertTrue(DownloadRules.isAllowedBlobSize(DownloadRules.MAX_BLOB_BYTES));

@@ -101,9 +101,13 @@ public final class DshWebViewClient extends WebViewClient {
 
     @Override
     public void onReceivedSslError(WebView view, SslErrorHandler handler, SslError error) {
-        // Nunca aceite certificado inválido; só sinaliza o erro dedicado.
+        // Nunca aceite certificado inválido. O painel dedicado só abre para
+        // a navegação principal; sub-recurso fica só no cancelamento.
         handler.cancel();
-        activity.onSslError(error == null ? null : error.getUrl());
+        String url = error == null ? null : error.getUrl();
+        if (WebErrorRules.isMainFrameSslError(url, activity.authNavigationUrl())) {
+            activity.onSslError(url);
+        }
     }
 
     @Override
@@ -117,7 +121,18 @@ public final class DshWebViewClient extends WebViewClient {
     @Override
     public void onReceivedHttpError(WebView view, WebResourceRequest request,
                                     WebResourceResponse response) {
-        activity.onWebHttpError(request.isForMainFrame(), response.getStatusCode());
+        boolean hasAuthChallenge = false;
+        java.util.Map<String, String> headers = response.getResponseHeaders();
+        if (headers != null) {
+            for (String name : headers.keySet()) {
+                if ("WWW-Authenticate".equalsIgnoreCase(name)) {
+                    hasAuthChallenge = true;
+                    break;
+                }
+            }
+        }
+        activity.onWebHttpError(request.isForMainFrame(), response.getStatusCode(),
+                hasAuthChallenge);
     }
 
     @Override

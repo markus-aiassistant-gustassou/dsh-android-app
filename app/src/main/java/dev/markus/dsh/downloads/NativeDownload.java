@@ -56,14 +56,17 @@ public final class NativeDownload {
         final File temp;
         FileOutputStream output;
         long written;
+        final long expectedSize;
         final long createdAtMs;
 
-        Session(String token, String name, String mime, File temp, FileOutputStream output) {
+        Session(String token, String name, String mime, File temp, FileOutputStream output,
+                long expectedSize) {
             this.token = token;
             this.name = name;
             this.mime = mime;
             this.temp = temp;
             this.output = output;
+            this.expectedSize = expectedSize;
             this.createdAtMs = SystemClock.elapsedRealtime();
         }
     }
@@ -155,7 +158,7 @@ public final class NativeDownload {
                     ? "application/octet-stream" : concreteMime;
             File temp = new File(workDir, token + ".tmp");
             FileOutputStream output = new FileOutputStream(temp);
-            sessions.put(token, new Session(token, safeName, safeMime, temp, output));
+            sessions.put(token, new Session(token, safeName, safeMime, temp, output, size));
             return true;
         } catch (Exception error) {
             return false;
@@ -187,11 +190,14 @@ public final class NativeDownload {
 
     public boolean finishBlob(String token) {
         Session session;
+        boolean sizeMatches;
         synchronized (this) {
             session = token == null ? null : sessions.remove(token);
             if (session == null) {
                 return false;
             }
+            sizeMatches = DownloadRules.matchesDeclaredSize(
+                    session.expectedSize, session.written);
             finishingTemps.add(session.temp.getName());
             try {
                 if (session.output != null) {
@@ -201,6 +207,17 @@ public final class NativeDownload {
             } catch (Exception ignored) {
                 // A cópia abaixo ainda pode aproveitar o que foi gravado.
             }
+        }
+        if (!sizeMatches) {
+            // Total escrito diferente do declarado no início: a página pode
+            // ter sido interrompida no meio. Nada vai para Downloads/DSH.
+            synchronized (this) {
+                finishingTemps.remove(session.temp.getName());
+            }
+            //noinspection ResultOfMethodCallIgnored
+            session.temp.delete();
+            toast(R.string.download_failed);
+            return false;
         }
         // A sessão já saiu do mapa: nenhum appendBlob a alcança mais. A cópia
         // para o MediaStore roda em segundo plano para não prender a thread

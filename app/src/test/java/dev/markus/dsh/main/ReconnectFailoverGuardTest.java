@@ -25,6 +25,39 @@ public class ReconnectFailoverGuardTest {
         return new String(Files.readAllBytes(path), StandardCharsets.UTF_8);
     }
 
+    private static String readReconnect() throws IOException {
+        Path path = Paths.get(
+                "src/main/java/dev/markus/dsh/connection/ReconnectController.java");
+        if (!Files.exists(path)) {
+            path = Paths.get(
+                    "app/src/main/java/dev/markus/dsh/connection/ReconnectController.java");
+        }
+        return new String(Files.readAllBytes(path), StandardCharsets.UTF_8);
+    }
+
+    @Test
+    public void reconnectTimerRequiresVisibleError() throws IOException {
+        String reconnect = readReconnect();
+        String timer = region(reconnect, "private final Runnable reconnectRunnable",
+                "private final Runnable networkRetryRunnable");
+        assertTrue(timer.contains("host.isErrorVisible()"));
+    }
+
+    @Test
+    public void probeSuccessAndFailoverSuccessCancelEachOtherThroughRetry()
+            throws IOException {
+        String main = readMain();
+        String loadPath = region(main, "private void loadPath(String path)",
+                "private void resetTouchBlockers()");
+        String retryNow = region(main, "private void retryNow()",
+                "private boolean startFailover()");
+        String hideError = region(main, "private void hideError()",
+                "private void runConnectionTest()");
+        assertTrue(loadPath.contains("sessionRouter.cancelFailover()"));
+        assertTrue(retryNow.contains("hideError()"));
+        assertTrue(hideError.contains("cancelConnectionTest()"));
+    }
+
     private static String region(String source, String start, String end) {
         int from = source.indexOf(start);
         int to = source.indexOf(end, from + start.length());

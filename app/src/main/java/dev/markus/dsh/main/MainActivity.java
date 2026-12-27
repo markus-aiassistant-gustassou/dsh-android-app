@@ -27,9 +27,9 @@ import android.window.OnBackInvokedDispatcher;
 import androidx.swiperefreshlayout.widget.SwipeRefreshLayout;
 import androidx.webkit.WebViewCompat;
 import androidx.webkit.WebViewFeature;
+import java.util.Collections;
 import java.util.List;
 import java.util.Locale;
-import java.util.Set;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.Future;
@@ -45,7 +45,6 @@ import dev.markus.dsh.connection.ConnectivityInspector;
 import dev.markus.dsh.connection.ConnectivityRules;
 import dev.markus.dsh.connection.CredentialsProbe;
 import dev.markus.dsh.connection.ProbeConnectionTracker;
-import dev.markus.dsh.connection.ServerAddresses;
 import dev.markus.dsh.connection.ServerRules;
 import dev.markus.dsh.connection.UrlRules;
 import dev.markus.dsh.connection.UserAgent;
@@ -88,6 +87,7 @@ public class MainActivity extends Activity {
     private static final String STATE_BASE_URL = "state.baseUrl";
     private static final String STATE_PAGE_URL = "state.pageUrl";
     private static final String STATE_SETUP_ACTION = "state.setupAction";
+    private static final String STATE_EXT_INTENTS = "state.extIntents";
     private static final String TAILSCALE_PACKAGE = "com.tailscale.ipn";
     private static final int REQ_SETUP = 1002;
     private static final int REQ_CREDENTIALS = 1003;
@@ -103,7 +103,7 @@ public class MainActivity extends Activity {
     private volatile ServerSessionRouter sessionRouter;
     private ExternalIntentsCoordinator externalIntents;
     private DshNotifyBridge notifyBridge;
-    private Set<String> registeredBridgeOrigins;
+    private boolean bridgeRegistered;
     private DshWebViewClient webClient;
     private boolean rendererGone;
     private boolean keepScreenOn;
@@ -117,6 +117,7 @@ public class MainActivity extends Activity {
     private volatile String pageUrl;
     private String restoredBaseUrl;
     private String restoredPageUrl;
+    private Bundle restoredExtIntentsState;
     private boolean pageLoaded;
     private boolean leftPanelOpen;
     private boolean rightPanelOpen;
@@ -173,6 +174,9 @@ public class MainActivity extends Activity {
         ThemeUtil.applySystemBars(this);
         SecureScreen.apply(this);
         MainActivityRef.attach(this);
+        if (savedInstanceState != null) {
+            restoredExtIntentsState = savedInstanceState.getBundle(STATE_EXT_INTENTS);
+        }
         externalIntents = createExternalIntents();
         lockGuard = new AppLockGuard(this);
         if (savedInstanceState != null) {
@@ -254,7 +258,7 @@ public class MainActivity extends Activity {
             public void toast(String message) {
                 MainActivity.this.toast(message);
             }
-        });
+        }, restoredExtIntentsState);
     }
 
     private DownloadBridgeController downloadBridge() {
@@ -709,30 +713,23 @@ public class MainActivity extends Activity {
                 || !WebViewFeature.isFeatureSupported(WebViewFeature.WEB_MESSAGE_LISTENER)) {
             return false;
         }
-        Set<String> origins = ServerAddresses.originRules(
-                AppConfig.url(this), AppConfig.alternativeUrls(this));
-        if (!NotifyBridgeRules.needsRegistration(
-                registeredBridgeOrigins, origins)) {
+        if (!NotifyBridgeRules.needsRegistration(bridgeRegistered)) {
             return false;
         }
-        boolean hadRegistration =
-                NotifyBridgeRules.needsRemoval(registeredBridgeOrigins);
         try {
-            if (hadRegistration) {
-                WebViewCompat.removeWebMessageListener(web, "DSHNotify");
-                registeredBridgeOrigins = null;
-            }
-            if (origins.isEmpty()) {
-                Log.w("DSH", "ponte DSHNotify sem origem válida para registrar");
-                return hadRegistration;
-            }
-            WebViewCompat.addWebMessageListener(web, "DSHNotify", origins, notifyBridge);
-            registeredBridgeOrigins = origins;
-            return NotifyBridgeRules.shouldReload(hadRegistration, pageLoaded);
+            // Uma vez só por WebView, sem lista de origens: recadastrar com
+            // documento aberto derruba o processo no Chromium. A ponte
+            // confere quadro principal e servidor configurado em cada
+            // mensagem, então trocar endereço ou perfil não pede registro novo.
+            WebViewCompat.addWebMessageListener(
+                    web, "DSHNotify", Collections.singleton("*"), notifyBridge);
+            bridgeRegistered = true;
+            boolean newlyRegistered = true;
+            return NotifyBridgeRules.shouldReload(newlyRegistered, pageLoaded);
         } catch (RuntimeException error) {
-            registeredBridgeOrigins = null;
+            bridgeRegistered = false;
             Log.w("DSH", "ponte DSHNotify não registrada: " + error.getMessage());
-            return hadRegistration;
+            return false;
         }
     }
 
@@ -1403,6 +1400,11 @@ public class MainActivity extends Activity {
         if (lockGuard != null) {
             lockGuard.onSaveInstanceState(outState);
         }
+        if (externalIntents != null) {
+            Bundle extState = new Bundle();
+            externalIntents.saveState(extState);
+            outState.putBundle(STATE_EXT_INTENTS, extState);
+        }
         if (pendingSetupAction != null && !pendingSetupAction.isEmpty()) {
             outState.putString(STATE_SETUP_ACTION, pendingSetupAction);
         }
@@ -1455,7 +1457,7 @@ public class MainActivity extends Activity {
             notifyBridge = null;
         }
         if (web != null) {
-            if (registeredBridgeOrigins != null
+            if (bridgeRegistered
                     && WebViewFeature.isFeatureSupported(WebViewFeature.WEB_MESSAGE_LISTENER)) {
                 try {
                     WebViewCompat.removeWebMessageListener(web, "DSHNotify");
@@ -1463,7 +1465,7 @@ public class MainActivity extends Activity {
                     // A página pode já ter sido destruída.
                 }
             }
-            registeredBridgeOrigins = null;
+            bridgeRegistered = false;
             web.stopLoading();
             web.setWebChromeClient(null);
             web.setWebViewClient(null);
@@ -1752,6 +1754,9 @@ public class MainActivity extends Activity {
     }
 
     public void onPageStarted(String url) {
+        if (externalIntents != null) {
+            externalIntents.onPageStarted();
+        }
         clearSessionActive();
         if (downloadBridge != null) {
             downloadBridge.clearPendingName();
@@ -1890,11 +1895,12 @@ public class MainActivity extends Activity {
         }
     }
 
-    public void onWebHttpError(boolean mainFrame, int statusCode) {
+    public void onWebHttpError(boolean mainFrame, int statusCode,
+                               boolean hasAuthChallenge) {
         if (swipe != null) {
             swipe.setRefreshing(false);
         }
-        if (mainFrame && statusCode >= 500) {
+        if (WebErrorRules.shouldShowHttpErrorPanel(mainFrame, statusCode, hasAuthChallenge)) {
             clearSessionActive();
             clearPageState();
             showMainFrameError(WebErrorRules.classifyHttp(statusCode), statusCode, 0);

@@ -1,57 +1,30 @@
 package dev.markus.dsh.web;
 
-import java.util.Arrays;
-import java.util.Collections;
-import java.util.LinkedHashSet;
-import java.util.Set;
 import org.junit.Test;
 
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
 
+/**
+ * A ponte é registrada uma única vez por WebView. Trocar as origens dos
+ * servidores nunca recadastra o listener: o recadastro com documento aberto
+ * derruba o processo no Chromium, como provado no Moto G52 ao trocar um
+ * endereço alternativo com a página carregada (mesmo pc do crash de 24/12).
+ * A validação de origem fica no callback da ponte.
+ */
 public class NotifyBridgeRulesTest {
 
-    private static Set<String> origins(String... values) {
-        return new LinkedHashSet<>(Arrays.asList(values));
+    @Test
+    public void registrationHappensOnlyUntilItSucceedsOnce() {
+        assertTrue(NotifyBridgeRules.needsRegistration(false));
+        assertFalse(NotifyBridgeRules.needsRegistration(true));
     }
 
     @Test
-    public void firstRegistrationDoesNotRemoveAnExistingListener() {
-        Set<String> next = origins("http://192.0.2.1:3080");
-        assertTrue(NotifyBridgeRules.needsRegistration(null, next));
-        assertFalse(NotifyBridgeRules.needsRemoval(null));
-    }
-
-    @Test
-    public void unchangedOriginsDoNotReregisterOnResume() {
-        Set<String> current = origins("http://192.0.2.1:3080");
-        Set<String> next = origins("http://192.0.2.1:3080");
-        assertFalse(NotifyBridgeRules.needsRegistration(current, next));
-        assertTrue(NotifyBridgeRules.needsRemoval(current));
-    }
-
-    @Test
-    public void changedOriginsReregisterAndReloadLoadedPage() {
-        Set<String> current = origins("http://192.0.2.1:3080");
-        Set<String> next = origins("http://192.0.2.1:3080", "http://192.0.2.2:3080");
-        assertTrue(NotifyBridgeRules.needsRegistration(current, next));
-        assertTrue(NotifyBridgeRules.needsRemoval(current));
-        assertTrue(NotifyBridgeRules.shouldReload(true));
-        assertFalse(NotifyBridgeRules.shouldReload(false));
-    }
-
-    @Test
-    public void firstRegistrationOnLoadedPageStillNeedsReload() {
-        assertTrue(NotifyBridgeRules.shouldReload(false, true));
-        assertFalse(NotifyBridgeRules.shouldReload(false, false));
+    public void reloadOnlyWhenFirstRegistrationLandsOnLoadedPage() {
         assertTrue(NotifyBridgeRules.shouldReload(true, true));
-        assertTrue(NotifyBridgeRules.shouldReload(true, false));
-    }
-
-    @Test
-    public void emptyOriginsStillDetectedAsChange() {
-        Set<String> current = origins("http://192.0.2.1:3080");
-        Set<String> next = Collections.emptySet();
-        assertTrue(NotifyBridgeRules.needsRegistration(current, next));
+        assertFalse(NotifyBridgeRules.shouldReload(true, false));
+        assertFalse(NotifyBridgeRules.shouldReload(false, true));
+        assertFalse(NotifyBridgeRules.shouldReload(false, false));
     }
 }

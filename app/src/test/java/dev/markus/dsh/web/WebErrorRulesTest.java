@@ -92,6 +92,26 @@ public class WebErrorRulesTest {
     }
 
     @Test
+    public void sslDeSubRecursoNaoEhQuadroPrincipal() {
+        assertTrue(WebErrorRules.isMainFrameSslError("https://host/pagina", null));
+        assertTrue(WebErrorRules.isMainFrameSslError("https://host/pagina", ""));
+        assertTrue(WebErrorRules.isMainFrameSslError(
+                "https://host/pagina", "https://host/pagina"));
+        assertFalse(WebErrorRules.isMainFrameSslError(
+                "https://host/asset.png", "https://host/pagina"));
+        assertFalse(WebErrorRules.isMainFrameSslError(null, "https://host/pagina"));
+    }
+
+    @Test
+    public void painelHttpAbrePara5xxEM401SemDesafio() {
+        assertTrue(WebErrorRules.shouldShowHttpErrorPanel(true, 503, true));
+        assertTrue(WebErrorRules.shouldShowHttpErrorPanel(true, 401, false));
+        assertFalse(WebErrorRules.shouldShowHttpErrorPanel(true, 401, true));
+        assertFalse(WebErrorRules.shouldShowHttpErrorPanel(false, 503, false));
+        assertFalse(WebErrorRules.shouldShowHttpErrorPanel(true, 404, false));
+    }
+
+    @Test
     public void preChecagemBloqueiaSemInternetENoEnderecoTailscaleSemVpn() {
         assertTrue(WebErrorRules.shouldBlockLoad(
                 ConnectivityRules.State.OFFLINE, false, false));

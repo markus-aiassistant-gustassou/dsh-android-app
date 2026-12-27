@@ -7,6 +7,7 @@ import android.content.Context;
 import android.content.Intent;
 import android.database.Cursor;
 import android.net.Uri;
+import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
 import android.os.SystemClock;
@@ -183,10 +184,128 @@ final class ExternalIntentsCoordinator {
     private Uri[] fallbackChooserUris;
 
     ExternalIntentsCoordinator(Activity activity, Host host) {
+        this(activity, host, null);
+    }
+
+    ExternalIntentsCoordinator(Activity activity, Host host, Bundle restoredState) {
         this.activity = activity;
         this.host = host;
         restoreRetained();
+        restoreState(restoredState);
         sweepOrphanInbox();
+    }
+
+    private static final String STATE_SHARE_TEXT = "ext.shareText";
+    private static final String STATE_SHORTCUT = "ext.shortcut";
+    private static final String STATE_APPROVAL_ID = "ext.approvalId";
+    private static final String STATE_APPROVAL_DECISION = "ext.approvalDecision";
+    private static final String STATE_REPLY_KIND = "ext.replyKind";
+    private static final String STATE_REPLY_ID = "ext.replyId";
+    private static final String STATE_REPLY_TEXT = "ext.replyText";
+    private static final String STATE_FALLBACK_MIME = "ext.fallbackMime";
+    private static final String STATE_INBOX_DIR = "ext.inboxDir";
+    private static final String STATE_SHARE_URIS = "ext.shareUris";
+    private static final String STATE_FILE_PATHS = "ext.filePaths";
+    private static final String STATE_FILE_NAMES = "ext.fileNames";
+    private static final String STATE_FILE_MIMES = "ext.fileMimes";
+    private static final String STATE_FILE_SIZES = "ext.fileSizes";
+
+    /**
+     * Guarda as intenções ainda não aplicadas para sobreviver à morte do
+     * processo, não só à recriação da Activity. Arquivos do share já foram
+     * copiados para o cache interno na recepção; ao restaurar, só os que
+     * ainda existem voltam como pendentes.
+     */
+    void saveState(Bundle outState) {
+        if (outState == null) {
+            return;
+        }
+        outState.putString(STATE_SHARE_TEXT, pendingShareText);
+        outState.putString(STATE_SHORTCUT, pendingShortcut);
+        outState.putString(STATE_APPROVAL_ID, pendingApprovalId);
+        outState.putString(STATE_APPROVAL_DECISION, pendingApprovalDecision);
+        outState.putString(STATE_REPLY_KIND, pendingReplyKind);
+        outState.putString(STATE_REPLY_ID, pendingReplyId);
+        outState.putString(STATE_REPLY_TEXT, pendingReplyText);
+        outState.putString(STATE_FALLBACK_MIME, shareFallbackMime);
+        outState.putString(STATE_INBOX_DIR,
+                shareInboxDir == null ? null : shareInboxDir.getAbsolutePath());
+        ArrayList<String> uris = new ArrayList<>();
+        for (Uri uri : shareSourceUris) {
+            uris.add(uri.toString());
+        }
+        outState.putStringArrayList(STATE_SHARE_URIS, uris);
+        ArrayList<String> paths = new ArrayList<>();
+        ArrayList<String> names = new ArrayList<>();
+        ArrayList<String> mimes = new ArrayList<>();
+        long[] sizes = new long[pendingShareFiles.size()];
+        for (int i = 0; i < pendingShareFiles.size(); i++) {
+            SharedFile file = pendingShareFiles.get(i);
+            paths.add(file.file.getAbsolutePath());
+            names.add(file.name);
+            mimes.add(file.mime);
+            sizes[i] = file.size;
+        }
+        outState.putStringArrayList(STATE_FILE_PATHS, paths);
+        outState.putStringArrayList(STATE_FILE_NAMES, names);
+        outState.putStringArrayList(STATE_FILE_MIMES, mimes);
+        outState.putLongArray(STATE_FILE_SIZES, sizes);
+    }
+
+    void restoreState(Bundle state) {
+        if (state == null) {
+            return;
+        }
+        String previousShareText = pendingShareText;
+        String savedShareText = state.getString(STATE_SHARE_TEXT);
+        pendingShareText = savedShareText != null ? savedShareText : previousShareText;
+        if (state.getString(STATE_SHORTCUT) != null) {
+            pendingShortcut = state.getString(STATE_SHORTCUT);
+        }
+        if (state.getString(STATE_APPROVAL_ID) != null) {
+            pendingApprovalId = state.getString(STATE_APPROVAL_ID);
+            pendingApprovalDecision = state.getString(STATE_APPROVAL_DECISION);
+        }
+        if (state.getString(STATE_REPLY_TEXT) != null) {
+            pendingReplyKind = state.getString(STATE_REPLY_KIND);
+            pendingReplyId = state.getString(STATE_REPLY_ID);
+            pendingReplyText = state.getString(STATE_REPLY_TEXT);
+        }
+        if (state.getString(STATE_FALLBACK_MIME) != null) {
+            shareFallbackMime = state.getString(STATE_FALLBACK_MIME);
+        }
+        if (state.getString(STATE_INBOX_DIR) != null) {
+            shareInboxDir = new File(state.getString(STATE_INBOX_DIR));
+        }
+        ArrayList<String> paths = state.getStringArrayList(STATE_FILE_PATHS);
+        ArrayList<String> names = state.getStringArrayList(STATE_FILE_NAMES);
+        ArrayList<String> mimes = state.getStringArrayList(STATE_FILE_MIMES);
+        long[] sizes = state.getLongArray(STATE_FILE_SIZES);
+        if (paths != null && names != null && mimes != null && sizes != null) {
+            List<SharedFile> restoredFiles = new ArrayList<>();
+            int count = Math.min(paths.size(),
+                    Math.min(names.size(), Math.min(mimes.size(), sizes.length)));
+            for (int i = 0; i < count; i++) {
+                File file = new File(paths.get(i));
+                if (file.exists()) {
+                    restoredFiles.add(new SharedFile(file, names.get(i), mimes.get(i), sizes[i]));
+                }
+            }
+            if (!restoredFiles.isEmpty()) {
+                pendingShareFiles.clear();
+                pendingShareFiles.addAll(restoredFiles);
+            }
+        }
+        if (pendingShareFiles.isEmpty()) {
+            ArrayList<String> uris = state.getStringArrayList(STATE_SHARE_URIS);
+            if (uris != null && !uris.isEmpty()) {
+                List<Uri> restoredUris = new ArrayList<>();
+                for (String uri : uris) {
+                    restoredUris.add(Uri.parse(uri));
+                }
+                copySharedUris(restoredUris, shareFallbackMime);
+            }
+        }
     }
 
     static void retain(RetainedIntents state) {
@@ -1035,6 +1154,16 @@ final class ExternalIntentsCoordinator {
             return;
         }
         applyApprovalAction(pendingApprovalId, pendingApprovalDecision);
+    }
+
+    void onPageStarted() {
+        // Navegação nova troca o documento: retentativa antiga aplicaria na
+        // página seguinte. Os campos pendentes ficam; o fim da nova carga
+        // reaplica quem ainda estiver pendente.
+        shareRetrier.cancel();
+        approvalRetrier.cancel();
+        replyRetrier.cancel();
+        newChatRetrier.cancel();
     }
 
     void onMainFrameError() {
