@@ -2,6 +2,16 @@
 
 Roteiro para conferir uma versão nova no aparelho. Marque cada item.
 
+## Triagem em 26/12/2026 (leia antes de usar os roteiros antigos)
+
+Os roteiros das primeiras seções foram escritos versão a versão e nunca foram marcados por completo (são mais de 550 itens abertos, a maioria repetida entre versões). Na triagem desta data eles ficam em três grupos:
+
+1. **Superados pela arquitetura atual:** itens que falam de cartões expansíveis e acordeão na tela Configurar (substituídos pelas páginas próprias de seção na 0.42.0), dos perfis automáticos removidos na 0.22.0 e de comportamentos descritos só para versões antigas. Tratar como histórico, não como pendência.
+2. **Cobertos pelas seções de release mais novas:** quando o mesmo comportamento aparece em vários roteiros, vale a conferência mais recente dele nas seções a partir da 0.38 e nas releases 1.2.x, que registram o que foi exercitado no aparelho. Na dúvida entre duas descrições do mesmo comportamento, a mais nova é a que vale.
+3. **Pendências vivas:** as confirmações no Xiaomi 14T nomeadas em cada seção de release, o smoke da build de release assinada no aparelho, o renderer morto ao vivo, o failover com todos os endereços mortos ao vivo, os fluxos de bloqueio do app em aparelho com trava de tela, a renovação real dos locks após 60 minutos de tela apagada, a cota `dataSync` em Android 15/16 e a conferência pelo CDP do ramo de troca de acesso ao aplicar perfil.
+
+Esta nota não marca nenhum item antigo como feito: item só vira `[x]` quando a seção da release correspondente registra a conferência.
+
 ## Preparação
 
 - [ ] `adb reverse tcp:8080 tcp:3080`
@@ -1112,3 +1122,13 @@ APK sem assinatura para validar R8 e `shrinkResources`.
 - [ ] No Xiaomi 14T, com o dedo: arrasto cancelado da bolinha no meio, TalkBack na bolinha recolhida parando uma vez só no ponto, aplicar perfil que troca de servidor conferindo tema e barra já na volta, e importar arquivo legado de um campo só conferindo o rótulo de atual.
 - [ ] Conferência pelo CDP, com Configurar aberto, da página principal atrás recebendo tema e barra na hora ao aplicar perfil que troca o acesso ativo (a correção está coberta por guarda; o comportamento ao vivo atrás da tela de configurações não foi exercitado nesta leva).
 - Publicação 1.2.4 (versionCode 131): commit 10b23c4 na `main`, com hashes local e remoto idênticos. Release v1.2.4 publicada com o asset único `dsh-android-1.2.4-release.apk` de 3289811 bytes, SHA-256 `e676f72d95e64ae4a3450a863cb8fe9ddfa78d643bc3df9315591751faef89b4`, assinado com o mesmo certificado de release das versões anteriores (SHA-256 `30af32429b08195124013a1d56c3e71d07ace6956a8dc1ede58df86c41bc4246`). Download público respondido com HTTP 200, tamanho e SHA-256 iguais ao arquivo local. Suíte: 627 testes JVM sem falhas em debug e release, lint sem erros de código (16 avisos e 1 dica já aceitos), builds debug e release concluídas e varredura de privacidade com 0 achados. A conferência no Moto G52 desta seção usou a build de debug 1.2.4; as preferências do aparelho foram restauradas com SHA-256 idênticos aos backups.
+
+## Atualização sem falso atualizado, diagnóstico sem resultado velho e traduções (1.2.5)
+
+- [x] O ETag da release só é gravado depois que a resposta é validada e já existe um desfecho (versão nova com APK compatível ou já atualizado válido): guarda em `UpdateEtagGuardTest` exige a persistência depois do parse do corpo nos dois caminhos de retorno, e a gravação antiga logo após o HTTP 200 saiu. A costura comportamental com servidor sequencial não coube nos testes JVM atuais (a consulta lê o ETag de `SharedPreferences` via `Context`), então a prova desta leva é a guarda de ordem mais a leitura do caminho completo do 304; o roteiro com servidor falso sequencial segue como conferência manual possível por quem tiver um servidor de releases de teste.
+- [x] O diagnóstico limpa a linha do resultado anterior ao voltar à tela (`onResume`) e desabilita o botão de copiar durante o teste, reabilitando ao concluir (guardas em `SettingsFinalReviewGuardTest`).
+- [x] Com a senha ilegível, a marca só é regravada na transição de legível para ilegível; pedidos repetidos de autenticação não repetem as duas escritas (guarda em `SettingsFinalReviewGuardTest`). Não há Robolectric no projeto e a dependência não foi adicionada só para este item, então a contagem de escritas no aparelho não foi exercitada.
+- [x] Endereço malformado com dados de acesso embutidos é redigido na exibição e na cópia (casos novos em `UrlRulesTest`: autoridade com espaço removida mantendo hospedeiro e porta, texto sem esquema com arroba vira marcador, malformado sem segredo fica intacto).
+- [x] Cinco traduções corrigidas com os quatro idiomas conferidos por teste: o exemplo de endereço em espanhol agora é igual ao inglês nos quatro conjuntos (guarda nova em `LocalizationResourcesTest` exigindo o mesmo exemplo com padrão de letras), o status de teste em espanhol usa o gerúndio, e os três rótulos em chinês ganharam os termos de linha de texto, endereço atual e troca automática de endereço. A revisão de sentido das telas em espanhol e chinês no aparelho ficou como conferência visual pendente no Xiaomi.
+- [x] Checklist manual triado em 26/12/2026 com a nota no topo do arquivo: roteiros superados pela arquitetura de páginas, comportamentos cobertos pelas seções de release mais novas e as pendências vivas nomeadas, sem marcar item antigo como feito sem a conferência registrada.
+- [ ] No Xiaomi 14T, com o dedo: diagnóstico testando, saindo para Credenciais, trocando o endereço e voltando sem o resultado antigo na tela nem na cópia; telas de Credenciais e Diagnóstico em espanhol e chinês só para conferir o sentido das traduções novas.

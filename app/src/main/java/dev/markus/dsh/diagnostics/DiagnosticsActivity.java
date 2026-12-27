@@ -50,6 +50,7 @@ public class DiagnosticsActivity extends AppCompatActivity {
 
     private TextView text;
     private Button testButton;
+    private Button copyButton;
     private final Handler main = new Handler(Looper.getMainLooper());
     private final ExecutorService worker = Executors.newSingleThreadExecutor(r -> {
         Thread thread = new Thread(r, "dsh-diagnostics");
@@ -84,7 +85,8 @@ public class DiagnosticsActivity extends AppCompatActivity {
         text = findViewById(R.id.diagnosticsText);
         testButton = findViewById(R.id.btnDiagnosticsTest);
         testButton.setOnClickListener(v -> testConnection());
-        findViewById(R.id.btnDiagnosticsCopy).setOnClickListener(v -> copyReport());
+        copyButton = findViewById(R.id.btnDiagnosticsCopy);
+        copyButton.setOnClickListener(v -> copyReport());
         report = buildReport();
         render();
         contentReady = true;
@@ -98,6 +100,7 @@ public class DiagnosticsActivity extends AppCompatActivity {
         if (!contentReady || lockGuard.blocksWithCover()) {
             return;
         }
+        testLine = "";
         report = buildReport();
         render();
     }
@@ -223,6 +226,9 @@ public class DiagnosticsActivity extends AppCompatActivity {
         final String cookie = CookieManager.getInstance().getCookie(url);
         final String userAgent = UserAgent.defaultUserAgent(this);
         testButton.setEnabled(false);
+        if (copyButton != null) {
+            copyButton.setEnabled(false);
+        }
         testLine = getString(R.string.diagnostics_testing);
         render();
         if (probeConnection != null) {
@@ -247,6 +253,9 @@ public class DiagnosticsActivity extends AppCompatActivity {
                 }
                 testLine = message;
                 testButton.setEnabled(true);
+                if (copyButton != null) {
+                    copyButton.setEnabled(true);
+                }
                 render();
             });
         });

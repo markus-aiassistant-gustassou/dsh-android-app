@@ -57,6 +57,16 @@ public class UrlRulesTest {
     }
 
     @Test
+    public void redactUserInfoNaoDevolveSegredoEmEnderecoMalformado() {
+        assertEquals("http://192.0.2.10:3080/x",
+                UrlRules.redactUserInfo("http://user:pa ss@192.0.2.10:3080/x"));
+        assertEquals("<invalid-url>",
+                UrlRules.redactUserInfo("user:secret@192.0.2.10"));
+        assertEquals("http://ho st:8080",
+                UrlRules.redactUserInfo("http://ho st:8080"));
+    }
+
+    @Test
     public void recusaEsquemaInvalido() {
         assertNotNull(UrlRules.validate("ftp://host"));
     }

@@ -83,6 +83,9 @@ public final class UrlRules {
         if (raw == null || raw.trim().isEmpty()) {
             return raw;
         }
+        if (!raw.contains("://") && raw.contains("@")) {
+            return redactMalformed(raw);
+        }
         try {
             URI uri = new URI(raw.trim());
             if (uri.getRawUserInfo() == null) {
@@ -109,8 +112,37 @@ public final class UrlRules {
             }
             return builder.toString();
         } catch (URISyntaxException error) {
+            return redactMalformed(raw);
+        }
+    }
+
+    /**
+     * Endereço que nem a URI aceita: sem userinfo volta como está; com
+     * arroba, remove a autoridade inteira em vez de devolver o segredo cru
+     * para o diagnóstico ou a lista de perfis.
+     */
+    private static String redactMalformed(String raw) {
+        int schemeEnd = raw.indexOf("://");
+        if (schemeEnd < 0) {
+            return raw.contains("@") ? "<invalid-url>" : raw;
+        }
+        int authStart = schemeEnd + 3;
+        int authEnd = raw.length();
+        for (int i = authStart; i < raw.length(); i++) {
+            char c = raw.charAt(i);
+            if (c == '/' || c == '?' || c == '#') {
+                authEnd = i;
+                break;
+            }
+        }
+        if (authEnd <= authStart) {
+            return raw.contains("@") ? "<invalid-url>" : raw;
+        }
+        int at = raw.lastIndexOf('@', authEnd - 1);
+        if (at < authStart) {
             return raw;
         }
+        return raw.substring(0, authStart) + raw.substring(at + 1);
     }
 
     /**

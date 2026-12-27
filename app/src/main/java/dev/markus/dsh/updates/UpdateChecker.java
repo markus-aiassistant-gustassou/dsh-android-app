@@ -159,9 +159,6 @@ public final class UpdateChecker {
                 throw new CheckException(R.string.update_check_failed);
             }
             String responseEtag = connection.getHeaderField("ETag");
-            if (responseEtag != null && !responseEtag.isEmpty()) {
-                UpdateNoticeStore.setEtag(context, responseEtag);
-            }
             String body = readBody(connection.getInputStream());
             JSONObject json = new JSONObject(body);
             if (json.optBoolean("draft") || json.optBoolean("prerelease")) {
@@ -176,6 +173,7 @@ public final class UpdateChecker {
             }
             String releaseUrl = safeReleaseUrl(json.optString("html_url"));
             if (!UpdateVersion.isNewer(version, currentVersion)) {
+                persistEtag(context, responseEtag);
                 return null;
             }
             List<UpdateAsset> assets = readAssets(json.optJSONArray("assets"));
@@ -184,12 +182,24 @@ public final class UpdateChecker {
             if (asset == null) {
                 throw new CheckException(R.string.update_release_missing);
             }
+            persistEtag(context, responseEtag);
             return new UpdateRelease(version, tag, json.optString("body", ""),
                     releaseUrl, asset);
         } finally {
             if (connection != null) {
                 connection.disconnect();
             }
+        }
+    }
+
+    /**
+     * O ETag só é persistido depois que a resposta foi validada e já há um
+     * desfecho: gravar antes faria o próximo check receber 304 de uma
+     * resposta que nunca foi aceita e responder "já está atualizado".
+     */
+    private static void persistEtag(Context context, String responseEtag) {
+        if (responseEtag != null && !responseEtag.isEmpty()) {
+            UpdateNoticeStore.setEtag(context, responseEtag);
         }
     }
 

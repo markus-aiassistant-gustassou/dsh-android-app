@@ -231,8 +231,12 @@ public final class AppConfig {
             }
             // Envelope válido sem chave/referência para decifrar: não devolve
             // vazio como se fosse uma senha legítima; sinaliza para reconfigurar.
-            credentials.edit().putBoolean(KEY_PASS_UNREADABLE, true).apply();
-            AccessProfileStore.onActiveMirrorChanged(context);
+            // A marca só é regravada na transição: com ela já ligada, cada
+            // pedido de autenticação repetiria duas escritas sem mudar nada.
+            if (!credBool(context, KEY_PASS_UNREADABLE, false)) {
+                credentials.edit().putBoolean(KEY_PASS_UNREADABLE, true).apply();
+                AccessProfileStore.onActiveMirrorChanged(context);
+            }
             return "";
         }
         // Senha legada sem envelope válido (inclusive um texto que só começa

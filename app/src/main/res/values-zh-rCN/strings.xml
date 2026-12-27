@@ -378,7 +378,7 @@
     <string name="addresses_primary">主地址：%1$s</string>
     <string name="addresses_help">每行输入一个地址。这些地址使用与主地址相同的用户名和密码，并且仅在打开自动切换地址的情况下使用。</string>
     <string name="addresses_hint">http://192.0.2.10:3080</string>
-    <string name="addresses_error_line">%1$s（线路%2$d）</string>
+    <string name="addresses_error_line">%1$s（第%2$d行）</string>
     <string name="addresses_error_invalid">地址无效。</string>
     <string name="addresses_error_duplicate_primary">主要地址已在列表中。</string>
     <string name="addresses_error_duplicate">重复的地址。</string>
@@ -402,7 +402,7 @@
     <string name="diagnostics_battery_allowed">电池优化：已忽略（允许后台监控）</string>
     <string name="diagnostics_battery_restricted">电池优化：已启用（Android 可能会关闭后台监控）</string>
     <string name="diagnostics_active_primary">活动地址：%1$s（主）</string>
-    <string name="diagnostics_active_alternative">有效地址：%1$s（替代）</string>
+    <string name="diagnostics_active_alternative">当前地址：%1$s（替代）</string>
     <string name="diagnostics_connect_ok">已连接。 DSH %1$s。</string>
     <string name="diagnostics_connect_ok_unknown">已连接。服务器未报告 DSH 版本。</string>
     <string name="diagnostics_connect_unauthorized">用户名或密码被拒绝。</string>
@@ -479,7 +479,7 @@
     <string name="diagnostics_report_primary">主地址：%1$s</string>
     <string name="diagnostics_report_alternatives">替代地址：%1$s</string>
     <string name="diagnostics_report_none">没有任何</string>
-    <string name="diagnostics_report_failover">兑换地址：%1$s</string>
+    <string name="diagnostics_report_failover">自动切换地址：%1$s</string>
     <string name="diagnostics_report_compat">WebView 兼容性：%1$s</string>
     <string name="diagnostics_report_native_download">本机下载：%1$s</string>
     <string name="diagnostics_report_password_storage">密码存储：%1$s</string>

@@ -6,6 +6,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
 import org.junit.Test;
+import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
 
 /**
@@ -27,6 +28,30 @@ public class UpdateEtagGuardTest {
         assertTrue(store.contains("KEY_ETAG"));
         assertTrue(store.contains("static String etag("));
         assertTrue(store.contains("static void setEtag("));
+    }
+
+    @Test
+    public void etagPersistedOnlyAfterResponseValidation() throws IOException {
+        String checker = read("UpdateChecker.java");
+        int fetchStart = checker.indexOf("private static UpdateRelease fetch(");
+        assertTrue(fetchStart >= 0);
+        String fetch = checker.substring(fetchStart);
+        int draft = fetch.indexOf("optBoolean(\"draft\")");
+        assertTrue(draft >= 0);
+        assertFalse("ETag não pode ser gravado antes de validar o corpo",
+                fetch.substring(0, draft).contains("setEtag("));
+        int persists = 0;
+        int from = 0;
+        while (true) {
+            int at = fetch.indexOf("persistEtag(context, responseEtag)", from);
+            if (at < 0) {
+                break;
+            }
+            persists++;
+            assertTrue("persistência do ETag só depois da validação", at > draft);
+            from = at + 1;
+        }
+        assertTrue("up to date válido e release nova persistem o ETag", persists >= 2);
     }
 
     @Test

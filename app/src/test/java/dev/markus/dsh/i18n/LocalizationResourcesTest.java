@@ -293,6 +293,22 @@ public class LocalizationResourcesTest {
     }
 
     @Test
+    public void urlHintExampleIsTheSameInEveryLocale() throws Exception {
+        Path res = resRoot();
+        String expected = null;
+        for (String locale : LOCALES) {
+            Resources resources = readStrings(res.resolve(locale).resolve("strings.xml"));
+            String hint = resources.strings.get("hint_url");
+            assertTrue(locale + ": exemplo de endereço vira IP com letras",
+                    hint != null && hint.matches("^\\d+\\.x\\.y\\.z:\\d+$"));
+            if (expected == null) {
+                expected = hint;
+            }
+            assertEquals(locale + ": hint_url divergente", expected, hint);
+        }
+    }
+
+    @Test
     public void releaseStringsExistInEveryLocale() throws Exception {
         Path res = resRoot();
         for (String locale : LOCALES) {

@@ -197,6 +197,26 @@ public class SettingsFinalReviewGuardTest {
     }
 
     @Test
+    public void diagnosticsClearsStaleTestLineOnResumeAndGuardsCopy() throws IOException {
+        String diag = read("java/dev/markus/dsh/diagnostics/DiagnosticsActivity.java");
+        String resume = region(diag, "protected void onResume()",
+                "protected void onActivityResult(");
+        assertTrue(resume.contains("testLine = \"\""));
+        String test = region(diag, "private void testConnection()",
+                "protected void onDestroy()");
+        assertTrue(test.contains("copyButton.setEnabled(false)"));
+        assertTrue(test.contains("copyButton.setEnabled(true)"));
+    }
+
+    @Test
+    public void unreadablePasswordWritesFlagOnlyWhenItChanges() throws IOException {
+        String config = read("java/dev/markus/dsh/config/AppConfig.java");
+        String pass = region(config, "public static String passUncached(Context context)",
+                "public static boolean hasPasswordError(Context context)");
+        assertTrue(pass.contains("if (!credBool(context, KEY_PASS_UNREADABLE, false))"));
+    }
+
+    @Test
     public void updateDownloaderCallbacksCheckCancellation() throws IOException {
         String downloader = read("java/dev/markus/dsh/updates/UpdateDownloader.java");
         assertTrue(downloader.contains("main.post(() -> {"));
