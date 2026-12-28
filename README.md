@@ -701,7 +701,7 @@ app/src/main/
 │   └── ui/                         ChangelogActivity.java, ThemeUtil.java, FullscreenController.java
 └── res/                            layouts, textos, tema, ícones, scripts e estilos injetados e changelog.html
 
-app/src/test/java/dev/markus/dsh/  559 testes JVM das regras puras e dos recursos injetados
+app/src/test/java/dev/markus/dsh/  711 testes JVM das regras puras e dos recursos injetados
 docs/CHECKLIST.md
 ```
 
