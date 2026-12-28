@@ -289,7 +289,7 @@
     var finishedChat = lastChatName;
     lastChatName = '';
     var activeSession = currentConversationSession();
-    if (finishedSession && finishedSession !== activeSession) {
+    if (finishedSession && activeSession && finishedSession !== activeSession) {
       // Troca de conversa na SPA: o indicador sumiu porque outra sessão
       // está na tela, não porque o turno desta sessão acabou.
       return;

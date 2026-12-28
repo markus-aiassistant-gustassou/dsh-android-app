@@ -140,6 +140,7 @@ public class NotifyService extends Service {
             RUNNING.set(false);
             Log.w(TAG, "serviço em primeiro plano não iniciou: " + error.getMessage());
             releaseLocks();
+            MainActivityRef.notifyServiceStopped();
             stopSelf();
             return START_NOT_STICKY;
         }
@@ -147,6 +148,7 @@ public class NotifyService extends Service {
         RUNNING.set(true);
         DshTileService.refresh(this);
         if (!NotificationCenter.shouldKeepService(this)) {
+            notifyServiceStoppedOnce();
             releaseLocks();
             stopForeground(STOP_FOREGROUND_REMOVE);
             stopSelf();
@@ -159,6 +161,7 @@ public class NotifyService extends Service {
     @Override
     public void onTimeout(int startId, int fgsType) {
         NotificationCenter.notifyServiceTimeout(this);
+        RUNNING.set(false);
         MainActivityRef.notifyServiceStopped();
         releaseLocks();
         DshTileService.refresh(this);
@@ -179,11 +182,19 @@ public class NotifyService extends Service {
         }
         lockHandler.removeCallbacksAndMessages(null);
         START_GATE.onStopped();
-        RUNNING.set(false);
+        notifyServiceStoppedOnce();
         releaseLocks();
         DshTileService.refresh(this);
         stopForeground(STOP_FOREGROUND_REMOVE);
         super.onDestroy();
+    }
+
+    // Avisa a MainActivity só na transição de rodando para parado, para um
+    // mesmo fim de serviço não gerar aviso duplicado entre os caminhos.
+    private void notifyServiceStoppedOnce() {
+        if (RUNNING.getAndSet(false)) {
+            MainActivityRef.notifyServiceStopped();
+        }
     }
 
     @Override

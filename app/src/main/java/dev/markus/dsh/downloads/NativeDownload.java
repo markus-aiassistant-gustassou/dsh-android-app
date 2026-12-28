@@ -159,6 +159,7 @@ public final class NativeDownload {
             File temp = new File(workDir, token + ".tmp");
             FileOutputStream output = new FileOutputStream(temp);
             sessions.put(token, new Session(token, safeName, safeMime, temp, output, size));
+            ActiveTempRegistry.register(temp.getAbsolutePath());
             return true;
         } catch (Exception error) {
             return false;
@@ -199,6 +200,7 @@ public final class NativeDownload {
             sizeMatches = DownloadRules.matchesDeclaredSize(
                     session.expectedSize, session.written);
             finishingTemps.add(session.temp.getName());
+            ActiveTempRegistry.register(session.temp.getAbsolutePath());
             try {
                 if (session.output != null) {
                     session.output.close();
@@ -216,6 +218,7 @@ public final class NativeDownload {
             }
             //noinspection ResultOfMethodCallIgnored
             session.temp.delete();
+            ActiveTempRegistry.clear(session.temp.getAbsolutePath());
             toast(R.string.download_failed);
             return false;
         }
@@ -234,6 +237,7 @@ public final class NativeDownload {
                 } finally {
                     //noinspection ResultOfMethodCallIgnored
                     session.temp.delete();
+                    ActiveTempRegistry.clear(session.temp.getAbsolutePath());
                     synchronized (NativeDownload.this) {
                         finishingTemps.remove(session.temp.getName());
                     }
@@ -252,6 +256,7 @@ public final class NativeDownload {
             }
             //noinspection ResultOfMethodCallIgnored
             session.temp.delete();
+            ActiveTempRegistry.clear(session.temp.getAbsolutePath());
             return false;
         }
     }
@@ -321,6 +326,9 @@ public final class NativeDownload {
     }
 
     private boolean isActiveTempLocked(File file, String name) {
+        if (ActiveTempRegistry.isActive(file.getAbsolutePath())) {
+            return true;
+        }
         if (finishingTemps.contains(name)) {
             return true;
         }
@@ -381,6 +389,7 @@ public final class NativeDownload {
         }
         //noinspection ResultOfMethodCallIgnored
         session.temp.delete();
+        ActiveTempRegistry.clear(session.temp.getAbsolutePath());
     }
 
     private static void copy(InputStream input, OutputStream output) throws IOException {

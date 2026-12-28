@@ -122,6 +122,35 @@ public class NotifyServiceLifecycleGuardTest {
     }
 
     @Test
+    public void foregroundFailureAndStopPathsNotifyMainActivityOnce() throws IOException {
+        String service = readService();
+        String startCommand = region(service, "public int onStartCommand(",
+                "public void onTimeout(");
+        int failure = startCommand.indexOf("startForeground(NotificationRules.ID_SERVICE");
+        assertTrue(failure >= 0);
+        String failurePath = startCommand.substring(failure);
+        int notifyAt = failurePath.indexOf("MainActivityRef.notifyServiceStopped();");
+        int stopSelfAt = failurePath.indexOf("stopSelf();");
+        assertTrue("falha do startForeground avisa a MainActivity antes do stopSelf",
+                notifyAt >= 0 && stopSelfAt > notifyAt);
+        String keepStopped = region(startCommand,
+                "if (!NotificationCenter.shouldKeepService(this))", "updateLocks();");
+        assertTrue("parada por shouldKeepService falso avisa na transição",
+                keepStopped.contains("notifyServiceStoppedOnce();"));
+        String destroy = region(service, "public void onDestroy()", "public IBinder onBind(");
+        assertTrue("onDestroy avisa na transição",
+                destroy.contains("notifyServiceStoppedOnce();"));
+        String helper = region(service, "private void notifyServiceStoppedOnce()",
+                "private void updateLocks()");
+        assertTrue(helper.contains("RUNNING.getAndSet(false)"));
+        assertTrue(helper.contains("MainActivityRef.notifyServiceStopped();"));
+        String timeout = region(service, "public void onTimeout(", "public void onTaskRemoved(");
+        assertTrue("onTimeout marca a transição para o onDestroy não avisar de novo",
+                timeout.contains("RUNNING.set(false)"));
+        assertTrue(timeout.contains("MainActivityRef.notifyServiceStopped();"));
+    }
+
+    @Test
     public void onResumeStillSyncsServiceAfterMarkingVisible() throws IOException {
         String source = readMain();
         String resume = region(source, "protected void onResume()",

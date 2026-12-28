@@ -262,7 +262,9 @@ public class ScriptBehaviorTest {
         assertTrue(js.contains("[data-conversation-session]"));
         assertTrue(scan.contains("var finishedSession = runningSession;"));
         assertTrue(scan.contains("var activeSession = currentConversationSession();"));
-        assertTrue(scan.contains("if (finishedSession && finishedSession !== activeSession)"));
+        assertTrue(scan.contains(
+                "if (finishedSession && activeSession && finishedSession !== activeSession)"));
+        assertFalse(scan.contains("if (finishedSession && finishedSession !== activeSession)"));
         int guard = scan.indexOf("finishedSession !== activeSession");
         int post = scan.indexOf("post('turn'");
         assertTrue("post de turn depois da checagem de sessão", post > guard);
