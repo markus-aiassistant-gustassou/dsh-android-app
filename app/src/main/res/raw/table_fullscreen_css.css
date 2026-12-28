@@ -1,0 +1,93 @@
+/* Botão de tela cheia em cada tabela de resposta do modelo e a
+   sobreposição que ocupa a tela inteira. O botão é anexado ao body e
+   posicionado pelo script no canto superior direito do contêiner da
+   tabela; a sobreposição recebe um clone, sem mover o nó do React. */
+.dsh-table-fs-btn {
+  position: fixed;
+  z-index: 999998;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  margin: 0;
+  border: 1px solid var(--dsw-alias-border-l3, rgba(128, 128, 128, 0.35));
+  border-radius: 12px;
+  background: var(--dsw-alias-bg-layer-3, rgba(128, 128, 128, 0.18));
+  color: var(--dsw-alias-label-primary, inherit);
+  cursor: pointer;
+  touch-action: manipulation;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.18);
+}
+
+.dsh-table-fs-btn:active {
+  background: var(--dsw-alias-interactive-bg-active,
+      var(--dsw-alias-bg-layer-3, rgba(128, 128, 128, 0.18)));
+}
+
+.dsh-table-fs-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 999999;
+  display: flex;
+  flex-direction: column;
+  background: var(--dsw-alias-bg-base, #ffffff);
+  color: var(--dsw-alias-label-primary, inherit);
+}
+
+.dsh-table-fs-bar {
+  flex: none;
+  display: flex;
+  justify-content: flex-end;
+  padding: calc(env(safe-area-inset-top, 0px) + 8px) 8px 8px;
+}
+
+.dsh-table-fs-close {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  margin: 0;
+  border: 1px solid var(--dsw-alias-border-l3, rgba(128, 128, 128, 0.35));
+  border-radius: 50%;
+  background: var(--dsw-alias-bg-layer-3, rgba(128, 128, 128, 0.18));
+  color: var(--dsw-alias-label-primary, inherit);
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.dsh-table-fs-scroller {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+  padding: 0 16px calc(env(safe-area-inset-bottom, 0px) + 16px);
+}
+
+.dsh-table-fs-open {
+  overflow: visible !important;
+  max-width: none !important;
+}
+
+.dsh-table-fs-scroller table {
+  width: max-content;
+  min-width: 100%;
+  max-width: none;
+}
+
+.dsh-table-fs-scroller th {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  background: var(--dsw-alias-bg-base, #ffffff);
+  min-width: 120px;
+  max-width: 480px;
+}
+
+.dsh-table-fs-scroller td {
+  min-width: 120px;
+  max-width: 480px;
+}

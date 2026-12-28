@@ -102,6 +102,7 @@ public class ProfileSettingsTest {
         assertEquals("true", defaults.get(ModuleId.CONFIRM_EXIT.key()));
         assertEquals("true", defaults.get(ModuleId.SIDEBAR_TRANSPARENT_HANDLE.key()));
         assertEquals("true", defaults.get(ModuleId.SIDEBAR_TOP_LANDSCAPE.key()));
+        assertEquals("true", defaults.get(ModuleId.TABLE_FULLSCREEN.key()));
         assertEquals("true", defaults.get(ModuleId.SIDEBAR_SHOW_SERVERS.key()));
         assertEquals("false", defaults.get(ModuleId.SIDEBAR_BAR_DRAG.key()));
         assertEquals("0", defaults.get(ProfileSettings.KEY_THEME));

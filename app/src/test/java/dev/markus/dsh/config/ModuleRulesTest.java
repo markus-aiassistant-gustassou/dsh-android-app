@@ -91,6 +91,16 @@ public class ModuleRulesTest {
     }
 
     @Test
+    public void tableFullscreenStartsOnWithoutParent() {
+        assertTrue(ModuleId.TABLE_FULLSCREEN.defaultEnabled());
+        assertEquals(null, ModuleId.TABLE_FULLSCREEN.parent());
+        Map<ModuleId, Boolean> raw = new EnumMap<>(ModuleId.class);
+        assertTrue(ModuleRules.effective(ModuleId.TABLE_FULLSCREEN, raw));
+        raw.put(ModuleId.TABLE_FULLSCREEN, false);
+        assertFalse(ModuleRules.effective(ModuleId.TABLE_FULLSCREEN, raw));
+    }
+
+    @Test
     public void missingRawValueUsesDefault() {
         Map<ModuleId, Boolean> raw = new EnumMap<>(ModuleId.class);
         assertTrue(ModuleRules.effective(ModuleId.SIDEBAR, raw));

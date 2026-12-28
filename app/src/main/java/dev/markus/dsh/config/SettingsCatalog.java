@@ -203,6 +203,9 @@ public final class SettingsCatalog {
                 R.string.summary_keep_screen), R.string.group_screen));
         gestures.add(grouped(toggle(ModuleId.FULLSCREEN, R.string.label_fullscreen,
                 R.string.summary_fullscreen), R.string.group_screen));
+        gestures.add(grouped(toggle(ModuleId.TABLE_FULLSCREEN,
+                R.string.label_table_fullscreen, R.string.summary_table_fullscreen),
+                R.string.group_screen));
         cards.add(card(CARD_SCREEN_GESTURES, R.string.section_screen_gestures,
                 null, gestures));
 

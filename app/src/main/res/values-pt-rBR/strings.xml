@@ -164,6 +164,10 @@
     <string name="summary_keep_screen">Mantém a tela ligada enquanto o app está aberto.</string>
     <string name="label_fullscreen">Tela cheia: ocultar as barras do sistema</string>
     <string name="summary_fullscreen">Oculta a barra de notificações e a barra de navegação enquanto o DSH está aberto. Deslize da borda para mostrar as barras por alguns instantes.</string>
+    <string name="label_table_fullscreen">Tabelas em tela cheia</string>
+    <string name="summary_table_fullscreen">Nas respostas do modelo, um botão no canto da tabela abre a tabela em tela cheia, com o celular deitado. Desligada, as tabelas ficam como estão no chat.</string>
+    <string name="table_fullscreen_open">Abrir tabela em tela cheia</string>
+    <string name="table_fullscreen_close">Fechar tabela</string>
     <string name="label_mobile_shell">Shell mobile: ajustes visuais para celular</string>
     <string name="summary_mobile_shell">Bloqueia zoom e repique da página, recolhe o compositor sem foco e compacta a barra do compositor.</string>
     <string name="label_enter_newline">Enter cria nova linha no celular</string>

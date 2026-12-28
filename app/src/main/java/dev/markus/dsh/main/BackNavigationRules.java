@@ -8,6 +8,7 @@ package dev.markus.dsh.main;
 public final class BackNavigationRules {
 
     public enum Action {
+        CLOSE_TABLE_FULLSCREEN,
         CLOSE_LEFT_PANEL,
         CLOSE_RIGHT_PANEL,
         PAGE_BACK,
@@ -18,12 +19,16 @@ public final class BackNavigationRules {
     private BackNavigationRules() {
     }
 
-    public static Action decide(boolean backClosesPanels,
+    public static Action decide(boolean tableFullscreenActive,
+                                boolean backClosesPanels,
                                 boolean leftPanelOpen,
                                 boolean rightPanelOpen,
                                 boolean sidebarChatOpen,
                                 boolean pageBackAvailable,
                                 boolean canGoBack) {
+        if (tableFullscreenActive) {
+            return Action.CLOSE_TABLE_FULLSCREEN;
+        }
         if (backClosesPanels) {
             if (leftPanelOpen) {
                 return Action.CLOSE_LEFT_PANEL;

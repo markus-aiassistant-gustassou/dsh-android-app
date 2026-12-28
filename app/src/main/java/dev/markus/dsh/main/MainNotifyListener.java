@@ -97,4 +97,9 @@ final class MainNotifyListener implements DshNotifyBridge.Listener {
     public void onHaptic(int kind) {
         activity.bridgeHaptic(kind);
     }
+
+    @Override
+    public void onTableFullscreen(boolean open) {
+        activity.bridgeTableFullscreen(open);
+    }
 }

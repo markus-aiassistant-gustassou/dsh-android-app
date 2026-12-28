@@ -178,6 +178,12 @@ mostraria, com atalhos e avisos que faltam no navegador.
   **Configurar > Barra lateral**, a opção **Mostrar botão de tela cheia na
   barra** adiciona um ícone ao lado dos de silenciar e recarregar; ele alterna a
   tela cheia e pode ser arrastado para outro slot.
+- Em **Configurar > Tela e gestos**, a opção **Tabelas em tela cheia** (ligada
+  por padrão) coloca um botão no canto superior direito de cada tabela em
+  resposta do modelo. Tocar no botão abre a tabela ocupando a tela inteira, vira
+  o celular para a horizontal e esconde as barras do sistema e a barra lateral
+  nativa; fechar pelo X ou pelo Voltar devolve a orientação e a interface de
+  antes. Tabelas em mensagens do usuário não recebem o botão.
 - Em **Configurar > Barra lateral**, a opção **Mostrar botões de painéis do
   DSH na barra** (desligada por padrão) adiciona dois ícones que abrem e
   fecham o painel esquerdo e o painel direito do DSH com um toque, mesmo com

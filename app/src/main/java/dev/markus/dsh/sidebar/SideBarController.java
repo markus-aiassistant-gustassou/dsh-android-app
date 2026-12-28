@@ -99,6 +99,7 @@ public final class SideBarController {
     private boolean fullscreenIconBound;
     private boolean floatingEnabled;
     private boolean topLandscapeEnabled;
+    private boolean mainBarSuppressed;
     private boolean floatingCollapsed;
     private boolean floatingDragging;
     private float floatingCenterX;
@@ -356,6 +357,19 @@ public final class SideBarController {
     public void relayout() {
         cancelBarAnimations();
         buildLayout();
+        applyBarVisibility();
+    }
+
+    /**
+     * Esconde a barra inteira (barra, alça, bolinha, selos e engrenagem de
+     * reserva) sem mexer na preferência de barra oculta. Usado enquanto uma
+     * tabela está em tela cheia.
+     */
+    public void setMainBarSuppressed(boolean suppressed) {
+        if (mainBarSuppressed == suppressed) {
+            return;
+        }
+        mainBarSuppressed = suppressed;
         applyBarVisibility();
     }
 
@@ -822,7 +836,7 @@ public final class SideBarController {
             restoreBar.setAlpha(1f);
             content.setTranslationX(0f);
             content.setTranslationY(0f);
-            if (!sidebarEnabled) {
+            if (!sidebarEnabled || mainBarSuppressed) {
                 sideBar.setVisibility(View.GONE);
                 restoreBar.setVisibility(View.GONE);
                 floatingGrip.setVisibility(View.GONE);
@@ -840,7 +854,8 @@ public final class SideBarController {
                 floatingGrip.setVisibility(View.VISIBLE);
                 sideHide.setVisibility(View.GONE);
             }
-            settingsFallback.setVisibility(sidebarEnabled ? View.GONE : View.VISIBLE);
+            settingsFallback.setVisibility(
+                    sidebarEnabled || mainBarSuppressed ? View.GONE : View.VISIBLE);
             applyFloatingPosition();
             positionSideOverflowBadge();
             updateBadgeVisibility();
@@ -857,15 +872,18 @@ public final class SideBarController {
         restoreBar.setContentDescription(activity.getString(R.string.restore_bar));
         floatingGrip.setTranslationX(0f);
         floatingGrip.setTranslationY(0f);
-        sideBar.setVisibility(sidebarEnabled && !barHidden ? View.VISIBLE : View.GONE);
+        boolean showBar = sidebarEnabled && !mainBarSuppressed && !barHidden;
+        boolean showHandle = sidebarEnabled && !mainBarSuppressed && barHidden;
+        sideBar.setVisibility(showBar ? View.VISIBLE : View.GONE);
         sideBar.setTranslationX(0f);
         sideBar.setTranslationY(0f);
         sideBar.setAlpha(1f);
         content.setTranslationX(0f);
         content.setTranslationY(0f);
-        restoreBar.setVisibility(sidebarEnabled && barHidden ? View.VISIBLE : View.GONE);
+        restoreBar.setVisibility(showHandle ? View.VISIBLE : View.GONE);
         restoreBar.setAlpha(1f);
-        settingsFallback.setVisibility(sidebarEnabled ? View.GONE : View.VISIBLE);
+        settingsFallback.setVisibility(
+                sidebarEnabled || mainBarSuppressed ? View.GONE : View.VISIBLE);
         positionSideOverflowBadge();
         updateBadgeVisibility();
     }

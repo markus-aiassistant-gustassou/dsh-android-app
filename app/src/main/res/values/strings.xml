@@ -162,6 +162,10 @@
     <string name="summary_keep_screen">Keeps the screen on while the app is open.</string>
     <string name="label_fullscreen">Full screen: hide system bars</string>
     <string name="summary_fullscreen">Hides the notification bar and navigation bar while DSH is open. Swipe from the edge to show the bars for a moment.</string>
+    <string name="label_table_fullscreen">Full-screen tables</string>
+    <string name="summary_table_fullscreen">In model replies, a button in the corner of a table opens it full screen with the phone sideways. When off, tables stay as they are in the chat.</string>
+    <string name="table_fullscreen_open">Open table full screen</string>
+    <string name="table_fullscreen_close">Close table</string>
     <string name="label_mobile_shell">Shell mobile: visual adjustments for mobile</string>
     <string name="summary_mobile_shell">Locks page zoom and repeat, collapses the unfocused composer, and compresses the composer bar.</string>
     <string name="label_enter_newline">Enter creates new line on mobile</string>

@@ -160,6 +160,10 @@
     <string name="summary_keep_screen">应用程序打开时保持屏幕打开。</string>
     <string name="label_fullscreen">全屏：隐藏系统栏</string>
     <string name="summary_fullscreen">当 DSH 打开时隐藏通知栏和导航栏。从边缘轻扫以暂时显示栏。</string>
+    <string name="label_table_fullscreen">表格全屏</string>
+    <string name="summary_table_fullscreen">在模型回复中，表格角落的按钮会以横屏全屏打开表格。关闭后，表格保持在聊天中的原样。</string>
+    <string name="table_fullscreen_open">全屏打开表格</string>
+    <string name="table_fullscreen_close">关闭表格</string>
     <string name="label_mobile_shell">Shell mobile：针对移动设备的视觉调整</string>
     <string name="summary_mobile_shell">锁定页面缩放和重复，折叠未聚焦的编辑器，并压缩编辑器栏。</string>
     <string name="label_enter_newline">Enter 在移动设备上创建新行</string>

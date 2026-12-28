@@ -24,6 +24,7 @@ public enum ModuleId {
     KEEP_SCREEN("keepScreen", false, null),
     HAPTIC_FEEDBACK("hapticFeedback", true, null),
     FULLSCREEN("fullscreen", false, null),
+    TABLE_FULLSCREEN("tableFullscreen", true, null),
     NOTIFICATIONS("moduleNotifications", true, null),
     NOTIFY_APPROVAL("notifyApproval", true, NOTIFICATIONS),
     NOTIFY_QUESTION("notifyQuestion", true, NOTIFICATIONS),

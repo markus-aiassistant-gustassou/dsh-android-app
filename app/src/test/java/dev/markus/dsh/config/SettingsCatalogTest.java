@@ -193,6 +193,8 @@ public class SettingsCatalogTest {
         assertEquals(true, hasRow(SettingsCatalog.CARD_INTEGRATIONS, ModuleId.NATIVE_DOWNLOAD));
         assertEquals(true, hasRow(SettingsCatalog.CARD_ACCOUNT, ModuleId.SERVER_FAILOVER));
         assertEquals(true, hasRow(SettingsCatalog.CARD_ACCOUNT, ModuleId.WEB_COMPAT));
+        assertEquals(true, hasRow(SettingsCatalog.CARD_SCREEN_GESTURES,
+                ModuleId.TABLE_FULLSCREEN));
     }
 
     @Test

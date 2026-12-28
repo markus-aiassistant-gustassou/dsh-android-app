@@ -3,9 +3,14 @@ package dev.markus.dsh.main;
 import dev.markus.dsh.R;
 
 import android.app.Activity;
+import android.content.pm.ActivityInfo;
+import android.view.inputmethod.InputMethodManager;
 import android.content.Intent;
 import android.content.pm.ApplicationInfo;
 import android.content.res.Configuration;
+import android.provider.Settings;
+import android.view.Display;
+import android.view.Surface;
 import android.net.Uri;
 import android.os.Bundle;
 import android.os.Handler;
@@ -114,6 +119,8 @@ public class MainActivity extends Activity {
     private int appliedTheme;
     private boolean appliedDark;
     private boolean appliedFullscreen;
+    private boolean tableFullscreenActive;
+    private int tablePrevOrientation = ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED;
     private volatile String pageUrl;
     private String restoredBaseUrl;
     private String restoredPageUrl;
@@ -836,6 +843,123 @@ public class MainActivity extends Activity {
         }
     }
 
+    void bridgeTableFullscreen(boolean open) {
+        if (!isCurrentPageConfigured()) {
+            return;
+        }
+        if (open) {
+            enterTableFullscreen();
+        } else {
+            leaveTableFullscreen(false);
+        }
+    }
+
+    private boolean tableModeWanted() {
+        return tableFullscreenActive
+                && AppModules.isEnabled(this, ModuleId.TABLE_FULLSCREEN);
+    }
+
+    private void enterTableFullscreen() {
+        if (tableFullscreenActive
+                || !AppModules.isEnabled(this, ModuleId.TABLE_FULLSCREEN)) {
+            return;
+        }
+        tableFullscreenActive = true;
+        int previous = getRequestedOrientation();
+        tablePrevOrientation = previous == ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED
+                ? currentConcreteOrientation() : previous;
+        View focus = getCurrentFocus();
+        if (focus != null) {
+            focus.clearFocus();
+        }
+        hideSoftwareKeyboard();
+        setRequestedOrientation(ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE);
+        if (sideBarController != null) {
+            sideBarController.setMainBarSuppressed(true);
+        }
+        applyTableTouchPolicy();
+        applySystemBarsAndFullscreen();
+        applyGestureExclusion();
+    }
+
+    private void leaveTableFullscreen(boolean closeOverlay) {
+        if (!tableFullscreenActive) {
+            return;
+        }
+        tableFullscreenActive = false;
+        if (closeOverlay && pageScripts != null) {
+            pageScripts.closeTableFullscreen();
+        }
+        if (getRequestedOrientation() != tablePrevOrientation) {
+            setRequestedOrientation(tablePrevOrientation);
+        }
+        restoreRequestedOrientation();
+        if (sideBarController != null) {
+            sideBarController.setMainBarSuppressed(false);
+        }
+        applyTableTouchPolicy();
+        applyFullscreenForState();
+        applyGestureExclusion();
+    }
+
+    /**
+     * Depois de sair da tabela, volta a orientação que o aparelho tinha: se
+     * o app estava seguindo o sensor (UNSPECIFIED), a Activity volta ao
+     * pedido de origem para o Android permitir girar de novo quando a
+     * rotação automática estiver ligada; com a rotação travada pelo usuário,
+     * fixa na orientação atual do aparelho, que é o retrato em que ele
+     * estava.
+     */
+    private void restoreRequestedOrientation() {
+        boolean autoRotation = Settings.System.getInt(getContentResolver(),
+                Settings.System.ACCELEROMETER_ROTATION, 1) == 1;
+        setRequestedOrientation(autoRotation
+                ? ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED
+                : currentConcreteOrientation());
+    }
+
+    private int currentConcreteOrientation() {
+        Display display = getDisplay();
+        int rotation = display != null
+                ? display.getRotation()
+                : getWindowManager().getDefaultDisplay().getRotation();
+        if (rotation == Surface.ROTATION_90) {
+            return ActivityInfo.SCREEN_ORIENTATION_LANDSCAPE;
+        }
+        if (rotation == Surface.ROTATION_270) {
+            return ActivityInfo.SCREEN_ORIENTATION_REVERSE_LANDSCAPE;
+        }
+        return rotation == Surface.ROTATION_180
+                ? ActivityInfo.SCREEN_ORIENTATION_REVERSE_PORTRAIT
+                : ActivityInfo.SCREEN_ORIENTATION_PORTRAIT;
+    }
+
+    private void applyTableTouchPolicy() {
+        boolean blocked = tableModeWanted();
+        if (edgeSwipe != null) {
+            edgeSwipe.setSwipeEnabled(
+                    !blocked && AppModules.isEnabled(this, ModuleId.PANEL_SWIPE));
+        }
+        if (swipe != null) {
+            swipe.setEnabled(!blocked && AppModules.isEnabled(this, ModuleId.PULL_REFRESH));
+        }
+    }
+
+    private void applyFullscreenForState() {
+        boolean fullscreen = AppModules.isEnabled(this, ModuleId.FULLSCREEN)
+                || tableModeWanted();
+        FullscreenController.apply(this, fullscreen, this::onKeyboardInsetsChanged);
+    }
+
+    @SuppressWarnings("deprecation")
+    private void hideSoftwareKeyboard() {
+        InputMethodManager imm = (InputMethodManager) getSystemService(INPUT_METHOD_SERVICE);
+        View decor = getWindow() != null ? getWindow().getDecorView() : null;
+        if (imm != null && decor != null) {
+            imm.hideSoftInputFromWindow(decor.getWindowToken(), 0);
+        }
+    }
+
     void bridgeHaptic(int kind) {
         if (!isCurrentPageConfigured()
                 || !AppModules.isEnabled(this, ModuleId.HAPTIC_FEEDBACK)) {
@@ -1180,8 +1304,7 @@ public class MainActivity extends Activity {
     }
 
     private void applySystemBarsAndFullscreen() {
-        FullscreenController.apply(this, AppModules.isEnabled(this, ModuleId.FULLSCREEN),
-                this::onKeyboardInsetsChanged);
+        applyFullscreenForState();
     }
 
     private void onKeyboardInsetsChanged(boolean open) {
@@ -1191,7 +1314,8 @@ public class MainActivity extends Activity {
         if (pageScripts != null) {
             pageScripts.setKeyboardOpen(open);
         }
-        if (open && AppModules.isEnabled(this, ModuleId.FULLSCREEN)) {
+        if (open && (AppModules.isEnabled(this, ModuleId.FULLSCREEN)
+                || tableModeWanted())) {
             FullscreenController.hideSystemBars(this);
         }
     }
@@ -1200,8 +1324,9 @@ public class MainActivity extends Activity {
         if (edgeSwipe == null) {
             return;
         }
-        boolean panelSwipe = AppModules.isEnabled(this, ModuleId.PANEL_SWIPE);
-        boolean sidebar = AppModules.isEnabled(this, ModuleId.SIDEBAR);
+        boolean blocked = tableModeWanted();
+        boolean panelSwipe = !blocked && AppModules.isEnabled(this, ModuleId.PANEL_SWIPE);
+        boolean sidebar = !blocked && AppModules.isEnabled(this, ModuleId.SIDEBAR);
         boolean left = false;
         boolean right = false;
         if (panelSwipe) {
@@ -1219,7 +1344,7 @@ public class MainActivity extends Activity {
     }
 
     private void reapplyFullscreenIfEnabled() {
-        if (AppModules.isEnabled(this, ModuleId.FULLSCREEN)) {
+        if (AppModules.isEnabled(this, ModuleId.FULLSCREEN) || tableModeWanted()) {
             FullscreenController.apply(this, true, this::onKeyboardInsetsChanged);
         }
     }
@@ -1294,10 +1419,11 @@ public class MainActivity extends Activity {
         updateAccessProfileButtonLabel();
         refreshUpdateBadge();
         views.applyThemeColors();
-        if (edgeSwipe != null) {
-            edgeSwipe.setSwipeEnabled(
-                    AppModules.isEnabled(this, ModuleId.PANEL_SWIPE));
+        if (tableFullscreenActive
+                && !AppModules.isEnabled(this, ModuleId.TABLE_FULLSCREEN)) {
+            leaveTableFullscreen(true);
         }
+        applyTableTouchPolicy();
         applyGestureExclusion();
         keepScreenOn = AppModules.isEnabled(this, ModuleId.KEEP_SCREEN);
         applyKeepScreen();
@@ -1306,9 +1432,7 @@ public class MainActivity extends Activity {
                 keyboardWatcher != null && keyboardWatcher.isOpen());
         muted = pageState.muted;
         pullRefresh = AppModules.isEnabled(this, ModuleId.PULL_REFRESH);
-        if (swipe != null) {
-            swipe.setEnabled(pullRefresh);
-        }
+        applyTableTouchPolicy();
         sideBarController.setMuted(muted);
         if (!pageState.nativeDownload && downloadBridge != null) {
             downloadBridge.clearPendingName();
@@ -1319,6 +1443,7 @@ public class MainActivity extends Activity {
             applySystemBarsAndFullscreen();
             sideBarController.setFullscreen(fullscreen);
         }
+        sideBarController.setMainBarSuppressed(tableModeWanted());
         sessionRouter.setReconnectEnabled(
                 AppModules.isEnabled(this, ModuleId.AUTO_RECONNECT));
         return false;
@@ -1363,7 +1488,8 @@ public class MainActivity extends Activity {
     @Override
     public void onWindowFocusChanged(boolean hasFocus) {
         super.onWindowFocusChanged(hasFocus);
-        if (hasFocus && AppModules.isEnabled(this, ModuleId.FULLSCREEN)) {
+        if (hasFocus && (AppModules.isEnabled(this, ModuleId.FULLSCREEN)
+                || tableModeWanted())) {
             FullscreenController.hideSystemBars(this);
         }
     }
@@ -1587,6 +1713,7 @@ public class MainActivity extends Activity {
 
     private void handleBack() {
         BackNavigationRules.Action action = BackNavigationRules.decide(
+                tableFullscreenActive,
                 AppModules.isEnabled(this, ModuleId.BACK_CLOSES_PANELS),
                 leftPanelOpen,
                 rightPanelOpen,
@@ -1597,6 +1724,9 @@ public class MainActivity extends Activity {
             resetBackExit();
         }
         switch (action) {
+            case CLOSE_TABLE_FULLSCREEN:
+                leaveTableFullscreen(true);
+                return;
             case CLOSE_LEFT_PANEL:
                 closeDshPanelForBack(EdgeSwipeRules.Side.LEFT);
                 return;
@@ -1754,6 +1884,9 @@ public class MainActivity extends Activity {
     }
 
     public void onPageStarted(String url) {
+        if (tableFullscreenActive) {
+            leaveTableFullscreen(false);
+        }
         if (externalIntents != null) {
             externalIntents.onPageStarted();
         }
@@ -1842,6 +1975,9 @@ public class MainActivity extends Activity {
     }
 
     private void clearPageState() {
+        if (tableFullscreenActive) {
+            leaveTableFullscreen(false);
+        }
         pageBackAvailable = false;
         sidebarChatOpen = false;
         clearHistoryAfterLoad = false;

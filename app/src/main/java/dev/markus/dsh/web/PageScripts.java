@@ -231,6 +231,36 @@ public final class PageScripts {
         web.evaluateJavascript(js, null);
     }
 
+    public void applyTableFullscreen(boolean enabled) {
+        String script = readRaw(R.raw.table_fullscreen);
+        String css = enabled ? readRaw(R.raw.table_fullscreen_css) : "";
+        String openLabel = context.getString(R.string.table_fullscreen_open);
+        String closeLabel = context.getString(R.string.table_fullscreen_close);
+        StringBuilder js = new StringBuilder("(function(){");
+        js.append("var id='dsh-table-fs-style';");
+        js.append("var old=document.getElementById(id);if(old)old.remove();");
+        if (!css.isEmpty()) {
+            js.append("var s=document.createElement('style');s.id=id;");
+            js.append("s.textContent=").append(JSONObject.quote(css)).append(";");
+            js.append("(document.head||document.documentElement).appendChild(s);");
+        }
+        if (enabled && !script.isEmpty()) {
+            js.append("if(!window.__dshTableFullscreen){").append(script).append("}");
+        }
+        js.append("if(window.__dshTableFullscreen){window.__dshTableFullscreen.setEnabled(")
+                .append(enabled ? "true" : "false").append(",")
+                .append(JSONObject.quote(openLabel)).append(",")
+                .append(JSONObject.quote(closeLabel)).append(");}");
+        js.append("})();");
+        web.evaluateJavascript(js.toString(), null);
+    }
+
+    public void closeTableFullscreen() {
+        String js = "(function(){if(window.__dshTableFullscreen){"
+                + "window.__dshTableFullscreen.close(false);}})();";
+        web.evaluateJavascript(js, null);
+    }
+
     public void applyDownloadHook(boolean enabled) {
         String script = readRaw(R.raw.download);
         StringBuilder js = new StringBuilder("(function(){window.__dshDownloadEnabled=");

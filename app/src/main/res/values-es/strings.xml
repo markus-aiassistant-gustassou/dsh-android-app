@@ -164,6 +164,10 @@
     <string name="summary_keep_screen">Mantiene la pantalla encendida mientras la aplicación está abierta.</string>
     <string name="label_fullscreen">Pantalla completa: ocultar barras del sistema</string>
     <string name="summary_fullscreen">Oculta la barra de notificaciones y la barra de navegación mientras DSH está abierto. Desliza desde el borde para mostrar las barras por un momento.</string>
+    <string name="label_table_fullscreen">Tablas a pantalla completa</string>
+    <string name="summary_table_fullscreen">En las respuestas del modelo, un botón en la esquina de la tabla la abre a pantalla completa con el teléfono apaisado. Desactivada, las tablas quedan como están en el chat.</string>
+    <string name="table_fullscreen_open">Abrir tabla a pantalla completa</string>
+    <string name="table_fullscreen_close">Cerrar tabla</string>
     <string name="label_mobile_shell">Shell mobile: ajustes visuales para móviles</string>
     <string name="summary_mobile_shell">Bloquea el zoom y la repetición de la página, contrae el compositor desenfocado y comprime la barra del compositor.</string>
     <string name="label_enter_newline">Enter crea una nueva línea en el móvil</string>
