@@ -51,11 +51,13 @@ public class ReconnectFailoverGuardTest {
                 "private void resetTouchBlockers()");
         String retryNow = region(main, "private void retryNow()",
                 "private boolean startFailover()");
-        String hideError = region(main, "private void hideError()",
-                "private void runConnectionTest()");
+        String prepare = region(main, "private void prepareMainFrameLoad()",
+                "private void revealWebContent()");
         assertTrue(loadPath.contains("sessionRouter.cancelFailover()"));
-        assertTrue(retryNow.contains("hideError()"));
-        assertTrue(hideError.contains("cancelConnectionTest()"));
+        assertTrue(loadPath.contains("prepareMainFrameLoad()"));
+        assertTrue(retryNow.contains("loadPath(\"\")"));
+        assertFalse(retryNow.contains("setVisibility(View.VISIBLE)"));
+        assertTrue(prepare.contains("cancelConnectionTest()"));
     }
 
     private static String region(String source, String start, String end) {

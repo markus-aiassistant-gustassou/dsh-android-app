@@ -97,6 +97,7 @@ public class MainActivity extends Activity {
     private static final int REQ_SETUP = 1002;
     private static final int REQ_CREDENTIALS = 1003;
     private static final int REQ_ACCESS_PROFILES = 1004;
+    private static final long LOAD_TIMEOUT_MS = 30000L;
 
     private WebView web;
     private PageScripts pageScripts;
@@ -126,6 +127,8 @@ public class MainActivity extends Activity {
     private String restoredPageUrl;
     private Bundle restoredExtIntentsState;
     private boolean pageLoaded;
+    private boolean mainLoadInProgress;
+    private boolean mainLoadFailed;
     private boolean leftPanelOpen;
     private boolean rightPanelOpen;
     private boolean sidebarChatOpen;
@@ -174,6 +177,17 @@ public class MainActivity extends Activity {
             }
             retryNow();
         }
+    };
+    private final Runnable loadTimeoutRunnable = () -> {
+        if (!mainLoadInProgress || mainLoadFailed || rendererGone
+                || isFinishing() || isDestroyed()) {
+            return;
+        }
+        mainLoadInProgress = false;
+        if (web != null) {
+            web.stopLoading();
+        }
+        onWebError(true, -8);
     };
     private AppLockGuard lockGuard;
 
@@ -646,13 +660,12 @@ public class MainActivity extends Activity {
             return;
         }
         sessionRouter.cancelFailover();
-        hideError();
-        views.showLoading();
         resetTouchBlockers();
         syncWebViewNetworkAvailable();
         if (blockLoadForConnectivity(target)) {
             return;
         }
+        prepareMainFrameLoad();
         web.loadUrl(target);
     }
 
@@ -670,6 +683,7 @@ public class MainActivity extends Activity {
         swipe.setEnabled(pullRefresh);
         swipe.setOnRefreshListener(() -> {
             syncWebViewNetworkAvailable();
+            prepareMainFrameLoad();
             web.reload();
         });
         edgeSwipe.setOnEdgeSwipeListener((side, opening) -> {
@@ -1051,8 +1065,6 @@ public class MainActivity extends Activity {
 
     private void loadPath(String path) {
         sessionRouter.cancelFailover();
-        hideError();
-        views.showLoading();
         resetTouchBlockers();
         syncWebViewNetworkAvailable();
         pageUrl = null;
@@ -1062,6 +1074,7 @@ public class MainActivity extends Activity {
         if (blockLoadForConnectivity(target)) {
             return;
         }
+        prepareMainFrameLoad();
         web.loadUrl(target);
     }
 
@@ -1082,7 +1095,6 @@ public class MainActivity extends Activity {
         if (webClient != null) {
             webClient.resetAuthFailures();
         }
-        hideError();
         if (rendererGone) {
             rendererGone = false;
             DshApp.recreate(this);
@@ -1170,6 +1182,9 @@ public class MainActivity extends Activity {
         if (views == null) {
             return;
         }
+        cancelLoadTimeout();
+        mainLoadInProgress = false;
+        mainLoadFailed = true;
         cancelConnectionTest();
         connectionTestRetried = false;
         ConnectivityRules.State state = ConnectivityInspector.read(this);
@@ -1198,14 +1213,45 @@ public class MainActivity extends Activity {
         return active == null ? "" : active;
     }
 
-    private void hideError() {
+    /**
+     * Toda carga do quadro principal começa coberta pela tela nativa de
+     * conexão: o WebView fica invisível até uma carga terminar sem erro,
+     * para a página padrão de erro do Chromium nunca aparecer, nem na
+     * primeira abertura nem durante um retry.
+     */
+    private void prepareMainFrameLoad() {
         cancelConnectionTest();
+        mainLoadFailed = false;
+        mainLoadInProgress = true;
+        if (web != null) {
+            web.setVisibility(View.INVISIBLE);
+        }
         if (views != null) {
-            views.hideError();
+            views.showConnecting();
+            views.showLoading();
+        }
+        scheduleLoadTimeout();
+    }
+
+    private void revealWebContent() {
+        cancelLoadTimeout();
+        mainLoadInProgress = false;
+        mainLoadFailed = false;
+        if (views != null) {
+            views.hideSupport();
         }
         if (web != null) {
             web.setVisibility(View.VISIBLE);
         }
+    }
+
+    private void scheduleLoadTimeout() {
+        mainHandler.removeCallbacks(loadTimeoutRunnable);
+        mainHandler.postDelayed(loadTimeoutRunnable, LOAD_TIMEOUT_MS);
+    }
+
+    private void cancelLoadTimeout() {
+        mainHandler.removeCallbacks(loadTimeoutRunnable);
     }
 
     private void runConnectionTest() {
@@ -1296,6 +1342,17 @@ public class MainActivity extends Activity {
         return sessionRouter != null && sessionRouter.isSameServer(uri);
     }
 
+    private boolean isSameServerUrl(String url) {
+        if (url == null || url.isEmpty()) {
+            return false;
+        }
+        try {
+            return isSameServer(Uri.parse(url));
+        } catch (RuntimeException ignored) {
+            return false;
+        }
+    }
+
     public boolean isAllowedAuthHost(String hostName) {
         return sessionRouter != null && sessionRouter.isAllowedAuthHost(hostName);
     }
@@ -1376,6 +1433,9 @@ public class MainActivity extends Activity {
                 return;
             }
             web.onResume();
+            if (mainLoadInProgress && !mainLoadFailed) {
+                scheduleLoadTimeout();
+            }
             syncWebViewNetworkAvailable();
             if (refreshAppliedSettings()) {
                 return;
@@ -1515,6 +1575,7 @@ public class MainActivity extends Activity {
             sessionRouter.cancelFailover();
         }
         cancelConnectionTest();
+        cancelLoadTimeout();
         if (web != null && NotificationRules.shouldPauseWebViewInBackground(
                 false, notifyServiceStarted,
                 AppModules.isEnabled(this, ModuleId.NOTIFY_BACKGROUND_SMART),
@@ -1563,6 +1624,7 @@ public class MainActivity extends Activity {
             sessionRouter.shutdown();
         }
         mainHandler.removeCallbacks(recoveryRunnable);
+        mainHandler.removeCallbacks(loadTimeoutRunnable);
         cancelConnectionTest();
         connectionTestExecutor.shutdownNow();
         if (externalIntents != null) {
@@ -1946,6 +2008,10 @@ public class MainActivity extends Activity {
     }
 
     public void onPageStarted(String url) {
+        if (url != null && (url.startsWith("chrome-error://")
+                || url.startsWith("about:"))) {
+            return;
+        }
         if (tableFullscreenActive) {
             leaveTableFullscreen(false);
         }
@@ -1965,6 +2031,13 @@ public class MainActivity extends Activity {
         returnToSessionGeneration++;
         resetBackExit();
         resetTouchBlockers();
+        // Erro HTTP pode chegar antes deste evento: nesse caso o painel já
+        // está visível e a carga marcada como falha, e preparar de novo
+        // apagaria o erro e revelaria o corpo da resposta.
+        if (!mainLoadInProgress && !mainLoadFailed
+                && !views.isErrorVisible() && isSameServerUrl(url)) {
+            prepareMainFrameLoad();
+        }
         pageUrl = url;
         pageLoaded = false;
         views.showLoading();
@@ -1980,9 +2053,14 @@ public class MainActivity extends Activity {
         if (swipe != null) {
             swipe.setRefreshing(false);
         }
-        if (rendererGone || views.isErrorVisible()) {
+        if (url != null && (url.startsWith("chrome-error://")
+                || url.startsWith("about:"))) {
             return;
         }
+        if (rendererGone || mainLoadFailed || views.isErrorVisible()) {
+            return;
+        }
+        revealWebContent();
         pageUrl = url;
         pageLoaded = true;
         if (clearHistoryAfterLoad && web != null) {
@@ -2154,6 +2232,9 @@ public class MainActivity extends Activity {
     }
 
     public void onProgress(int newProgress) {
+        if (views == null || views.isErrorVisible()) {
+            return;
+        }
         views.setProgress(newProgress);
     }
 

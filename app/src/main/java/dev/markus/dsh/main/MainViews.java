@@ -10,6 +10,7 @@ import android.view.ViewGroup;
 import android.widget.ImageView;
 import android.widget.TextView;
 import com.google.android.material.button.MaterialButton;
+import com.google.android.material.progressindicator.CircularProgressIndicator;
 import com.google.android.material.progressindicator.LinearProgressIndicator;
 
 import java.util.ArrayList;
@@ -23,8 +24,9 @@ import dev.markus.dsh.web.WebErrorRules;
 /**
  * Views da tela principal que não são exclusivas da barra lateral nem do
  * WebView: progresso, painel de erro, área de conteúdo e cores do tema.
- * O painel de erro mostra, por tipo de falha, título, resumo, lista do que
- * conferir, resultado do teste de conexão e detalhes sem segredos.
+ * O painel de apoio cobre o WebView enquanto a página não carregou: no modo
+ * Conectando durante a carga e, em caso de erro, com título, resumo, lista
+ * do que conferir, resultado do teste de conexão e detalhes sem segredos.
  */
 final class MainViews {
 
@@ -44,6 +46,12 @@ final class MainViews {
     private final MaterialButton btnCredentials;
     private final MaterialButton btnDiagnostics;
     private final View content;
+    private final View errorContent;
+    private final View connectingContent;
+    private final TextView connectingTitle;
+    private final TextView connectingText;
+    private final CircularProgressIndicator connectingProgress;
+    private boolean errorMode;
 
     MainViews(Activity activity) {
         this.activity = activity;
@@ -54,9 +62,16 @@ final class MainViews {
         progressHost.addView(progressView);
         progress = progressView.findViewById(R.id.progress);
         errorPanel = activity.findViewById(R.id.errorPanel);
-        View errorContent = inflater.inflate(R.layout.view_main_error_panel,
+        errorContent = inflater.inflate(R.layout.view_main_error_panel,
                 (ViewGroup) errorPanel, false);
         ((ViewGroup) errorPanel).addView(errorContent);
+        View connecting = inflater.inflate(R.layout.view_main_connecting,
+                (ViewGroup) errorPanel, false);
+        ((ViewGroup) errorPanel).addView(connecting);
+        connectingContent = connecting;
+        connectingTitle = connecting.findViewById(R.id.connectingTitle);
+        connectingText = connecting.findViewById(R.id.connectingText);
+        connectingProgress = connecting.findViewById(R.id.connectingProgress);
         errorStatusIcon = errorContent.findViewById(R.id.errorStatusIcon);
         errorTitle = errorContent.findViewById(R.id.errorTitle);
         errorText = errorContent.findViewById(R.id.errorText);
@@ -90,8 +105,18 @@ final class MainViews {
         progress.setVisibility(value >= 100 ? View.GONE : View.VISIBLE);
     }
 
+    void showConnecting() {
+        errorMode = false;
+        connectingContent.setVisibility(View.VISIBLE);
+        errorContent.setVisibility(View.GONE);
+        errorPanel.setVisibility(View.VISIBLE);
+    }
+
     void showTroubleshooting(WebErrorRules.Kind kind, int httpStatus, int webErrorCode,
                              String redactedAddress, ConnectivityRules.State state) {
+        errorMode = true;
+        connectingContent.setVisibility(View.GONE);
+        errorContent.setVisibility(View.VISIBLE);
         progress.setVisibility(View.GONE);
         errorTitle.setText(activity.getString(titleFor(kind)));
         errorText.setText(activity.getString(summaryFor(kind)));
@@ -246,12 +271,15 @@ final class MainViews {
         btnCredentials.setVisibility(visible ? View.VISIBLE : View.GONE);
     }
 
-    void hideError() {
+    void hideSupport() {
+        errorMode = false;
         errorPanel.setVisibility(View.GONE);
+        connectingContent.setVisibility(View.GONE);
+        errorContent.setVisibility(View.GONE);
     }
 
     boolean isErrorVisible() {
-        return errorPanel.getVisibility() == View.VISIBLE;
+        return errorMode && errorPanel.getVisibility() == View.VISIBLE;
     }
 
     void applyThemeColors() {
@@ -259,6 +287,8 @@ final class MainViews {
         ColorStateList textTint = ColorStateList.valueOf(dark ? Color.WHITE : Color.BLACK);
         errorPanel.setBackgroundColor(dark ? Color.BLACK : Color.WHITE);
         errorTitle.setTextColor(textTint);
+        connectingTitle.setTextColor(textTint);
+        connectingText.setTextColor(textTint);
         errorText.setTextColor(textTint);
         errorChecklist.setTextColor(textTint);
         errorDiagnosis.setTextColor(textTint);
@@ -278,6 +308,7 @@ final class MainViews {
         errorStatusIcon.setImageTintList(ColorStateList.valueOf(activity.getColor(dark
                 ? R.color.menu_error_dark : R.color.menu_error_light)));
         progress.setIndicatorColor(accent);
+        connectingProgress.setIndicatorColor(accent);
     }
 
     private static void styleOutlined(MaterialButton button, int textColor, int strokeColor) {

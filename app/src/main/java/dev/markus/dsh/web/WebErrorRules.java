@@ -35,6 +35,19 @@ public final class WebErrorRules {
         return errorCode != -10;
     }
 
+    /**
+     * Todo erro de quadro principal é entregue para a tela nativa de apoio,
+     * inclusive esquema não suportado (-10): a página padrão de erro do
+     * WebView nunca pode aparecer. Sub-recurso só filtra o esquema não
+     * suportado, como antes.
+     */
+    public static boolean shouldDeliverError(boolean mainFrame, int errorCode) {
+        if (mainFrame) {
+            return true;
+        }
+        return shouldReport(errorCode);
+    }
+
     public static boolean isNetworkError(int errorCode) {
         return errorCode == -1 || errorCode == -2 || errorCode == -6
                 || errorCode == -7 || errorCode == -8;
@@ -72,21 +85,27 @@ public final class WebErrorRules {
     }
 
     /**
-     * O painel abre para erro de servidor e para 401 seco, sem desafio de
-     * autenticação. Com o desafio presente, quem trata é o fluxo de
-     * autenticação do WebView, como já acontece com o proxy.
+     * O painel abre para qualquer resposta de erro do quadro principal,
+     * do 400 ao 599. A única exceção é o 401 com desafio de autenticação,
+     * que o fluxo de autenticação do WebView trata como já acontece com o
+     * proxy; se ele falhar, esse fluxo abre o painel de autenticação.
      */
     public static boolean shouldShowHttpErrorPanel(boolean mainFrame, int statusCode,
                                                    boolean hasAuthChallenge) {
-        return mainFrame && (statusCode >= 500
-                || (statusCode == 401 && !hasAuthChallenge));
+        if (!mainFrame) {
+            return false;
+        }
+        if (statusCode == 401 && hasAuthChallenge) {
+            return false;
+        }
+        return statusCode >= 400;
     }
 
     public static Kind classifyHttp(int statusCode) {
         if (statusCode == 401) {
             return Kind.AUTH;
         }
-        if (statusCode >= 500) {
+        if (statusCode == 408 || statusCode == 429 || statusCode >= 500) {
             return Kind.SERVER_ERROR;
         }
         return Kind.GENERIC;

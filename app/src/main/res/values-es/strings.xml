@@ -339,6 +339,8 @@
     <string name="error_checklist_failover_all_failed">1. Se probaron todas las direcciones configuradas y ninguna respondió.\n2. Comprueba internet y Tailscale.\n3. Toca Intentar otra vez.</string>
     <string name="error_checklist_generic">1. Inténtalo otra vez.\n2. Usa Probar conexión para ver si el servidor responde.\n3. Si sigue fallando, abre Diagnóstico y copia el informe.</string>
     <string name="error_diagnosis_not_run">Prueba de conexión: aún no ejecutada.</string>
+    <string name="connecting_title">Conectando con DSH…</string>
+    <string name="connecting_text">Esperando la respuesta del servidor.</string>
     <string name="error_detail_address">Dirección activa: %1$s</string>
     <string name="error_detail_http_code">Respuesta del servidor: HTTP %1$d</string>
     <string name="error_detail_webview_code">Código de error: %1$d</string>

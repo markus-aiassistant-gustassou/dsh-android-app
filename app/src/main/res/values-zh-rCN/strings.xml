@@ -335,6 +335,8 @@
     <string name="error_checklist_failover_all_failed">1. 已测试所有配置的地址，没有一个响应。\n2. 检查互联网和 Tailscale。\n3. 点击再试一次。</string>
     <string name="error_checklist_generic">1. 再试一次。\n2. 使用测试连接查看服务器是否有响应。\n3. 如果仍然失败，请打开诊断并复制报告。</string>
     <string name="error_diagnosis_not_run">连接测试：尚未运行。</string>
+    <string name="connecting_title">正在连接 DSH…</string>
+    <string name="connecting_text">正在等待服务器响应。</string>
     <string name="error_detail_address">活动地址：%1$s</string>
     <string name="error_detail_http_code">服务器响应：HTTP %1$d</string>
     <string name="error_detail_webview_code">错误代码：%1$d</string>

@@ -65,6 +65,8 @@ public class WebErrorRulesTest {
     @Test
     public void httpClassifica401E5xx() {
         assertEquals(WebErrorRules.Kind.AUTH, WebErrorRules.classifyHttp(401));
+        assertEquals(WebErrorRules.Kind.SERVER_ERROR, WebErrorRules.classifyHttp(408));
+        assertEquals(WebErrorRules.Kind.SERVER_ERROR, WebErrorRules.classifyHttp(429));
         assertEquals(WebErrorRules.Kind.SERVER_ERROR, WebErrorRules.classifyHttp(500));
         assertEquals(WebErrorRules.Kind.SERVER_ERROR, WebErrorRules.classifyHttp(503));
         assertEquals(WebErrorRules.Kind.SERVER_ERROR, WebErrorRules.classifyHttp(599));
@@ -92,6 +94,16 @@ public class WebErrorRulesTest {
     }
 
     @Test
+    public void erroDeQuadroPrincipalSempreEhEntregueParaPainelNativo() {
+        assertTrue(WebErrorRules.shouldDeliverError(true, -10));
+        assertTrue(WebErrorRules.shouldDeliverError(true, -8));
+        assertTrue(WebErrorRules.shouldDeliverError(true, -13));
+        assertFalse(WebErrorRules.shouldDeliverError(false, -10));
+        assertTrue(WebErrorRules.shouldDeliverError(false, -6));
+        assertTrue(WebErrorRules.shouldDeliverError(false, -8));
+    }
+
+    @Test
     public void sslDeSubRecursoNaoEhQuadroPrincipal() {
         assertTrue(WebErrorRules.isMainFrameSslError("https://host/pagina", null));
         assertTrue(WebErrorRules.isMainFrameSslError("https://host/pagina", ""));
@@ -103,12 +115,18 @@ public class WebErrorRulesTest {
     }
 
     @Test
-    public void painelHttpAbrePara5xxEM401SemDesafio() {
+    public void painelHttpAbreParaTodosOs4xxE5xxDeQuadroPrincipal() {
+        assertTrue(WebErrorRules.shouldShowHttpErrorPanel(true, 400, false));
+        assertTrue(WebErrorRules.shouldShowHttpErrorPanel(true, 403, false));
+        assertTrue(WebErrorRules.shouldShowHttpErrorPanel(true, 404, false));
+        assertTrue(WebErrorRules.shouldShowHttpErrorPanel(true, 408, false));
+        assertTrue(WebErrorRules.shouldShowHttpErrorPanel(true, 429, false));
         assertTrue(WebErrorRules.shouldShowHttpErrorPanel(true, 503, true));
         assertTrue(WebErrorRules.shouldShowHttpErrorPanel(true, 401, false));
         assertFalse(WebErrorRules.shouldShowHttpErrorPanel(true, 401, true));
         assertFalse(WebErrorRules.shouldShowHttpErrorPanel(false, 503, false));
-        assertFalse(WebErrorRules.shouldShowHttpErrorPanel(true, 404, false));
+        assertFalse(WebErrorRules.shouldShowHttpErrorPanel(false, 404, false));
+        assertFalse(WebErrorRules.shouldShowHttpErrorPanel(true, 302, false));
     }
 
     @Test

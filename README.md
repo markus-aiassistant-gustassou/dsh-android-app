@@ -101,7 +101,9 @@ mostraria, com atalhos e avisos que faltam no navegador.
   VPN/Tailscale e, para cada tipo de falha, mostra o que conferir primeiro,
   testa a conexão quando ajuda e oferece só os botões daquele caso (Abrir
   Tailscale, Credenciais, Recuperação e Diagnóstico), nunca a página padrão
-  de erro do WebView.
+  de erro do WebView. Durante qualquer carga ou nova tentativa, uma tela
+  nativa de conexão cobre o WebView, que só aparece depois de carregar sem
+  erro; se a carga passar de 30 segundos sem terminar, a tela de ajuda abre.
 - Os avisos de pergunta, plano e fim de resposta têm resposta rápida nas
   notificações, além dos botões de autorização. O compartilhamento aceita
   texto, links, imagens, PDFs, documentos comuns e vários arquivos, enviados

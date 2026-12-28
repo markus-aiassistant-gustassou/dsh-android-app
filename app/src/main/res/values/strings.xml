@@ -337,6 +337,8 @@
     <string name="error_checklist_failover_all_failed">1. Every configured address was tested and none responded.\n2. Check the internet and Tailscale.\n3. Tap Try again.</string>
     <string name="error_checklist_generic">1. Try again.\n2. Use Test connection to see whether the server responds.\n3. If it keeps failing, open Diagnostics and copy the report.</string>
     <string name="error_diagnosis_not_run">Connection test: not run yet.</string>
+    <string name="connecting_title">Connecting to DSH…</string>
+    <string name="connecting_text">Waiting for the server to respond.</string>
     <string name="error_detail_address">Active address: %1$s</string>
     <string name="error_detail_http_code">Server response: HTTP %1$d</string>
     <string name="error_detail_webview_code">Error code: %1$d</string>

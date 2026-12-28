@@ -37,7 +37,8 @@ public class MainErrorPanelGuardTest {
     @Test
     public void clientDeliversErrorCodeForMainFrameClassification() throws IOException {
         String client = read("java/dev/markus/dsh/web/DshWebViewClient.java");
-        assertTrue(client.contains("WebErrorRules.shouldReport(error.getErrorCode())"));
+        assertTrue(client.contains(
+                "WebErrorRules.shouldDeliverError(request.isForMainFrame(), error.getErrorCode())"));
         assertTrue(client.contains(
                 "activity.onWebError(request.isForMainFrame(), error.getErrorCode())"));
         assertTrue(client.contains("handler.cancel();"));
@@ -50,6 +51,7 @@ public class MainErrorPanelGuardTest {
                 "private String activeAddressForError(");
         assertTrue(show.contains("views.showTroubleshooting("));
         assertTrue(show.contains("web.setVisibility(View.INVISIBLE)"));
+        assertTrue(show.contains("cancelLoadTimeout();"));
         assertTrue(show.contains("cancelConnectionTest();"));
         assertTrue(show.contains("runConnectionTest();"));
         String auto = region(main, "private boolean shouldAutoRunConnectionTest(",
@@ -62,11 +64,18 @@ public class MainErrorPanelGuardTest {
     }
 
     @Test
-    public void hidingPanelCancelsProbeRestoresWebView() throws IOException {
+    public void preparingLoadCancelsProbeAndKeepsWebViewHidden() throws IOException {
         String main = read("java/dev/markus/dsh/main/MainActivity.java");
-        String hide = region(main, "private void hideError()", "boolean isCurrentPageConfigured(");
-        assertTrue(hide.contains("cancelConnectionTest();"));
-        assertTrue(hide.contains("web.setVisibility(View.VISIBLE)"));
+        String prepare = region(main, "private void prepareMainFrameLoad()",
+                "private void revealWebContent()");
+        assertTrue(prepare.contains("cancelConnectionTest();"));
+        assertTrue(prepare.contains("views.showConnecting()"));
+        assertTrue(prepare.contains("web.setVisibility(View.INVISIBLE)"));
+        assertFalse(prepare.contains("web.setVisibility(View.VISIBLE)"));
+        String reveal = region(main, "private void revealWebContent()",
+                "private void scheduleLoadTimeout()");
+        assertTrue(reveal.contains("views.hideSupport()"));
+        assertTrue(reveal.contains("web.setVisibility(View.VISIBLE)"));
         String cancel = region(main, "private void cancelConnectionTest()",
                 "public boolean isSameServer(");
         assertTrue(cancel.contains("connectionTestTracker.disconnect();"));

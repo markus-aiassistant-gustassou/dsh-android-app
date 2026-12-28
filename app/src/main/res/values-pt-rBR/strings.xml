@@ -339,6 +339,8 @@
     <string name="error_checklist_failover_all_failed">1. Todos os endereços configurados foram testados e nenhum respondeu.\n2. Confira a internet e o Tailscale.\n3. Toque em Tentar de novo.</string>
     <string name="error_checklist_generic">1. Tente de novo.\n2. Use Testar conexão para ver se o servidor responde.\n3. Se continuar, abra o Diagnóstico e copie o relatório.</string>
     <string name="error_diagnosis_not_run">Teste de conexão: ainda não executado.</string>
+    <string name="connecting_title">Conectando ao DSH…</string>
+    <string name="connecting_text">Aguardando o servidor responder.</string>
     <string name="error_detail_address">Endereço ativo: %1$s</string>
     <string name="error_detail_http_code">Resposta do servidor: HTTP %1$d</string>
     <string name="error_detail_webview_code">Código do erro: %1$d</string>

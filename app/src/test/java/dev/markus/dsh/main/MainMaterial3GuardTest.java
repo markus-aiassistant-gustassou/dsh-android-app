@@ -137,11 +137,20 @@ public class MainMaterial3GuardTest {
         assertFalse(panel.contains("<Button"));
         assertTrue(panel.contains("android:text=\"@string/btn_retry\""));
         assertTrue(panel.contains("android:text=\"@string/btn_credentials\""));
+        String connecting = read("res/layout/view_main_connecting.xml");
+        assertTrue(connecting.contains(
+                "com.google.android.material.progressindicator.CircularProgressIndicator"));
+        assertTrue(connecting.contains("@+id/connectingProgress"));
+        assertTrue(connecting.contains("android:text=\"@string/connecting_title\""));
+        assertTrue(connecting.contains("android:text=\"@string/connecting_text\""));
         String views = read("java/dev/markus/dsh/main/MainViews.java");
         assertTrue(views.contains("import com.google.android.material.progressindicator.LinearProgressIndicator;"));
         assertTrue(views.contains("ThemeUtil.settingsContext(activity)"));
         assertTrue(views.contains("R.layout.view_main_progress"));
         assertTrue(views.contains("R.layout.view_main_error_panel"));
+        assertTrue(views.contains("R.layout.view_main_connecting"));
+        assertTrue(views.contains("void showConnecting()"));
+        assertTrue(views.contains("void hideSupport()"));
         assertTrue(views.contains("R.id.progressHost"));
         assertTrue(views.contains("ThemeUtil.accentColor(activity)"));
         assertTrue(views.contains("setIndicatorColor(accent)"));
