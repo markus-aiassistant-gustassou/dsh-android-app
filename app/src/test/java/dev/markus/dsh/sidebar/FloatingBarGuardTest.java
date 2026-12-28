@@ -199,6 +199,32 @@ public class FloatingBarGuardTest {
     }
 
     @Test
+    public void floatingIdleDoesNotCollapseWhileMainBarSuppressed() throws IOException {
+        String controller = read("java/dev/markus/dsh/sidebar/SideBarController.java");
+        String idle = region(controller, "private final Runnable floatingIdleCollapse",
+                "private int position;");
+        assertTrue(idle.contains("!mainBarSuppressed"));
+        String schedule = region(controller, "private void scheduleFloatingIdle()",
+                "private void cancelFloatingIdle()");
+        assertTrue(schedule.contains("!mainBarSuppressed"));
+    }
+
+    @Test
+    public void pauseSettlesBarVisibilityAfterCancellingAnimations() throws IOException {
+        String controller = read("java/dev/markus/dsh/sidebar/SideBarController.java");
+        String pause = region(controller, "public void onPause()", "public void destroy()");
+        int animations = pause.indexOf("cancelBarAnimations()");
+        int settled = pause.indexOf("applyBarVisibility()");
+        assertTrue("onPause deve assentar a visibilidade", settled >= 0);
+        assertTrue("animações canceladas antes de assentar", animations >= 0 && settled > animations);
+        int idle = pause.indexOf("cancelFloatingIdle()", settled);
+        assertTrue("idle cancelado depois de assentar a barra", idle > settled);
+        String destroy = region(controller, "public void destroy()",
+                "private void setBarHidden(boolean hidden)");
+        assertFalse(destroy.contains("applyBarVisibility()"));
+    }
+
+    @Test
     public void floatingBarRoundsAllCornersAndBadgeMatchesSurfaceBorder() throws IOException {
         String controller = read("java/dev/markus/dsh/sidebar/SideBarController.java");
         String configure = region(controller, "private void configureSideBar()", "private int menuSurfaceColor()");

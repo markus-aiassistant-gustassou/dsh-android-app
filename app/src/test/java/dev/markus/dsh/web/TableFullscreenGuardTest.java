@@ -106,6 +106,16 @@ public class TableFullscreenGuardTest {
     }
 
     @Test
+    public void fullscreenButtonStaysInsideVisibleArea() throws IOException {
+        String js = raw("table_fullscreen.js");
+        assertTrue(js.contains("Math.max(8,"));
+        assertTrue(js.contains("Math.min("));
+        assertTrue(js.contains("window.innerHeight - 52"));
+        assertTrue(js.contains("window.innerWidth - 52"));
+        assertFalse(js.contains("button.style.top = (rect.top + 8) + 'px';"));
+    }
+
+    @Test
     public void sidebarCanBeSuppressedTemporarily() throws IOException {
         String sidebar = source("java/dev/markus/dsh/sidebar/SideBarController.java");
         assertTrue(sidebar.contains("setMainBarSuppressed"));

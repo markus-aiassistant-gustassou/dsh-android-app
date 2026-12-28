@@ -104,8 +104,12 @@
           && rect.right > 0 && rect.left < window.innerWidth;
       button.style.display = visible ? '' : 'none';
       if (visible) {
-        button.style.left = Math.max(0, rect.right - 52) + 'px';
-        button.style.top = (rect.top + 8) + 'px';
+        button.style.left = Math.min(
+          Math.max(8, rect.right - 52),
+          Math.max(8, window.innerWidth - 52)) + 'px';
+        button.style.top = Math.min(
+          Math.max(8, rect.top + 8),
+          Math.max(8, window.innerHeight - 52)) + 'px';
       }
     }
     var buttons = document.querySelectorAll('.' + BTN_CLASS);

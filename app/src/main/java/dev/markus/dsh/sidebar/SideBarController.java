@@ -108,7 +108,7 @@ public final class SideBarController {
     private final Handler floatingHandler = new Handler(Looper.getMainLooper());
     private final Runnable floatingIdleCollapse = () -> {
         if (floatingEnabled && sidebarEnabled && !floatingCollapsed
-                && !floatingDragging && !draggingGear) {
+                && !mainBarSuppressed && !floatingDragging && !draggingGear) {
             collapseFloating(false);
         }
     };
@@ -541,8 +541,9 @@ public final class SideBarController {
 
     public void onPause() {
         dragController.cancelDrag();
-        cancelFloatingIdle();
         cancelBarAnimations();
+        applyBarVisibility();
+        cancelFloatingIdle();
         if (floatingTouch != null) {
             floatingTouch.recycleTracker();
         }
@@ -726,7 +727,19 @@ public final class SideBarController {
                 showMute, showReload, showFullscreen, showServers, showPanels);
         AppConfig.setSideOrder(activity, order);
         appliedSideOrder = order;
-        layoutSideButtons(sideBar.getHeight());
+        int barLength;
+        if (isTopBar()) {
+            int usableWidth = content.getWidth()
+                    - content.getPaddingLeft() - content.getPaddingRight();
+            if (usableWidth <= 0) {
+                usableWidth = content.getWidth();
+            }
+            int formulaLength = SideBarLayout.barLengthPx(barSlots, usableWidth, density());
+            barLength = sideBar.getWidth() > 0 ? sideBar.getWidth() : formulaLength;
+        } else {
+            barLength = sideBar.getHeight();
+        }
+        layoutSideButtons(barLength);
     }
 
     private void placeSideButton(View button, int center) {
@@ -981,8 +994,13 @@ public final class SideBarController {
         badge.gravity = Gravity.TOP | Gravity.RIGHT;
         badge.topMargin = gear.topMargin + dp(6);
         if (isTopBar()) {
-            int barLength = sideBar.getWidth() > 0 ? sideBar.getWidth()
-                    : SideBarLayout.barLengthPx(barSlots, 0, density());
+            int usableWidth = content.getWidth()
+                    - content.getPaddingLeft() - content.getPaddingRight();
+            if (usableWidth <= 0) {
+                usableWidth = content.getWidth();
+            }
+            int formulaLength = SideBarLayout.barLengthPx(barSlots, usableWidth, density());
+            int barLength = Math.max(formulaLength, sideBar.getWidth());
             badge.rightMargin = Math.max(0, barLength - gear.leftMargin - gearWidth)
                     + dp(4);
         } else {
@@ -1196,7 +1214,7 @@ public final class SideBarController {
 
     private void scheduleFloatingIdle() {
         cancelFloatingIdle();
-        if (floatingEnabled && sidebarEnabled && !floatingCollapsed) {
+        if (floatingEnabled && sidebarEnabled && !floatingCollapsed && !mainBarSuppressed) {
             floatingHandler.postDelayed(floatingIdleCollapse, FLOATING_IDLE_MS);
         }
     }

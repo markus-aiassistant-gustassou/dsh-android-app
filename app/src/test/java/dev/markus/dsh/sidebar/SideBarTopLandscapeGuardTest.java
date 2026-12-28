@@ -8,6 +8,7 @@ import java.nio.file.Paths;
 
 import org.junit.Test;
 
+import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
 
 /**
@@ -90,5 +91,32 @@ public class SideBarTopLandscapeGuardTest {
         String drop = region(drag, "private void showDropLine(",
                 "private void hideDropLine()");
         assertTrue(drop.contains("slotCenterX"));
+    }
+
+    @Test
+    public void applyDropUsesBarAxisLengthAtTop() throws IOException {
+        String controller = read("java/dev/markus/dsh/sidebar/SideBarController.java");
+        String drop = region(controller, "private void applyDrop(String draggedKey, int target)",
+                "private void placeSideButton(");
+        assertFalse(drop.contains("layoutSideButtons(sideBar.getHeight())"));
+        assertTrue(drop.contains("isTopBar()"));
+        assertTrue(drop.contains("sideBar.getWidth()"));
+        assertTrue(drop.contains("SideBarLayout.barLengthPx("));
+        assertTrue(drop.contains("content.getPaddingLeft()"));
+        assertTrue(drop.contains("content.getPaddingRight()"));
+    }
+
+    @Test
+    public void overflowBadgeUsesFormulaLengthAtTop() throws IOException {
+        String controller = read("java/dev/markus/dsh/sidebar/SideBarController.java");
+        String badge = region(controller, "private void positionSideOverflowBadge()",
+                "private void updateBadgeVisibility()");
+        assertTrue(badge.contains("isTopBar()"));
+        assertTrue(badge.contains("SideBarLayout.barLengthPx("));
+        assertTrue(badge.contains("content.getWidth()"));
+        assertTrue(badge.contains("content.getPaddingLeft()"));
+        assertTrue(badge.contains("content.getPaddingRight()"));
+        assertTrue(badge.contains("Math.max("));
+        assertTrue(badge.contains("sideBar.getWidth()"));
     }
 }
