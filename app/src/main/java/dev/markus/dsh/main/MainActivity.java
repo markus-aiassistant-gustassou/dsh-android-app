@@ -130,6 +130,11 @@ public class MainActivity extends Activity {
     private boolean rightPanelOpen;
     private boolean sidebarChatOpen;
     private boolean pageBackAvailable;
+    private boolean settingsOpen;
+    private boolean pluginPageOpen;
+    private boolean previousSessionAvailable;
+    private boolean returnToSessionPending;
+    private int returnToSessionGeneration;
     private boolean clearHistoryAfterLoad;
     private int reloadGeneration;
     private final ExecutorService connectionTestExecutor =
@@ -1719,7 +1724,10 @@ public class MainActivity extends Activity {
                 rightPanelOpen,
                 sidebarChatOpen,
                 pageBackAvailable,
-                web != null && web.canGoBack());
+                web != null && web.canGoBack(),
+                settingsOpen,
+                pluginPageOpen,
+                previousSessionAvailable);
         if (action != BackNavigationRules.Action.FINISH) {
             resetBackExit();
         }
@@ -1732,6 +1740,9 @@ public class MainActivity extends Activity {
                 return;
             case CLOSE_RIGHT_PANEL:
                 closeDshPanelForBack(EdgeSwipeRules.Side.RIGHT);
+                return;
+            case RETURN_TO_SESSION:
+                returnToSession();
                 return;
             case PAGE_BACK:
                 if (pageScripts != null) {
@@ -1761,6 +1772,42 @@ public class MainActivity extends Activity {
             lastExitBackAt = now;
             toast(getString(R.string.toast_exit_confirm));
         }
+    }
+
+    private void returnToSession() {
+        if (isFinishing() || isDestroyed() || web == null || pageScripts == null
+                || isRendererGone()) {
+            handleExitBack();
+            return;
+        }
+        if (returnToSessionPending) {
+            return;
+        }
+        returnToSessionPending = true;
+        final int generation = ++returnToSessionGeneration;
+        mainHandler.postDelayed(() -> {
+            if (generation == returnToSessionGeneration) {
+                returnToSessionGeneration++;
+                returnToSessionPending = false;
+            }
+        }, 3000L);
+        pageScripts.returnToSession(value -> {
+            if (generation != returnToSessionGeneration) {
+                return;
+            }
+            returnToSessionGeneration++;
+            returnToSessionPending = false;
+            if (isFinishing() || isDestroyed()) {
+                return;
+            }
+            if ("\"true\"".equals(value)) {
+                resetBackExit();
+                return;
+            }
+            if (isCurrentPageConfigured()) {
+                handleExitBack();
+            }
+        });
     }
 
     private void resetBackExit() {
@@ -1883,6 +1930,21 @@ public class MainActivity extends Activity {
         sidebarChatOpen = next;
     }
 
+    void notifyPluginBackState(boolean nextSettingsOpen, boolean nextPluginPageOpen,
+                                boolean nextPreviousSessionAvailable) {
+        boolean configured = isCurrentPageConfigured();
+        boolean nextSettings = configured && nextSettingsOpen;
+        boolean nextPluginPage = configured && nextPluginPageOpen;
+        boolean nextPrevious = configured && nextPreviousSessionAvailable;
+        if (settingsOpen != nextSettings || pluginPageOpen != nextPluginPage
+                || previousSessionAvailable != nextPrevious) {
+            resetBackExit();
+        }
+        settingsOpen = nextSettings;
+        pluginPageOpen = nextPluginPage;
+        previousSessionAvailable = nextPrevious;
+    }
+
     public void onPageStarted(String url) {
         if (tableFullscreenActive) {
             leaveTableFullscreen(false);
@@ -1896,6 +1958,11 @@ public class MainActivity extends Activity {
         }
         pageBackAvailable = false;
         sidebarChatOpen = false;
+        settingsOpen = false;
+        pluginPageOpen = false;
+        previousSessionAvailable = false;
+        returnToSessionPending = false;
+        returnToSessionGeneration++;
         resetBackExit();
         resetTouchBlockers();
         pageUrl = url;
@@ -1980,6 +2047,11 @@ public class MainActivity extends Activity {
         }
         pageBackAvailable = false;
         sidebarChatOpen = false;
+        settingsOpen = false;
+        pluginPageOpen = false;
+        previousSessionAvailable = false;
+        returnToSessionPending = false;
+        returnToSessionGeneration++;
         clearHistoryAfterLoad = false;
         resetBackExit();
         pageUrl = null;

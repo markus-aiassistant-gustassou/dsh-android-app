@@ -39,6 +39,13 @@ final class MainNotifyListener implements DshNotifyBridge.Listener {
     }
 
     @Override
+    public void onPluginBackState(boolean settingsOpen, boolean pluginPageOpen,
+                                   boolean previousSessionAvailable) {
+        activity.notifyPluginBackState(settingsOpen, pluginPageOpen,
+                previousSessionAvailable);
+    }
+
+    @Override
     public void onSidebarChatOpen(boolean open) {
         activity.notifySidebarChatOpen(open);
     }

@@ -70,6 +70,12 @@ public final class PageScripts {
         web.evaluateJavascript(js, null);
     }
 
+    public void returnToSession(ValueCallback<String> callback) {
+        String js = "(function(){return window.__dshReturnToSession"
+                + "&&window.__dshReturnToSession()===true?'true':'false';})()";
+        web.evaluateJavascript(js, callback);
+    }
+
     public void applyPanelScrollCss() {
         String css = readRaw(R.raw.panel_scroll);
         String js = "(function(){"

@@ -4,6 +4,11 @@ package dev.markus.dsh.main;
  * Decide o que o botao voltar faz. A barra lateral nativa nao participa desta
  * decisao: esconder ou mostrar a barra e responsabilidade da seta, da alca e
  * dos gestos, nunca do botao voltar.
+ *
+ * Em pagina de plugin, nas Configuracoes do DSH ou no painel lateral direito
+ * que nao seja o chat de subagente, o voltar retorna a sessao que o usuario
+ * estava vendo antes, quando existe uma. Sem sessao anterior, o voltar segue
+ * para a saida do app, com a confirmacao de dois toques quando ligada.
  */
 public final class BackNavigationRules {
 
@@ -11,6 +16,7 @@ public final class BackNavigationRules {
         CLOSE_TABLE_FULLSCREEN,
         CLOSE_LEFT_PANEL,
         CLOSE_RIGHT_PANEL,
+        RETURN_TO_SESSION,
         PAGE_BACK,
         WEB_BACK,
         FINISH
@@ -25,9 +31,15 @@ public final class BackNavigationRules {
                                 boolean rightPanelOpen,
                                 boolean sidebarChatOpen,
                                 boolean pageBackAvailable,
-                                boolean canGoBack) {
+                                boolean canGoBack,
+                                boolean settingsOpen,
+                                boolean pluginPageOpen,
+                                boolean previousSessionAvailable) {
         if (tableFullscreenActive) {
             return Action.CLOSE_TABLE_FULLSCREEN;
+        }
+        if (settingsOpen) {
+            return previousSessionAvailable ? Action.RETURN_TO_SESSION : Action.FINISH;
         }
         if (backClosesPanels) {
             if (leftPanelOpen) {
@@ -39,6 +51,12 @@ public final class BackNavigationRules {
         }
         if (sidebarChatOpen && rightPanelOpen) {
             return leftPanelOpen ? Action.CLOSE_LEFT_PANEL : Action.CLOSE_RIGHT_PANEL;
+        }
+        if (pluginPageOpen) {
+            return previousSessionAvailable ? Action.RETURN_TO_SESSION : Action.FINISH;
+        }
+        if (rightPanelOpen && previousSessionAvailable) {
+            return Action.RETURN_TO_SESSION;
         }
         if (pageBackAvailable) {
             return Action.PAGE_BACK;

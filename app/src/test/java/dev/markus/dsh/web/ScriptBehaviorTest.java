@@ -183,10 +183,12 @@ public class ScriptBehaviorTest {
         assertTrue(panel.contains("type: 'pageBackAvailable'"));
         assertTrue(panel.contains("type: 'sidebarChatOpen'"));
         assertTrue(panel.contains("type: 'horizontalScroll'"));
+        assertTrue(panel.contains("type: 'pluginBackState'"));
         assertFalse(panel.contains("window.DSHNotify.panelState("));
         assertFalse(panel.contains("window.DSHNotify.pageBackAvailable("));
         assertFalse(panel.contains("window.DSHNotify.sidebarChatOpen("));
         assertFalse(panel.contains("window.DSHNotify.horizontalScroll("));
+        assertFalse(panel.contains("window.DSHNotify.pluginBackState("));
 
         String voice = raw("voice.js");
         assertTrue(voice.contains("window.DSHNotify.postMessage"));

@@ -293,9 +293,12 @@ mostraria, com atalhos e avisos que faltam no navegador.
   barra lateral direita, o voltar fecha primeiro o painel esquerdo, se estiver
   aberto, e depois o painel direito, sempre mostrando o chat principal e sem
   sair do app, mesmo com a opção desligada. O botão voltar nunca restaura a barra
-  nativa oculta. Dentro de um subagente, o voltar retorna à conversa mãe; nas
-  páginas de configuração de plugins, retorna à lista do gerenciador de
-  plugins. Só depois disso ele navega no histórico do WebView e, sem histórico,
+  nativa oculta. Dentro de um subagente, o voltar retorna à conversa mãe. Numa
+  página de plugin, no diálogo de Configurações do DSH ou num painel lateral de
+  plugin, o voltar fecha essa superfície e retorna à sessão que você estava
+  usando antes; sem sessão anterior, mostra o aviso de sair e o segundo toque
+  em até 2 segundos fecha o app. Só depois disso ele navega no histórico do
+  WebView e, sem histórico,
   mostra na parte de baixo o aviso **Aperte Voltar mais uma vez para sair**; o
   segundo toque em até 2 segundos fecha o app. O interruptor **Voltar duas
   vezes para sair**, em **Tela e gestos**, vem ligado por padrão e, desligado,

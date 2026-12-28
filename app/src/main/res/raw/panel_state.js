@@ -18,6 +18,8 @@
   var lastComposerTrigger = null;
   var lastPickerOutsideCloseAt = -10000;
   var REOPEN_GUARD_MS = 600;
+  var lastSessionId = null;
+  var lastPluginBackKey = null;
 
   function send(message) {
     try {
@@ -25,6 +27,79 @@
     } catch (error) {
       // A ponte pode não existir em uma página de erro.
     }
+  }
+
+  function isVisibleElement(element) {
+    if (!element || element.hidden) {
+      return false;
+    }
+    var rect = element.getBoundingClientRect();
+    if (rect.width <= 0 || rect.height <= 0) {
+      return false;
+    }
+    var style = window.getComputedStyle(element);
+    return !style || (style.visibility !== 'hidden'
+      && style.display !== 'none');
+  }
+
+  function updateLastSeenSession() {
+    var nodes = document.querySelectorAll('[data-conversation-session]');
+    for (var i = 0; i < nodes.length; i++) {
+      var element = nodes[i];
+      if (!isVisibleElement(element)) {
+        continue;
+      }
+      var id = element.getAttribute('data-conversation-session');
+      if (id) {
+        lastSessionId = String(id);
+        return;
+      }
+    }
+  }
+
+  function settingsDialog() {
+    var dialogs = document.querySelectorAll(
+      '[data-shortcut-modal="settings"][aria-modal="true"]');
+    for (var i = 0; i < dialogs.length; i++) {
+      if (isVisibleElement(dialogs[i])) {
+        return dialogs[i];
+      }
+    }
+    return null;
+  }
+
+  function globalPanelElement() {
+    var panels = document.querySelectorAll('[data-global-panel]');
+    for (var i = 0; i < panels.length; i++) {
+      if (isVisibleElement(panels[i])) {
+        return panels[i];
+      }
+    }
+    return null;
+  }
+
+  function notifyPluginBackState(settingsOpen, pluginPageOpen,
+                                 previousSessionAvailable) {
+    send({
+      type: 'pluginBackState',
+      settingsOpen: !!settingsOpen,
+      pluginPageOpen: !!pluginPageOpen,
+      previousSessionAvailable: !!previousSessionAvailable
+    });
+  }
+
+  function reportPluginBackState(force) {
+    updateLastSeenSession();
+    var settings = settingsDialog() !== null;
+    var pluginPage = globalPanelElement() !== null;
+    var previous = !!lastSessionId;
+    var key = (settings ? '1' : '0') + (pluginPage ? '1' : '0')
+      + (previous ? '1' : '0');
+    if (!force && key === lastPluginBackKey) {
+      return;
+    }
+    lastPluginBackKey = key;
+    notifyPluginBackState(settings, pluginPage, previous);
   }
 
   function leftOpen() {
@@ -249,6 +324,7 @@
     report(false, rightState);
     reportBack(false);
     reportSidebarChat(false, rightState);
+    reportPluginBackState(false);
     syncPlanSelection();
     syncWorkspacePickerAfterResolve();
   }
@@ -277,6 +353,85 @@
       return false;
     }
     button.click();
+    return true;
+  };
+
+  function dispatchEscapeKey() {
+    document.dispatchEvent(new KeyboardEvent('keydown', {
+      key: 'Escape',
+      code: 'Escape',
+      keyCode: 27,
+      bubbles: true,
+      cancelable: true
+    }));
+  }
+
+  function usableRightToggle() {
+    var toggles = document.querySelectorAll(
+      PANEL_SELECTOR + ' [data-sidebar-right-toggle]');
+    for (var i = 0; i < toggles.length; i++) {
+      var toggle = toggles[i];
+      if (!toggle.disabled && isVisibleElement(toggle)) {
+        return toggle;
+      }
+    }
+    return null;
+  }
+
+  function findSessionRow() {
+    var rows = document.querySelectorAll('[data-row-key^="session:"]');
+    var selected = null;
+    for (var i = 0; i < rows.length; i++) {
+      var row = rows[i];
+      if (row.getAttribute('aria-selected') === 'true' && !selected) {
+        selected = row;
+      }
+      if (lastSessionId
+          && row.getAttribute('data-row-key') === 'session:' + lastSessionId) {
+        return row;
+      }
+    }
+    return selected;
+  }
+
+  window.__dshReturnToSession = function () {
+    updateLastSeenSession();
+    var settings = settingsDialog();
+    var pluginPage = globalPanelElement();
+    if (!settings && !pluginPage && !isRightOpen) {
+      return true;
+    }
+    var modals = document.querySelectorAll(
+      '[role="dialog"][aria-modal="true"], [data-menu-popup], [role="menu"]');
+    if (modals.length > 0) {
+      var topModal = modals[modals.length - 1];
+      if (!settings || !settings.contains(topModal)) {
+        dispatchEscapeKey();
+        return true;
+      }
+    }
+    if (settings) {
+      dispatchEscapeKey();
+      return true;
+    }
+    if (isRightOpen) {
+      var toggle = usableRightToggle();
+      if (toggle) {
+        toggle.click();
+        return true;
+      }
+      if (!pluginPage) {
+        return false;
+      }
+    }
+    if (pluginPage) {
+      var row = findSessionRow();
+      if (row) {
+        row.click();
+        return true;
+      }
+      return false;
+    }
     return true;
   };
 
@@ -421,6 +576,7 @@
       'aria-modal',
       'data-sidebar-right-open',
       'data-sidebar-right-panel',
+      'data-global-panel',
       'hidden',
       'data-conversation-session',
       'aria-haspopup'
@@ -440,6 +596,8 @@
     notifyBack(false);
     lastSidebarChat = false;
     notifySidebarChat(false);
+    lastPluginBackKey = '000';
+    notifyPluginBackState(false, false, false);
     isLeftOpen = false;
     isRightOpen = false;
     last = '00';
@@ -462,6 +620,7 @@
     report(true, rightState);
     reportBack(true);
     reportSidebarChat(true, rightState);
+    reportPluginBackState(true);
     syncPlanSelection();
     syncWorkspacePickerAfterResolve();
   });
@@ -469,5 +628,6 @@
   report(true, initialRightState);
   reportBack(true);
   reportSidebarChat(true, initialRightState);
+  reportPluginBackState(true);
   syncPlanSelection();
 })();

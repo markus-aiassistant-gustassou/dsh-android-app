@@ -39,6 +39,9 @@ public class MainErrorStateGuardTest {
         String helper = region(main, "private void clearPageState()", "public void openExternal(");
         assertTrue(helper.contains("pageBackAvailable = false;"));
         assertTrue(helper.contains("sidebarChatOpen = false;"));
+        assertTrue(helper.contains("settingsOpen = false;"));
+        assertTrue(helper.contains("pluginPageOpen = false;"));
+        assertTrue(helper.contains("previousSessionAvailable = false;"));
         assertTrue(helper.contains("resetBackExit();"));
         assertTrue(helper.contains("pageUrl = null;"));
         assertTrue(helper.contains("pageLoaded = false;"));
