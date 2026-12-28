@@ -1080,6 +1080,15 @@ final class ExternalIntentsCoordinator {
             NotificationCenter.actionFailed(activity);
             return;
         }
+        if (approvalRetrier.isScheduled()) {
+            return;
+        }
+        if (host.isErrorVisible()) {
+            pendingApprovalId = null;
+            pendingApprovalDecision = null;
+            NotificationCenter.actionFailed(activity);
+            return;
+        }
         String currentUrl = web.getUrl();
         if (!host.isPageLoaded() || currentUrl == null || currentUrl.isEmpty()) {
             pendingApprovalId = id;
@@ -1164,6 +1173,10 @@ final class ExternalIntentsCoordinator {
         approvalRetrier.cancel();
         replyRetrier.cancel();
         newChatRetrier.cancel();
+        // A transferência ativa pertence ao documento antigo; os arquivos
+        // pendentes ficam guardados e são transferidos de novo no fim da
+        // nova carga.
+        cancelFileTransfer();
     }
 
     void onMainFrameError() {

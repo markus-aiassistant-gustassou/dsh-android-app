@@ -28,12 +28,14 @@ final class WebActionRetrier {
     private int tries;
     private int generation;
     private boolean scheduled;
+    private boolean running;
     private Runnable pending;
 
     void run(Starter starter, Callback callback) {
         cancel();
         final int current = ++generation;
         tries = 0;
+        running = true;
         attempt(current, starter, callback);
     }
 
@@ -44,6 +46,7 @@ final class WebActionRetrier {
             }
             if ("\"ok\"".equals(value)) {
                 tries = 0;
+                running = false;
                 callback.onOk();
             } else if (("\"missing\"".equals(value) || "\"pending\"".equals(value))
                     && tries < MAX_RETRIES) {
@@ -57,13 +60,14 @@ final class WebActionRetrier {
                 main.postDelayed(pending, RETRY_DELAY_MS);
             } else {
                 tries = 0;
+                running = false;
                 callback.onFailed();
             }
         });
     }
 
     boolean isScheduled() {
-        return scheduled;
+        return scheduled || running;
     }
 
     void cancel() {
@@ -73,6 +77,7 @@ final class WebActionRetrier {
             pending = null;
         }
         scheduled = false;
+        running = false;
         tries = 0;
     }
 }

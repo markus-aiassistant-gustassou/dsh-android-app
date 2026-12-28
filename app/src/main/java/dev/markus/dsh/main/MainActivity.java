@@ -25,7 +25,9 @@ import android.webkit.CookieManager;
 import android.webkit.ValueCallback;
 import android.webkit.WebChromeClient;
 import android.webkit.WebSettings;
+import android.webkit.WebStorage;
 import android.webkit.WebView;
+import android.webkit.WebViewDatabase;
 import android.widget.Toast;
 import android.window.OnBackInvokedCallback;
 import android.window.OnBackInvokedDispatcher;
@@ -452,7 +454,7 @@ public class MainActivity extends Activity {
                 sessionRouter.cancelFailover();
                 reloadServerPreferences();
                 sessionRouter.resetToPrimary();
-                web.clearHistory();
+                clearWebViewSessionData();
                 clearHistoryAfterLoad = true;
                 loadPath("");
                 updateAccessProfileButtonLabel();
@@ -467,6 +469,24 @@ public class MainActivity extends Activity {
         clearHistoryAfterLoad = true;
         loadPath("");
         updateAccessProfileButtonLabel();
+    }
+
+    /**
+     * Limpa os dados do WebView ao trocar de servidor ou perfil de acesso:
+     * além de cookies e histórico, saem armazenamento local, cache HTTP e
+     * credenciais HTTP guardadas, para a sessão antiga não vazar para a nova.
+     */
+    private void clearWebViewSessionData() {
+        try {
+            WebStorage.getInstance().deleteAllData();
+            WebViewDatabase.getInstance(this).clearHttpAuthUsernamePassword();
+        } catch (RuntimeException ignored) {
+            // Limpeza em melhor esforço: a carga nova não depende dela.
+        }
+        if (web != null) {
+            web.clearCache(true);
+            web.clearHistory();
+        }
     }
 
     void reloadActiveAccessFromSettings(boolean clearCookies) {
@@ -909,9 +929,6 @@ public class MainActivity extends Activity {
         if (closeOverlay && pageScripts != null) {
             pageScripts.closeTableFullscreen();
         }
-        if (getRequestedOrientation() != tablePrevOrientation) {
-            setRequestedOrientation(tablePrevOrientation);
-        }
         restoreRequestedOrientation();
         if (sideBarController != null) {
             sideBarController.setMainBarSuppressed(false);
@@ -922,19 +939,16 @@ public class MainActivity extends Activity {
     }
 
     /**
-     * Depois de sair da tabela, volta a orientação que o aparelho tinha: se
-     * o app estava seguindo o sensor (UNSPECIFIED), a Activity volta ao
-     * pedido de origem para o Android permitir girar de novo quando a
-     * rotação automática estiver ligada; com a rotação travada pelo usuário,
-     * fixa na orientação atual do aparelho, que é o retrato em que ele
-     * estava.
+     * Depois de sair da tabela, volta a orientação que o aparelho tinha ao
+     * entrar. Com a rotação automática ligada, a Activity volta a seguir o
+     * sensor; com ela desligada, fixa na orientação guardada na entrada,
+     * nunca na rotação atual, que ainda é a paisagem pedida pela tabela.
      */
     private void restoreRequestedOrientation() {
         boolean autoRotation = Settings.System.getInt(getContentResolver(),
                 Settings.System.ACCELEROMETER_ROTATION, 1) == 1;
-        setRequestedOrientation(autoRotation
-                ? ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED
-                : currentConcreteOrientation());
+        setRequestedOrientation(TableOrientationRules.restoreOrientation(
+                autoRotation, tablePrevOrientation, currentConcreteOrientation()));
     }
 
     private int currentConcreteOrientation() {
@@ -1064,6 +1078,9 @@ public class MainActivity extends Activity {
     }
 
     private void loadPath(String path) {
+        if (web == null) {
+            return;
+        }
         sessionRouter.cancelFailover();
         resetTouchBlockers();
         syncWebViewNetworkAvailable();
@@ -1649,26 +1666,7 @@ public class MainActivity extends Activity {
             notifyBridge.shutdown();
             notifyBridge = null;
         }
-        if (web != null) {
-            if (bridgeRegistered
-                    && WebViewFeature.isFeatureSupported(WebViewFeature.WEB_MESSAGE_LISTENER)) {
-                try {
-                    WebViewCompat.removeWebMessageListener(web, "DSHNotify");
-                } catch (RuntimeException ignored) {
-                    // A página pode já ter sido destruída.
-                }
-            }
-            bridgeRegistered = false;
-            web.stopLoading();
-            web.setWebChromeClient(null);
-            web.setWebViewClient(null);
-            web.setDownloadListener(null);
-            if (web.getParent() instanceof ViewGroup) {
-                ((ViewGroup) web.getParent()).removeView(web);
-            }
-            web.destroy();
-            web = null;
-        }
+        destroyWebView();
         if (nativeDownload != null) {
             nativeDownload.shutdown();
             nativeDownload = null;
@@ -1790,7 +1788,8 @@ public class MainActivity extends Activity {
                 settingsOpen,
                 pluginPageOpen,
                 previousSessionAvailable);
-        if (action != BackNavigationRules.Action.FINISH) {
+        if (action != BackNavigationRules.Action.FINISH
+                && action != BackNavigationRules.Action.RETURN_TO_SESSION) {
             resetBackExit();
         }
         switch (action) {
@@ -2024,6 +2023,8 @@ public class MainActivity extends Activity {
         }
         pageBackAvailable = false;
         sidebarChatOpen = false;
+        leftPanelOpen = false;
+        rightPanelOpen = false;
         settingsOpen = false;
         pluginPageOpen = false;
         previousSessionAvailable = false;
@@ -2031,6 +2032,12 @@ public class MainActivity extends Activity {
         returnToSessionGeneration++;
         resetBackExit();
         resetTouchBlockers();
+        if (sideBarController != null) {
+            sideBarController.setPanelStates(false, false);
+        }
+        if (edgeSwipe != null) {
+            edgeSwipe.setOpenPanels(false, false);
+        }
         // Erro HTTP pode chegar antes deste evento: nesse caso o painel já
         // está visível e a carga marcada como falha, e preparar de novo
         // apagaria o erro e revelaria o corpo da resposta.
@@ -2125,6 +2132,8 @@ public class MainActivity extends Activity {
         }
         pageBackAvailable = false;
         sidebarChatOpen = false;
+        leftPanelOpen = false;
+        rightPanelOpen = false;
         settingsOpen = false;
         pluginPageOpen = false;
         previousSessionAvailable = false;
@@ -2134,6 +2143,12 @@ public class MainActivity extends Activity {
         resetBackExit();
         pageUrl = null;
         pageLoaded = false;
+        if (sideBarController != null) {
+            sideBarController.setPanelStates(false, false);
+        }
+        if (edgeSwipe != null) {
+            edgeSwipe.setOpenPanels(false, false);
+        }
     }
 
     public void showAuthError() {
@@ -2162,7 +2177,7 @@ public class MainActivity extends Activity {
     }
 
     public void onWebError(boolean mainFrame, int errorCode) {
-        if (swipe != null) {
+        if (mainFrame && swipe != null) {
             swipe.setRefreshing(false);
         }
         if (mainFrame) {
@@ -2183,7 +2198,7 @@ public class MainActivity extends Activity {
 
     public void onWebHttpError(boolean mainFrame, int statusCode,
                                boolean hasAuthChallenge) {
-        if (swipe != null) {
+        if (mainFrame && swipe != null) {
             swipe.setRefreshing(false);
         }
         if (WebErrorRules.shouldShowHttpErrorPanel(mainFrame, statusCode, hasAuthChallenge)) {
@@ -2215,10 +2230,42 @@ public class MainActivity extends Activity {
         return AppConfig.hasPasswordError(this);
     }
 
+    /**
+     * Remove e destrói o WebView, anulando as referências que apontavam para
+     * ele. Usado no fim da tela e quando o renderer morre: devolver true em
+     * onRenderProcessGone obriga destruir o WebView, e o objeto morto não
+     * pode continuar recebendo chamadas.
+     */
+    private void destroyWebView() {
+        if (web == null) {
+            return;
+        }
+        if (bridgeRegistered
+                && WebViewFeature.isFeatureSupported(WebViewFeature.WEB_MESSAGE_LISTENER)) {
+            try {
+                WebViewCompat.removeWebMessageListener(web, "DSHNotify");
+            } catch (RuntimeException ignored) {
+                // A página pode já ter sido destruída.
+            }
+        }
+        bridgeRegistered = false;
+        web.stopLoading();
+        web.setWebChromeClient(null);
+        web.setWebViewClient(null);
+        web.setDownloadListener(null);
+        if (web.getParent() instanceof ViewGroup) {
+            ((ViewGroup) web.getParent()).removeView(web);
+        }
+        web.destroy();
+        web = null;
+        pageScripts = null;
+    }
+
     public void onRendererGone() {
         clearSessionActive();
         clearPageState();
         rendererGone = true;
+        destroyWebView();
         showMainFrameError(WebErrorRules.Kind.INTERFACE, 0, 0);
         if (externalIntents != null) {
             externalIntents.onMainFrameError();

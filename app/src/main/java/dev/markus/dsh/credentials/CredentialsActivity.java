@@ -8,6 +8,8 @@ import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
 import android.webkit.CookieManager;
+import android.webkit.WebStorage;
+import android.webkit.WebViewDatabase;
 import android.widget.Button;
 import android.widget.EditText;
 import android.widget.TextView;
@@ -210,8 +212,15 @@ public class CredentialsActivity extends AppCompatActivity {
         boolean encrypted = AppConfig.save(this, url,
                 userField.getText().toString().trim(), passField.getText().toString());
         if (!url.equals(previous)) {
-            // Troca de servidor: descarta cookies da sessão antiga.
+            // Troca de servidor: descarta cookies e os dados web da sessão
+            // antiga (armazenamento local, cache e credenciais HTTP).
             CookieManager.getInstance().removeAllCookies(null);
+            try {
+                WebStorage.getInstance().deleteAllData();
+                WebViewDatabase.getInstance(this).clearHttpAuthUsernamePassword();
+            } catch (RuntimeException ignored) {
+                // A limpeza é melhor esforço; o login novo continua valendo.
+            }
         }
         CookieManager.getInstance().flush();
         if (!encrypted) {
