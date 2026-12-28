@@ -79,8 +79,10 @@ public final class CustomProfileRules {
      * ausentes são completados com os padrões de fábrica antes de comparar,
      * então o perfil parcial só casa quando o estado atual completo é igual
      * ao perfil completado. A igualdade exata continua com precedência.
-     * {@code accessProfiles} não tem padrão de fábrica e fica fora desta
-     * passagem; a igualdade exata acima já o considera.
+     * {@code accessProfiles} não tem padrão de fábrica: quando o perfil
+     * salvo tem o campo, ele precisa ser igual ao atual (ausente no atual
+     * não casa); perfil legado sem o campo continua casando só pelos
+     * escalares completados.
      */
     public static CustomProfile findCurrent(List<CustomProfile> profiles, ProfileSettings current) {
         if (profiles == null || current == null) {
@@ -96,6 +98,12 @@ public final class CustomProfileRules {
         for (CustomProfile profile : profiles) {
             ProfileSettings saved = profile.settings();
             if (saved.isEmpty()) {
+                continue;
+            }
+            String savedAccess = saved.get(ProfileSettings.KEY_ACCESS_PROFILES);
+            if (savedAccess != null
+                    && !savedAccess.equals(
+                            current.get(ProfileSettings.KEY_ACCESS_PROFILES))) {
                 continue;
             }
             boolean matches = true;

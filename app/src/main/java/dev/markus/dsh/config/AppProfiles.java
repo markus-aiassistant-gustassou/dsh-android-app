@@ -126,6 +126,10 @@ public final class AppProfiles {
     }
 
     static boolean isValid(ProfileSettings settings) {
+        return isValid(settings, false);
+    }
+
+    static boolean isValid(ProfileSettings settings, boolean portableAccess) {
         if (settings == null) {
             return false;
         }
@@ -172,7 +176,10 @@ public final class AppProfiles {
                     return false;
                 }
             } else if (ProfileSettings.KEY_ACCESS_PROFILES.equals(field.key)) {
-                if (AccessProfileSnapshotCodec.decodeStored(raw) == null) {
+                AccessProfileSnapshot decodedAccess = portableAccess
+                        ? AccessProfileSnapshotCodec.decodePortable(raw)
+                        : AccessProfileSnapshotCodec.decodeStored(raw);
+                if (decodedAccess == null) {
                     return false;
                 }
             }

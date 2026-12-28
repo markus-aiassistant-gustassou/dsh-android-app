@@ -423,7 +423,7 @@ public final class ProfileSection {
             ioExecutor.execute(() -> {
                 CustomProfileBundleCodec.Decoded decoded = null;
                 List<CustomProfile> converted = new ArrayList<>();
-                int ignoredExtra = 0;
+                int ignoredCount = 0;
                 boolean fallback = false;
                 try {
                     String plain = ProfileExportCodec.decrypt(raw, password);
@@ -431,17 +431,29 @@ public final class ProfileSection {
                         decoded = CustomProfileBundleCodec.decodePortable(plain);
                     }
                     if (decoded != null) {
-                        for (CustomProfile profile : decoded.profiles) {
+                        List<CustomProfile> existingPortable = new ArrayList<>();
+                        for (CustomProfile existing :
+                                CustomProfileStore.loadAll(appContext)) {
+                            existingPortable.add(existing.withSettings(
+                                    ProfileCredentialTransfer.toPortableSettings(
+                                            appContext, existing.settings())));
+                        }
+                        CustomProfileImportRules.ImportPlan plan =
+                                CustomProfileImportRules.plan(
+                                        decoded.profiles, existingPortable);
+                        int ignored = decoded.ignored + plan.ignored;
+                        for (CustomProfile profile : plan.accepted) {
                             ProfileCredentialTransfer.SettingsConversion conversion =
                                     ProfileCredentialTransfer.toStoredSettings(
                                             appContext, profile.settings());
                             if (!conversion.valid) {
-                                ignoredExtra++;
+                                ignored++;
                                 continue;
                             }
                             fallback |= conversion.plaintextFallback;
                             converted.add(profile.withSettings(conversion.settings));
                         }
+                        ignoredCount = ignored;
                     }
                 } catch (Exception error) {
                     decoded = null;
@@ -450,7 +462,7 @@ public final class ProfileSection {
                 }
                 final CustomProfileBundleCodec.Decoded result = decoded;
                 final List<CustomProfile> convertedResult = converted;
-                final int ignoredResult = decoded == null ? 0 : decoded.ignored + ignoredExtra;
+                final int ignoredResult = decoded == null ? 0 : ignoredCount;
                 final boolean fallbackResult = fallback;
                 activity.runOnUiThread(() -> {
                     if (generation != importGeneration || activity.isFinishing()
@@ -465,7 +477,7 @@ public final class ProfileSection {
                     }
                     pendingImportRaw = null;
                     dialog.dismiss();
-                    finishImport(convertedResult, ignoredResult, fallbackResult);
+                    finishConvertedImport(convertedResult, ignoredResult, fallbackResult);
                 });
             });
         } catch (RejectedExecutionException ignored) {
@@ -518,11 +530,32 @@ public final class ProfileSection {
         for (CustomProfile profile : plan.accepted) {
             CustomProfileStore.create(activity, profile.name(), profile.settings());
         }
-        int ignored = ignoredBefore + plan.ignored;
+        showImportResult(plan.imported, ignoredBefore + plan.ignored,
+                plaintextFallback);
+    }
+
+    private void finishConvertedImport(List<CustomProfile> convertedProfiles,
+                                       int ignored, boolean plaintextFallback) {
+        if (activity.isFinishing() || activity.isDestroyed()) {
+            return;
+        }
+        if (convertedProfiles == null) {
+            Toast.makeText(activity, R.string.profile_import_failed,
+                    Toast.LENGTH_SHORT).show();
+            return;
+        }
+        for (CustomProfile profile : convertedProfiles) {
+            CustomProfileStore.create(activity, profile.name(), profile.settings());
+        }
+        showImportResult(convertedProfiles.size(), ignored, plaintextFallback);
+    }
+
+    private void showImportResult(int importedCount, int ignoredCount,
+                                  boolean plaintextFallback) {
         String importedText = activity.getResources().getQuantityString(
-                R.plurals.profile_imported, plan.imported, plan.imported);
+                R.plurals.profile_imported, importedCount, importedCount);
         String ignoredText = activity.getResources().getQuantityString(
-                R.plurals.profile_ignored, ignored, ignored);
+                R.plurals.profile_ignored, ignoredCount, ignoredCount);
         if (plaintextFallback) {
             Toast.makeText(activity, R.string.credentials_saved_unencrypted,
                     Toast.LENGTH_LONG).show();

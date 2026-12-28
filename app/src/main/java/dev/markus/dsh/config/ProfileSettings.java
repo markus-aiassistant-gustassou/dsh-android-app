@@ -52,6 +52,61 @@ public final class ProfileSettings {
     public static final String KEY_FLOATING_BAR_Y = "floatingBarYRatio";
     public static final String KEY_ACCESS_PROFILES = "accessProfiles";
 
+    // Módulos que existiam no formato v1 (0.56.0/1.0.0, commit 9868252).
+    // Lista congelada: módulo criado depois não entra no arquivo antigo,
+    // mesmo que passe a existir em ModuleId. Declarada antes de
+    // LEGACY_KEYS porque buildLegacyKeys lê esta lista na inicialização.
+    private static final ModuleId[] LEGACY_V1_MODULES = {
+            ModuleId.SIDEBAR,
+            ModuleId.SIDEBAR_SHOW_RELOAD,
+            ModuleId.SIDEBAR_SHOW_MUTE,
+            ModuleId.SIDEBAR_SHOW_FULLSCREEN,
+            ModuleId.SIDEBAR_SHOW_SERVERS,
+            ModuleId.SIDEBAR_TRANSPARENT_HANDLE,
+            ModuleId.SIDEBAR_BAR_DRAG,
+            ModuleId.SIDEBAR_FLOATING_MENU,
+            ModuleId.SIDEBAR_SHOW_PANELS,
+            ModuleId.TOUCH,
+            ModuleId.PULL_REFRESH,
+            ModuleId.PANEL_SWIPE,
+            ModuleId.MUTE_START,
+            ModuleId.KEEP_SCREEN,
+            ModuleId.HAPTIC_FEEDBACK,
+            ModuleId.FULLSCREEN,
+            ModuleId.NOTIFICATIONS,
+            ModuleId.NOTIFY_APPROVAL,
+            ModuleId.NOTIFY_QUESTION,
+            ModuleId.NOTIFY_PLAN,
+            ModuleId.NOTIFY_TURN,
+            ModuleId.NOTIFY_ACTIONS,
+            ModuleId.NOTIFY_PRIVATE,
+            ModuleId.NOTIFY_BACKGROUND,
+            ModuleId.NOTIFY_BACKGROUND_SMART,
+            ModuleId.NOTIFY_SCREEN_OFF,
+            ModuleId.APP_LOCK,
+            ModuleId.LOCK_CONFIRM_DISABLE,
+            ModuleId.LOCK_HIDE_NOTIFICATION_ACTIONS,
+            ModuleId.LOCK_SECURE_SCREEN,
+            ModuleId.SECURITY_WARNINGS,
+            ModuleId.SHARE_TARGET,
+            ModuleId.SHORTCUT_RELOAD,
+            ModuleId.SHORTCUT_VOICE,
+            ModuleId.SHORTCUT_NEW_CHAT,
+            ModuleId.BACK_CLOSES_PANELS,
+            ModuleId.CONFIRM_EXIT,
+            ModuleId.AUTO_RECONNECT,
+            ModuleId.WEBVIEW_RECOVERY,
+            ModuleId.MOBILE_SHELL,
+            ModuleId.ENTER_NEWLINE,
+            ModuleId.VOICE_INPUT,
+            ModuleId.WEB_COMPAT,
+            ModuleId.NATIVE_DOWNLOAD,
+            ModuleId.SERVER_FAILOVER,
+            ModuleId.UPDATE_NOTIFY,
+            ModuleId.UPDATE_BANNER,
+            ModuleId.UPDATE_NOTIFY_ANDROID,
+    };
+
     private static final List<Field> FIELDS = buildFields();
     private static final Map<String, Field> BY_KEY = indexFields(FIELDS);
     private static final Set<String> LEGACY_KEYS = buildLegacyKeys();
@@ -160,7 +215,7 @@ public final class ProfileSettings {
 
     private static Set<String> buildLegacyKeys() {
         Set<String> keys = new HashSet<>();
-        for (ModuleId module : ModuleId.values()) {
+        for (ModuleId module : LEGACY_V1_MODULES) {
             if (!isLegacySecurityOnly(module)
                     && module != ModuleId.EXPORT_PROFILE_PASSWORDS) {
                 keys.add(module.key());

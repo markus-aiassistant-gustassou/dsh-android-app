@@ -123,4 +123,88 @@ public class CustomProfileBundleCodecTest {
         assertNull(decoded.profiles.get(0).settings()
                 .get(ModuleId.EXPORT_PROFILE_PASSWORDS.key()));
     }
+
+    @Test
+    public void legacyFileIgnoresModulesCreatedAfterV1() throws Exception {
+        String inner = "version=1\nname=Antigo\nsetting.theme=2\n"
+                + "setting.sidebarTopLandscape=false\n"
+                + "setting.tableFullscreen=false\n"
+                + "setting.fullscreen=true\n";
+        Properties bundle = new Properties();
+        bundle.setProperty("version", "1");
+        bundle.setProperty("count", "1");
+        bundle.setProperty("profile.0", inner);
+        StringWriter writer = new StringWriter();
+        bundle.store(writer, null);
+
+        CustomProfileBundleCodec.Decoded decoded =
+                CustomProfileBundleCodec.decode(writer.toString());
+
+        assertNotNull(decoded);
+        assertEquals(1, decoded.profiles.size());
+        assertEquals("2", decoded.profiles.get(0).settings()
+                .get(ProfileSettings.KEY_THEME));
+        assertNull(decoded.profiles.get(0).settings()
+                .get(ModuleId.SIDEBAR_TOP_LANDSCAPE.key()));
+        assertNull(decoded.profiles.get(0).settings()
+                .get(ModuleId.TABLE_FULLSCREEN.key()));
+        assertEquals("true", decoded.profiles.get(0).settings()
+                .get(ModuleId.FULLSCREEN.key()));
+    }
+
+    private static ProfileSettings portableSettings(String theme, String rawAccess) {
+        Map<String, String> values = new HashMap<>();
+        values.put(ProfileSettings.KEY_THEME, theme);
+        if (rawAccess != null) {
+            values.put(ProfileSettings.KEY_ACCESS_PROFILES, rawAccess);
+        }
+        return ProfileSettings.from(values);
+    }
+
+    @Test
+    public void portableInvalidValuesAreCountedAsIgnored() {
+        CustomProfile valid = new CustomProfile(1, "Válido",
+                portableSettings("1", null));
+        CustomProfile badTheme = new CustomProfile(2, "Tema99",
+                portableSettings("99", null));
+        Map<String, String> badBoolValues = new HashMap<>();
+        badBoolValues.put(ModuleId.TOUCH.key(), "banana");
+        CustomProfile badBoolean = new CustomProfile(3, "Bool",
+                ProfileSettings.from(badBoolValues));
+
+        String encoded = CustomProfileBundleCodec.encodePortable(
+                Arrays.asList(valid, badTheme, badBoolean));
+        CustomProfileBundleCodec.Decoded decoded =
+                CustomProfileBundleCodec.decodePortable(encoded);
+
+        assertNotNull(decoded);
+        assertEquals(1, decoded.profiles.size());
+        assertEquals(2, decoded.ignored);
+        assertEquals("Válido", decoded.profiles.get(0).name());
+    }
+
+    @Test
+    public void portableAccessProfilesStillDecodeWhenScalarsAreValid() {
+        AccessProfileSnapshot snapshot = new AccessProfileSnapshot(
+                java.util.Collections.singletonList(new AccessProfile(1L, "PC",
+                        "http://192.0.2.10:3080", java.util.Collections.emptyList(),
+                        "usuario", "senha", false)), 1L);
+        String rawAccess = AccessProfileSnapshotCodec.encodePortable(snapshot);
+        CustomProfile valid = new CustomProfile(1, "Com acesso",
+                portableSettings("1", rawAccess));
+        CustomProfile badTheme = new CustomProfile(2, "Tema99",
+                portableSettings("99", rawAccess));
+
+        CustomProfileBundleCodec.Decoded decoded =
+                CustomProfileBundleCodec.decodePortable(
+                        CustomProfileBundleCodec.encodePortable(
+                                Arrays.asList(valid, badTheme)));
+
+        assertNotNull(decoded);
+        assertEquals(1, decoded.profiles.size());
+        assertEquals(1, decoded.ignored);
+        assertEquals("Com acesso", decoded.profiles.get(0).name());
+        assertEquals(rawAccess, decoded.profiles.get(0).settings()
+                .get(ProfileSettings.KEY_ACCESS_PROFILES));
+    }
 }

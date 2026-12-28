@@ -78,7 +78,7 @@ public final class CustomProfileCodec {
         }
         if (mode == 2) {
             ProfileSettings legacy = ProfileSettings.fromLegacy(rawValues);
-            if (legacy.isEmpty()) {
+            if (legacy.isEmpty() || !AppProfiles.isValid(legacy)) {
                 return null;
             }
             return new CustomProfile(id, name, legacy);
@@ -93,7 +93,7 @@ public final class CustomProfileCodec {
             }
         }
         ProfileSettings settings = ProfileSettings.from(rawValues);
-        if (settings.isEmpty()) {
+        if (settings.isEmpty() || !AppProfiles.isValid(settings, mode == 1)) {
             return null;
         }
         return new CustomProfile(id, name, settings);

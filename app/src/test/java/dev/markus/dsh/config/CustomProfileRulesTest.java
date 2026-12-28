@@ -158,6 +158,58 @@ public class CustomProfileRulesTest {
                 fixture.profiles, settings("1", "4")));
     }
 
+    private static ProfileSettings currentWithAccess(String theme, String access) {
+        Map<String, String> values =
+                new HashMap<>(ProfileSettings.defaults().values());
+        values.put(ProfileSettings.KEY_THEME, theme);
+        if (access != null) {
+            values.put(ProfileSettings.KEY_ACCESS_PROFILES, access);
+        }
+        return ProfileSettings.from(values);
+    }
+
+    private static CustomProfile partialWithAccess(long id, String name,
+                                                   String theme, String access) {
+        Map<String, String> values = new HashMap<>();
+        values.put(ProfileSettings.KEY_THEME, theme);
+        values.put(ProfileSettings.KEY_ACCESS_PROFILES, access);
+        return new CustomProfile(id, name, ProfileSettings.from(values));
+    }
+
+    @Test
+    public void olderProfileWithDifferentAccessProfilesDoesNotMatch() {
+        List<CustomProfile> profiles = new ArrayList<>();
+        profiles.add(partialWithAccess(5, "Com acesso", "1", "snapshot-a"));
+
+        assertNull(CustomProfileRules.findCurrent(profiles,
+                currentWithAccess("1", "snapshot-b")));
+        assertNull(CustomProfileRules.findCurrent(profiles,
+                currentWithAccess("1", null)));
+    }
+
+    @Test
+    public void olderProfileWithSameAccessProfilesMatches() {
+        CustomProfile partial = partialWithAccess(5, "Com acesso", "1", "snapshot-a");
+        List<CustomProfile> profiles = new ArrayList<>();
+        profiles.add(partial);
+
+        assertSame(partial, CustomProfileRules.findCurrent(profiles,
+                currentWithAccess("1", "snapshot-a")));
+    }
+
+    @Test
+    public void legacyProfileWithoutAccessProfilesStillMatchesByScalars() {
+        Map<String, String> onlyTheme = new HashMap<>();
+        onlyTheme.put(ProfileSettings.KEY_THEME, "1");
+        CustomProfile legacy = new CustomProfile(6, "Legado",
+                ProfileSettings.from(onlyTheme));
+        List<CustomProfile> profiles = new ArrayList<>();
+        profiles.add(legacy);
+
+        assertSame(legacy, CustomProfileRules.findCurrent(profiles,
+                currentWithAccess("1", "snapshot-a")));
+    }
+
     @Test
     public void emptySavedSettingsNeverMatch() {
         Fixture fixture = new Fixture();
