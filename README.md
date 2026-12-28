@@ -298,8 +298,9 @@ mostraria, com atalhos e avisos que faltam no navegador.
   plugin, o voltar fecha essa superfície e retorna à sessão que você estava
   usando antes; sem sessão anterior, mostra o aviso de sair e o segundo toque
   em até 2 segundos fecha o app. A saída da página de plugin é animada: o
-  painel do plugin desliza para a esquerda e sai da tela, como a gaveta
-  esquerda do DSH, revelando o chat por baixo. Só depois disso ele navega no
+  painel do plugin desliza inteiro para a esquerda e sai da tela, com o
+  fundo acompanhando o texto, como a gaveta esquerda do DSH, revelando o
+  chat por baixo. Só depois disso ele navega no
   histórico do WebView e, sem histórico,
   mostra na parte de baixo o aviso **Aperte Voltar mais uma vez para sair**; o
   segundo toque em até 2 segundos fecha o app. O interruptor **Voltar duas

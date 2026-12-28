@@ -7,6 +7,7 @@ import java.nio.file.Path;
 import java.nio.file.Paths;
 import org.junit.Test;
 
+import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
 
 public class PluginBackTransitionCssTest {
@@ -39,6 +40,22 @@ public class PluginBackTransitionCssTest {
         assertTrue(css.contains("--ds-transition-duration-slow"));
         assertTrue(css.contains("--ds-ease-in-out"));
         assertTrue(css.contains("--dsw-alias-bg-base"));
+    }
+
+    @Test
+    public void cssPaintsPanelBackgroundInsideBodyScope() throws IOException {
+        String css = raw("plugin_back.css");
+        int panelRule = css.indexOf("html.dsh-plugin-back-transition [data-global-panel] {");
+        assertTrue(panelRule >= 0);
+        int panelEnd = css.indexOf("}", panelRule);
+        String panelBlock = css.substring(panelRule, panelEnd);
+        assertTrue(panelBlock.contains("background-color: var(--dsw-alias-bg-base);"));
+
+        int oldRule = css.indexOf("::view-transition-old(dsh-plugin-panel) {");
+        assertTrue(oldRule >= 0);
+        int oldEnd = css.indexOf("}", oldRule);
+        String oldBlock = css.substring(oldRule, oldEnd);
+        assertFalse(oldBlock.contains("background"));
     }
 
     @Test

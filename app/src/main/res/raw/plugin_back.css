@@ -4,11 +4,13 @@
    existe durante essa transição, ligada pelo panel_state.js. */
 html.dsh-plugin-back-transition [data-global-panel] {
   view-transition-name: dsh-plugin-panel;
+  background-color: var(--dsw-alias-bg-base);
 }
 
+/* O fundo vem do painel capturado na fotografia antiga; o token do tema mora
+   no body, fora do alcance dos pseudo-elementos da transição. */
 html.dsh-plugin-back-transition::view-transition-old(dsh-plugin-panel) {
   animation: dsh-plugin-back-out var(--ds-transition-duration-slow, 300ms) var(--ds-ease-in-out, cubic-bezier(0.4, 0, 0.2, 1)) both;
-  background: var(--dsw-alias-bg-base);
 }
 
 html.dsh-plugin-back-transition::view-transition-old(root),
