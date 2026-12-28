@@ -76,6 +76,17 @@ public final class PageScripts {
         web.evaluateJavascript(js, callback);
     }
 
+    public void applyPluginBackCss() {
+        String css = readRaw(R.raw.plugin_back);
+        String js = "(function(){"
+                + "var id='dsh-plugin-back-style';"
+                + "var old=document.getElementById(id);if(old)old.remove();"
+                + (css.isEmpty() ? "" : "var s=document.createElement('style');s.id=id;"
+                        + "s.textContent=" + JSONObject.quote(css) + ";(document.head||document.documentElement).appendChild(s);")
+                + "})();";
+        web.evaluateJavascript(js, null);
+    }
+
     public void applyPanelScrollCss() {
         String css = readRaw(R.raw.panel_scroll);
         String js = "(function(){"

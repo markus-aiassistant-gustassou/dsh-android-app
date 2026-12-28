@@ -20,6 +20,7 @@
   var REOPEN_GUARD_MS = 600;
   var lastSessionId = null;
   var lastPluginBackKey = null;
+  var pluginBackTransitionActive = false;
 
   function send(message) {
     try {
@@ -394,8 +395,70 @@
     return selected;
   }
 
+  function reducedMotionPreferred() {
+    return typeof window.matchMedia === 'function'
+      && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  }
+
+  function waitForPluginExit() {
+    return new Promise(function (resolve) {
+      var startedAt = Date.now();
+      var check = function () {
+        if (!globalPanelElement()
+            && document.querySelector('[data-conversation-session]')) {
+          resolve();
+          return;
+        }
+        if (Date.now() - startedAt >= 600) {
+          resolve();
+          return;
+        }
+        setTimeout(check, 16);
+      };
+      check();
+    });
+  }
+
+  function animatePluginBack(row) {
+    if (pluginBackTransitionActive) {
+      return true;
+    }
+    if (typeof document.startViewTransition !== 'function'
+        || reducedMotionPreferred()) {
+      return false;
+    }
+    var root = document.documentElement;
+    try {
+      pluginBackTransitionActive = true;
+      root.classList.add('dsh-plugin-back-transition');
+      void root.offsetWidth;
+      var transition = document.startViewTransition(function () {
+        row.click();
+        return waitForPluginExit();
+      });
+      var finish = function () {
+        pluginBackTransitionActive = false;
+        root.classList.remove('dsh-plugin-back-transition');
+      };
+      if (transition && transition.finished
+          && typeof transition.finished.then === 'function') {
+        transition.finished.then(finish, finish);
+      } else {
+        finish();
+      }
+      return true;
+    } catch (error) {
+      pluginBackTransitionActive = false;
+      root.classList.remove('dsh-plugin-back-transition');
+      return false;
+    }
+  }
+
   window.__dshReturnToSession = function () {
     updateLastSeenSession();
+    if (pluginBackTransitionActive) {
+      return true;
+    }
     var settings = settingsDialog();
     var pluginPage = globalPanelElement();
     if (!settings && !pluginPage && !isRightOpen) {
@@ -426,11 +489,14 @@
     }
     if (pluginPage) {
       var row = findSessionRow();
-      if (row) {
-        row.click();
+      if (!row) {
+        return false;
+      }
+      if (animatePluginBack(row)) {
         return true;
       }
-      return false;
+      row.click();
+      return true;
     }
     return true;
   };
@@ -604,9 +670,11 @@
     lastPlanFullscreen = false;
     lastComposerTrigger = null;
     lastPickerOutsideCloseAt = -10000;
+    pluginBackTransitionActive = false;
     var root = document.documentElement;
     if (root && root.classList) {
       root.classList.remove('dsh-plan-preview-fullscreen');
+      root.classList.remove('dsh-plugin-back-transition');
     }
     send({ type: 'panelState', leftOpen: false, rightOpen: false });
     reportHorizontal(false, true);

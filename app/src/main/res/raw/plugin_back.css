@@ -1,0 +1,32 @@
+/* Saída da página global de plugin ao voltar para o chat: a fotografia do
+   painel principal desliza para a esquerda, como a gaveta esquerda do DSH,
+   revelando a conversa que já está montada por baixo. A classe no <html> só
+   existe durante essa transição, ligada pelo panel_state.js. */
+html.dsh-plugin-back-transition [data-global-panel] {
+  view-transition-name: dsh-plugin-panel;
+}
+
+html.dsh-plugin-back-transition::view-transition-old(dsh-plugin-panel) {
+  animation: dsh-plugin-back-out var(--ds-transition-duration-slow, 300ms) var(--ds-ease-in-out, cubic-bezier(0.4, 0, 0.2, 1)) both;
+  background: var(--dsw-alias-bg-base);
+}
+
+html.dsh-plugin-back-transition::view-transition-old(root),
+html.dsh-plugin-back-transition::view-transition-new(root) {
+  animation: none;
+}
+
+@keyframes dsh-plugin-back-out {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-100%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html.dsh-plugin-back-transition::view-transition-old(dsh-plugin-panel) {
+    animation: none;
+  }
+}

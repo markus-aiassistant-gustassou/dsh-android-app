@@ -61,6 +61,21 @@ public class PluginBackNavigationGuardTest {
     }
 
     @Test
+    public void scriptAnimatesPluginExitWithViewTransitionAndFallsBackToClick() throws IOException {
+        String js = raw("panel_state.js");
+        assertTrue(js.contains("startViewTransition"));
+        assertTrue(js.contains("dsh-plugin-back-transition"));
+        assertTrue(js.contains("prefers-reduced-motion: reduce"));
+        assertTrue(js.contains("pluginBackTransitionActive"));
+        assertTrue(js.contains("transition.finished"));
+        assertTrue(js.contains("waitForPluginExit"));
+        assertTrue(js.contains("row.click()"));
+        int hide = js.indexOf("window.addEventListener('pagehide'");
+        assertTrue(hide >= 0);
+        assertTrue(js.substring(hide).contains("dsh-plugin-back-transition"));
+    }
+
+    @Test
     public void scriptResetsPluginBackStateOnPageHideAndReportsOnPageshow() throws IOException {
         String js = raw("panel_state.js");
         int pagehide = js.indexOf("window.addEventListener('pagehide'");

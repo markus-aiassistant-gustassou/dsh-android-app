@@ -24,6 +24,7 @@ public final class PageFeatures {
         scripts.applyMute(state.muted);
         scripts.applyNotify(state.haptic);
         scripts.applyPanelState();
+        scripts.applyPluginBackCss();
         scripts.applyPanelScrollCss();
         scripts.applyPlanSelectionCss();
         scripts.applyTouchCss(state.touchMode);
