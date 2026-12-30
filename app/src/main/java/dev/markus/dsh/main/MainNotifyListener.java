@@ -109,4 +109,9 @@ final class MainNotifyListener implements DshNotifyBridge.Listener {
     public void onTableFullscreen(boolean open) {
         activity.bridgeTableFullscreen(open);
     }
+
+    @Override
+    public void onOpenBrowser(String url) {
+        activity.bridgeOpenBrowser(url);
+    }
 }

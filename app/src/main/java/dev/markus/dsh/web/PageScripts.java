@@ -278,6 +278,20 @@ public final class PageScripts {
         web.evaluateJavascript(js, null);
     }
 
+    public void applyBrowserDelegate(boolean enabled) {
+        String script = readRaw(R.raw.browser_delegate);
+        String label = context.getString(R.string.browser_opened_in_app);
+        String js = "(function(){window.__dshInAppBrowserEnabled="
+                + (enabled ? "true" : "false")
+                + ";window.__dshBrowserDelegateLabel="
+                + JSONObject.quote(label) + ";"
+                + "if(!window.__dshBrowserDelegate){" + script + "}"
+                + "if(window.__dshBrowserDelegate"
+                + "&&window.__dshBrowserDelegate.scan)"
+                + "{window.__dshBrowserDelegate.scan();}})();";
+        web.evaluateJavascript(js, null);
+    }
+
     public void applyDownloadHook(boolean enabled) {
         String script = readRaw(R.raw.download);
         StringBuilder js = new StringBuilder("(function(){window.__dshDownloadEnabled=");

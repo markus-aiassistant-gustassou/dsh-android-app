@@ -164,6 +164,22 @@ Esta nota não marca nenhum item antigo como feito: item só vira `[x]` quando a
 - [ ] Iniciar um download `blob:` ou `data:` grande e usar o app durante a cópia: a página continua respondendo e o aviso de arquivo salvo aparece ao terminar. Se a gravação falhar, aparece o aviso de falha do download.
 - [ ] Fechar o app logo depois de finalizar um download `blob:` ou `data:`: a cópia em segundo plano termina e o fechamento não trava.
 
+## Navegador no app
+
+- [ ] Em **Configurar > Integrações**, conferir **Abrir links no navegador do app** ligado por padrão e desligar/religar sem recarregar o DSH.
+- [ ] No painel **Navegador** do DSH, digitar `https://www.rottentomatoes.com/m/gremlins`: a página abre em tela nativa do app (não no iframe) e o painel mostra o aviso de abertura no app.
+- [ ] Na tela nativa: barra de endereço com Ir, Voltar, Avançar e Recarregar; o voltar do sistema usa o histórico e sai da tela no início do histórico.
+- [ ] O botão de abrir no navegador do sistema abre a mesma página fora do app.
+- [ ] Link com `target=_blank` (ou `window.open`) carrega na mesma tela nativa.
+- [ ] Digitar o endereço do servidor do DSH (primário, alternativo ou de outro perfil de acesso): a tela recusa com aviso e não carrega.
+- [ ] Site com certificado inválido: a página não abre e aparece o erro de conexão segura.
+- [ ] Sem internet: aparece o painel nativo de erro com **Tentar de novo**; ao voltar a conexão, recarregar funciona.
+- [ ] Com o bloqueio do app ligado, a tela nativa pede desbloqueio ao abrir e ao voltar do fundo.
+- [ ] Rotacionar a tela e voltar ao DSH: a página do navegador continua onde estava e o chat volta normal.
+- [ ] Com **Abrir links no navegador do app** desligado, o painel Navegador volta ao comportamento anterior (iframe do DSH).
+- [ ] Conferir no Xiaomi 14T (visual e toque) antes de declarar pronto no aparelho do usuário.
+- [x] No Moto G52 (29/12/2026), build de depuração 1.3.0 instalada por cima: no painel **Navegador** do DSH, `https://www.rottentomatoes.com/m/gremlins` abriu a tela nativa do app com a página carregada (notas 87% e 78%); o Voltar do sistema retornou ao DSH e o painel mostrou o aviso **Aberto no navegador do app**.
+
 ## Endereços alternativos, failover e diagnóstico
 
 - [ ] Em **Configurar > Conta e recuperação**, abrir **Endereços alternativos** e conferir o endereço primário, o campo de várias linhas e a ajuda.

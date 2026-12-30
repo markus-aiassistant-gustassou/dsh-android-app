@@ -202,6 +202,8 @@
     <string name="summary_shortcut_new_chat">Open the app and click on the new DSH conversation button.</string>
     <string name="label_native_download">DSH native downloads</string>
     <string name="summary_native_download">Downloads files from DSH with the Android manager, including blob and data links and files presented in the chat.</string>
+    <string name="label_in_app_browser_module">Open links in the app browser</string>
+    <string name="summary_in_app_browser">Pages from the DSH Browser panel open on a native app screen, including sites that refuse to appear inside a page frame.</string>
     <string name="option_requires_parent">Turn on the main option above to use this one.</string>
     <string name="option_requires_feature">Turn on %1$s to use this option.</string>
     <string name="btn_reset_defaults">Restore defaults</string>
@@ -478,6 +480,20 @@
     <string name="toast_no_tailscale">Tailscale not found on this device.</string>
     <string name="toast_download">Unable to open the download.</string>
     <string name="toast_link">Unable to open the link.</string>
+    <string name="browser_title">Browser</string>
+    <string name="browser_back">Back</string>
+    <string name="browser_forward">Forward</string>
+    <string name="browser_reload">Reload</string>
+    <string name="browser_open_external">Open in system browser</string>
+    <string name="browser_address_hint">Enter an address</string>
+    <string name="browser_error_invalid">That address is invalid.</string>
+    <string name="browser_error_server">The built-in browser cannot open the DSH server itself.</string>
+    <string name="browser_error_load_title">Page did not load</string>
+    <string name="browser_error_load_message">Check the internet connection and try again, or open the page in the system browser.</string>
+    <string name="browser_error_ssl_title">Secure connection failed</string>
+    <string name="browser_error_ssl_message">The site certificate is invalid. The page was not opened.</string>
+    <string name="browser_retry">Try again</string>
+    <string name="browser_opened_in_app">Opened in the app browser</string>
     <string name="address_error_empty">Enter the DSH address.</string>
     <string name="address_error_invalid">Invalid address.</string>
     <string name="address_error_scheme">The address must start with http:// or https://.</string>
@@ -532,6 +548,7 @@
     <string name="group_security_privacy">Privacy and alerts</string>
     <string name="group_integrations_share">Sharing and shortcuts</string>
     <string name="group_integrations_downloads">Downloads</string>
+    <string name="group_integrations_browser">Built-in browser</string>
     <string name="group_account_connection">Connection and recovery</string>
     <string name="group_account_profiles">Profiles</string>
     <string name="group_account_updates">Updates</string>

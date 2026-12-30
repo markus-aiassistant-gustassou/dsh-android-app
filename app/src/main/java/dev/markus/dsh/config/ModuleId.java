@@ -53,6 +53,7 @@ public enum ModuleId {
     VOICE_INPUT("voiceInput", false, null),
     WEB_COMPAT("webCompat", true, null),
     NATIVE_DOWNLOAD("nativeDownload", true, null),
+    IN_APP_BROWSER("inAppBrowser", true, null),
     SERVER_FAILOVER("serverFailover", false, null),
     UPDATE_NOTIFY("updateNotify", true, null),
     UPDATE_BANNER("updateBanner", true, UPDATE_NOTIFY),

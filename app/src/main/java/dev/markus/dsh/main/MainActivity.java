@@ -67,6 +67,8 @@ import dev.markus.dsh.notifications.NotificationRules;
 import dev.markus.dsh.notifications.NotifyService;
 import dev.markus.dsh.prompts.LegacyPromptMigration;
 import dev.markus.dsh.settings.SetupActivity;
+import dev.markus.dsh.browser.BrowserActivity;
+import dev.markus.dsh.browser.BrowserUrlRules;
 import dev.markus.dsh.sidebar.SideBarController;
 import dev.markus.dsh.ui.FullscreenController;
 import dev.markus.dsh.ui.ThemeUtil;
@@ -890,6 +892,30 @@ public class MainActivity extends Activity {
             enterTableFullscreen();
         } else {
             leaveTableFullscreen(false);
+        }
+    }
+
+    void bridgeOpenBrowser(String rawUrl) {
+        if (!isCurrentPageConfigured()) {
+            return;
+        }
+        if (!AppModules.isEnabled(this, ModuleId.IN_APP_BROWSER)) {
+            return;
+        }
+        BrowserUrlRules.Result result = BrowserUrlRules.parse(rawUrl,
+                BrowserActivity.configuredServerUrls(this));
+        if (!result.ok) {
+            toast(getString(result.error == BrowserUrlRules.Error.SERVER
+                    ? R.string.browser_error_server
+                    : R.string.browser_error_invalid));
+            return;
+        }
+        Runnable open = () -> startActivity(
+                BrowserActivity.intent(this, result.url));
+        if (Looper.myLooper() == Looper.getMainLooper()) {
+            open.run();
+        } else {
+            runOnUiThread(open);
         }
     }
 

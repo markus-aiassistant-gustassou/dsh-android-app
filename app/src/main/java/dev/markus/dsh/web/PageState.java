@@ -20,12 +20,13 @@ public final class PageState {
     public final boolean nativeDownload;
     public final boolean haptic;
     public final boolean tableFullscreen;
+    public final boolean inAppBrowser;
     public final boolean keyboardOpen;
 
     private PageState(boolean muted, boolean touchMode, int textSize, boolean compat,
                       boolean mobileShell, boolean enterNewline, boolean voice,
                       boolean nativeDownload, boolean haptic, boolean tableFullscreen,
-                      boolean keyboardOpen) {
+                      boolean inAppBrowser, boolean keyboardOpen) {
         this.muted = muted;
         this.touchMode = touchMode;
         this.textSize = textSize;
@@ -36,6 +37,7 @@ public final class PageState {
         this.nativeDownload = nativeDownload;
         this.haptic = haptic;
         this.tableFullscreen = tableFullscreen;
+        this.inAppBrowser = inAppBrowser;
         this.keyboardOpen = keyboardOpen;
     }
 
@@ -51,6 +53,7 @@ public final class PageState {
                 AppModules.isEnabled(context, ModuleId.NATIVE_DOWNLOAD),
                 AppModules.isEnabled(context, ModuleId.HAPTIC_FEEDBACK),
                 AppModules.isEnabled(context, ModuleId.TABLE_FULLSCREEN),
+                AppModules.isEnabled(context, ModuleId.IN_APP_BROWSER),
                 keyboardOpen);
     }
 }

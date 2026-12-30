@@ -38,6 +38,7 @@ public final class PageFeatures {
         }
         scripts.applyDownloadHook(state.nativeDownload);
         scripts.applyTableFullscreen(state.tableFullscreen);
+        scripts.applyBrowserDelegate(state.inAppBrowser);
         last = state;
         return state;
     }
@@ -64,6 +65,8 @@ public final class PageFeatures {
                 || state.nativeDownload != last.nativeDownload;
         boolean tableFullscreenChanged = last == null
                 || state.tableFullscreen != last.tableFullscreen;
+        boolean inAppBrowserChanged = last == null
+                || state.inAppBrowser != last.inAppBrowser;
         if (mutedChanged) {
             scripts.applyMute(state.muted);
         }
@@ -91,6 +94,9 @@ public final class PageFeatures {
         }
         if (tableFullscreenChanged) {
             scripts.applyTableFullscreen(state.tableFullscreen);
+        }
+        if (inAppBrowserChanged) {
+            scripts.applyBrowserDelegate(state.inAppBrowser);
         }
         last = state;
         return state;

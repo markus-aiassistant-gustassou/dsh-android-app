@@ -200,6 +200,8 @@
     <string name="summary_shortcut_new_chat">打开应用程序并单击新的 DSH 对话按钮。</string>
     <string name="label_native_download">DSH 本机下载</string>
     <string name="summary_native_download">使用 Android 管理器从 DSH 下载文件，包括 blob、数据链接和聊天中呈现的文件。</string>
+    <string name="label_in_app_browser_module">在应用浏览器中打开链接</string>
+    <string name="summary_in_app_browser">DSH 浏览器面板中的页面会在应用的原生界面中打开，包括拒绝在页面框架内显示的网站。</string>
     <string name="option_requires_parent">打开上面的主选项即可使用此选项。</string>
     <string name="option_requires_feature">开启 %1$s 以使用此选项。</string>
     <string name="btn_reset_defaults">恢复默认设置</string>
@@ -476,6 +478,20 @@
     <string name="toast_no_tailscale">在此设备上未找到 Tailscale。</string>
     <string name="toast_download">无法打开下载。</string>
     <string name="toast_link">无法打开链接。</string>
+    <string name="browser_title">浏览器</string>
+    <string name="browser_back">返回</string>
+    <string name="browser_forward">前进</string>
+    <string name="browser_reload">刷新</string>
+    <string name="browser_open_external">在系统浏览器中打开</string>
+    <string name="browser_address_hint">输入地址</string>
+    <string name="browser_error_invalid">此地址无效。</string>
+    <string name="browser_error_server">内置浏览器无法打开 DSH 服务器本身。</string>
+    <string name="browser_error_load_title">页面未加载</string>
+    <string name="browser_error_load_message">请检查网络连接后重试，或在系统浏览器中打开此页面。</string>
+    <string name="browser_error_ssl_title">安全连接失败</string>
+    <string name="browser_error_ssl_message">网站证书无效。页面未打开。</string>
+    <string name="browser_retry">重试</string>
+    <string name="browser_opened_in_app">已在应用浏览器中打开</string>
     <string name="address_error_empty">输入 DSH 地址。</string>
     <string name="address_error_invalid">地址无效。</string>
     <string name="address_error_scheme">地址必须以 http:// 或 https:// 开头。</string>
@@ -530,6 +546,7 @@
     <string name="group_security_privacy">隐私与提醒</string>
     <string name="group_integrations_share">分享和快捷方式</string>
     <string name="group_integrations_downloads">下载</string>
+    <string name="group_integrations_browser">内置浏览器</string>
     <string name="group_account_connection">连接和恢复</string>
     <string name="group_account_profiles">配置方案</string>
     <string name="group_account_updates">更新</string>

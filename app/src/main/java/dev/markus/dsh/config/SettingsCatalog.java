@@ -245,6 +245,9 @@ public final class SettingsCatalog {
         integrations.add(grouped(toggle(ModuleId.NATIVE_DOWNLOAD,
                 R.string.label_native_download,
                 R.string.summary_native_download), R.string.group_integrations_downloads));
+        integrations.add(grouped(toggle(ModuleId.IN_APP_BROWSER,
+                R.string.label_in_app_browser_module,
+                R.string.summary_in_app_browser), R.string.group_integrations_browser));
         cards.add(card(CARD_INTEGRATIONS, R.string.section_integrations,
                 null, integrations));
 
