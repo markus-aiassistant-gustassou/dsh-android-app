@@ -7,14 +7,15 @@ import java.nio.file.Path;
 import java.nio.file.Paths;
 import org.junit.Test;
 
+import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
 
 /**
  * O painel Navegador do DSH continua sendo só o ponto de partida: o script
- * injetado observa o iframe do painel, avisa a ponte uma vez por quadro e
- * esvazia o endereço para a página de erro do Chromium não ficar na tela. A
- * abertura na tela nativa volta a conferir módulo, servidor configurado e
- * endereço do lado de cá.
+ * observa o botão Navegador do guia, o iframe do painel e a aba ativa, e
+ * avisa o lado nativo pela ponte para o painel nativo cobrir o corpo da aba.
+ * A abertura volta a conferir módulo, servidor configurado e endereço do
+ * lado de cá, e não existe mais uma tela separada.
  */
 public class BrowserDelegateGuardTest {
 
@@ -28,14 +29,19 @@ public class BrowserDelegateGuardTest {
     }
 
     @Test
-    public void delegateScriptWatchesSidebarIframeOncePerFrame() throws IOException {
+    public void delegateScriptWatchesGuideIframeAndActiveTab() throws IOException {
         String script = read("res/raw/browser_delegate.js");
+        assertTrue(script.contains("data-sidebar-right-guide-entry"));
         assertTrue(script.contains(
                 "iframe[data-sidebar-browser-frame=\"iframe\"]"));
-        assertTrue(script.contains("openBrowser"));
+        assertTrue(script.contains("browserPane"));
+        assertTrue(script.contains("attach"));
+        assertTrue(script.contains("navigate"));
+        assertTrue(script.contains("dispose"));
         assertTrue(script.contains("__dshInAppBrowserEnabled"));
         assertTrue(script.contains("MutationObserver"));
         assertTrue(script.contains("about:blank"));
+        assertFalse(script.contains("openBrowser"));
     }
 
     @Test
@@ -48,23 +54,24 @@ public class BrowserDelegateGuardTest {
     }
 
     @Test
-    public void bridgeCarriesOpenBrowserEvent() throws IOException {
+    public void bridgeCarriesBrowserPaneEvent() throws IOException {
         String bridge = read("java/dev/markus/dsh/web/DshNotifyBridge.java");
-        assertTrue(bridge.contains("onOpenBrowser"));
-        assertTrue(bridge.contains("\"openBrowser\""));
+        assertTrue(bridge.contains("onBrowserPane"));
+        assertTrue(bridge.contains("\"browserPane\""));
+        assertFalse(bridge.contains("onOpenBrowser"));
         String listener = read("java/dev/markus/dsh/main/MainNotifyListener.java");
-        assertTrue(listener.contains("onOpenBrowser"));
-        assertTrue(listener.contains("bridgeOpenBrowser"));
+        assertTrue(listener.contains("onBrowserPane"));
+        assertTrue(listener.contains("bridgeBrowserPane"));
     }
 
     @Test
-    public void mainActivityValidatesBeforeOpeningNativeBrowser()
-            throws IOException {
+    public void mainActivityValidatesBeforeDrivingPane() throws IOException {
         String main = read("java/dev/markus/dsh/main/MainActivity.java");
-        assertTrue(main.contains("bridgeOpenBrowser"));
+        assertTrue(main.contains("bridgeBrowserPane"));
         assertTrue(main.contains("ModuleId.IN_APP_BROWSER"));
-        assertTrue(main.contains("BrowserUrlRules.parse"));
-        assertTrue(main.contains("BrowserActivity.intent"));
+        assertTrue(main.contains("BrowserPaneManager"));
+        assertFalse(main.contains("BrowserActivity"));
+        assertFalse(main.contains("browser_opened_in_app"));
     }
 
     @Test

@@ -43,7 +43,9 @@ public final class DshNotifyBridge implements WebViewCompat.WebMessageListener {
         void onHorizontalScroll(boolean horizontal);
         void onHaptic(int kind);
         void onTableFullscreen(boolean open);
-        void onOpenBrowser(String url);
+        void onBrowserPane(String action, String key, String url,
+                           double x, double y, double width, double height,
+                           double dpr);
     }
 
     public interface Host {
@@ -135,8 +137,23 @@ public final class DshNotifyBridge implements WebViewCompat.WebMessageListener {
             listener.onHaptic(json.optInt("kind", 0));
         } else if ("tableFullscreen".equals(type)) {
             listener.onTableFullscreen(json.optBoolean("open"));
-        } else if ("openBrowser".equals(type)) {
-            listener.onOpenBrowser(string(json, "url"));
+        } else if ("browserPane".equals(type)) {
+            JSONObject frame = json.optJSONObject("frame");
+            double x = 0;
+            double y = 0;
+            double width = 0;
+            double height = 0;
+            double dpr = 0;
+            if (frame != null) {
+                x = frame.optDouble("x", 0);
+                y = frame.optDouble("y", 0);
+                width = frame.optDouble("width", 0);
+                height = frame.optDouble("height", 0);
+                dpr = frame.optDouble("dpr", 0);
+            }
+            listener.onBrowserPane(string(json, "action"),
+                    string(json, "key"), string(json, "url"),
+                    x, y, width, height, dpr);
         }
     }
 

@@ -167,18 +167,22 @@ Esta nota não marca nenhum item antigo como feito: item só vira `[x]` quando a
 ## Navegador no app
 
 - [ ] Em **Configurar > Integrações**, conferir **Abrir links no navegador do app** ligado por padrão e desligar/religar sem recarregar o DSH.
-- [ ] No painel **Navegador** do DSH, digitar `https://www.rottentomatoes.com/m/gremlins`: a página abre em tela nativa do app (não no iframe) e o painel mostra o aviso de abertura no app.
-- [ ] Na tela nativa: barra de endereço com Ir, Voltar, Avançar e Recarregar; o voltar do sistema usa o histórico e sai da tela no início do histórico.
+- [ ] Tocar em **Navegador** no guia da barra lateral direita: o painel nativo já abre dentro do painel do DSH, com barra de endereço própria, sem painel vazio do DSH antes e sem tela separada; o cabeçalho de abas continua sendo o do DSH.
+- [ ] No painel, digitar `https://www.rottentomatoes.com/m/gremlins` e carregar dentro do painel do DSH (não no iframe e não em tela separada).
+- [ ] No painel: Voltar, Avançar e Recarregar funcionam; o voltar do sistema volta uma página no histórico do navegador e, sem histórico, segue a regra do DSH (fechar painel ou sair).
+- [ ] Trocar para outra aba do painel direito e voltar à aba **Navegador**: a página continua onde estava. Abrir uma segunda aba Navegador mantém históricos separados, e fechar a aba encerra a sessão dela.
+- [ ] Recolher e reabrir o painel direito: o painel nativo acompanha o encaixe, sem sobras nem deslocamento; rotacionar e abrir o teclado com o painel aberto mantém o encaixe, e os gestos de borda e a barra lateral nativa continuam funcionando.
+- [ ] Link externo do chat com destino **Barra lateral no aplicativo**: abre dentro do painel do DSH, não em tela separada.
 - [ ] O botão de abrir no navegador do sistema abre a mesma página fora do app.
-- [ ] Link com `target=_blank` (ou `window.open`) carrega na mesma tela nativa.
-- [ ] Digitar o endereço do servidor do DSH (primário, alternativo ou de outro perfil de acesso): a tela recusa com aviso e não carrega.
+- [ ] Link com `target=_blank` (ou `window.open`) carrega no mesmo painel.
+- [ ] Digitar o endereço do servidor do DSH (primário, alternativo ou de outro perfil de acesso): o painel recusa com aviso e não carrega.
 - [ ] Site com certificado inválido: a página não abre e aparece o erro de conexão segura.
 - [ ] Sem internet: aparece o painel nativo de erro com **Tentar de novo**; ao voltar a conexão, recarregar funciona.
-- [ ] Com o bloqueio do app ligado, a tela nativa pede desbloqueio ao abrir e ao voltar do fundo.
-- [ ] Rotacionar a tela e voltar ao DSH: a página do navegador continua onde estava e o chat volta normal.
+- [ ] Com o bloqueio do app ligado, a capa de bloqueio cobre o navegador ao abrir o app e ao voltar do fundo.
 - [ ] Com **Abrir links no navegador do app** desligado, o painel Navegador volta ao comportamento anterior (iframe do DSH).
 - [ ] Conferir no Xiaomi 14T (visual e toque) antes de declarar pronto no aparelho do usuário.
 - [x] No Moto G52 (29/12/2026), build de depuração 1.3.0 instalada por cima: no painel **Navegador** do DSH, `https://www.rottentomatoes.com/m/gremlins` abriu a tela nativa do app com a página carregada (notas 87% e 78%); o Voltar do sistema retornou ao DSH e o painel mostrou o aviso **Aberto no navegador do app**.
+- [x] No Moto G52 (29/12/2026), build de depuração 1.4.0 instalada por cima: tocar em **Navegador** abriu o painel nativo dentro do painel direito do DSH (cabeçalho de abas do DSH por cima, barra de endereço própria abaixo); `https://www.rottentomatoes.com/m/gremlins` carregou dentro do painel; trocar para a aba **Começar** escondeu o navegador e voltar à aba manteve a página carregada no mesmo lugar.
 
 ## Endereços alternativos, failover e diagnóstico
 

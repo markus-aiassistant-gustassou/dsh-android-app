@@ -84,15 +84,6 @@
             android:theme="@style/AppTheme.Settings" />
 
         <activity
-            android:name=".browser.BrowserActivity"
-            android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboardHidden|uiMode"
-            android:exported="false"
-            android:label="@string/browser_title"
-            android:launchMode="singleTop"
-            android:theme="@style/AppTheme.Settings"
-            android:windowSoftInputMode="adjustResize" />
-
-        <activity
             android:name=".main.MainActivity"
             android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboardHidden|uiMode"
             android:exported="true"

@@ -280,11 +280,8 @@ public final class PageScripts {
 
     public void applyBrowserDelegate(boolean enabled) {
         String script = readRaw(R.raw.browser_delegate);
-        String label = context.getString(R.string.browser_opened_in_app);
         String js = "(function(){window.__dshInAppBrowserEnabled="
-                + (enabled ? "true" : "false")
-                + ";window.__dshBrowserDelegateLabel="
-                + JSONObject.quote(label) + ";"
+                + (enabled ? "true" : "false") + ";"
                 + "if(!window.__dshBrowserDelegate){" + script + "}"
                 + "if(window.__dshBrowserDelegate"
                 + "&&window.__dshBrowserDelegate.scan)"

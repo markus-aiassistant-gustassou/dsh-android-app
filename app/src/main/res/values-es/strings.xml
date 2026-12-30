@@ -205,7 +205,7 @@
     <string name="label_native_download">Descargas nativas DSH</string>
     <string name="summary_native_download">Descarga archivos de DSH con el administrador de Android, incluidos enlaces blob y de datos y archivos presentados en el chat.</string>
     <string name="label_in_app_browser_module">Abrir enlaces en el navegador de la app</string>
-    <string name="summary_in_app_browser">Las páginas del panel Navegador de DSH se abren en una pantalla nativa de la app, incluidos los sitios que se niegan a aparecer dentro de un marco de página.</string>
+    <string name="summary_in_app_browser">Las páginas del panel Navegador de DSH se abren dentro del panel lateral derecho de DSH, en un área nativa de la app, incluidos los sitios que se niegan a aparecer dentro de un marco de página.</string>
     <string name="option_requires_parent">Active la opción principal anterior para usar esta.</string>
     <string name="option_requires_feature">Activa %1$s para usar esta opción.</string>
     <string name="btn_reset_defaults">Restaurar valores predeterminados</string>
@@ -482,7 +482,6 @@
     <string name="toast_no_tailscale">Escala de cola no encontrada en este dispositivo.</string>
     <string name="toast_download">No se puede abrir la descarga.</string>
     <string name="toast_link">No se puede abrir el enlace.</string>
-    <string name="browser_title">Navegador</string>
     <string name="browser_back">Atrás</string>
     <string name="browser_forward">Adelante</string>
     <string name="browser_reload">Recargar</string>
@@ -495,7 +494,6 @@
     <string name="browser_error_ssl_title">Falló la conexión segura</string>
     <string name="browser_error_ssl_message">El certificado del sitio no es válido. La página no se abrió.</string>
     <string name="browser_retry">Intentar de nuevo</string>
-    <string name="browser_opened_in_app">Abierto en el navegador de la app</string>
     <string name="address_error_empty">Ingrese la dirección DSH.</string>
     <string name="address_error_invalid">Dirección no válida.</string>
     <string name="address_error_scheme">La dirección debe comenzar con http:// o https://.</string>

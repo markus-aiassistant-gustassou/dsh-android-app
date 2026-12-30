@@ -1,5 +1,6 @@
 package dev.markus.dsh.main;
 
+import dev.markus.dsh.browser.BrowserPaneRules;
 import dev.markus.dsh.web.DshNotifyBridge;
 
 /**
@@ -111,7 +112,10 @@ final class MainNotifyListener implements DshNotifyBridge.Listener {
     }
 
     @Override
-    public void onOpenBrowser(String url) {
-        activity.bridgeOpenBrowser(url);
+    public void onBrowserPane(String action, String key, String url,
+                              double x, double y, double width, double height,
+                              double dpr) {
+        activity.bridgeBrowserPane(action, key, url,
+                new BrowserPaneRules.Frame(x, y, width, height, dpr));
     }
 }

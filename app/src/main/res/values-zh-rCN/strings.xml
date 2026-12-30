@@ -201,7 +201,7 @@
     <string name="label_native_download">DSH 本机下载</string>
     <string name="summary_native_download">使用 Android 管理器从 DSH 下载文件，包括 blob、数据链接和聊天中呈现的文件。</string>
     <string name="label_in_app_browser_module">在应用浏览器中打开链接</string>
-    <string name="summary_in_app_browser">DSH 浏览器面板中的页面会在应用的原生界面中打开，包括拒绝在页面框架内显示的网站。</string>
+    <string name="summary_in_app_browser">DSH 浏览器面板中的页面会在 DSH 右侧面板内的应用原生区域中打开，包括拒绝在页面框架内显示的网站。</string>
     <string name="option_requires_parent">打开上面的主选项即可使用此选项。</string>
     <string name="option_requires_feature">开启 %1$s 以使用此选项。</string>
     <string name="btn_reset_defaults">恢复默认设置</string>
@@ -478,7 +478,6 @@
     <string name="toast_no_tailscale">在此设备上未找到 Tailscale。</string>
     <string name="toast_download">无法打开下载。</string>
     <string name="toast_link">无法打开链接。</string>
-    <string name="browser_title">浏览器</string>
     <string name="browser_back">返回</string>
     <string name="browser_forward">前进</string>
     <string name="browser_reload">刷新</string>
@@ -491,7 +490,6 @@
     <string name="browser_error_ssl_title">安全连接失败</string>
     <string name="browser_error_ssl_message">网站证书无效。页面未打开。</string>
     <string name="browser_retry">重试</string>
-    <string name="browser_opened_in_app">已在应用浏览器中打开</string>
     <string name="address_error_empty">输入 DSH 地址。</string>
     <string name="address_error_invalid">地址无效。</string>
     <string name="address_error_scheme">地址必须以 http:// 或 https:// 开头。</string>

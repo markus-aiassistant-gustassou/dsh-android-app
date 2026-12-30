@@ -67,8 +67,8 @@ import dev.markus.dsh.notifications.NotificationRules;
 import dev.markus.dsh.notifications.NotifyService;
 import dev.markus.dsh.prompts.LegacyPromptMigration;
 import dev.markus.dsh.settings.SetupActivity;
-import dev.markus.dsh.browser.BrowserActivity;
-import dev.markus.dsh.browser.BrowserUrlRules;
+import dev.markus.dsh.browser.BrowserPaneManager;
+import dev.markus.dsh.browser.BrowserPaneRules;
 import dev.markus.dsh.sidebar.SideBarController;
 import dev.markus.dsh.ui.FullscreenController;
 import dev.markus.dsh.ui.ThemeUtil;
@@ -106,6 +106,7 @@ public class MainActivity extends Activity {
     private WebView web;
     private PageScripts pageScripts;
     private PageFeatures pageFeatures;
+    private BrowserPaneManager browserPanes;
     private volatile EdgeSwipeLayout edgeSwipe;
     private SwipeRefreshLayout swipe;
     private MainViews views;
@@ -629,6 +630,7 @@ public class MainActivity extends Activity {
         nativeDownload = new NativeDownload(this);
         edgeSwipe = findViewById(R.id.edgeSwipe);
         swipe = findViewById(R.id.swipe);
+        browserPanes = new BrowserPaneManager(this, edgeSwipe, web);
         sideBarController = new SideBarController(this, new SideBarController.Listener() {
             @Override
             public void openSettings() {
@@ -895,27 +897,26 @@ public class MainActivity extends Activity {
         }
     }
 
-    void bridgeOpenBrowser(String rawUrl) {
+    void bridgeBrowserPane(String action, String key, String url,
+                           BrowserPaneRules.Frame frame) {
         if (!isCurrentPageConfigured()) {
             return;
         }
         if (!AppModules.isEnabled(this, ModuleId.IN_APP_BROWSER)) {
+            if (browserPanes != null) {
+                browserPanes.destroyAll();
+            }
             return;
         }
-        BrowserUrlRules.Result result = BrowserUrlRules.parse(rawUrl,
-                BrowserActivity.configuredServerUrls(this));
-        if (!result.ok) {
-            toast(getString(result.error == BrowserUrlRules.Error.SERVER
-                    ? R.string.browser_error_server
-                    : R.string.browser_error_invalid));
-            return;
-        }
-        Runnable open = () -> startActivity(
-                BrowserActivity.intent(this, result.url));
+        Runnable run = () -> {
+            if (browserPanes != null) {
+                browserPanes.dispatch(action, key, url, frame);
+            }
+        };
         if (Looper.myLooper() == Looper.getMainLooper()) {
-            open.run();
+            run.run();
         } else {
-            runOnUiThread(open);
+            runOnUiThread(run);
         }
     }
 
@@ -1476,6 +1477,9 @@ public class MainActivity extends Activity {
                 return;
             }
             web.onResume();
+            if (browserPanes != null) {
+                browserPanes.onResume();
+            }
             if (mainLoadInProgress && !mainLoadFailed) {
                 scheduleLoadTimeout();
             }
@@ -1544,6 +1548,9 @@ public class MainActivity extends Activity {
         sideBarController.setMuted(muted);
         if (!pageState.nativeDownload && downloadBridge != null) {
             downloadBridge.clearPendingName();
+        }
+        if (!pageState.inAppBrowser && browserPanes != null) {
+            browserPanes.destroyAll();
         }
         boolean fullscreen = AppModules.isEnabled(this, ModuleId.FULLSCREEN);
         if (fullscreen != appliedFullscreen) {
@@ -1624,6 +1631,9 @@ public class MainActivity extends Activity {
                 AppModules.isEnabled(this, ModuleId.NOTIFY_BACKGROUND_SMART),
                 NotificationCenter.isSessionActive())) {
             web.onPause();
+        }
+        if (browserPanes != null) {
+            browserPanes.onPause();
         }
         CookieManager.getInstance().flush();
         super.onPause();
@@ -1803,6 +1813,10 @@ public class MainActivity extends Activity {
     }
 
     private void handleBack() {
+        if (browserPanes != null && browserPanes.onBackPressed()) {
+            resetBackExit();
+            return;
+        }
         BackNavigationRules.Action action = BackNavigationRules.decide(
                 tableFullscreenActive,
                 AppModules.isEnabled(this, ModuleId.BACK_CLOSES_PANELS),
@@ -2058,6 +2072,9 @@ public class MainActivity extends Activity {
         returnToSessionGeneration++;
         resetBackExit();
         resetTouchBlockers();
+        if (browserPanes != null) {
+            browserPanes.destroyAll();
+        }
         if (sideBarController != null) {
             sideBarController.setPanelStates(false, false);
         }
@@ -2263,6 +2280,9 @@ public class MainActivity extends Activity {
      * pode continuar recebendo chamadas.
      */
     private void destroyWebView() {
+        if (browserPanes != null) {
+            browserPanes.destroyAll();
+        }
         if (web == null) {
             return;
         }

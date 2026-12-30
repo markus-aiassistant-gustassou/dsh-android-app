@@ -68,14 +68,16 @@ mostraria, com atalhos e avisos que faltam no navegador.
   demais. Ao terminar, um download `blob:` ou `data:` gera uma notificação
   que abre o arquivo salvo.
 - Com **Abrir links no navegador do app** ligado (padrão), as páginas do
-  painel **Navegador** do DSH abrem numa tela nativa do app, com barra de
-  endereço, Voltar, Avançar, Recarregar e abertura no navegador do sistema.
-  Isso vale também para sites que recusam aparecer dentro de uma moldura de
-  página e mostravam erro de página indisponível no painel. Essa tela nunca
-  usa o usuário e a senha do servidor, recusa endereços dos servidores do
-  DSH configurados e certificados inválidos. Desligar a opção devolve o
+  painel **Navegador** do DSH abrem dentro do próprio painel lateral direito
+  do DSH, numa área nativa do app com barra de endereço, Voltar, Avançar,
+  Recarregar e abertura no navegador do sistema. Isso vale também para sites
+  que recusam aparecer dentro de uma moldura de página e mostravam erro de
+  página indisponível no painel. O cabeçalho de abas continua sendo o do
+  DSH, e trocar de aba esconde o navegador sem perder a página. Essa área
+  nunca usa o usuário e a senha do servidor, recusa endereços dos servidores
+  do DSH configurados e certificados inválidos. Desligar a opção devolve o
   comportamento antigo do painel. Upload de arquivo fica de fora desta
-  tela, e download nela abre no navegador do sistema.
+  área, e download nela abre no navegador do sistema.
 - Com **Trocar de endereço sozinho** ligado, o app guarda até cinco endereços
   alternativos com o mesmo usuário e a mesma senha. Se o endereço atual
   falhar, ele testa os outros e usa o primeiro que responder. Se todos
