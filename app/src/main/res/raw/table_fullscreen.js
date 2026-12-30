@@ -85,6 +85,25 @@
     }
   }
 
+  function visibleBoundsFor(el) {
+    var bounds = {
+      left: 0,
+      top: 0,
+      right: window.innerWidth,
+      bottom: window.innerHeight
+    };
+    var scroller = el && typeof el.closest === 'function'
+      ? el.closest('[data-conversation-scroll]') : null;
+    if (scroller) {
+      var sr = scroller.getBoundingClientRect();
+      bounds.left = Math.max(0, sr.left);
+      bounds.top = Math.max(0, sr.top);
+      bounds.right = Math.min(window.innerWidth, sr.right);
+      bounds.bottom = Math.min(window.innerHeight, sr.bottom);
+    }
+    return bounds;
+  }
+
   function positionButtons() {
     if (!enabled || !document.body) {
       return;
@@ -99,17 +118,20 @@
       seen.push(wrap);
       var button = ensureButton(wrap, tables[i]);
       var rect = wrap.getBoundingClientRect();
-      var visible = rect.width > 0 && rect.height > 0
-          && rect.bottom > 0 && rect.top < window.innerHeight
-          && rect.right > 0 && rect.left < window.innerWidth;
+      var bounds = visibleBoundsFor(wrap);
+      var fits = (bounds.right - bounds.left >= 52)
+          && (bounds.bottom - bounds.top >= 52);
+      var visible = fits && rect.width > 0 && rect.height > 0
+          && rect.bottom > bounds.top && rect.top < bounds.bottom
+          && rect.right > bounds.left && rect.left < bounds.right;
       button.style.display = visible ? '' : 'none';
       if (visible) {
         button.style.left = Math.min(
-          Math.max(8, rect.right - 52),
-          Math.max(8, window.innerWidth - 52)) + 'px';
+          Math.max(bounds.left + 8, rect.right - 52),
+          Math.max(bounds.left + 8, bounds.right - 52)) + 'px';
         button.style.top = Math.min(
-          Math.max(8, rect.top + 8),
-          Math.max(8, window.innerHeight - 52)) + 'px';
+          Math.max(bounds.top + 8, rect.top + 8),
+          Math.max(bounds.top + 8, bounds.bottom - 52)) + 'px';
       }
     }
     var buttons = document.querySelectorAll('.' + BTN_CLASS);

@@ -193,10 +193,13 @@ mostraria, com atalhos e avisos que faltam no navegador.
   tela cheia e pode ser arrastado para outro slot.
 - Em **Configurar > Tela e gestos**, a opção **Tabelas em tela cheia** (ligada
   por padrão) coloca um botão no canto superior direito de cada tabela em
-  resposta do modelo. Tocar no botão abre a tabela ocupando a tela inteira, vira
-  o celular para a horizontal e esconde as barras do sistema e a barra lateral
-  nativa; fechar pelo X ou pelo Voltar devolve a orientação e a interface de
-  antes. Tabelas em mensagens do usuário não recebem o botão.
+  resposta do modelo. O botão tem fundo transparente e fica dentro da área
+  do chat, logo abaixo do cabeçalho e das abas, sem cobrir a barra superior
+  ao rolar; quando a tabela sai da área visível, o botão some. Tocar no botão
+  abre a tabela ocupando a tela inteira, vira o celular para a horizontal e
+  esconde as barras do sistema e a barra lateral nativa; fechar pelo X ou
+  pelo Voltar devolve a orientação e a interface de antes. Tabelas em
+  mensagens do usuário não recebem o botão.
 - Em **Configurar > Barra lateral**, a opção **Mostrar botões de painéis do
   DSH na barra** (desligada por padrão) adiciona dois ícones que abrem e
   fecham o painel esquerdo e o painel direito do DSH com um toque, mesmo com

@@ -14,7 +14,7 @@
   margin: 0;
   border: 1px solid var(--dsw-alias-border-l3, rgba(128, 128, 128, 0.35));
   border-radius: 12px;
-  background: var(--dsw-alias-bg-layer-3, rgba(128, 128, 128, 0.18));
+  background: transparent;
   color: var(--dsw-alias-label-primary, inherit);
   cursor: pointer;
   touch-action: manipulation;
@@ -22,8 +22,7 @@
 }
 
 .dsh-table-fs-btn:active {
-  background: var(--dsw-alias-interactive-bg-active,
-      var(--dsw-alias-bg-layer-3, rgba(128, 128, 128, 0.18)));
+  background: transparent;
 }
 
 .dsh-table-fs-overlay {

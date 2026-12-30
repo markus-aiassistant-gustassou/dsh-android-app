@@ -108,11 +108,40 @@ public class TableFullscreenGuardTest {
     @Test
     public void fullscreenButtonStaysInsideVisibleArea() throws IOException {
         String js = raw("table_fullscreen.js");
-        assertTrue(js.contains("Math.max(8,"));
         assertTrue(js.contains("Math.min("));
-        assertTrue(js.contains("window.innerHeight - 52"));
-        assertTrue(js.contains("window.innerWidth - 52"));
+        assertTrue(js.contains("bounds.left + 8"));
+        assertTrue(js.contains("bounds.top + 8"));
+        assertTrue(js.contains("closest('[data-conversation-scroll]')"));
+        assertTrue(js.contains("visibleBoundsFor"));
+        assertTrue(js.contains("bounds.top"));
+        assertTrue(js.contains("bounds.bottom - 52"));
+        assertTrue(js.contains("bounds.right - 52"));
+        assertFalse(js.contains("window.innerHeight - 52"));
+        assertFalse(js.contains("window.innerWidth - 52"));
         assertFalse(js.contains("button.style.top = (rect.top + 8) + 'px';"));
+    }
+
+    @Test
+    public void fullscreenButtonBackgroundIsTransparent() throws IOException {
+        String css = raw("table_fullscreen_css.css");
+        int btnStart = css.indexOf(".dsh-table-fs-btn {");
+        int btnEnd = css.indexOf(".dsh-table-fs-btn:active");
+        assertTrue(btnStart >= 0 && btnEnd > btnStart);
+        String btnBlock = css.substring(btnStart, btnEnd);
+        assertTrue(btnBlock.contains("background: transparent;"));
+        assertFalse(btnBlock.contains("var(--dsw-alias-bg-layer-3"));
+
+        int activeStart = css.indexOf(".dsh-table-fs-btn:active {");
+        int overlayStart = css.indexOf(".dsh-table-fs-overlay");
+        assertTrue(activeStart >= 0 && overlayStart > activeStart);
+        String activeBlock = css.substring(activeStart, overlayStart);
+        assertTrue(activeBlock.contains("background: transparent;"));
+        assertFalse(activeBlock.contains("var(--dsw-alias-bg-layer-3"));
+
+        int closeStart = css.indexOf(".dsh-table-fs-close {");
+        assertTrue(closeStart >= 0);
+        String closeBlock = css.substring(closeStart, css.indexOf(".dsh-table-fs-scroller", closeStart));
+        assertTrue(closeBlock.contains("var(--dsw-alias-bg-layer-3"));
     }
 
     @Test
