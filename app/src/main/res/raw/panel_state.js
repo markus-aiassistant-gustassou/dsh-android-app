@@ -21,6 +21,8 @@
   var lastSessionId = null;
   var lastPluginBackKey = null;
   var pluginBackTransitionActive = false;
+  var lastPluginDismissAt = -10000;
+  var PLUGIN_DISMISS_GUARD_MS = 600;
 
   function send(message) {
     try {
@@ -79,13 +81,25 @@
     return null;
   }
 
+  function blockingOverlay() {
+    var overlays = document.querySelectorAll(
+      '[role="dialog"][aria-modal="true"], [data-menu-popup], [role="menu"]');
+    for (var i = 0; i < overlays.length; i++) {
+      if (isVisibleElement(overlays[i])) {
+        return overlays[i];
+      }
+    }
+    return null;
+  }
+
   function notifyPluginBackState(settingsOpen, pluginPageOpen,
-                                 previousSessionAvailable) {
+                                 previousSessionAvailable, swipeAvailable) {
     send({
       type: 'pluginBackState',
       settingsOpen: !!settingsOpen,
       pluginPageOpen: !!pluginPageOpen,
-      previousSessionAvailable: !!previousSessionAvailable
+      previousSessionAvailable: !!previousSessionAvailable,
+      swipeAvailable: !!swipeAvailable
     });
   }
 
@@ -94,13 +108,15 @@
     var settings = settingsDialog() !== null;
     var pluginPage = globalPanelElement() !== null;
     var previous = !!lastSessionId;
+    var swipe = pluginPage && previous && !settings
+      && !pluginBackTransitionActive && !blockingOverlay();
     var key = (settings ? '1' : '0') + (pluginPage ? '1' : '0')
-      + (previous ? '1' : '0');
+      + (previous ? '1' : '0') + (swipe ? '1' : '0');
     if (!force && key === lastPluginBackKey) {
       return;
     }
     lastPluginBackKey = key;
-    notifyPluginBackState(settings, pluginPage, previous);
+    notifyPluginBackState(settings, pluginPage, previous, swipe);
   }
 
   function leftOpen() {
@@ -454,6 +470,35 @@
     }
   }
 
+  function closePluginToSession(row) {
+    if (!row) {
+      return false;
+    }
+    if (animatePluginBack(row)) {
+      return true;
+    }
+    row.click();
+    return true;
+  }
+
+  window.__dshDismissPluginPage = function () {
+    updateLastSeenSession();
+    if (pluginBackTransitionActive
+        || Date.now() - lastPluginDismissAt < PLUGIN_DISMISS_GUARD_MS) {
+      return false;
+    }
+    if (settingsDialog() !== null || !globalPanelElement()
+        || blockingOverlay()) {
+      return false;
+    }
+    var row = findSessionRow();
+    if (!row) {
+      return false;
+    }
+    lastPluginDismissAt = Date.now();
+    return closePluginToSession(row);
+  };
+
   window.__dshReturnToSession = function () {
     updateLastSeenSession();
     if (pluginBackTransitionActive) {
@@ -489,14 +534,7 @@
     }
     if (pluginPage) {
       var row = findSessionRow();
-      if (!row) {
-        return false;
-      }
-      if (animatePluginBack(row)) {
-        return true;
-      }
-      row.click();
-      return true;
+      return closePluginToSession(row);
     }
     return true;
   };
@@ -530,6 +568,28 @@
       node = node.parentElement;
     }
     return false;
+  }
+
+  function pluginContentOwnsDrag(target, pluginRoot) {
+    if (!pluginRoot || !target || typeof target.closest !== 'function') {
+      return false;
+    }
+    if (target.closest('[data-menu-popup], [role="menu"], '
+        + '[role="dialog"][aria-modal="true"]')) {
+      return true;
+    }
+    var editable = target.closest(
+      'input, textarea, select, [role="textbox"], [contenteditable]');
+    if (editable
+        && editable.getAttribute('contenteditable') !== 'false') {
+      return true;
+    }
+    var selection = window.getSelection();
+    if (!selection || selection.isCollapsed || selection.rangeCount === 0) {
+      return false;
+    }
+    var range = selection.getRangeAt(0);
+    return !!range && pluginRoot.contains(range.commonAncestorContainer);
   }
 
   function reportHorizontal(horizontal, force) {
@@ -583,12 +643,21 @@
       reportPlanHandle(false);
       return;
     }
+    var pluginRoot = null;
     if (!isLeftOpen && !isRightOpen) {
-      reportHorizontal(false);
-      reportPlanHandle(false);
-      return;
+      pluginRoot = globalPanelElement();
+      if (!pluginRoot) {
+        reportHorizontal(false);
+        reportPlanHandle(false);
+        return;
+      }
     }
-    reportHorizontal(hasHorizontalContent(event.target));
+    var horizontal = hasHorizontalContent(event.target);
+    if (pluginRoot) {
+      horizontal = horizontal
+        || pluginContentOwnsDrag(event.target, pluginRoot);
+    }
+    reportHorizontal(horizontal);
     reportPlanHandle(planHandleBlocked(event.target, event.touches[0]));
   }, { capture: true, passive: true });
   document.addEventListener('touchend', function () {
@@ -643,6 +712,7 @@
       'data-sidebar-right-open',
       'data-sidebar-right-panel',
       'data-global-panel',
+      'data-menu-popup',
       'hidden',
       'data-conversation-session',
       'aria-haspopup'
@@ -662,14 +732,15 @@
     notifyBack(false);
     lastSidebarChat = false;
     notifySidebarChat(false);
-    lastPluginBackKey = '000';
-    notifyPluginBackState(false, false, false);
+    lastPluginBackKey = '0000';
+    notifyPluginBackState(false, false, false, false);
     isLeftOpen = false;
     isRightOpen = false;
     last = '00';
     lastPlanFullscreen = false;
     lastComposerTrigger = null;
     lastPickerOutsideCloseAt = -10000;
+    lastPluginDismissAt = -10000;
     pluginBackTransitionActive = false;
     var root = document.documentElement;
     if (root && root.classList) {

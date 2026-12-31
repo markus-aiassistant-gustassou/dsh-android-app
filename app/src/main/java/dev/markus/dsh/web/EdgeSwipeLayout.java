@@ -30,6 +30,7 @@ public final class EdgeSwipeLayout extends FrameLayout {
 
     public interface OnEdgeSwipeListener {
         void onEdgeSwipe(EdgeSwipeRules.Side side, boolean opening);
+        void onPluginPageSwipe();
     }
 
     private final float edgeWidthPx;
@@ -43,6 +44,7 @@ public final class EdgeSwipeLayout extends FrameLayout {
     private boolean closingMode;
     private boolean leftOpen;
     private boolean rightOpen;
+    private boolean pluginPageDismissible;
     private boolean exclusionLeft;
     private boolean exclusionRight;
     private volatile boolean horizontalContent;
@@ -74,6 +76,13 @@ public final class EdgeSwipeLayout extends FrameLayout {
     public void setOpenPanels(boolean leftOpen, boolean rightOpen) {
         this.leftOpen = leftOpen;
         this.rightOpen = rightOpen;
+    }
+
+    public void setPluginPageDismissible(boolean dismissible) {
+        pluginPageDismissible = dismissible;
+        if (!dismissible && !leftOpen && !rightOpen) {
+            clearGesture();
+        }
     }
 
     public void setHorizontalContent(boolean horizontal) {
@@ -120,7 +129,7 @@ public final class EdgeSwipeLayout extends FrameLayout {
                 }
                 startX = event.getX();
                 startY = event.getY();
-                closingMode = leftOpen || rightOpen;
+                closingMode = leftOpen || rightOpen || pluginPageDismissible;
                 if (closingMode || startX <= edgeWidthPx
                         || startX >= getWidth() - edgeWidthPx) {
                     tracking = true;
@@ -152,24 +161,31 @@ public final class EdgeSwipeLayout extends FrameLayout {
                     tracking = false;
                     return false;
                 }
-                EdgeSwipeRules.Side side;
                 if (closingMode) {
-                    side = EdgeSwipeRules.closingSide(
-                            leftOpen, rightOpen, planHandleDrag, dx, dy, closeDistancePx);
-                } else {
-                    boolean leftEdge = startX <= edgeWidthPx;
-                    if (leftEdge ? dx < -touchSlopPx : dx > touchSlopPx) {
-                        tracking = false;
+                    EdgeSwipeRules.CloseTarget target = EdgeSwipeRules.closingTarget(
+                            leftOpen, rightOpen, pluginPageDismissible,
+                            planHandleDrag, dx, dy, closeDistancePx);
+                    if (target == null) {
                         return false;
                     }
-                    side = EdgeSwipeRules.decide(
-                            getWidth(), edgeWidthPx, openDistancePx,
-                            startX, startY, x, y);
+                    intercepted = true;
+                    tracking = false;
+                    dispatchClose(target);
+                    return true;
                 }
+                EdgeSwipeRules.Side side;
+                boolean leftEdge = startX <= edgeWidthPx;
+                if (leftEdge ? dx < -touchSlopPx : dx > touchSlopPx) {
+                    tracking = false;
+                    return false;
+                }
+                side = EdgeSwipeRules.decide(
+                        getWidth(), edgeWidthPx, openDistancePx,
+                        startX, startY, x, y);
                 if (side != null) {
                     intercepted = true;
                     tracking = false;
-                    dispatch(side, !closingMode);
+                    dispatch(side, true);
                     return true;
                 }
                 return false;
@@ -207,6 +223,20 @@ public final class EdgeSwipeLayout extends FrameLayout {
             }
             listener.onEdgeSwipe(side, opening);
         }
+    }
+
+    private void dispatchClose(EdgeSwipeRules.CloseTarget target) {
+        if (target == EdgeSwipeRules.CloseTarget.PLUGIN_PAGE) {
+            if (swipeEnabled && listener != null) {
+                if (AppModules.isEnabled(getContext(), ModuleId.HAPTIC_FEEDBACK)) {
+                    performHapticFeedback(HapticFeedbackConstants.CONTEXT_CLICK);
+                }
+                listener.onPluginPageSwipe();
+            }
+            return;
+        }
+        dispatch(target == EdgeSwipeRules.CloseTarget.LEFT_PANEL
+                ? EdgeSwipeRules.Side.LEFT : EdgeSwipeRules.Side.RIGHT, false);
     }
 
     private void clearGesture() {

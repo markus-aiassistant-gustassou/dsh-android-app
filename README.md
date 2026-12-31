@@ -193,7 +193,11 @@ mostraria, com atalhos e avisos que faltam no navegador.
   seta e a alça da barra nativa continuam tendo prioridade. Se o toque começar
   em uma tabela ou em qualquer conteúdo que passe da largura da tela, o arrasto
   rola esse conteúdo em vez de fechar o painel. O gesto pode ser desligado no
-  cartão **Tela e gestos**.
+  cartão **Tela e gestos**. Com uma página de plugin aberta e nenhum painel
+  lateral na frente, arrastar a página para a esquerda também fecha e volta à
+  sessão anterior, com a mesma animação de saída do botão voltar. O gesto não
+  começa com diálogo, menu, campo de texto, seleção de texto ou conteúdo com
+  rolagem horizontal por baixo do dedo, nem sem uma sessão anterior.
 - Nas telas **Configurar** e nas páginas de seção, arrastar a página para a
   direita também fecha e volta à tela anterior. A página acompanha o dedo
   sobre um fundo escurecido. Soltar depois de cerca de um quarto da largura ou
@@ -348,8 +352,8 @@ mostraria, com atalhos e avisos que faltam no navegador.
   em até 2 segundos fecha o app. A saída da página de plugin é animada: o
   painel do plugin desliza inteiro para a esquerda e sai da tela, com o
   fundo acompanhando o texto, como a gaveta esquerda do DSH, revelando o
-  chat por baixo. Só depois disso ele navega no
-  histórico do WebView e, sem histórico,
+  chat por baixo. O arrasto para a esquerda também dispara essa saída. Só
+  depois disso ele navega no histórico do WebView e, sem histórico,
   mostra na parte de baixo o aviso **Aperte Voltar mais uma vez para sair**; o
   segundo toque em até 2 segundos fecha o app. O interruptor **Voltar duas
   vezes para sair**, em **Tela e gestos**, vem ligado por padrão e, desligado,

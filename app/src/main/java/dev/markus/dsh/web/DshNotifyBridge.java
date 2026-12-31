@@ -32,7 +32,8 @@ public final class DshNotifyBridge implements WebViewCompat.WebMessageListener {
         void onPlanHandleDrag(boolean blocked);
         void onPageBackAvailable(boolean available);
         void onPluginBackState(boolean settingsOpen, boolean pluginPageOpen,
-                               boolean previousSessionAvailable);
+                               boolean previousSessionAvailable,
+                               boolean swipeAvailable);
         void onSidebarChatOpen(boolean open);
         void onSessionState(boolean active);
         void onStartVoice();
@@ -123,7 +124,8 @@ public final class DshNotifyBridge implements WebViewCompat.WebMessageListener {
         } else if ("pluginBackState".equals(type)) {
             listener.onPluginBackState(json.optBoolean("settingsOpen"),
                     json.optBoolean("pluginPageOpen"),
-                    json.optBoolean("previousSessionAvailable"));
+                    json.optBoolean("previousSessionAvailable"),
+                    json.optBoolean("swipeAvailable"));
         } else if ("sidebarChatOpen".equals(type)) {
             listener.onSidebarChatOpen(json.optBoolean("open"));
         } else if ("sessionState".equals(type)) {

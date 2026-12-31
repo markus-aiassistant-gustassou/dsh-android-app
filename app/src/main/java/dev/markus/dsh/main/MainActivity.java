@@ -144,6 +144,7 @@ public class MainActivity extends Activity {
     private boolean settingsLaunchPending;
     private boolean pluginPageOpen;
     private boolean previousSessionAvailable;
+    private boolean pluginSwipeAvailable;
     private boolean returnToSessionPending;
     private int returnToSessionGeneration;
     private boolean clearHistoryAfterLoad;
@@ -389,6 +390,7 @@ public class MainActivity extends Activity {
         pageUrl = null;
         leftPanelOpen = false;
         rightPanelOpen = false;
+        pluginSwipeAvailable = false;
         setContentView(R.layout.activity_main);
         createMainParts(savedBaseUrl);
         downloadBridge();
@@ -722,11 +724,19 @@ public class MainActivity extends Activity {
             prepareMainFrameLoad();
             web.reload();
         });
-        edgeSwipe.setOnEdgeSwipeListener((side, opening) -> {
-            if (opening) {
-                openDshPanel(side);
-            } else {
-                closeDshPanel(side);
+        edgeSwipe.setOnEdgeSwipeListener(new EdgeSwipeLayout.OnEdgeSwipeListener() {
+            @Override
+            public void onEdgeSwipe(EdgeSwipeRules.Side side, boolean opening) {
+                if (opening) {
+                    openDshPanel(side);
+                } else {
+                    closeDshPanel(side);
+                }
+            }
+
+            @Override
+            public void onPluginPageSwipe() {
+                dismissPluginPageBySwipe();
             }
         });
         edgeSwipe.setSwipeEnabled(AppModules.isEnabled(this, ModuleId.PANEL_SWIPE));
@@ -2014,6 +2024,19 @@ public class MainActivity extends Activity {
         pageScripts.closePanel(side);
     }
 
+    private void dismissPluginPageBySwipe() {
+        if (web == null || pageScripts == null || isFinishing() || isDestroyed()
+                || isRendererGone() || !isCurrentPageConfigured()
+                || !AppModules.isEnabled(this, ModuleId.PANEL_SWIPE)
+                || settingsOpen || leftPanelOpen || rightPanelOpen
+                || !pluginPageOpen || !previousSessionAvailable
+                || !pluginSwipeAvailable) {
+            return;
+        }
+        resetTouchBlockers();
+        pageScripts.dismissPluginPageBySwipe();
+    }
+
     private void toggleDshPanel(boolean leftSide) {
         if (web == null || pageScripts == null || isRendererGone()) {
             return;
@@ -2083,11 +2106,14 @@ public class MainActivity extends Activity {
     }
 
     void notifyPluginBackState(boolean nextSettingsOpen, boolean nextPluginPageOpen,
-                                boolean nextPreviousSessionAvailable) {
+                                boolean nextPreviousSessionAvailable,
+                                boolean nextSwipeAvailable) {
         boolean configured = isCurrentPageConfigured();
         boolean nextSettings = configured && nextSettingsOpen;
         boolean nextPluginPage = configured && nextPluginPageOpen;
         boolean nextPrevious = configured && nextPreviousSessionAvailable;
+        boolean nextSwipe = configured && nextSwipeAvailable && nextPluginPage
+                && nextPrevious && !nextSettings;
         if (settingsOpen != nextSettings || pluginPageOpen != nextPluginPage
                 || previousSessionAvailable != nextPrevious) {
             resetBackExit();
@@ -2095,6 +2121,10 @@ public class MainActivity extends Activity {
         settingsOpen = nextSettings;
         pluginPageOpen = nextPluginPage;
         previousSessionAvailable = nextPrevious;
+        pluginSwipeAvailable = nextSwipe;
+        if (edgeSwipe != null) {
+            edgeSwipe.setPluginPageDismissible(nextSwipe);
+        }
     }
 
     public void onPageStarted(String url) {
@@ -2119,6 +2149,7 @@ public class MainActivity extends Activity {
         settingsOpen = false;
         pluginPageOpen = false;
         previousSessionAvailable = false;
+        pluginSwipeAvailable = false;
         returnToSessionPending = false;
         returnToSessionGeneration++;
         resetBackExit();
@@ -2131,6 +2162,7 @@ public class MainActivity extends Activity {
         }
         if (edgeSwipe != null) {
             edgeSwipe.setOpenPanels(false, false);
+            edgeSwipe.setPluginPageDismissible(false);
         }
         // Erro HTTP pode chegar antes deste evento: nesse caso o painel já
         // está visível e a carga marcada como falha, e preparar de novo
@@ -2232,6 +2264,7 @@ public class MainActivity extends Activity {
         settingsOpen = false;
         pluginPageOpen = false;
         previousSessionAvailable = false;
+        pluginSwipeAvailable = false;
         returnToSessionPending = false;
         returnToSessionGeneration++;
         clearHistoryAfterLoad = false;
@@ -2243,6 +2276,7 @@ public class MainActivity extends Activity {
         }
         if (edgeSwipe != null) {
             edgeSwipe.setOpenPanels(false, false);
+            edgeSwipe.setPluginPageDismissible(false);
         }
     }
 

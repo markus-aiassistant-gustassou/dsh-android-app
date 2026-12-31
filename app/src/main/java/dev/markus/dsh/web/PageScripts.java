@@ -86,6 +86,12 @@ public final class PageScripts {
         web.evaluateJavascript(js, callback);
     }
 
+    public void dismissPluginPageBySwipe() {
+        String js = "(function(){return window.__dshDismissPluginPage"
+                + "&&window.__dshDismissPluginPage()===true;})()";
+        web.evaluateJavascript(js, null);
+    }
+
     public void applyPluginBackCss() {
         String css = readRaw(R.raw.plugin_back);
         String js = "(function(){"

@@ -108,6 +108,8 @@ public class MainLifecycleFixesGuardTest {
         assertTrue(clear.contains("rightPanelOpen = false;"));
         assertTrue(clear.contains("setPanelStates(false, false)"));
         assertTrue(clear.contains("setOpenPanels(false, false)"));
+        assertTrue(clear.contains("pluginSwipeAvailable = false;"));
+        assertTrue(clear.contains("setPluginPageDismissible(false)"));
     }
 
     @Test

@@ -44,6 +44,7 @@ public class PluginBackNavigationGuardTest {
         assertTrue(js.contains("type: 'pluginBackState'"));
         assertTrue(js.contains("pluginPageOpen"));
         assertTrue(js.contains("previousSessionAvailable"));
+        assertTrue(js.contains("swipeAvailable"));
         assertTrue(js.contains("reportPluginBackState"));
         assertTrue(js.contains("'data-global-panel'"));
         assertFalse(js.contains("aria-label"));
@@ -81,7 +82,7 @@ public class PluginBackNavigationGuardTest {
         int pagehide = js.indexOf("window.addEventListener('pagehide'");
         assertTrue(pagehide >= 0);
         String hide = js.substring(pagehide);
-        assertTrue(hide.contains("notifyPluginBackState(false, false, false)"));
+        assertTrue(hide.contains("notifyPluginBackState(false, false, false, false)"));
         int pageshow = js.indexOf("window.addEventListener('pageshow'");
         assertTrue(pageshow >= 0);
         String show = js.substring(pageshow);
@@ -97,6 +98,8 @@ public class PluginBackNavigationGuardTest {
         String listener = source("java/dev/markus/dsh/main/MainNotifyListener.java");
         assertTrue(listener.contains("onPluginBackState"));
         assertTrue(listener.contains("notifyPluginBackState"));
+        assertTrue(bridge.contains("swipeAvailable"));
+        assertTrue(listener.contains("swipeAvailable"));
 
         String scripts = source("java/dev/markus/dsh/web/PageScripts.java");
         assertTrue(scripts.contains("returnToSession"));
@@ -108,5 +111,39 @@ public class PluginBackNavigationGuardTest {
         assertTrue(main.contains("settingsOpen"));
         assertTrue(main.contains("pluginPageOpen"));
         assertTrue(main.contains("previousSessionAvailable"));
+        assertTrue(main.contains("pluginSwipeAvailable"));
+    }
+
+    @Test
+    public void scriptDismissesPluginByGestureWithoutClosingTopModalsOrExiting() throws IOException {
+        String js = raw("panel_state.js");
+        int start = js.indexOf("window.__dshDismissPluginPage = function");
+        int end = js.indexOf("window.__dshReturnToSession", start);
+        assertTrue(start >= 0 && end > start);
+        String dismiss = js.substring(start, end);
+        assertTrue(dismiss.contains("blockingOverlay()"));
+        assertTrue(dismiss.contains("settingsDialog()"));
+        assertTrue(dismiss.contains("findSessionRow()"));
+        assertTrue(dismiss.contains("closePluginToSession(row)"));
+        assertTrue(dismiss.contains("lastPluginDismissAt"));
+        assertTrue(dismiss.contains("PLUGIN_DISMISS_GUARD_MS"));
+        assertFalse(dismiss.contains("dispatchEscapeKey"));
+        assertFalse(dismiss.contains("__dshReturnToSession"));
+        assertFalse(dismiss.contains("handleExitBack"));
+    }
+
+    @Test
+    public void scriptSharesThePluginExitAnimationWithBack() throws IOException {
+        String js = raw("panel_state.js");
+        assertTrue(js.contains("function closePluginToSession(row)"));
+        int close = js.indexOf("function closePluginToSession(row)");
+        String closeBody = js.substring(close,
+                js.indexOf("window.__dshDismissPluginPage", close));
+        assertTrue(closeBody.contains("animatePluginBack(row)"));
+        assertTrue(closeBody.contains("row.click()"));
+        assertTrue(js.indexOf("closePluginToSession(row)", close + 1)
+                < js.indexOf("window.__dshReturnToSession", close));
+        assertTrue(js.substring(js.indexOf("window.__dshReturnToSession"))
+                .contains("closePluginToSession(row)"));
     }
 }

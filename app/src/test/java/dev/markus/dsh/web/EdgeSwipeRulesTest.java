@@ -103,4 +103,36 @@ public class EdgeSwipeRulesTest {
         assertNull(EdgeSwipeRules.closingSide(true, false, -60f, 50f, 40f));
         assertNull(EdgeSwipeRules.closingSide(false, true, 60f, 50f, 40f));
     }
+
+    @Test
+    public void pluginPageClosesOnlyWithALeftwardDragWhenPanelsAreClosed() {
+        assertEquals(EdgeSwipeRules.CloseTarget.PLUGIN_PAGE,
+                EdgeSwipeRules.closingTarget(false, false, true, false,
+                        -60f, 10f, 40f));
+        assertNull(EdgeSwipeRules.closingTarget(false, false, true, false,
+                60f, 10f, 40f));
+        assertNull(EdgeSwipeRules.closingTarget(false, false, true, false,
+                -39f, 10f, 40f));
+        assertNull(EdgeSwipeRules.closingTarget(false, false, true, false,
+                -60f, 50f, 40f));
+        assertNull(EdgeSwipeRules.closingTarget(false, false, false, false,
+                -60f, 10f, 40f));
+    }
+
+    @Test
+    public void openPanelsTakePriorityOverThePluginPage() {
+        assertEquals(EdgeSwipeRules.CloseTarget.LEFT_PANEL,
+                EdgeSwipeRules.closingTarget(true, false, true, false,
+                        -60f, 10f, 40f));
+        assertEquals(EdgeSwipeRules.CloseTarget.LEFT_PANEL,
+                EdgeSwipeRules.closingTarget(true, true, true, true,
+                        -60f, 10f, 40f));
+        assertEquals(EdgeSwipeRules.CloseTarget.RIGHT_PANEL,
+                EdgeSwipeRules.closingTarget(false, true, true, false,
+                        60f, 10f, 40f));
+        assertNull(EdgeSwipeRules.closingTarget(false, true, true, false,
+                -60f, 10f, 40f));
+        assertNull(EdgeSwipeRules.closingTarget(true, false, true, false,
+                60f, 10f, 40f));
+    }
 }

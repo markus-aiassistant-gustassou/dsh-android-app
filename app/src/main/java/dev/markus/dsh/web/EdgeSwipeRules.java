@@ -13,6 +13,12 @@ public final class EdgeSwipeRules {
         RIGHT
     }
 
+    public enum CloseTarget {
+        LEFT_PANEL,
+        RIGHT_PANEL,
+        PLUGIN_PAGE
+    }
+
     private static final float HORIZONTAL_RATIO = 1.5f;
 
     private EdgeSwipeRules() {
@@ -53,6 +59,24 @@ public final class EdgeSwipeRules {
         }
         if (rightOpen && !handleDragBlocked && isOutward(Side.RIGHT, dx, dy, distance)) {
             return Side.RIGHT;
+        }
+        return null;
+    }
+
+    static CloseTarget closingTarget(boolean leftOpen, boolean rightOpen,
+                                     boolean pluginDismissible,
+                                     boolean handleDragBlocked,
+                                     float dx, float dy, float distance) {
+        if (leftOpen && isOutward(Side.LEFT, dx, dy, distance)) {
+            return CloseTarget.LEFT_PANEL;
+        }
+        if (rightOpen && !handleDragBlocked
+                && isOutward(Side.RIGHT, dx, dy, distance)) {
+            return CloseTarget.RIGHT_PANEL;
+        }
+        if (!leftOpen && !rightOpen && pluginDismissible
+                && isOutward(Side.LEFT, dx, dy, distance)) {
+            return CloseTarget.PLUGIN_PAGE;
         }
         return null;
     }

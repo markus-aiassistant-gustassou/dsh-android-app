@@ -42,6 +42,8 @@ public class MainErrorStateGuardTest {
         assertTrue(helper.contains("settingsOpen = false;"));
         assertTrue(helper.contains("pluginPageOpen = false;"));
         assertTrue(helper.contains("previousSessionAvailable = false;"));
+        assertTrue(helper.contains("pluginSwipeAvailable = false;"));
+        assertTrue(helper.contains("setPluginPageDismissible(false)"));
         assertTrue(helper.contains("resetBackExit();"));
         assertTrue(helper.contains("pageUrl = null;"));
         assertTrue(helper.contains("pageLoaded = false;"));

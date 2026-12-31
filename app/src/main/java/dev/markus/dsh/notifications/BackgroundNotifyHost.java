@@ -314,7 +314,8 @@ final class BackgroundNotifyHost {
 
         @Override
         public void onPluginBackState(boolean settingsOpen, boolean pluginPageOpen,
-                                      boolean previousSessionAvailable) {
+                                      boolean previousSessionAvailable,
+                                      boolean swipeAvailable) {
         }
 
         @Override
