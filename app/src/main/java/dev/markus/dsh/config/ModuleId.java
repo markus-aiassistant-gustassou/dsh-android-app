@@ -20,6 +20,8 @@ public enum ModuleId {
     TOUCH("touchMode", true, null),
     PULL_REFRESH("pullRefresh", true, null),
     PANEL_SWIPE("panelSwipe", true, null),
+    PLUGIN_SWIPE("pluginSwipe", true, null),
+    SETTINGS_SWIPE("settingsSwipe", true, null),
     MUTE_START("muted", true, null),
     KEEP_SCREEN("keepScreen", false, null),
     HAPTIC_FEEDBACK("hapticFeedback", true, null),

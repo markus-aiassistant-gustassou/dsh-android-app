@@ -151,7 +151,11 @@
     <string name="summary_touch">更大的按钮和可调节的 DSH 文本。</string>
     <string name="summary_pull">拉动屏幕顶部的条带会重新加载 DSH。</string>
     <string name="label_panel_swipe">拖动边缘以打开 DSH 面板</string>
-    <string name="summary_panel_swipe">从左侧或右侧边缘滑动以打开侧面板。打开插件页面后，向左拖动该页面可返回会话。在栏箭头上，点击继续打开本机栏。</string>
+    <string name="summary_panel_swipe">从左侧或右侧边缘滑动以打开侧面板。在栏箭头上，点击继续打开本机栏。</string>
+    <string name="label_plugin_swipe">拖动关闭插件页面</string>
+    <string name="summary_plugin_swipe">打开插件页面后，向左拖动该页面可返回会话。对话框、菜单、文本输入框、文本选择和可横向滚动的内容保留各自的手势。</string>
+    <string name="label_settings_swipe">拖动关闭设置屏幕</string>
+    <string name="summary_settings_swipe">在设置屏幕及其分区页面中，向右拖动页面可关闭。文本输入框、开关、滑块和可横向滚动的区域保留各自的手势。</string>
     <string name="label_back_closes_panels">返回键关闭 DSH 面板</string>
     <string name="summary_back_closes_panels">当侧面板打开时，后退按钮会在导航之前关闭面板。</string>
     <string name="label_confirm_exit">按两次返回键退出</string>

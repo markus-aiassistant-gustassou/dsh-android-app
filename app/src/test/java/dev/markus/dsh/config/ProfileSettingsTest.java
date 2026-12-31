@@ -78,6 +78,8 @@ public class ProfileSettingsTest {
         assertFalse(defaults.values().containsKey(ProfileSettings.KEY_ACCESS_PROFILES));
         assertEquals("true", defaults.get(ModuleId.SIDEBAR.key()));
         assertEquals("true", defaults.get(ModuleId.PANEL_SWIPE.key()));
+        assertEquals("true", defaults.get(ModuleId.PLUGIN_SWIPE.key()));
+        assertEquals("true", defaults.get(ModuleId.SETTINGS_SWIPE.key()));
         assertEquals("true", defaults.get(ModuleId.NOTIFICATIONS.key()));
         assertEquals("true", defaults.get(ModuleId.NOTIFY_BACKGROUND.key()));
         assertEquals("false", defaults.get(ModuleId.KEEP_SCREEN.key()));

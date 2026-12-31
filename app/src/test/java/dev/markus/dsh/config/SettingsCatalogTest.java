@@ -7,6 +7,7 @@ import org.junit.Test;
 import dev.markus.dsh.R;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertNotNull;
+import static org.junit.Assert.assertTrue;
 
 
 
@@ -95,6 +96,27 @@ public class SettingsCatalogTest {
             }
         }
         assertEquals(true, found);
+    }
+
+    @Test
+    public void pluginAndSettingsSwipeHaveTheirOwnToggles() {
+        assertEquals(true, hasRow(SettingsCatalog.CARD_SCREEN_GESTURES,
+                ModuleId.PLUGIN_SWIPE));
+        assertEquals(true, hasRow(SettingsCatalog.CARD_SCREEN_GESTURES,
+                ModuleId.SETTINGS_SWIPE));
+        for (SettingsCatalog.Card card : SettingsCatalog.cards()) {
+            if (!SettingsCatalog.CARD_SCREEN_GESTURES.equals(card.id)) {
+                continue;
+            }
+            for (SettingsCatalog.Row row : card.rows) {
+                if (row.module == ModuleId.PLUGIN_SWIPE
+                        || row.module == ModuleId.SETTINGS_SWIPE) {
+                    assertEquals(SettingsCatalog.Type.MODULE_TOGGLE, row.type);
+                    assertTrue(row.titleRes != 0);
+                    assertTrue(row.summaryRes != 0);
+                }
+            }
+        }
     }
 
     @Test

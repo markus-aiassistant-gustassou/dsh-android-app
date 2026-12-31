@@ -191,6 +191,10 @@ public final class SettingsCatalog {
                 R.string.summary_pull), R.string.group_gestures));
         gestures.add(grouped(toggle(ModuleId.PANEL_SWIPE, R.string.label_panel_swipe,
                 R.string.summary_panel_swipe), R.string.group_gestures));
+        gestures.add(grouped(toggle(ModuleId.PLUGIN_SWIPE, R.string.label_plugin_swipe,
+                R.string.summary_plugin_swipe), R.string.group_gestures));
+        gestures.add(grouped(toggle(ModuleId.SETTINGS_SWIPE, R.string.label_settings_swipe,
+                R.string.summary_settings_swipe), R.string.group_gestures));
         gestures.add(grouped(toggle(ModuleId.BACK_CLOSES_PANELS,
                 R.string.label_back_closes_panels,
                 R.string.summary_back_closes_panels), R.string.group_gestures));

@@ -57,6 +57,7 @@ public final class SwipeDismissLayout extends FrameLayout {
     private boolean settling;
     private boolean dismissed;
     private boolean excludedDown;
+    private boolean swipeEnabled = true;
 
     public SwipeDismissLayout(Context context, AttributeSet attrs) {
         super(context, attrs);
@@ -69,6 +70,16 @@ public final class SwipeDismissLayout extends FrameLayout {
 
     public void setOnDismissListener(OnDismissListener listener) {
         this.listener = listener;
+    }
+
+    public void setSwipeEnabled(boolean enabled) {
+        if (swipeEnabled == enabled) {
+            return;
+        }
+        swipeEnabled = enabled;
+        if (!enabled) {
+            cancelInteraction();
+        }
     }
 
     public void cancelInteraction() {
@@ -245,6 +256,7 @@ public final class SwipeDismissLayout extends FrameLayout {
     private boolean canStart(MotionEvent event) {
         return listener != null
                 && isEnabled()
+                && swipeEnabled
                 && !dismissed
                 && !excludedDown
                 && event.getPointerCount() == 1;

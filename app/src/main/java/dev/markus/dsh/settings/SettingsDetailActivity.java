@@ -17,6 +17,7 @@ import android.widget.Toast;
 import androidx.appcompat.app.AppCompatActivity;
 import dev.markus.dsh.DshApp;
 import dev.markus.dsh.config.AppConfig;
+import dev.markus.dsh.config.AppModules;
 import dev.markus.dsh.config.ModuleId;
 import dev.markus.dsh.config.SettingsCatalog;
 import dev.markus.dsh.diagnostics.DiagnosticsActivity;
@@ -82,6 +83,7 @@ public class SettingsDetailActivity extends AppCompatActivity {
         setContentView(R.layout.activity_settings_detail);
         swipeDismiss = findViewById(R.id.settingsSwipe);
         swipeDismiss.setOnDismissListener(this::finishFromSwipe);
+        applySettingsSwipe();
         scrollView = findViewById(R.id.detailScroll);
         findViewById(R.id.btnDetailBack).setOnClickListener(v -> finish());
         LinearLayout container = findViewById(R.id.detailContainer);
@@ -91,6 +93,7 @@ public class SettingsDetailActivity extends AppCompatActivity {
                 if (id == ModuleId.LOCK_SECURE_SCREEN || id == ModuleId.APP_LOCK) {
                     SecureScreen.apply(SettingsDetailActivity.this);
                 }
+                applySettingsSwipe();
                 SetupActivity.applyModuleSideEffects(SettingsDetailActivity.this, id,
                         () -> MainActivityRef.applySettingsLive());
                 MainActivityRef.applySettingsLive();
@@ -271,6 +274,7 @@ public class SettingsDetailActivity extends AppCompatActivity {
         if (!contentReady || lockGuard.blocksWithCover()) {
             return;
         }
+        applySettingsSwipe();
         if (settingsPanel != null) {
             settingsPanel.refreshRows();
             settingsPanel.refreshCardState();
@@ -289,6 +293,13 @@ public class SettingsDetailActivity extends AppCompatActivity {
             overridePendingTransition(0, 0);
         }
         finish();
+    }
+
+    private void applySettingsSwipe() {
+        if (swipeDismiss != null) {
+            swipeDismiss.setSwipeEnabled(
+                    AppModules.isEnabled(this, ModuleId.SETTINGS_SWIPE));
+        }
     }
 
     @Override

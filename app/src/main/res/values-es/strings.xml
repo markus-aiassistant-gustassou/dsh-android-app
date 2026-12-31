@@ -155,7 +155,11 @@
     <string name="summary_touch">Botones más grandes y texto DSH ajustable.</string>
     <string name="summary_pull">Al tirar de la tira superior de la pantalla se recarga el DSH.</string>
     <string name="label_panel_swipe">Arrastrar el borde para abrir paneles DSH</string>
-    <string name="summary_panel_swipe">Desliza el dedo desde el borde izquierdo o derecho para abrir el panel lateral. Con una página de plugin abierta, arrástrala hacia la izquierda para volver a la sesión. En la flecha de la barra, al tocar continúa para abrir la barra nativa.</string>
+    <string name="summary_panel_swipe">Desliza el dedo desde el borde izquierdo o derecho para abrir el panel lateral. En la flecha de la barra, al tocar continúa para abrir la barra nativa.</string>
+    <string name="label_plugin_swipe">Arrastrar para cerrar la página de plugin</string>
+    <string name="summary_plugin_swipe">Con una página de plugin abierta, arrástrala hacia la izquierda para volver a la sesión. Diálogos, menús, campos de texto, selecciones y contenido horizontal conservan sus propios gestos.</string>
+    <string name="label_settings_swipe">Arrastrar para cerrar Configurar</string>
+    <string name="summary_settings_swipe">En la pantalla Configurar y en las páginas de sección, arrastra la página hacia la derecha para cerrarla. Campos, interruptores, controles deslizantes y áreas con desplazamiento horizontal conservan sus propios gestos.</string>
     <string name="label_back_closes_panels">Atrás cierra los paneles del DSH</string>
     <string name="summary_back_closes_panels">Con un panel lateral abierto, el botón Atrás cierra el panel antes de navegar.</string>
     <string name="label_confirm_exit">Pulsar Atrás dos veces para salir</string>

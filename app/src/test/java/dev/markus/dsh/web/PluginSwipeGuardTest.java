@@ -110,6 +110,8 @@ public class PluginSwipeGuardTest {
         assertTrue(nativeDismiss.contains("!pluginSwipeAvailable"));
         assertTrue(nativeDismiss.contains("!pluginPageOpen"));
         assertTrue(nativeDismiss.contains("!previousSessionAvailable"));
+        assertTrue(nativeDismiss.contains("ModuleId.PLUGIN_SWIPE"));
+        assertFalse(nativeDismiss.contains("ModuleId.PANEL_SWIPE"));
         assertTrue(nativeDismiss.contains("pageScripts.dismissPluginPageBySwipe()"));
         assertFalse(nativeDismiss.contains("returnToSession()"));
         assertFalse(nativeDismiss.contains("handleExitBack()"));
@@ -128,6 +130,10 @@ public class PluginSwipeGuardTest {
         String layout = source("java/dev/markus/dsh/web/EdgeSwipeLayout.java");
         assertTrue(layout.contains("void onPluginPageSwipe()"));
         assertTrue(layout.contains("setPluginPageDismissible(boolean dismissible)"));
+        assertTrue(layout.contains("setPanelSwipeEnabled(boolean enabled)"));
+        assertTrue(layout.contains("setPluginSwipeEnabled(boolean enabled)"));
+        assertTrue(layout.contains("panelSwipeEnabled, pluginSwipeEnabled"));
+        assertFalse(layout.contains("setSwipeEnabled"));
         assertTrue(layout.contains("closingTarget("));
         assertTrue(layout.contains("EdgeSwipeRules.CloseTarget.PLUGIN_PAGE"));
         assertFalse(layout.contains("closingSide("));
@@ -147,6 +153,7 @@ public class PluginSwipeGuardTest {
         assertTrue(notify.contains("nextSwipeAvailable"));
         assertTrue(notify.contains("pluginSwipeAvailable = nextSwipe"));
         assertTrue(notify.contains("edgeSwipe.setPluginPageDismissible(nextSwipe)"));
+        assertTrue(notify.contains("applyGestureExclusion()"));
 
         String started = region(main, "public void onPageStarted(", "public void onPageFinished(");
         assertTrue(started.contains("pluginSwipeAvailable = false"));
@@ -154,5 +161,30 @@ public class PluginSwipeGuardTest {
         String clear = region(main, "private void clearPageState()", "public void showAuthError()");
         assertTrue(clear.contains("pluginSwipeAvailable = false"));
         assertTrue(clear.contains("edgeSwipe.setPluginPageDismissible(false)"));
+        assertTrue(clear.contains("applyGestureExclusion()"));
+    }
+
+    @Test
+    public void pluginGestureHasItsOwnSwitchAndKeepsTheRightEdgeForItself()
+            throws IOException {
+        String main = source("java/dev/markus/dsh/main/MainActivity.java");
+        String initial = region(main, "private void applyInitialSettings()",
+                "private void configureWebView()");
+        assertTrue(initial.contains("setPanelSwipeEnabled"));
+        assertTrue(initial.contains("setPluginSwipeEnabled"));
+        assertTrue(initial.contains("ModuleId.PANEL_SWIPE"));
+        assertTrue(initial.contains("ModuleId.PLUGIN_SWIPE"));
+
+        String policy = region(main, "private void applyTableTouchPolicy()",
+                "private void applyFullscreenForState()");
+        assertTrue(policy.contains("setPanelSwipeEnabled"));
+        assertTrue(policy.contains("setPluginSwipeEnabled"));
+        assertTrue(policy.contains("ModuleId.PLUGIN_SWIPE"));
+
+        String exclusion = region(main, "private void applyGestureExclusion()",
+                "private void openDshPanel(");
+        assertTrue(exclusion.contains("ModuleId.PLUGIN_SWIPE"));
+        assertTrue(exclusion.contains("pluginSwipeAvailable"));
+        assertTrue(exclusion.contains("else if (pluginSwipe)"));
     }
 }

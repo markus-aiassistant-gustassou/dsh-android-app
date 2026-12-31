@@ -739,7 +739,10 @@ public class MainActivity extends Activity {
                 dismissPluginPageBySwipe();
             }
         });
-        edgeSwipe.setSwipeEnabled(AppModules.isEnabled(this, ModuleId.PANEL_SWIPE));
+        edgeSwipe.setPanelSwipeEnabled(
+                AppModules.isEnabled(this, ModuleId.PANEL_SWIPE));
+        edgeSwipe.setPluginSwipeEnabled(
+                AppModules.isEnabled(this, ModuleId.PLUGIN_SWIPE));
         applyGestureExclusion();
         applyKeepScreen();
         NotificationCenter.ensureChannels(this);
@@ -1025,8 +1028,10 @@ public class MainActivity extends Activity {
     private void applyTableTouchPolicy() {
         boolean blocked = tableModeWanted();
         if (edgeSwipe != null) {
-            edgeSwipe.setSwipeEnabled(
+            edgeSwipe.setPanelSwipeEnabled(
                     !blocked && AppModules.isEnabled(this, ModuleId.PANEL_SWIPE));
+            edgeSwipe.setPluginSwipeEnabled(
+                    !blocked && AppModules.isEnabled(this, ModuleId.PLUGIN_SWIPE));
         }
         if (swipe != null) {
             swipe.setEnabled(!blocked && AppModules.isEnabled(this, ModuleId.PULL_REFRESH));
@@ -1462,11 +1467,18 @@ public class MainActivity extends Activity {
         }
         boolean blocked = tableModeWanted();
         boolean panelSwipe = !blocked && AppModules.isEnabled(this, ModuleId.PANEL_SWIPE);
+        boolean pluginSwipe = !blocked
+                && AppModules.isEnabled(this, ModuleId.PLUGIN_SWIPE)
+                && pluginSwipeAvailable;
         boolean sidebar = !blocked && AppModules.isEnabled(this, ModuleId.SIDEBAR);
         boolean left = false;
         boolean right = false;
         if (panelSwipe) {
             left = true;
+            right = true;
+        } else if (pluginSwipe) {
+            // O voltar do sistema começa na borda direita indo para a esquerda,
+            // o mesmo sentido do fechamento da página de plugin.
             right = true;
         }
         if (sidebar) {
@@ -2027,7 +2039,7 @@ public class MainActivity extends Activity {
     private void dismissPluginPageBySwipe() {
         if (web == null || pageScripts == null || isFinishing() || isDestroyed()
                 || isRendererGone() || !isCurrentPageConfigured()
-                || !AppModules.isEnabled(this, ModuleId.PANEL_SWIPE)
+                || !AppModules.isEnabled(this, ModuleId.PLUGIN_SWIPE)
                 || settingsOpen || leftPanelOpen || rightPanelOpen
                 || !pluginPageOpen || !previousSessionAvailable
                 || !pluginSwipeAvailable) {
@@ -2125,6 +2137,7 @@ public class MainActivity extends Activity {
         if (edgeSwipe != null) {
             edgeSwipe.setPluginPageDismissible(nextSwipe);
         }
+        applyGestureExclusion();
     }
 
     public void onPageStarted(String url) {
@@ -2164,6 +2177,7 @@ public class MainActivity extends Activity {
             edgeSwipe.setOpenPanels(false, false);
             edgeSwipe.setPluginPageDismissible(false);
         }
+        applyGestureExclusion();
         // Erro HTTP pode chegar antes deste evento: nesse caso o painel já
         // está visível e a carga marcada como falha, e preparar de novo
         // apagaria o erro e revelaria o corpo da resposta.
@@ -2278,6 +2292,7 @@ public class MainActivity extends Activity {
             edgeSwipe.setOpenPanels(false, false);
             edgeSwipe.setPluginPageDismissible(false);
         }
+        applyGestureExclusion();
     }
 
     public void showAuthError() {

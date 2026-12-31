@@ -19,6 +19,10 @@ public class ModuleRulesTest {
         assertTrue(ModuleId.SIDEBAR_SHOW_SERVERS.defaultEnabled());
         assertTrue(ModuleId.TOUCH.defaultEnabled());
         assertTrue(ModuleId.PANEL_SWIPE.defaultEnabled());
+        assertTrue(ModuleId.PLUGIN_SWIPE.defaultEnabled());
+        assertTrue(ModuleId.SETTINGS_SWIPE.defaultEnabled());
+        assertEquals(null, ModuleId.PLUGIN_SWIPE.parent());
+        assertEquals(null, ModuleId.SETTINGS_SWIPE.parent());
         assertTrue(ModuleId.NOTIFICATIONS.defaultEnabled());
         assertTrue(ModuleId.NOTIFY_BACKGROUND.defaultEnabled());
         assertFalse(ModuleId.NOTIFY_PRIVATE.defaultEnabled());

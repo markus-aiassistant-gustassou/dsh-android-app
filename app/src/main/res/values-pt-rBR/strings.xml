@@ -155,7 +155,11 @@
     <string name="summary_touch">Botões maiores e texto do DSH ajustável.</string>
     <string name="summary_pull">Puxar a faixa superior da tela recarrega o DSH.</string>
     <string name="label_panel_swipe">Arrasto das bordas para abrir painéis do DSH</string>
-    <string name="summary_panel_swipe">Deslize da borda esquerda ou direita para abrir o painel do lado. Com uma página de plugin aberta, arraste-a para a esquerda para voltar à sessão. Na seta da barra, o toque continua abrindo a barra nativa.</string>
+    <string name="summary_panel_swipe">Deslize da borda esquerda ou direita para abrir o painel do lado. Na seta da barra, o toque continua abrindo a barra nativa.</string>
+    <string name="label_plugin_swipe">Arrasto para fechar página de plugin</string>
+    <string name="summary_plugin_swipe">Com uma página de plugin aberta, arraste-a para a esquerda para voltar à sessão. Diálogo, menu, campo de texto, seleção e conteúdo horizontal preservam o gesto próprio.</string>
+    <string name="label_settings_swipe">Arrasto para fechar Configurar</string>
+    <string name="summary_settings_swipe">Nas telas Configurar e de seção, arraste a página para a direita para fechar. Campos, interruptores, controles deslizantes e áreas com rolagem horizontal preservam o gesto próprio.</string>
     <string name="label_back_closes_panels">Voltar fecha painéis do DSH</string>
     <string name="summary_back_closes_panels">Com um painel lateral aberto, o botão voltar fecha o painel antes de navegar.</string>
     <string name="label_confirm_exit">Voltar duas vezes para sair</string>

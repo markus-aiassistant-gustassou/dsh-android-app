@@ -153,7 +153,11 @@
     <string name="summary_touch">Larger buttons and adjustable DSH text.</string>
     <string name="summary_pull">Pulling the top strip of the screen reloads the DSH.</string>
     <string name="label_panel_swipe">Edge dragging to open DSH panels</string>
-    <string name="summary_panel_swipe">Swipe from the left or right edge to open the side panel. With a plugin page open, drag it left to return to the session. On the bar arrow, tapping continues to open the native bar.</string>
+    <string name="summary_panel_swipe">Swipe from the left or right edge to open the side panel. On the bar arrow, tapping continues to open the native bar.</string>
+    <string name="label_plugin_swipe">Drag to close plugin pages</string>
+    <string name="summary_plugin_swipe">With a plugin page open, drag it left to return to the session. Dialogs, menus, text fields, selections and horizontal content keep their own gestures.</string>
+    <string name="label_settings_swipe">Drag to close Settings</string>
+    <string name="summary_settings_swipe">On the Settings screen and section pages, drag the page right to close it. Fields, switches, sliders and horizontal scrolling areas keep their own gestures.</string>
     <string name="label_back_closes_panels">Back closes DSH panels</string>
     <string name="summary_back_closes_panels">With a side panel open, the back button closes the panel before navigating.</string>
     <string name="label_confirm_exit">Press Back twice to exit</string>

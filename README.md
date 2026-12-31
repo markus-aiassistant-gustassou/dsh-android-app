@@ -193,18 +193,23 @@ mostraria, com atalhos e avisos que faltam no navegador.
   seta e a alça da barra nativa continuam tendo prioridade. Se o toque começar
   em uma tabela ou em qualquer conteúdo que passe da largura da tela, o arrasto
   rola esse conteúdo em vez de fechar o painel. O gesto pode ser desligado no
-  cartão **Tela e gestos**. Com uma página de plugin aberta e nenhum painel
-  lateral na frente, arrastar a página para a esquerda também fecha e volta à
-  sessão anterior, com a mesma animação de saída do botão voltar. O gesto não
-  começa com diálogo, menu, campo de texto, seleção de texto ou conteúdo com
-  rolagem horizontal por baixo do dedo, nem sem uma sessão anterior.
+  cartão **Tela e gestos**.
+- Com uma página de plugin aberta e nenhum painel lateral na frente, arrastar
+  a página para a esquerda fecha e volta à sessão anterior, com a mesma
+  animação de saída do botão voltar. O gesto não começa com diálogo, menu,
+  campo de texto, seleção de texto ou conteúdo com rolagem horizontal por
+  baixo do dedo, nem sem uma sessão anterior. Ele tem um interruptor próprio,
+  **Arrasto para fechar página de plugin**, em **Configurar > Tela e gestos**,
+  ligado por padrão e independente do arrasto dos painéis.
 - Nas telas **Configurar** e nas páginas de seção, arrastar a página para a
   direita também fecha e volta à tela anterior. A página acompanha o dedo
   sobre um fundo escurecido. Soltar depois de cerca de um quarto da largura ou
   com um deslize rápido fecha; soltar antes devolve a página ao lugar. Campos
   de texto, interruptores, controles deslizantes e áreas que rolam na
   horizontal continuam com o gesto próprio. O botão voltar e o voltar do
-  sistema não mudam.
+  sistema não mudam. O arrasto pode ser desligado no interruptor **Arrasto
+  para fechar Configurar**, em **Configurar > Tela e gestos**, ligado por
+  padrão.
 - Em **Configurar > Tela e gestos**, o módulo opcional **Tela cheia** oculta a
   barra de notificações e a barra de navegação enquanto o DSH está aberto. A
   janela usa edge-to-edge com insets modernos: o conteúdo se estende até

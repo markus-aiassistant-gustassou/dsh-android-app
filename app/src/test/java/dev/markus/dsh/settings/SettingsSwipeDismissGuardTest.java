@@ -159,6 +159,34 @@ public class SettingsSwipeDismissGuardTest {
         assertTrue(view.contains("DecelerateInterpolator"));
         assertTrue(view.contains("dispatchDraw(Canvas canvas)"));
         assertTrue(view.contains("public void cancelInteraction()"));
+        assertTrue(view.contains("private boolean swipeEnabled = true;"));
+        assertTrue(view.contains("public void setSwipeEnabled(boolean enabled)"));
+        assertTrue(view.contains("if (!enabled)"));
+        assertTrue("o interruptor precisa participar do início do gesto",
+                canStart.contains("&& swipeEnabled"));
+    }
+
+    @Test
+    public void settingsSwipeUsesItsOwnModuleInBothScreens() throws IOException {
+        String setup = read("java/dev/markus/dsh/settings/SetupActivity.java");
+        String detail = read("java/dev/markus/dsh/settings/SettingsDetailActivity.java");
+        for (String source : new String[]{setup, detail}) {
+            assertTrue(source.contains("ModuleId.SETTINGS_SWIPE"));
+            assertTrue(source.contains("swipeDismiss.setSwipeEnabled("));
+            assertTrue(source.contains("private void applySettingsSwipe()"));
+            String resume = region(source, "protected void onResume()",
+                    "private void finishFromSwipe()");
+            assertTrue(resume.contains("applySettingsSwipe()"));
+        }
+        String setupContent = region(setup, "private void buildContent(",
+                "private void rebuildUi()");
+        assertTrue(setupContent.contains("applySettingsSwipe()"));
+        String setupChanged = region(setup, "private void onModuleChanged(ModuleId id)",
+                "static void applyModuleSideEffects(");
+        assertTrue(setupChanged.contains("applySettingsSwipe()"));
+        String detailChanged = region(detail, "public void onModuleChanged(ModuleId id)",
+                "public void onOptionChanged()");
+        assertTrue(detailChanged.contains("applySettingsSwipe()"));
     }
 
     @Test

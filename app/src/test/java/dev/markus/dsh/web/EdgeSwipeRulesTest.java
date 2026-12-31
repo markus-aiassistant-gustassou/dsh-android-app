@@ -135,4 +135,20 @@ public class EdgeSwipeRulesTest {
         assertNull(EdgeSwipeRules.closingTarget(true, false, true, false,
                 60f, 10f, 40f));
     }
+
+    @Test
+    public void panelAndPluginSwipeSwitchesAreIndependent() {
+        assertEquals(EdgeSwipeRules.CloseTarget.PLUGIN_PAGE,
+                EdgeSwipeRules.closingTarget(false, false, true,
+                        false, true, false, -60f, 10f, 40f));
+        assertNull(EdgeSwipeRules.closingTarget(false, false, true,
+                true, false, false, -60f, 10f, 40f));
+        assertEquals(EdgeSwipeRules.CloseTarget.LEFT_PANEL,
+                EdgeSwipeRules.closingTarget(true, false, false,
+                        true, false, false, -60f, 10f, 40f));
+        assertNull(EdgeSwipeRules.closingTarget(true, false, true,
+                false, true, false, -60f, 10f, 40f));
+        assertNull(EdgeSwipeRules.closingTarget(false, true, true,
+                false, true, false, 60f, 10f, 40f));
+    }
 }

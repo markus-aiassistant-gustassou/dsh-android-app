@@ -144,6 +144,7 @@ public class SetupActivity extends AppCompatActivity {
         setContentView(R.layout.activity_setup);
         swipeDismiss = findViewById(R.id.settingsSwipe);
         swipeDismiss.setOnDismissListener(this::finishFromSwipe);
+        applySettingsSwipe();
         scrollView = findViewById(R.id.setupScroll);
         profileCard = findViewById(R.id.profileCard);
         updateBanner = findViewById(R.id.updateBanner);
@@ -303,6 +304,7 @@ public class SetupActivity extends AppCompatActivity {
     }
 
     private void rebuildUi() {
+        applySettingsSwipe();
         settingsPanel.rebuildRoot();
         profileSection.refresh();
         settingsPanel.updateNotifyUi();
@@ -577,6 +579,7 @@ public class SetupActivity extends AppCompatActivity {
         if (id == ModuleId.LOCK_SECURE_SCREEN || id == ModuleId.APP_LOCK) {
             SecureScreen.apply(this);
         }
+        applySettingsSwipe();
         applyModuleSideEffects(this, id, this::onUpdateNoticeChanged);
         MainActivityRef.applySettingsLive();
         settingsPanel.refreshRows();
@@ -676,6 +679,7 @@ public class SetupActivity extends AppCompatActivity {
         if (!contentReady || lockGuard.blocksWithCover()) {
             return;
         }
+        applySettingsSwipe();
         if (ThemeUtil.isDark(this) != appliedDark
                 || ThemeUtil.accentIndex(this) != appliedAccent) {
             DshApp.recreate(this);
@@ -699,6 +703,13 @@ public class SetupActivity extends AppCompatActivity {
             overridePendingTransition(0, 0);
         }
         finish();
+    }
+
+    private void applySettingsSwipe() {
+        if (swipeDismiss != null) {
+            swipeDismiss.setSwipeEnabled(
+                    AppModules.isEnabled(this, ModuleId.SETTINGS_SWIPE));
+        }
     }
 
     @Override

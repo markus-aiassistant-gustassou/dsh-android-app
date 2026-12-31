@@ -19,8 +19,9 @@ import dev.markus.dsh.config.ModuleId;
 /**
  * Envolve apenas o WebView. Um arrasto que começa junto a uma borda e vai
  * para dentro abre o painel do DSH daquele lado. Com um painel aberto, um
- * arrasto para fora fecha esse painel. Toques comuns, rolagem e o puxar para
- * atualizar continuam com os filhos.
+ * arrasto para fora fecha esse painel. Com uma página de plugin aberta, um
+ * arrasto para a esquerda fecha a página. Os dois gestos têm ligação própria.
+ * Toques comuns, rolagem e o puxar para atualizar continuam com os filhos.
  */
 public final class EdgeSwipeLayout extends FrameLayout {
 
@@ -38,7 +39,8 @@ public final class EdgeSwipeLayout extends FrameLayout {
     private final float closeDistancePx;
     private final float touchSlopPx;
     private OnEdgeSwipeListener listener;
-    private boolean swipeEnabled = true;
+    private boolean panelSwipeEnabled = true;
+    private boolean pluginSwipeEnabled = true;
     private boolean tracking;
     private boolean intercepted;
     private boolean closingMode;
@@ -66,8 +68,15 @@ public final class EdgeSwipeLayout extends FrameLayout {
         this.listener = listener;
     }
 
-    public void setSwipeEnabled(boolean enabled) {
-        swipeEnabled = enabled;
+    public void setPanelSwipeEnabled(boolean enabled) {
+        panelSwipeEnabled = enabled;
+        if (!enabled) {
+            clearGesture();
+        }
+    }
+
+    public void setPluginSwipeEnabled(boolean enabled) {
+        pluginSwipeEnabled = enabled;
         if (!enabled) {
             clearGesture();
         }
@@ -124,14 +133,19 @@ public final class EdgeSwipeLayout extends FrameLayout {
                 // horizontalContent é atualizado pelo touchstart/touchend da
                 // página e limpo ao fechar painel ou recarregar. Não zere aqui
                 // para não sobrescrever o touchstart concorrente do WebView.
-                if (!swipeEnabled || event.getPointerCount() != 1) {
+                if (event.getPointerCount() != 1) {
                     return false;
                 }
                 startX = event.getX();
                 startY = event.getY();
-                closingMode = leftOpen || rightOpen || pluginPageDismissible;
-                if (closingMode || startX <= edgeWidthPx
-                        || startX >= getWidth() - edgeWidthPx) {
+                boolean panelClosing = panelSwipeEnabled && (leftOpen || rightOpen);
+                boolean pluginClosing = pluginSwipeEnabled && pluginPageDismissible
+                        && !leftOpen && !rightOpen;
+                closingMode = panelClosing || pluginClosing;
+                boolean edgeStart = panelSwipeEnabled
+                        && (startX <= edgeWidthPx
+                        || startX >= getWidth() - edgeWidthPx);
+                if (closingMode || edgeStart) {
                     tracking = true;
                     activePointerId = event.getPointerId(0);
                 }
@@ -164,6 +178,7 @@ public final class EdgeSwipeLayout extends FrameLayout {
                 if (closingMode) {
                     EdgeSwipeRules.CloseTarget target = EdgeSwipeRules.closingTarget(
                             leftOpen, rightOpen, pluginPageDismissible,
+                            panelSwipeEnabled, pluginSwipeEnabled,
                             planHandleDrag, dx, dy, closeDistancePx);
                     if (target == null) {
                         return false;
@@ -215,7 +230,7 @@ public final class EdgeSwipeLayout extends FrameLayout {
     }
 
     private void dispatch(EdgeSwipeRules.Side side, boolean opening) {
-        if (swipeEnabled && listener != null) {
+        if (panelSwipeEnabled && listener != null) {
             if (AppModules.isEnabled(getContext(), ModuleId.HAPTIC_FEEDBACK)) {
                 performHapticFeedback(opening
                         ? HapticFeedbackConstants.CLOCK_TICK
@@ -227,7 +242,7 @@ public final class EdgeSwipeLayout extends FrameLayout {
 
     private void dispatchClose(EdgeSwipeRules.CloseTarget target) {
         if (target == EdgeSwipeRules.CloseTarget.PLUGIN_PAGE) {
-            if (swipeEnabled && listener != null) {
+            if (pluginSwipeEnabled && listener != null) {
                 if (AppModules.isEnabled(getContext(), ModuleId.HAPTIC_FEEDBACK)) {
                     performHapticFeedback(HapticFeedbackConstants.CONTEXT_CLICK);
                 }

@@ -67,14 +67,26 @@ public final class EdgeSwipeRules {
                                      boolean pluginDismissible,
                                      boolean handleDragBlocked,
                                      float dx, float dy, float distance) {
-        if (leftOpen && isOutward(Side.LEFT, dx, dy, distance)) {
+        return closingTarget(leftOpen, rightOpen, pluginDismissible,
+                true, true, handleDragBlocked, dx, dy, distance);
+    }
+
+    static CloseTarget closingTarget(boolean leftOpen, boolean rightOpen,
+                                     boolean pluginDismissible,
+                                     boolean panelSwipeEnabled,
+                                     boolean pluginSwipeEnabled,
+                                     boolean handleDragBlocked,
+                                     float dx, float dy, float distance) {
+        if (panelSwipeEnabled && leftOpen
+                && isOutward(Side.LEFT, dx, dy, distance)) {
             return CloseTarget.LEFT_PANEL;
         }
-        if (rightOpen && !handleDragBlocked
+        if (panelSwipeEnabled && rightOpen && !handleDragBlocked
                 && isOutward(Side.RIGHT, dx, dy, distance)) {
             return CloseTarget.RIGHT_PANEL;
         }
-        if (!leftOpen && !rightOpen && pluginDismissible
+        if (pluginSwipeEnabled && !leftOpen && !rightOpen
+                && pluginDismissible
                 && isOutward(Side.LEFT, dx, dy, distance)) {
             return CloseTarget.PLUGIN_PAGE;
         }
