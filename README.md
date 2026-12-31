@@ -165,6 +165,11 @@ mostraria, com atalhos e avisos que faltam no navegador.
   conflitos de nome com segurança e mostra quantos entraram e quantos foram
   ignorados. A leitura e a gravação do arquivo acontecem fora da thread da
   interface.
+- Os botões da barra lateral ignoram o segundo toque rápido no mesmo botão:
+  a engrenagem abre uma única tela Configurar, e silenciar, tela cheia,
+  recarregar, trocar perfil, painéis, esconder ou mostrar a barra e a bolinha
+  flutuante não repetem nem desfazem o toque. Esconder e mostrar a barra
+  dividem a mesma guarda, porque os dois botões ocupam o mesmo ponto da tela.
 - A barra lateral protege os gestos do sistema nas bordas dentro do limite de
   200 dp. A alça de restaurar usa ícone de cor contrastante com o tema e, por
   padrão, fundo transparente; a opção **Seta da barra oculta com fundo

@@ -4,6 +4,7 @@ import android.annotation.SuppressLint;
 import android.app.Activity;
 import android.graphics.Color;
 import android.graphics.drawable.GradientDrawable;
+import android.os.SystemClock;
 import android.view.Gravity;
 import android.view.HapticFeedbackConstants;
 import android.view.MotionEvent;
@@ -119,7 +120,12 @@ final class SideBarDragController {
     @SuppressLint("ClickableViewAccessibility")
     void installSideDrag(View button, String key, Runnable tapAction) {
         final int threshold = host.dp(24);
-        button.setOnClickListener(v -> tapAction.run());
+        final SideBarTapGate tapGate = new SideBarTapGate();
+        button.setOnClickListener(v -> {
+            if (tapGate.allow(SystemClock.elapsedRealtime())) {
+                tapAction.run();
+            }
+        });
         button.setOnTouchListener((view, event) -> {
             switch (event.getActionMasked()) {
                 case MotionEvent.ACTION_DOWN:

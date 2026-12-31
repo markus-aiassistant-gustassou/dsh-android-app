@@ -141,6 +141,7 @@ public class MainActivity extends Activity {
     private boolean sidebarChatOpen;
     private boolean pageBackAvailable;
     private boolean settingsOpen;
+    private boolean settingsLaunchPending;
     private boolean pluginPageOpen;
     private boolean previousSessionAvailable;
     private boolean returnToSessionPending;
@@ -1479,6 +1480,7 @@ public class MainActivity extends Activity {
         super.onResume();
         NotifyService.stopBackgroundHost();
         activityResumed = true;
+        settingsLaunchPending = false;
         applySystemBarsAndFullscreen();
         if (lockGuard != null && lockGuard.blocksWithCover()) {
             return;
@@ -1961,6 +1963,10 @@ public class MainActivity extends Activity {
     }
 
     private void openSettings() {
+        if (settingsLaunchPending) {
+            return;
+        }
+        settingsLaunchPending = true;
         startActivityForResult(new Intent(this, SetupActivity.class), REQ_SETUP);
     }
 

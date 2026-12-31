@@ -11,6 +11,7 @@ import android.graphics.drawable.GradientDrawable;
 import android.graphics.drawable.InsetDrawable;
 import android.os.Handler;
 import android.os.Looper;
+import android.os.SystemClock;
 import android.view.Gravity;
 import android.view.MotionEvent;
 import android.view.VelocityTracker;
@@ -77,6 +78,7 @@ public final class SideBarController {
     private final ImageButton settingsFallback;
     private final View settingsFallbackBadge;
     private final SideBarDragController dragController;
+    private final SideBarTapGate barToggleTapGate = new SideBarTapGate();
     private boolean barHidden;
     private float appliedFloatingXRatio = -2f;
     private float appliedFloatingYRatio = -2f;
@@ -210,8 +212,20 @@ public final class SideBarController {
         }, sideBar, content);
     }
 
+    private void installTap(View button, Runnable action) {
+        installTap(button, new SideBarTapGate(), action);
+    }
+
+    private void installTap(View button, SideBarTapGate tapGate, Runnable action) {
+        button.setOnClickListener(v -> {
+            if (tapGate.allow(SystemClock.elapsedRealtime())) {
+                action.run();
+            }
+        });
+    }
+
     public void install() {
-        settingsFallback.setOnClickListener(v -> listener.openSettings());
+        installTap(settingsFallback, listener::openSettings);
         position = AppConfig.barPosition(activity);
         appliedPosition = position;
         barSlots = AppConfig.barSlots(activity);
@@ -1346,7 +1360,7 @@ public final class SideBarController {
     }
 
     private void installFloatingGestures() {
-        floatingGrip.setOnClickListener(v -> {
+        installTap(floatingGrip, () -> {
             onBarInteraction();
             if (floatingCollapsed) {
                 expandFloating(false);
@@ -1540,7 +1554,7 @@ public final class SideBarController {
 
     private void installHideGesture(View button) {
         final int threshold = gestureThreshold();
-        button.setOnClickListener(v -> setBarHidden(true));
+        installTap(button, barToggleTapGate, () -> setBarHidden(true));
         button.setOnTouchListener(new View.OnTouchListener() {
             private float downX;
             private float downY;
@@ -1621,7 +1635,7 @@ public final class SideBarController {
     @SuppressLint("ClickableViewAccessibility")
     private void installRestoreGesture() {
         final int threshold = gestureThreshold();
-        restoreBar.setOnClickListener(v -> setBarHidden(false));
+        installTap(restoreBar, barToggleTapGate, () -> setBarHidden(false));
         restoreBar.setOnTouchListener(new View.OnTouchListener() {
             private float downX;
             private float downY;
