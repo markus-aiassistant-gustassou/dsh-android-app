@@ -491,6 +491,7 @@
     <string name="browser_error_load_message">Check the internet connection and try again, or open the page in the system browser.</string>
     <string name="browser_error_ssl_title">Secure connection failed</string>
     <string name="browser_error_ssl_message">The site certificate is invalid. The page was not opened.</string>
+    <string name="browser_error_webview_update">Update Android System WebView to use the built-in browser safely. Until then, open the page in the system browser.</string>
     <string name="browser_retry">Try again</string>
     <string name="address_error_empty">Enter the DSH address.</string>
     <string name="address_error_invalid">Invalid address.</string>

@@ -111,6 +111,37 @@ public class BrowserPaneGuardTest {
         assertTrue(back.contains("case BROWSER_BACK:"));
     }
 
+    @Test
+    public void paneBlocksWebSocketAtDocumentStartAndFailsClosed() throws IOException {
+        String session = read("java/dev/markus/dsh/browser/BrowserTabSession.java");
+        assertTrue(session.contains("BrowserWebSocketRules.documentStartScript(serverUrls)"));
+        assertTrue(session.contains("WebViewCompat.addDocumentStartJavaScript("));
+        assertTrue(session.contains("WebViewFeature.DOCUMENT_START_SCRIPT"));
+        assertTrue(session.contains("webSocketHandler.remove()"));
+        assertTrue(session.contains("webSocketRuleReady"));
+        assertTrue(session.contains("ensureWebSocketRuleForLoad()"));
+        assertTrue(session.contains("R.string.browser_error_webview_update"));
+        String update = region(session, "void updateServers(",
+                "String loadParsed(");
+        assertTrue("troca de servidores atualiza o script",
+                update.contains("updateWebSocketRule()"));
+        String destroy = region(session, "void destroy()",
+                "private void configureWebView()");
+        assertTrue(destroy.contains("webSocketHandler.remove()"));
+        String load = region(session, "String loadParsed(",
+                "String currentUrl(");
+        assertTrue(load.contains("ensureWebSocketRuleForLoad()"));
+        String submit = region(session, "private void submitAddress()",
+                "private int errorRes(");
+        assertTrue(submit.contains("ensureWebSocketRuleForLoad()"));
+        for (String locale : new String[]{
+                "values", "values-pt-rBR", "values-es", "values-zh-rCN"}) {
+            String strings = read("res/" + locale + "/strings.xml");
+            assertTrue(locale + " sem browser_error_webview_update",
+                    strings.contains("name=\"browser_error_webview_update\""));
+        }
+    }
+
     private static String region(String source, String start, String end) {
         int from = source.indexOf(start);
         int to = source.indexOf(end, from + start.length());

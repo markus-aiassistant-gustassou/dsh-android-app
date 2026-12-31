@@ -493,6 +493,7 @@
     <string name="browser_error_load_message">Confira a conexão com a internet e tente de novo, ou abra a página no navegador do sistema.</string>
     <string name="browser_error_ssl_title">Falha na conexão segura</string>
     <string name="browser_error_ssl_message">O certificado do site é inválido. A página não foi aberta.</string>
+    <string name="browser_error_webview_update">Atualize o Android System WebView para usar o navegador embutido com segurança. Enquanto isso, abra a página no navegador do sistema.</string>
     <string name="browser_retry">Tentar de novo</string>
     <string name="address_error_empty">Informe o endereço do DSH.</string>
     <string name="address_error_invalid">Endereço inválido.</string>

@@ -489,6 +489,7 @@
     <string name="browser_error_load_message">请检查网络连接后重试，或在系统浏览器中打开此页面。</string>
     <string name="browser_error_ssl_title">安全连接失败</string>
     <string name="browser_error_ssl_message">网站证书无效。页面未打开。</string>
+    <string name="browser_error_webview_update">请更新 Android System WebView 以安全使用内置浏览器。在此之前，请在系统浏览器中打开页面。</string>
     <string name="browser_retry">重试</string>
     <string name="address_error_empty">输入 DSH 地址。</string>
     <string name="address_error_invalid">地址无效。</string>

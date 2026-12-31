@@ -28,6 +28,9 @@ import android.widget.ImageButton;
 import android.widget.ProgressBar;
 import android.widget.TextView;
 import android.widget.Toast;
+import androidx.webkit.ScriptHandler;
+import androidx.webkit.WebViewCompat;
+import androidx.webkit.WebViewFeature;
 import java.io.ByteArrayInputStream;
 import java.util.ArrayList;
 import java.util.Collections;
@@ -57,6 +60,8 @@ final class BrowserTabSession {
     private final TextView errorMessage;
     private volatile List<String> serverUrls;
     private volatile boolean destroyed;
+    private ScriptHandler webSocketHandler;
+    private boolean webSocketRuleReady;
     private boolean fatalError;
     private String mainUrl;
 
@@ -152,7 +157,12 @@ final class BrowserTabSession {
     }
 
     void updateServers(List<String> servers) {
-        serverUrls = immutableServers(servers);
+        List<String> next = immutableServers(servers);
+        if (next.equals(serverUrls)) {
+            return;
+        }
+        serverUrls = next;
+        updateWebSocketRule();
     }
 
     String loadParsed(String raw) {
@@ -164,6 +174,9 @@ final class BrowserTabSession {
             address.setError(context.getString(errorRes(result.error)));
             showError(R.string.browser_error_load_title,
                     errorRes(result.error));
+            return null;
+        }
+        if (!ensureWebSocketRuleForLoad()) {
             return null;
         }
         hideError();
@@ -206,6 +219,15 @@ final class BrowserTabSession {
             return;
         }
         destroyed = true;
+        if (webSocketHandler != null) {
+            try {
+                webSocketHandler.remove();
+            } catch (RuntimeException ignored) {
+                // A pagina pode ja ter sido destruida pelo Chromium.
+            }
+            webSocketHandler = null;
+        }
+        webSocketRuleReady = false;
         web.stopLoading();
         web.setWebChromeClient(null);
         web.setWebViewClient(null);
@@ -227,6 +249,45 @@ final class BrowserTabSession {
         web.setDownloadListener((url, userAgent, contentDisposition,
                                  mimeType, contentLength) ->
                 openExternalUrl(url));
+        updateWebSocketRule();
+    }
+
+    private void updateWebSocketRule() {
+        if (webSocketHandler != null) {
+            try {
+                webSocketHandler.remove();
+            } catch (RuntimeException ignored) {
+                // O documento antigo pode ter sido descarregado.
+            }
+            webSocketHandler = null;
+        }
+        webSocketRuleReady = false;
+        if (destroyed) {
+            return;
+        }
+        try {
+            if (!WebViewFeature.isFeatureSupported(
+                    WebViewFeature.DOCUMENT_START_SCRIPT)) {
+                return;
+            }
+            webSocketHandler = WebViewCompat.addDocumentStartJavaScript(
+                    web,
+                    BrowserWebSocketRules.documentStartScript(serverUrls),
+                    Collections.singleton("*"));
+            webSocketRuleReady = webSocketHandler != null;
+        } catch (RuntimeException error) {
+            webSocketHandler = null;
+            webSocketRuleReady = false;
+        }
+    }
+
+    private boolean ensureWebSocketRuleForLoad() {
+        if (serverUrls.isEmpty() || webSocketRuleReady) {
+            return true;
+        }
+        showError(R.string.browser_error_load_title,
+                R.string.browser_error_webview_update);
+        return false;
     }
 
     private void submitAddress() {
@@ -237,6 +298,9 @@ final class BrowserTabSession {
                 address.getText().toString(), serverUrls);
         if (!result.ok) {
             address.setError(context.getString(errorRes(result.error)));
+            return;
+        }
+        if (!ensureWebSocketRuleForLoad()) {
             return;
         }
         address.clearFocus();
