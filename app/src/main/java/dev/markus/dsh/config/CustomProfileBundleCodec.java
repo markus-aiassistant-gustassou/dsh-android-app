@@ -2,7 +2,6 @@ package dev.markus.dsh.config;
 
 import java.io.IOException;
 import java.io.StringReader;
-import java.io.StringWriter;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
@@ -54,13 +53,7 @@ public final class CustomProfileBundleCodec {
             bundle.setProperty(PROFILE_PREFIX + index,
                     CustomProfileCodec.encode(source.get(index)));
         }
-        StringWriter writer = new StringWriter();
-        try {
-            bundle.store(writer, null);
-        } catch (IOException impossible) {
-            throw new IllegalStateException(impossible);
-        }
-        return writer.toString();
+        return StableProperties.store(bundle);
     }
 
     public static Decoded decode(String raw) {

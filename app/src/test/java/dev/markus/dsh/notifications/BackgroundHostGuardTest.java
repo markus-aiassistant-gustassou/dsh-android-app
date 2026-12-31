@@ -45,8 +45,13 @@ public class BackgroundHostGuardTest {
         assertTrue(host.contains("onReceivedHttpAuthRequest"));
         assertTrue(host.contains("AppConfig.hasPasswordError(context)"));
         assertTrue(host.contains("BackgroundSessionRules.retryDelayMs("));
-        assertTrue(host.contains("NotificationCenter.notify("));
+        assertTrue(host.contains("NotificationCenter.notifyFromBackground("));
         assertTrue(host.contains("NotificationCenter.setSessionActive("));
+        String session = region(host, "public void onSessionState(boolean active)",
+                "public void onPanelState(");
+        assertTrue("o fim da sessão precisa sincronizar serviço e bloqueios",
+                session.indexOf("NotificationCenter.setSessionActive(context, active)")
+                        < session.indexOf("NotifyService.sync(context)"));
         String stop = region(host, "void stop()", "private void retryLoad()");
         assertTrue(stop.contains("main.removeCallbacks(retryRunnable)"));
         assertTrue(stop.contains("currentWeb.destroy()"));

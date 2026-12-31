@@ -16,6 +16,13 @@ import java.util.Set;
  */
 public final class BrowserWebSocketRules {
 
+    public enum PageAction {
+        KEEP,
+        RELOAD,
+        BLOCK_SERVER,
+        BLOCK_UNSUPPORTED
+    }
+
     public static final class Endpoint {
         public final String host;
         public final int port;
@@ -102,6 +109,28 @@ public final class BrowserWebSocketRules {
         return false;
     }
 
+    /**
+     * Decide o que fazer com o documento aberto quando a lista de servidores
+     * muda. O script de inicio so vale para documentos novos, entao a pagina
+     * atual precisa ser recarregada, ou retirada quando virou um servidor DSH
+     * ou quando o WebView nao suporta a protecao.
+     */
+    public static PageAction pageActionAfterServerChange(String currentUrl,
+                                                          List<String> serverUrls,
+                                                          boolean ruleReady) {
+        if (currentUrl == null || currentUrl.trim().isEmpty()
+                || lower(currentUrl.trim()).startsWith("about:")) {
+            return PageAction.KEEP;
+        }
+        if (BrowserUrlRules.isConfiguredServerRequest(currentUrl, serverUrls)) {
+            return PageAction.BLOCK_SERVER;
+        }
+        if (serverUrls != null && !serverUrls.isEmpty() && !ruleReady) {
+            return PageAction.BLOCK_UNSUPPORTED;
+        }
+        return PageAction.RELOAD;
+    }
+
     public static String documentStartScript(List<String> serverUrls) {
         StringBuilder blocked = new StringBuilder();
         for (Endpoint endpoint : blockedEndpoints(serverUrls)) {
@@ -155,6 +184,17 @@ public final class BrowserWebSocketRules {
                 + "BlockedWebSocketStream.prototype=NativeWebSocketStream.prototype;\n"
                 + "try{window.WebSocketStream=BlockedWebSocketStream;}"
                 + "catch(error){}}\n"
+                + "function blockGlobal(name,Native){\n"
+                + "if(typeof Native!=='function')return;\n"
+                + "function Blocked(){throw new DOMException("
+                + "'Recurso bloqueado pelo app','SecurityError');}\n"
+                + "Blocked.prototype=Native.prototype;\n"
+                + "try{window[name]=Blocked;}catch(error){try{"
+                + "Object.defineProperty(window,name,{value:Blocked,"
+                + "writable:true,configurable:true});}catch(ignored){}}\n"
+                + "}\n"
+                + "blockGlobal('Worker',window.Worker);\n"
+                + "blockGlobal('SharedWorker',window.SharedWorker);\n"
                 + "})();";
     }
 

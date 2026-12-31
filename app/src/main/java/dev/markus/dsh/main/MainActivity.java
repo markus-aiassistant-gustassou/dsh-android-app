@@ -404,6 +404,14 @@ public class MainActivity extends Activity {
         }
     }
 
+    private boolean recreateAfterResultIfRendererGone() {
+        if (!rendererGone) {
+            return false;
+        }
+        DshApp.recreate(this);
+        return true;
+    }
+
     private void captureSetupAction(Intent intent) {
         if (intent == null) {
             return;
@@ -1744,6 +1752,9 @@ public class MainActivity extends Activity {
         if (lockGuard != null && lockGuard.handleResult(requestCode, resultCode)) {
             if (!isFinishing()) {
                 if (web == null) {
+                    if (recreateAfterResultIfRendererGone()) {
+                        return;
+                    }
                     showApp();
                     externalIntents.applyPendingShortcut();
                     externalIntents.applyPendingShare();
@@ -1764,6 +1775,9 @@ public class MainActivity extends Activity {
                 if (action != null && !action.isEmpty()) {
                     if (web == null || sessionRouter == null) {
                         pendingSetupAction = action;
+                        if (recreateAfterResultIfRendererGone()) {
+                            return;
+                        }
                         showApp();
                         externalIntents.applyPendingShortcut();
                         externalIntents.applyPendingShare();
@@ -1781,6 +1795,9 @@ public class MainActivity extends Activity {
                     webClient.resetAuthFailures();
                 }
                 if (web == null || sessionRouter == null) {
+                    if (recreateAfterResultIfRendererGone()) {
+                        return;
+                    }
                     showApp();
                     externalIntents.applyPendingShortcut();
                     externalIntents.applyPendingShare();
@@ -1799,6 +1816,9 @@ public class MainActivity extends Activity {
                     && data.getBooleanExtra(
                             AccessProfileEditorActivity.EXTRA_ACTIVE_CHANGED, false)) {
                 if (web == null || sessionRouter == null) {
+                    if (recreateAfterResultIfRendererGone()) {
+                        return;
+                    }
                     showApp();
                     externalIntents.applyPendingShortcut();
                     externalIntents.applyPendingShare();

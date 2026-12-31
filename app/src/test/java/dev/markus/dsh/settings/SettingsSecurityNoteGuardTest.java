@@ -39,10 +39,15 @@ public class SettingsSecurityNoteGuardTest {
         assertTrue(panel.contains("R.string.option_requires_feature"));
         assertTrue(panel.contains("requiresParentText("));
         String rows = region(panel, "void refreshRows()", "void refreshCardState()");
-        int first = rows.indexOf("requiresParentText(row.parent)");
-        int second = rows.indexOf("requiresParentText(row.parent)", first + 1);
+        int first = rows.indexOf("disabledParentText(row.parent)");
+        int second = rows.indexOf("disabledParentText(row.parent)", first + 1);
         assertTrue("toggle e escolha usam texto do pai", first >= 0 && second > first);
         assertFalse(rows.contains("holder.summary.setText(R.string.option_requires_parent)"));
+        String disabled = region(panel, "private String disabledParentText(",
+                "private String requiresParentText(");
+        assertTrue(disabled.contains("parent == ModuleId.APP_LOCK && !isDeviceSecure()"));
+        assertTrue(disabled.contains("R.string.label_app_lock_unavailable"));
+        assertTrue(disabled.contains("return requiresParentText(parent);"));
         String mapping = region(panel, "private int requiredFeatureRes(ModuleId parent)",
                 "private String requiresParentText(");
         assertTrue(mapping.contains("ModuleId.APP_LOCK"));

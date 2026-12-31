@@ -537,7 +537,7 @@ public final class SettingsPanel {
                 }
                 holder.toggle.setEnabled(parentOn);
                 if (!parentOn) {
-                    holder.summary.setText(requiresParentText(row.parent));
+                    holder.summary.setText(disabledParentText(row.parent));
                     holder.summary.setVisibility(View.VISIBLE);
                 } else if (row.summaryRes != 0) {
                     holder.summary.setText(row.summaryRes);
@@ -559,7 +559,7 @@ public final class SettingsPanel {
                 refreshChoiceValue(holder);
                 if (holder.summary != null) {
                     if (!parentOn) {
-                        holder.summary.setText(requiresParentText(row.parent));
+                        holder.summary.setText(disabledParentText(row.parent));
                         holder.summary.setVisibility(View.VISIBLE);
                     } else if (row.summaryRes != 0) {
                         holder.summary.setText(row.summaryRes);
@@ -799,6 +799,13 @@ public final class SettingsPanel {
             return R.string.label_notify_background;
         }
         return 0;
+    }
+
+    private String disabledParentText(ModuleId parent) {
+        if (parent == ModuleId.APP_LOCK && !isDeviceSecure()) {
+            return activity.getString(R.string.label_app_lock_unavailable);
+        }
+        return requiresParentText(parent);
     }
 
     private String requiresParentText(ModuleId parent) {

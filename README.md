@@ -77,9 +77,13 @@ mostraria, com atalhos e avisos que faltam no navegador.
   DSH, e trocar de aba esconde o navegador sem perder a página. Essa área
   nunca usa o usuário e a senha do servidor, recusa endereços dos servidores
   do DSH configurados e certificados inválidos, e bloqueia conexões WebSocket
-  para esses servidores. Se o Android System WebView for antigo demais para
-  aplicar o bloqueio no início do documento, o painel pede atualização em vez
-  de abrir a página. Desligar a opção devolve o
+  para esses servidores, inclusive as abertas por Workers e Shared Workers.
+  Quando a lista de servidores muda, a página aberta é recarregada com a regra
+  nova ou retirada se agora apontar para um servidor DSH; Recarregar, Voltar e
+  Avançar conferem a mesma proteção. A área usa o mesmo armazenamento do
+  WebView do app, então não é um perfil separado de navegação. Se o Android
+  System WebView for antigo demais para aplicar o bloqueio no início do
+  documento, o painel pede atualização em vez de abrir a página. Desligar a opção devolve o
   comportamento antigo do painel. Upload de arquivo fica de fora desta
   área, e download nela abre no navegador do sistema.
 - Com **Trocar de endereço sozinho** ligado, o app guarda até cinco endereços
@@ -295,14 +299,16 @@ mostraria, com atalhos e avisos que faltam no navegador.
   chegam; para isso seria preciso um envio de notificação pelo servidor.
   Se o Android encerrar a tela principal com o app atrás, o serviço mantém um
   ouvinte oculto do DSH e o fecha quando você volta.
+  Avisos gerados por esse ouvinte não mostram botões de aprovar, recusar ou
+  responder; eles informam e abrem o app. O fim do turno também encerra o
+  serviço e libera os bloqueios de tela quando eles não são mais necessários.
   A tela **Configurar** reúne os controles de aviso, inclusive a opção de
   continuar avisando em segundo plano e a de manter a conexão com a tela
   desligada, que gasta mais bateria. As travas de tela desligada só ficam
   ativas enquanto há turno ou cartão pendente, com renovação de uma hora.
 - As respostas rápidas nas notificações só são aplicadas com o app vivo e o
-  WebView disponível; quando o app está fechado ou a interface morreu, a
-  notificação avisa **Não foi possível responder** em vez de guardar o texto
-  apenas na memória.
+  WebView disponível. Se a ação falhar, o aviso não é apagado e o app mostra
+  que não foi possível responder, em vez de perder uma resposta digitada.
 - Com **Segundo plano só durante a tarefa** ligado, o serviço de avisos em
   primeiro plano só fica ativo enquanto o DSH está trabalhando ou esperando uma
   aprovação, pergunta ou plano, e para quando o turno termina sem pendência.
@@ -548,8 +554,9 @@ adb install -r app/build/outputs/apk/debug/app-debug.apk
   continua funcionando sem travar e mostra um aviso visível ao salvar a senha.
   O backup do app está desligado
   (`allowBackup="false"`), e as regras de `dataExtractionRules` e
-  `backupRules` também excluem as preferências para não copiar a senha para
-  fora do aparelho.
+  `backupRules` também excluem as preferências e a pasta `app_webview`, para
+  não copiar a senha, os cookies nem o armazenamento do WebView para fora do
+  aparelho.
 - O WebView não acessa arquivos locais. As credenciais só são entregues para o
   endereço primário e, com **Trocar de endereço sozinho** ligado, para os
   endereços alternativos configurados; sempre no mesmo host, porta e esquema.

@@ -584,6 +584,7 @@ public final class ProfileSection {
         CustomProfile currentMatched = CustomProfileRules.findCurrent(
                 profiles, AppProfiles.capture(activity));
         if (currentMatched != null && currentMatched.id() == profile.id()) {
+            refresh();
             return;
         }
         listener.onApplyProfile(profile.settings(), profile.name());

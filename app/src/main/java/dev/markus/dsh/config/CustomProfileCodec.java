@@ -2,7 +2,6 @@ package dev.markus.dsh.config;
 
 import java.io.IOException;
 import java.io.StringReader;
-import java.io.StringWriter;
 import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.Properties;
@@ -30,13 +29,7 @@ public final class CustomProfileCodec {
         for (Map.Entry<String, String> entry : profile.settings().values().entrySet()) {
             properties.setProperty(SETTING_PREFIX + entry.getKey(), entry.getValue());
         }
-        StringWriter writer = new StringWriter();
-        try {
-            properties.store(writer, null);
-        } catch (IOException impossible) {
-            throw new IllegalStateException(impossible);
-        }
-        return writer.toString();
+        return StableProperties.store(properties);
     }
 
     static CustomProfile decode(long id, String encoded) {
@@ -91,6 +84,9 @@ public final class CustomProfileCodec {
             if (snapshot == null) {
                 return null;
             }
+            rawValues.put(ProfileSettings.KEY_ACCESS_PROFILES, mode == 1
+                    ? AccessProfileSnapshotCodec.encodePortable(snapshot)
+                    : AccessProfileSnapshotCodec.encodeStored(snapshot));
         }
         ProfileSettings settings = ProfileSettings.from(rawValues);
         if (settings.isEmpty() || !AppProfiles.isValid(settings, mode == 1)) {

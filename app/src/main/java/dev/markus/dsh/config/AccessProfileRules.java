@@ -2,6 +2,7 @@ package dev.markus.dsh.config;
 
 import java.net.URI;
 import java.util.List;
+import dev.markus.dsh.connection.ServerAddresses;
 import dev.markus.dsh.connection.UrlRules;
 
 /**
@@ -72,6 +73,26 @@ public final class AccessProfileRules {
         return !anterior.url().equals(novo.url())
                 || !anterior.username().equals(novo.username())
                 || !anterior.storedPassword().equals(novo.storedPassword());
+    }
+
+    /**
+     * Confere se o espelho em dsh_credentials ainda representa o perfil
+     * ativo. A senha é comparada no formato guardado, sem decifrar.
+     */
+    public static boolean mirrorMatches(AccessProfile active,
+                                        String url, String alternativeUrls,
+                                        String user, String storedPassword,
+                                        boolean passwordUnreadable) {
+        if (active == null) {
+            return false;
+        }
+        return active.url().equals(url == null ? "" : url)
+                && ServerAddresses.join(active.alternativeUrls()).equals(
+                        alternativeUrls == null ? "" : alternativeUrls)
+                && active.username().equals(user == null ? "" : user)
+                && active.storedPassword().equals(
+                        storedPassword == null ? "" : storedPassword)
+                && active.passwordUnreadable() == passwordUnreadable;
     }
 
     public static String uniqueName(String base, List<AccessProfile> existing) {

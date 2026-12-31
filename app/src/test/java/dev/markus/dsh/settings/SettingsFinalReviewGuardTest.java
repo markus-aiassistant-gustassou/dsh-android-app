@@ -184,7 +184,11 @@ public class SettingsFinalReviewGuardTest {
         String section = read("java/dev/markus/dsh/settings/ProfileSection.java");
         String apply = region(section, "private void applyCustomProfile(long id)",
                 "private void showRenameProfileDialog(");
-        assertTrue(apply.contains("currentMatched.id() == profile.id()"));
+        int current = apply.indexOf("currentMatched.id() == profile.id()");
+        int back = apply.indexOf("return;", current);
+        assertTrue("ramo do perfil atual ausente", current >= 0 && back > current);
+        assertTrue("o rádio precisa ser remarcado antes de sair",
+                apply.substring(current, back).contains("refresh();"));
     }
 
     @Test

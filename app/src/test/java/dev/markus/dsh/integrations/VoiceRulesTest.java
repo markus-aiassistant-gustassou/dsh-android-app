@@ -27,9 +27,10 @@ public class VoiceRulesTest {
     }
 
     @Test
-    public void languageTagFallsBackToPortugueseWhenUnknown() {
-        assertEquals("pt-BR", VoiceRules.languageTag(null));
-        assertEquals("pt-BR", VoiceRules.languageTag(Locale.ROOT));
+    public void languageTagFallsBackToEnglishWhenUnknown() {
+        assertEquals("en", VoiceRules.languageTag(null));
+        assertEquals("en", VoiceRules.languageTag(Locale.ROOT));
+        assertEquals("en", VoiceRules.languageTag(new Locale("und")));
     }
 
     @Test

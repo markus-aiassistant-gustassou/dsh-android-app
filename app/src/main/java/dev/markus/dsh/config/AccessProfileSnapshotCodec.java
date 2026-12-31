@@ -2,7 +2,6 @@ package dev.markus.dsh.config;
 
 import java.io.IOException;
 import java.io.StringReader;
-import java.io.StringWriter;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Comparator;
@@ -68,13 +67,7 @@ public final class AccessProfileSnapshotCodec {
                         AccessProfileCodec.encode(profile));
             }
         }
-        StringWriter writer = new StringWriter();
-        try {
-            properties.store(writer, null);
-        } catch (IOException impossible) {
-            throw new IllegalStateException(impossible);
-        }
-        return writer.toString();
+        return StableProperties.store(properties);
     }
 
     private static AccessProfileSnapshot decode(String raw, String expectedMode) {

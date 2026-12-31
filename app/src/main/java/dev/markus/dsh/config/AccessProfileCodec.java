@@ -2,7 +2,6 @@ package dev.markus.dsh.config;
 
 import java.io.IOException;
 import java.io.StringReader;
-import java.io.StringWriter;
 import java.util.Properties;
 import dev.markus.dsh.connection.ServerAddresses;
 import dev.markus.dsh.connection.UrlRules;
@@ -36,13 +35,7 @@ public final class AccessProfileCodec {
         properties.setProperty(KEY_PASS, profile.storedPassword());
         properties.setProperty(KEY_PASS_UNREADABLE,
                 Boolean.toString(profile.passwordUnreadable()));
-        StringWriter writer = new StringWriter();
-        try {
-            properties.store(writer, null);
-        } catch (IOException impossible) {
-            throw new IllegalStateException(impossible);
-        }
-        return writer.toString();
+        return StableProperties.store(properties);
     }
 
     static AccessProfile decode(long id, String encoded) {

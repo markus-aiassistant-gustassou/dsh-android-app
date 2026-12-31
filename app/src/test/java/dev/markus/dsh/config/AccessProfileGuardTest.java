@@ -67,7 +67,20 @@ public class AccessProfileGuardTest {
                     StandardCharsets.UTF_8);
             assertTrue(file + " precisa excluir dsh_access.xml",
                     content.contains("path=\"dsh_access.xml\""));
+            assertTrue(file + " precisa excluir os cookies e o armazenamento do WebView",
+                    content.contains("<exclude domain=\"root\" path=\"app_webview\" />"));
         }
+    }
+
+    @Test
+    public void activeMirrorIsReconciledWhenItDiverges() throws Exception {
+        String store = read("java/dev/markus/dsh/config/AccessProfileStore.java");
+        String ensure = methodBlock(store,
+                "static boolean ensureMigrated(Context context)");
+        assertTrue("perfil ativo existente também precisa conferir o espelho",
+                ensure.contains("AccessProfileRules.mirrorMatches("));
+        assertTrue("espelho divergente volta a vir do perfil ativo",
+                ensure.contains("writeActiveMirror(context, active)"));
     }
 
     @Test

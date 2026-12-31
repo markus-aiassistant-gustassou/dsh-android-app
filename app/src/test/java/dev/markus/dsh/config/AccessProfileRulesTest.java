@@ -41,6 +41,35 @@ public class AccessProfileRulesTest {
     }
 
     @Test
+    public void mirrorMatchesOnlyTheWholeStoredProfile() {
+        AccessProfile profile = new AccessProfile(1L, "PC", "http://192.0.2.10:3080",
+                Collections.singletonList("http://192.0.2.11:3080"),
+                "usuario", "v1:abc:def", false);
+        String alternatives = "http://192.0.2.11:3080";
+        assertTrue(AccessProfileRules.mirrorMatches(profile,
+                profile.url(), alternatives, profile.username(),
+                profile.storedPassword(), profile.passwordUnreadable()));
+        assertFalse(AccessProfileRules.mirrorMatches(profile,
+                "http://192.0.2.20:3080", alternatives, profile.username(),
+                profile.storedPassword(), profile.passwordUnreadable()));
+        assertFalse(AccessProfileRules.mirrorMatches(profile,
+                profile.url(), "", profile.username(),
+                profile.storedPassword(), profile.passwordUnreadable()));
+        assertFalse(AccessProfileRules.mirrorMatches(profile,
+                profile.url(), alternatives, "outro",
+                profile.storedPassword(), profile.passwordUnreadable()));
+        assertFalse(AccessProfileRules.mirrorMatches(profile,
+                profile.url(), alternatives, profile.username(),
+                "v1:outro", profile.passwordUnreadable()));
+        assertFalse(AccessProfileRules.mirrorMatches(profile,
+                profile.url(), alternatives, profile.username(),
+                profile.storedPassword(), true));
+        assertFalse(AccessProfileRules.mirrorMatches(null,
+                profile.url(), alternatives, profile.username(),
+                profile.storedPassword(), false));
+    }
+
+    @Test
     public void uniqueNameAvoidsRepeatedNamesAndKeepsLengthLimit() {
         List<AccessProfile> existing = new ArrayList<>();
         assertEquals("PC", AccessProfileRules.uniqueName("  PC ", existing));

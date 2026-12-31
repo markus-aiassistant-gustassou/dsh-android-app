@@ -15,11 +15,11 @@ public final class VoiceRules {
 
     public static String languageTag(Locale locale) {
         if (locale == null) {
-            return "pt-BR";
+            return "en";
         }
         String language = locale.getLanguage();
         if (language == null || language.isEmpty() || "und".equals(language)) {
-            return "pt-BR";
+            return "en";
         }
         // O app só tem inglês, português, espanhol e chinês; fora deles a
         // interface cai para o inglês, e o ditado acompanha.

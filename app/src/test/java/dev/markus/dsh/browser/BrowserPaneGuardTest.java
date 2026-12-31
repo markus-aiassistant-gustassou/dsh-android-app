@@ -125,12 +125,26 @@ public class BrowserPaneGuardTest {
                 "String loadParsed(");
         assertTrue("troca de servidores atualiza o script",
                 update.contains("updateWebSocketRule()"));
+        assertTrue("troca de servidores decide o que fazer com a página aberta",
+                update.contains("BrowserWebSocketRules.pageActionAfterServerChange("));
+        String clear = region(session, "private void clearBlockedPage(",
+                "private void updateWebSocketRule(");
+        assertTrue("página bloqueada precisa sair do documento antigo",
+                clear.contains("loadUrl(\"about:blank\")"));
+        assertTrue(clear.contains("showError("));
         String destroy = region(session, "void destroy()",
                 "private void configureWebView()");
         assertTrue(destroy.contains("webSocketHandler.remove()"));
         String load = region(session, "String loadParsed(",
                 "String currentUrl(");
         assertTrue(load.contains("ensureWebSocketRuleForLoad()"));
+        String navigation = region(session, "void goBack()",
+                "void pauseWeb()");
+        assertTrue("voltar e avançar também verificam a regra",
+                navigation.contains("ensureWebSocketRuleForLoad()"));
+        assertTrue("recarregar passa pela mesma verificação",
+                session.contains("private boolean reloadWithGuard()"));
+        assertTrue(session.contains("reloadWithGuard();"));
         String submit = region(session, "private void submitAddress()",
                 "private int errorRes(");
         assertTrue(submit.contains("ensureWebSocketRuleForLoad()"));

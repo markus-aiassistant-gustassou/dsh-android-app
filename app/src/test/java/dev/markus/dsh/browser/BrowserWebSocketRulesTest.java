@@ -65,9 +65,36 @@ public class BrowserWebSocketRulesTest {
         assertTrue(script.contains("__dshWebSocketBlocked"));
         assertTrue(script.contains("window.WebSocket=BlockedWebSocket"));
         assertTrue(script.contains("window.WebSocketStream=BlockedWebSocketStream"));
+        assertTrue("Worker também precisa ser bloqueado",
+                script.contains("blockGlobal('Worker'"));
+        assertTrue("SharedWorker também precisa ser bloqueado",
+                script.contains("blockGlobal('SharedWorker'"));
         assertTrue(script.contains("DOMException"));
         assertTrue(script.contains("SecurityError"));
         assertTrue(script.contains("new URL(String(input),"));
         assertFalse(script.contains("ws://192.0.2.10"));
+    }
+
+    @Test
+    public void serverChangeReloadsOrUnloadsTheOpenPage() {
+        assertEquals(BrowserWebSocketRules.PageAction.RELOAD,
+                BrowserWebSocketRules.pageActionAfterServerChange(
+                        "https://example.test/page", SERVERS, true));
+        assertEquals(BrowserWebSocketRules.PageAction.BLOCK_SERVER,
+                BrowserWebSocketRules.pageActionAfterServerChange(
+                        "http://192.0.2.10:3080/chat", SERVERS, true));
+        assertEquals(BrowserWebSocketRules.PageAction.BLOCK_UNSUPPORTED,
+                BrowserWebSocketRules.pageActionAfterServerChange(
+                        "https://example.test/page", SERVERS, false));
+        assertEquals(BrowserWebSocketRules.PageAction.RELOAD,
+                BrowserWebSocketRules.pageActionAfterServerChange(
+                        "https://example.test/page",
+                        Collections.<String>emptyList(), false));
+        assertEquals(BrowserWebSocketRules.PageAction.KEEP,
+                BrowserWebSocketRules.pageActionAfterServerChange(
+                        "about:blank", SERVERS, false));
+        assertEquals(BrowserWebSocketRules.PageAction.KEEP,
+                BrowserWebSocketRules.pageActionAfterServerChange(
+                        null, SERVERS, true));
     }
 }

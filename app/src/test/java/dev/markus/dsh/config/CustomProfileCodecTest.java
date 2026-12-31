@@ -101,4 +101,23 @@ public class CustomProfileCodecTest {
                 CustomProfileCodec.encode(profile("Dinâmica", values)));
         assertEquals("5", decoded.settings().get(ProfileSettings.KEY_ACCENT));
     }
+
+    @Test
+    public void oldAccessSnapshotDateIsNormalizedOnDecode() {
+        AccessProfile access = new AccessProfile(1L, "PC", "http://192.0.2.10:3080",
+                java.util.Collections.emptyList(), "usuario", "v1:abc:def", false);
+        AccessProfileSnapshot snapshot = new AccessProfileSnapshot(
+                java.util.Collections.singletonList(access), 1L);
+        String oldSnapshot = "#Thu Dec 31 14:14:45 BRT 2026\n"
+                + AccessProfileSnapshotCodec.encodeStored(snapshot);
+        Map<String, String> values = new HashMap<>();
+        values.put(ProfileSettings.KEY_THEME, "2");
+        values.put(ProfileSettings.KEY_ACCESS_PROFILES, oldSnapshot);
+
+        CustomProfile decoded = CustomProfileCodec.decode(7,
+                CustomProfileCodec.encode(profile("Antigo", values)));
+
+        assertEquals(AccessProfileSnapshotCodec.encodeStored(snapshot),
+                decoded.settings().get(ProfileSettings.KEY_ACCESS_PROFILES));
+    }
 }

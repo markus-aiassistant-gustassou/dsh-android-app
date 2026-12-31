@@ -55,7 +55,8 @@ public final class AccessProfileStore {
             SharedPreferences preferences = prefs(context);
             long activeId = preferences.getLong(KEY_ACTIVE_ID, 0L);
             if (!all.isEmpty()) {
-                if (!containsId(all, activeId)) {
+                AccessProfile active = findById(all, activeId);
+                if (active == null) {
                     AccessProfile chosen = findMatching(
                             all, AppConfig.rawStoredUrl(context));
                     if (chosen == null) {
@@ -63,6 +64,13 @@ public final class AccessProfileStore {
                     }
                     writeActiveMirror(context, chosen);
                     preferences.edit().putLong(KEY_ACTIVE_ID, chosen.id()).apply();
+                } else if (!AccessProfileRules.mirrorMatches(active,
+                        AppConfig.rawStoredUrl(context),
+                        AppConfig.rawStoredAlternativeUrls(context),
+                        AppConfig.rawStoredUser(context),
+                        AppConfig.rawStoredPassword(context),
+                        AppConfig.rawStoredPasswordUnreadable(context))) {
+                    writeActiveMirror(context, active);
                 }
                 migrationChecked = true;
                 return true;

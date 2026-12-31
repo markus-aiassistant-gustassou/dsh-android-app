@@ -51,10 +51,11 @@ public class NotificationActionReceiver extends BroadcastReceiver {
         if (!NotificationCenter.shouldAttachQuickActions(context)) {
             return;
         }
-        NotificationCenter.dismiss(context, kind);
         if (!MainActivityRef.dispatchApprovalAction(id, decision)) {
             NotificationCenter.actionFailed(context);
+            return;
         }
+        NotificationCenter.dismiss(context, kind);
     }
 
     private void handleReply(Context context, Intent intent) {
@@ -77,9 +78,10 @@ public class NotificationActionReceiver extends BroadcastReceiver {
         if (!NotificationCenter.shouldAttachQuickActions(context)) {
             return;
         }
-        NotificationCenter.dismiss(context, kind);
         if (!MainActivityRef.dispatchReplyAction(kind, id, reply)) {
             NotificationCenter.actionFailed(context);
+            return;
         }
+        NotificationCenter.dismiss(context, kind);
     }
 }

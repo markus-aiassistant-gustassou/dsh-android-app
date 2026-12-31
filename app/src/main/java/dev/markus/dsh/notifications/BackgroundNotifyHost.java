@@ -286,7 +286,7 @@ final class BackgroundNotifyHost {
 
         @Override
         public void onPost(String kind, String id, String title, String body, String chat) {
-            NotificationCenter.notify(context, kind, id, title, body, chat);
+            NotificationCenter.notifyFromBackground(context, kind, id, title, body, chat);
         }
 
         @Override
@@ -297,6 +297,7 @@ final class BackgroundNotifyHost {
         @Override
         public void onSessionState(boolean active) {
             NotificationCenter.setSessionActive(context, active);
+            NotifyService.sync(context);
         }
 
         @Override

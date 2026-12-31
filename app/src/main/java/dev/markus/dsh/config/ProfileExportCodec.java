@@ -2,7 +2,6 @@ package dev.markus.dsh.config;
 
 import java.io.IOException;
 import java.io.StringReader;
-import java.io.StringWriter;
 import java.nio.charset.StandardCharsets;
 import java.security.GeneralSecurityException;
 import java.security.SecureRandom;
@@ -87,10 +86,8 @@ public final class ProfileExportCodec {
             envelope.setProperty(KEY_IV, Base64.getEncoder().encodeToString(iv));
             envelope.setProperty(KEY_PAYLOAD,
                     Base64.getEncoder().encodeToString(ciphertext));
-            StringWriter writer = new StringWriter();
-            envelope.store(writer, null);
-            return writer.toString();
-        } catch (GeneralSecurityException | IOException error) {
+            return StableProperties.store(envelope);
+        } catch (GeneralSecurityException error) {
             throw new IllegalStateException(error);
         }
     }

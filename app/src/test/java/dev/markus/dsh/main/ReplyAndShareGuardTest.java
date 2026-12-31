@@ -43,6 +43,18 @@ public class ReplyAndShareGuardTest {
         String receiver = read("java/dev/markus/dsh/notifications/NotificationActionReceiver.java");
         assertTrue(receiver.contains("if (!MainActivityRef.dispatchReplyAction(kind, id, reply))"));
         assertTrue(receiver.contains("NotificationCenter.actionFailed(context)"));
+        String approval = region(receiver, "String decision = intent.getStringExtra(EXTRA_DECISION)",
+                "private void handleReply");
+        int approvalDispatch = approval.indexOf("MainActivityRef.dispatchApprovalAction");
+        int approvalDismiss = approval.indexOf("NotificationCenter.dismiss");
+        assertTrue("aprovacao só apaga o aviso depois de despachar",
+                approvalDispatch >= 0 && approvalDismiss > approvalDispatch);
+        String replyBranch = region(receiver, "private void handleReply",
+                "}\n}");
+        int replyDispatch = replyBranch.indexOf("MainActivityRef.dispatchReplyAction");
+        int replyDismiss = replyBranch.indexOf("NotificationCenter.dismiss");
+        assertTrue("resposta só apaga o aviso depois de despachar",
+                replyDispatch >= 0 && replyDismiss > replyDispatch);
         for (String locale : new String[]{
                 "values", "values-pt-rBR", "values-es", "values-zh-rCN"}) {
             String strings = read("res/" + locale + "/strings.xml");

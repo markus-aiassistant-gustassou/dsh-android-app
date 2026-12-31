@@ -86,19 +86,13 @@ final class BrowserTabSession {
         errorTitle = root.findViewById(R.id.browserErrorTitle);
         errorMessage = root.findViewById(R.id.browserErrorMessage);
         backButton.setOnClickListener(v -> {
-            if (!destroyed && web.canGoBack()) {
-                web.goBack();
-            }
+            goBack();
         });
         forwardButton.setOnClickListener(v -> {
-            if (!destroyed && web.canGoForward()) {
-                web.goForward();
-            }
+            goForward();
         });
         reloadButton.setOnClickListener(v -> {
-            if (!destroyed) {
-                web.reload();
-            }
+            reloadWithGuard();
         });
         android.widget.ImageButton externalButton =
                 root.findViewById(R.id.browserExternal);
@@ -114,9 +108,8 @@ final class BrowserTabSession {
             openExternalUrl(url);
         });
         root.findViewById(R.id.browserRetry).setOnClickListener(v -> {
-            hideError();
             if (!destroyed && web.getUrl() != null) {
-                web.reload();
+                reloadWithGuard();
             } else {
                 submitAddress();
             }
@@ -161,8 +154,24 @@ final class BrowserTabSession {
         if (next.equals(serverUrls)) {
             return;
         }
+        String openUrl = currentUrl();
         serverUrls = next;
         updateWebSocketRule();
+        switch (BrowserWebSocketRules.pageActionAfterServerChange(
+                openUrl, serverUrls, webSocketRuleReady)) {
+            case BLOCK_SERVER:
+                clearBlockedPage(R.string.browser_error_server);
+                break;
+            case BLOCK_UNSUPPORTED:
+                clearBlockedPage(R.string.browser_error_webview_update);
+                break;
+            case RELOAD:
+                reloadWithGuard();
+                break;
+            case KEEP:
+            default:
+                break;
+        }
     }
 
     String loadParsed(String raw) {
@@ -197,9 +206,17 @@ final class BrowserTabSession {
     }
 
     void goBack() {
-        if (!destroyed && web.canGoBack()) {
-            web.goBack();
+        if (destroyed || !web.canGoBack() || !ensureWebSocketRuleForLoad()) {
+            return;
         }
+        web.goBack();
+    }
+
+    void goForward() {
+        if (destroyed || !web.canGoForward() || !ensureWebSocketRuleForLoad()) {
+            return;
+        }
+        web.goForward();
     }
 
     void pauseWeb() {
@@ -250,6 +267,26 @@ final class BrowserTabSession {
                                  mimeType, contentLength) ->
                 openExternalUrl(url));
         updateWebSocketRule();
+    }
+
+    private void clearBlockedPage(int messageRes) {
+        if (destroyed) {
+            return;
+        }
+        web.stopLoading();
+        mainUrl = "about:blank";
+        address.setText("");
+        web.loadUrl("about:blank");
+        showError(R.string.browser_error_load_title, messageRes);
+    }
+
+    private boolean reloadWithGuard() {
+        if (destroyed || !ensureWebSocketRuleForLoad()) {
+            return false;
+        }
+        hideError();
+        web.reload();
+        return true;
     }
 
     private void updateWebSocketRule() {
@@ -434,7 +471,7 @@ final class BrowserTabSession {
                             url, serverUrls);
                     if (result.ok && !destroyed) {
                         web.post(() -> {
-                            if (!destroyed) {
+                            if (!destroyed && ensureWebSocketRuleForLoad()) {
                                 hideError();
                                 web.loadUrl(result.url);
                             }
@@ -480,6 +517,11 @@ final class BrowserTabSession {
 
         @Override
         public void onPageStarted(WebView view, String url, Bitmap favicon) {
+            if (url != null && url.startsWith("about:")) {
+                mainUrl = url;
+                updateNavButtons();
+                return;
+            }
             mainUrl = url;
             hideError();
             if (url != null

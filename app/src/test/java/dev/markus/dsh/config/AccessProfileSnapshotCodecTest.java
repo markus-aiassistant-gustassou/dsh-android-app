@@ -42,6 +42,16 @@ public class AccessProfileSnapshotCodecTest {
     }
 
     @Test
+    public void sameSnapshotEncodesIdenticallyAfterTheClockMoves() throws Exception {
+        String first = AccessProfileSnapshotCodec.encodeStored(snapshot());
+        Thread.sleep(1100L);
+        String second = AccessProfileSnapshotCodec.encodeStored(snapshot());
+        assertEquals(first, second);
+        assertFalse(first.startsWith("#"));
+        assertNotNull(AccessProfileSnapshotCodec.decodeStored(second));
+    }
+
+    @Test
     public void rejectsInvalidSnapshots() {
         assertNull(AccessProfileSnapshotCodec.decodeStored(null));
         assertNull(AccessProfileSnapshotCodec.decodeStored(""));

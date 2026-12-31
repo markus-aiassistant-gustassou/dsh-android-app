@@ -6,4 +6,5 @@
     <exclude domain="sharedpref" path="dsh_profiles.xml" />
     <exclude domain="sharedpref" path="dsh_prompts.xml" />
     <exclude domain="sharedpref" path="dsh_update_notice.xml" />
+    <exclude domain="root" path="app_webview" />
 </full-backup-content>

@@ -7,6 +7,7 @@
         <exclude domain="sharedpref" path="dsh_profiles.xml" />
         <exclude domain="sharedpref" path="dsh_prompts.xml" />
         <exclude domain="sharedpref" path="dsh_update_notice.xml" />
+        <exclude domain="root" path="app_webview" />
     </cloud-backup>
     <device-transfer>
         <exclude domain="sharedpref" path="dsh.xml" />
@@ -15,5 +16,6 @@
         <exclude domain="sharedpref" path="dsh_profiles.xml" />
         <exclude domain="sharedpref" path="dsh_prompts.xml" />
         <exclude domain="sharedpref" path="dsh_update_notice.xml" />
+        <exclude domain="root" path="app_webview" />
     </device-transfer>
 </data-extraction-rules>

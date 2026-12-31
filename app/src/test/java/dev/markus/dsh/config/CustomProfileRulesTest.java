@@ -87,6 +87,29 @@ public class CustomProfileRulesTest {
     }
 
     @Test
+    public void encodedAccessProfilesKeepIdentityAndDuplicateDetectionAfterTime() throws Exception {
+        AccessProfile profile = new AccessProfile(1L, "PC", "http://192.0.2.10:3080",
+                new ArrayList<>(), "usuario", "v1:abc:def", false);
+        AccessProfileSnapshot snapshot = new AccessProfileSnapshot(
+                new ArrayList<>(java.util.Collections.singletonList(profile)), 1L);
+        Map<String, String> savedValues = new HashMap<>();
+        savedValues.put(ProfileSettings.KEY_THEME, "2");
+        savedValues.put(ProfileSettings.KEY_ACCESS_PROFILES,
+                AccessProfileSnapshotCodec.encodeStored(snapshot));
+        CustomProfile saved = new CustomProfile(7L, "Trabalho",
+                ProfileSettings.from(savedValues));
+        Thread.sleep(1100L);
+        Map<String, String> currentValues = new HashMap<>(savedValues);
+        currentValues.put(ProfileSettings.KEY_ACCESS_PROFILES,
+                AccessProfileSnapshotCodec.encodeStored(snapshot));
+        ProfileSettings current = ProfileSettings.from(currentValues);
+        List<CustomProfile> profiles = new ArrayList<>();
+        profiles.add(saved);
+        assertSame(saved, CustomProfileRules.findCurrent(profiles, current));
+        assertSame(saved, CustomProfileRules.findDuplicateSettings(current, profiles, null));
+    }
+
+    @Test
     public void currentProfileUsesFirstMatchingSavedProfile() {
         Fixture fixture = new Fixture();
         CustomProfile current = CustomProfileRules.findCurrent(

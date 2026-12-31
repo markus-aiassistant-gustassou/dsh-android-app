@@ -67,6 +67,30 @@ public class MainLifecycleFixesGuardTest {
     }
 
     @Test
+    public void rendererGoneRecreatesInsteadOfShowingAppAgain() throws IOException {
+        String main = read("java/dev/markus/dsh/main/MainActivity.java");
+        String helper = region(main, "private boolean recreateAfterResultIfRendererGone()",
+                "private void captureSetupAction(");
+        assertTrue(helper.contains("if (!rendererGone)"));
+        assertTrue(helper.contains("DshApp.recreate(this)"));
+        String results = region(main, "protected void onActivityResult(",
+                "protected void onNewIntent(");
+        int first = results.indexOf("recreateAfterResultIfRendererGone()");
+        int second = results.indexOf("recreateAfterResultIfRendererGone()", first + 1);
+        int third = results.indexOf("recreateAfterResultIfRendererGone()", second + 1);
+        int fourth = results.indexOf("recreateAfterResultIfRendererGone()", third + 1);
+        assertTrue("os quatro retornos precisam recriar com renderer morto",
+                first >= 0 && second > first && third > second && fourth > third);
+        String lock = results.substring(0, results.indexOf("if (requestCode == REQ_SETUP)"));
+        assertTrue("retorno do bloqueio também recria",
+                lock.contains("recreateAfterResultIfRendererGone()"));
+        assertTrue("ação pendente é guardada antes de recriar",
+                results.indexOf("pendingSetupAction = action;")
+                        < results.indexOf("recreateAfterResultIfRendererGone()",
+                                results.indexOf("pendingSetupAction = action;")));
+    }
+
+    @Test
     public void backFallbackPreservesExitConfirmation() throws IOException {
         String main = read("java/dev/markus/dsh/main/MainActivity.java");
         String back = region(main, "private void handleBack()",

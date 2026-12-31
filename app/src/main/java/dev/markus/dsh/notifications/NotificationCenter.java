@@ -138,6 +138,21 @@ public final class NotificationCenter {
 
     public static void notify(Context context, String kind, String id, String title,
                               String body, String chat) {
+        notifyInternal(context, kind, id, title, body, chat, true);
+    }
+
+    /**
+     * Aviso publicado pelo host sem Activity. Não anexa ações rápidas, porque
+     * elas dependem da tela viva para chegar à página.
+     */
+    public static void notifyFromBackground(Context context, String kind, String id,
+                                            String title, String body, String chat) {
+        notifyInternal(context, kind, id, title, body, chat, false);
+    }
+
+    private static void notifyInternal(Context context, String kind, String id,
+                                       String title, String body, String chat,
+                                       boolean allowQuickActions) {
         if (!NotificationRules.isKnownKind(kind) || !canPost(context)) {
             return;
         }
@@ -196,7 +211,8 @@ public final class NotificationCenter {
                 .setColor(context.getColor(R.color.accent))
                 .setLocalOnly(true);
 
-        boolean attachQuickActions = shouldAttachQuickActions(context);
+        boolean attachQuickActions = allowQuickActions
+                && shouldAttachQuickActions(context);
 
         if (NotificationRules.hasApprovalActions(kind)
                 && attachQuickActions
