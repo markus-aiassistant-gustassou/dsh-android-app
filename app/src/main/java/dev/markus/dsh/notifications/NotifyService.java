@@ -39,6 +39,7 @@ public class NotifyService extends Service {
     private final Handler lockHandler = new Handler(Looper.getMainLooper());
     private final Runnable renewLocksRunnable = () -> updateLocks();
     private volatile boolean destroyed;
+    private BackgroundNotifyHost backgroundHost;
 
     public static boolean isRunning() {
         return RUNNING.get();
@@ -117,6 +118,60 @@ public class NotifyService extends Service {
         return false;
     }
 
+    /**
+     * Abre o host sem interface quando a MainActivity e destruida pelo
+     * sistema. Exige o servico ja rodando para o processo continuar
+     * priorizado; qualquer duvida devolve false e o chamador segue o
+     * encerramento normal.
+     */
+    public static boolean startBackgroundHost(Context context, String pageUrl) {
+        NotifyService service = current;
+        if (service == null || service.destroyed || !RUNNING.get()
+                || context == null || pageUrl == null || pageUrl.isEmpty()) {
+            return false;
+        }
+        if (!NotificationCenter.shouldKeepService(context)) {
+            return false;
+        }
+        return service.startBackgroundHostInternal(pageUrl);
+    }
+
+    public static void stopBackgroundHost() {
+        NotifyService service = current;
+        if (service != null) {
+            service.stopBackgroundHostInternal();
+        }
+    }
+
+    private boolean startBackgroundHostInternal(String pageUrl) {
+        if (destroyed || !RUNNING.get()) {
+            return false;
+        }
+        BackgroundNotifyHost host = backgroundHost;
+        if (host != null && host.isActive()) {
+            if (pageUrl.equals(host.pageUrl())) {
+                return true;
+            }
+            host.stop();
+            backgroundHost = null;
+        }
+        BackgroundNotifyHost created = new BackgroundNotifyHost(this);
+        if (!created.start(pageUrl)) {
+            created.stop();
+            return false;
+        }
+        backgroundHost = created;
+        return true;
+    }
+
+    private void stopBackgroundHostInternal() {
+        BackgroundNotifyHost host = backgroundHost;
+        backgroundHost = null;
+        if (host != null) {
+            host.stop();
+        }
+    }
+
     @Override
     public void onCreate() {
         super.onCreate();
@@ -148,6 +203,7 @@ public class NotifyService extends Service {
         RUNNING.set(true);
         DshTileService.refresh(this);
         if (!NotificationCenter.shouldKeepService(this)) {
+            stopBackgroundHostInternal();
             notifyServiceStoppedOnce();
             releaseLocks();
             stopForeground(STOP_FOREGROUND_REMOVE);
@@ -160,6 +216,7 @@ public class NotifyService extends Service {
 
     @Override
     public void onTimeout(int startId, int fgsType) {
+        stopBackgroundHostInternal();
         NotificationCenter.notifyServiceTimeout(this);
         RUNNING.set(false);
         MainActivityRef.notifyServiceStopped();
@@ -170,6 +227,7 @@ public class NotifyService extends Service {
 
     @Override
     public void onTaskRemoved(Intent rootIntent) {
+        stopBackgroundHostInternal();
         stopSelf();
         super.onTaskRemoved(rootIntent);
     }
@@ -177,6 +235,7 @@ public class NotifyService extends Service {
     @Override
     public void onDestroy() {
         destroyed = true;
+        stopBackgroundHostInternal();
         if (current == this) {
             current = null;
         }

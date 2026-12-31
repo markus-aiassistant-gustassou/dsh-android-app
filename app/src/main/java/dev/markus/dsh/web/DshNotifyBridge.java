@@ -1,7 +1,8 @@
 package dev.markus.dsh.web;
 
-import android.app.Activity;
 import android.net.Uri;
+import android.os.Handler;
+import android.os.Looper;
 import android.webkit.WebView;
 import androidx.webkit.JavaScriptReplyProxy;
 import androidx.webkit.WebMessageCompat;
@@ -17,8 +18,10 @@ import dev.markus.dsh.downloads.DownloadRules;
  * Ponte DSHNotify usada pelos scripts injetados na página.
  *
  * As mensagens chegam por WebMessageListener já validadas pela origem do frame
- * principal. Eventos sem resposta seguem direto para o MainNotifyListener e os
- * comandos de download rodam em um executor próprio, respondendo por reqId.
+ * principal. Eventos sem resposta seguem direto para o listener e os comandos
+ * de download rodam em um executor próprio, respondendo por reqId. O envio de
+ * volta usa o Handler principal, sem depender de Activity, para a mesma ponte
+ * servir também ao host de avisos do serviço.
  */
 public final class DshNotifyBridge implements WebViewCompat.WebMessageListener {
 
@@ -52,9 +55,9 @@ public final class DshNotifyBridge implements WebViewCompat.WebMessageListener {
         boolean isSameServer(Uri uri);
     }
 
-    private final Activity activity;
     private final Listener listener;
     private final Host host;
+    private final Handler main = new Handler(Looper.getMainLooper());
     private volatile boolean destroyed;
     private final ExecutorService downloadExecutor = Executors.newSingleThreadExecutor(r -> {
         Thread thread = new Thread(r, "dsh-notify-download");
@@ -62,8 +65,7 @@ public final class DshNotifyBridge implements WebViewCompat.WebMessageListener {
         return thread;
     });
 
-    public DshNotifyBridge(Activity activity, Listener listener, Host host) {
-        this.activity = activity;
+    public DshNotifyBridge(Listener listener, Host host) {
         this.listener = listener;
         this.host = host;
     }
@@ -97,6 +99,7 @@ public final class DshNotifyBridge implements WebViewCompat.WebMessageListener {
 
     public void shutdown() {
         destroyed = true;
+        main.removeCallbacksAndMessages(null);
         downloadExecutor.shutdownNow();
     }
 
@@ -226,8 +229,8 @@ public final class DshNotifyBridge implements WebViewCompat.WebMessageListener {
         } catch (JSONException error) {
             return;
         }
-        activity.runOnUiThread(() -> {
-            if (destroyed || activity.isDestroyed()) {
+        main.post(() -> {
+            if (destroyed) {
                 return;
             }
             try {

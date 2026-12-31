@@ -19,15 +19,15 @@ public final class HttpAuthRules {
      * continua valendo para desafios novos repetidos, que só voltam a
      * aparecer quando as credenciais são recusadas de verdade.
      */
-    static boolean shouldCountFailure(boolean handlerHasCredentials) {
+    public static boolean shouldCountFailure(boolean handlerHasCredentials) {
         return !handlerHasCredentials;
     }
 
-    static boolean shouldBlock(int failures) {
+    public static boolean shouldBlock(int failures) {
         return failures >= MAX_FAILURES;
     }
 
-    static int recordFailure(int failures, boolean handlerHasCredentials) {
+    public static int recordFailure(int failures, boolean handlerHasCredentials) {
         return shouldCountFailure(handlerHasCredentials) ? failures + 1 : failures;
     }
 }

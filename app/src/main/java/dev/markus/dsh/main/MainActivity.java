@@ -65,6 +65,7 @@ import dev.markus.dsh.lock.SecureScreen;
 import dev.markus.dsh.notifications.NotificationCenter;
 import dev.markus.dsh.notifications.NotificationRules;
 import dev.markus.dsh.notifications.NotifyService;
+import dev.markus.dsh.notifications.BackgroundSessionRules;
 import dev.markus.dsh.prompts.LegacyPromptMigration;
 import dev.markus.dsh.settings.SetupActivity;
 import dev.markus.dsh.browser.BrowserPaneManager;
@@ -753,7 +754,7 @@ public class MainActivity extends Activity {
             Log.w("DSH", "WebMessageListener indisponível; ponte DSHNotify não será exposta");
             return;
         }
-        notifyBridge = new DshNotifyBridge(this, new MainNotifyListener(this),
+        notifyBridge = new DshNotifyBridge(new MainNotifyListener(this),
                 this::isSameServer);
         registerNotifyBridge();
     }
@@ -1464,6 +1465,7 @@ public class MainActivity extends Activity {
     @Override
     protected void onResume() {
         super.onResume();
+        NotifyService.stopBackgroundHost();
         activityResumed = true;
         applySystemBarsAndFullscreen();
         if (lockGuard != null && lockGuard.blocksWithCover()) {
@@ -1680,7 +1682,14 @@ public class MainActivity extends Activity {
         NotificationCenter.setAppVisible(false);
         boolean changingConfigurations = isChangingConfigurations()
                 || DshApp.isInternalRecreation(this);
-        if (!changingConfigurations) {
+        boolean backgroundHostStarted = false;
+        if (!changingConfigurations && BackgroundSessionRules.shouldStartHost(
+                isFinishing(), changingConfigurations, pageLoaded,
+                isSameServerUrl(pageUrl), NotifyService.isRunning())) {
+            backgroundHostStarted =
+                    NotifyService.startBackgroundHost(this, pageUrl);
+        }
+        if (!changingConfigurations && !backgroundHostStarted) {
             NotificationCenter.setSessionActive(this, false);
         }
         if (sessionRouter != null) {
@@ -1695,7 +1704,7 @@ public class MainActivity extends Activity {
         }
         MainActivityRef.detach(this);
         UpdateNoticeManager.cancelPendingCheck();
-        if (!changingConfigurations) {
+        if (!changingConfigurations && !backgroundHostStarted) {
             NotifyService.stop(this);
         }
         if (keyboardWatcher != null) {
