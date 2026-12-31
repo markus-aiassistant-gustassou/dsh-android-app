@@ -91,11 +91,17 @@ public class MainLifecycleFixesGuardTest {
         String coordinator = read("java/dev/markus/dsh/main/ExternalIntentsCoordinator.java");
         String approval = region(coordinator, "void applyApprovalAction(",
                 "private void pauseWebIfStillBackground(");
+        int busyCheck = approval.indexOf("if (approvalRetrier.isScheduled())");
         int errorCheck = approval.indexOf("host.isErrorVisible()");
-        int pending = approval.indexOf("pendingApprovalId = id;");
+        int pending = approval.indexOf("pendingApprovalId = id;", errorCheck);
+        assertTrue("decisão nova durante repetição precisa ficar guardada",
+                busyCheck >= 0 && approval.substring(busyCheck, errorCheck)
+                        .contains("pendingApprovalId = id;"));
         assertTrue("painel de erro é conferido antes de guardar a pendência",
                 errorCheck >= 0 && pending > errorCheck);
         assertTrue(approval.contains("NotificationCenter.actionFailed(activity);"));
+        assertTrue(approval.contains("hasPendingReplacement()"));
+        assertTrue(approval.contains("applyPendingApproval();"));
     }
 
     @Test

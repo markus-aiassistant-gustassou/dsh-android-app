@@ -5,6 +5,7 @@ import android.view.Gravity;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.FrameLayout;
+import java.util.HashMap;
 import java.util.Iterator;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -25,7 +26,9 @@ public final class BrowserPaneManager {
             new LinkedHashMap<>(16, 0.75f, true);
     private final Map<String, BrowserPaneRules.Box> lastBoxes =
             new LinkedHashMap<>();
+    private final Map<String, String> lastUrls = new HashMap<>();
     private String visibleKey;
+    private boolean suspended;
 
     public BrowserPaneManager(Context context, FrameLayout parent, View anchor) {
         this.context = context;
@@ -68,12 +71,43 @@ public final class BrowserPaneManager {
     }
 
     public boolean onBackPressed() {
+        return goBack();
+    }
+
+    public boolean canGoBack() {
         BrowserTabSession session = visibleSession();
-        if (session != null && session.canGoBack()) {
-            session.goBack();
-            return true;
+        return !suspended && session != null && session.canGoBack();
+    }
+
+    public boolean goBack() {
+        if (!canGoBack()) {
+            return false;
         }
-        return false;
+        visibleSession().goBack();
+        return true;
+    }
+
+    /**
+     * Suspende a exibicao enquanto a tela cheia de tabela cobre a pagina. A
+     * sessao continua viva e volta a aparecer quando a suspensao termina.
+     */
+    public void setSuspended(boolean nowSuspended) {
+        if (suspended == nowSuspended) {
+            return;
+        }
+        suspended = nowSuspended;
+        BrowserTabSession session = visibleSession();
+        if (suspended) {
+            if (session != null) {
+                session.pauseWeb();
+                session.root().setVisibility(View.GONE);
+            }
+            return;
+        }
+        BrowserPaneRules.Box box = visibleKey == null ? null : lastBoxes.get(visibleKey);
+        if (session != null && box != null) {
+            showBox(visibleKey, session, box);
+        }
     }
 
     public void onPause() {
@@ -84,6 +118,9 @@ public final class BrowserPaneManager {
     }
 
     public void onResume() {
+        if (suspended) {
+            return;
+        }
         BrowserTabSession session = visibleSession();
         if (session != null) {
             session.resumeWeb();
@@ -97,16 +134,28 @@ public final class BrowserPaneManager {
         }
         sessions.clear();
         lastBoxes.clear();
+        lastUrls.clear();
         visibleKey = null;
+        suspended = false;
     }
 
     private void attach(String key, String url, BrowserPaneRules.Frame frame) {
+        BrowserTabSession existing = sessions.get(key);
         BrowserTabSession session = ensureSession(key);
         if (session == null) {
             return;
         }
-        if (url != null && !url.trim().isEmpty()) {
-            session.loadParsed(url);
+        if (existing == null) {
+            String target = url;
+            if (target == null || target.trim().isEmpty()) {
+                target = lastUrls.get(key);
+            }
+            if (target != null) {
+                String loaded = session.loadParsed(target);
+                if (loaded != null) {
+                    lastUrls.put(key, loaded);
+                }
+            }
         }
         show(key, session, frame);
     }
@@ -117,7 +166,10 @@ public final class BrowserPaneManager {
         }
         BrowserTabSession session = ensureSession(key);
         if (session != null) {
-            session.loadParsed(url);
+            String loaded = session.loadParsed(url);
+            if (loaded != null) {
+                lastUrls.put(key, loaded);
+            }
         }
     }
 
@@ -136,6 +188,9 @@ public final class BrowserPaneManager {
     }
 
     private void focus(String key) {
+        if (suspended) {
+            return;
+        }
         BrowserTabSession session = sessions.get(key);
         BrowserPaneRules.Box box = lastBoxes.get(key);
         if (session != null && box != null) {
@@ -161,12 +216,17 @@ public final class BrowserPaneManager {
             current.pauseWeb();
             current.root().setVisibility(View.GONE);
         }
+        visibleKey = key;
+        if (suspended) {
+            session.pauseWeb();
+            session.root().setVisibility(View.GONE);
+            return;
+        }
         if (session.root().getParent() == null) {
             host.addView(session.root());
         }
         applyBox(session, box);
         session.root().setVisibility(View.VISIBLE);
-        visibleKey = key;
         session.resumeWeb();
     }
 
@@ -192,6 +252,7 @@ public final class BrowserPaneManager {
     private void dispose(String key) {
         BrowserTabSession session = sessions.remove(key);
         lastBoxes.remove(key);
+        lastUrls.remove(key);
         if (session != null) {
             host.removeView(session.root());
             session.destroy();
@@ -241,6 +302,10 @@ public final class BrowserPaneManager {
             BrowserTabSession evicted = sessions.remove(evictKey);
             lastBoxes.remove(evictKey);
             if (evicted != null) {
+                String currentUrl = evicted.currentUrl();
+                if (currentUrl != null && !currentUrl.isEmpty()) {
+                    lastUrls.put(evictKey, currentUrl);
+                }
                 host.removeView(evicted.root());
                 evicted.destroy();
             }

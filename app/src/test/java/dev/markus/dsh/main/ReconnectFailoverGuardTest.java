@@ -44,6 +44,16 @@ public class ReconnectFailoverGuardTest {
     }
 
     @Test
+    public void lostLastNetworkCancelsPendingNetworkRetry() throws IOException {
+        String reconnect = readReconnect();
+        String lost = region(reconnect, "private void handleNetworkLost(",
+                "private void registerCallback()");
+        assertTrue(lost.contains("networkGate.onLost(network)"));
+        assertTrue(lost.contains("if (!networkGate.hasActive())"));
+        assertTrue(lost.contains("cancelNetworkRetry()"));
+    }
+
+    @Test
     public void probeSuccessAndFailoverSuccessCancelEachOtherThroughRetry()
             throws IOException {
         String main = readMain();

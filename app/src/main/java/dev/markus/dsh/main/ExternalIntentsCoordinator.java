@@ -1081,6 +1081,11 @@ final class ExternalIntentsCoordinator {
             return;
         }
         if (approvalRetrier.isScheduled()) {
+            // O toque novo substitui o que ainda esta em repeticao: guarda a
+            // decisao mais recente para aplicar assim que a tentativa atual
+            // terminar, sem repetir o id antigo por cima.
+            pendingApprovalId = id;
+            pendingApprovalDecision = decision;
             return;
         }
         if (host.isErrorVisible()) {
@@ -1119,21 +1124,43 @@ final class ExternalIntentsCoordinator {
             resumeForApprovalPending = true;
             web.onResume();
         }
+        final String attemptedId = id;
+        final String attemptedDecision = decision;
         approvalRetrier.run(callback -> pageScripts.clickApprovalButton(id, index, callback),
                 new WebActionRetrier.Callback() {
+                    private boolean hasPendingReplacement() {
+                        return pendingApprovalId != null
+                                && pendingApprovalDecision != null
+                                && (!attemptedId.equals(pendingApprovalId)
+                                || !attemptedDecision.equals(pendingApprovalDecision));
+                    }
+
                     @Override
                     public void onOk() {
-                        pendingApprovalId = null;
-                        pendingApprovalDecision = null;
+                        boolean next = hasPendingReplacement();
+                        if (!next) {
+                            pendingApprovalId = null;
+                            pendingApprovalDecision = null;
+                        }
                         pauseWebIfStillBackground(resumeForApproval);
+                        if (next) {
+                            applyPendingApproval();
+                        }
                     }
 
                     @Override
                     public void onFailed() {
-                        pendingApprovalId = null;
-                        pendingApprovalDecision = null;
-                        NotificationCenter.actionFailed(activity);
+                        boolean next = hasPendingReplacement();
+                        if (!next) {
+                            pendingApprovalId = null;
+                            pendingApprovalDecision = null;
+                        }
                         pauseWebIfStillBackground(resumeForApproval);
+                        if (next) {
+                            applyPendingApproval();
+                        } else {
+                            NotificationCenter.actionFailed(activity);
+                        }
                     }
                 });
     }

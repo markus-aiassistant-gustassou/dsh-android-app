@@ -104,6 +104,7 @@ public class SetupActivity extends AppCompatActivity {
     private AlertDialog resetDialog;
     private AlertDialog replaceAccessDialog;
     private StepUpPrompt pendingProfileStepUp;
+    private StepUpPrompt pendingResetStepUp;
     private boolean appliedDark;
     private int appliedAccent;
     private AppLockGuard lockGuard;
@@ -717,6 +718,10 @@ public class SetupActivity extends AppCompatActivity {
             pendingProfileStepUp.cancel();
             pendingProfileStepUp = null;
         }
+        if (pendingResetStepUp != null) {
+            pendingResetStepUp.cancel();
+            pendingResetStepUp = null;
+        }
         if (updateFlow != null) {
             updateFlow.onDestroy();
         }
@@ -885,7 +890,8 @@ public class SetupActivity extends AppCompatActivity {
         resetDialog = new MaterialAlertDialogBuilder(this)
                 .setTitle(R.string.reset_defaults_title)
                 .setMessage(R.string.reset_defaults_message)
-                .setPositiveButton(android.R.string.yes, (dialog, which) -> restoreDefaults())
+                .setPositiveButton(android.R.string.yes,
+                        (dialog, which) -> confirmResetSecurity())
                 .setNegativeButton(android.R.string.no, null)
                 .create();
         resetDialog.setOnDismissListener(dismissed -> {
@@ -894,6 +900,41 @@ public class SetupActivity extends AppCompatActivity {
             }
         });
         resetDialog.show();
+    }
+
+    private void confirmResetSecurity() {
+        if (pendingResetStepUp != null || isFinishing() || isDestroyed()) {
+            return;
+        }
+        if (!ProfileApplyRules.requiresResetSecurityConfirmation(
+                AppProfiles.capture(this), isDeviceSecure())) {
+            restoreDefaults();
+            return;
+        }
+        pendingResetStepUp = new StepUpPrompt(this,
+                R.string.security_confirm_disable_title,
+                R.string.security_confirm_disable_subtitle,
+                new StepUpPrompt.Callback() {
+                    @Override
+                    public void onSuccess() {
+                        pendingResetStepUp = null;
+                        if (isFinishing() || isDestroyed()) {
+                            return;
+                        }
+                        restoreDefaults();
+                    }
+
+                    @Override
+                    public void onCancel() {
+                        pendingResetStepUp = null;
+                    }
+
+                    @Override
+                    public void onError(int errorCode) {
+                        pendingResetStepUp = null;
+                    }
+                });
+        pendingResetStepUp.start();
     }
 
     private void restoreDefaults() {

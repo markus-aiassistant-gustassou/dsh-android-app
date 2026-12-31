@@ -316,6 +316,16 @@
     reportActivity();
   }
 
+  // Ao sair da frente, um cartao que apareceu enquanto o app estava visivel
+  // ainda nao foi avisado: zera a memoria dos cartoes e deixa o scan reenviar
+  // o que estiver aberto para o lado nativo postar agora.
+  function rescanForBackground() {
+    lastApproval = null;
+    lastQuestion = null;
+    lastPlan = null;
+    scan();
+  }
+
   function runScan() {
     if (scanTimer !== null) {
       clearTimeout(scanTimer);
@@ -394,7 +404,13 @@
         scan();
       }
     });
+    document.addEventListener('visibilitychange', function () {
+      if (document.hidden) {
+        rescanForBackground();
+      }
+    });
     window.__dshNotifyHooks = true;
+    window.__dshNotifyRescan = rescanForBackground;
     console.log('[DSHNotify] pronto');
     scan();
   } catch (error) {

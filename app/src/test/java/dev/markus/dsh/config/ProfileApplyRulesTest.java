@@ -49,6 +49,20 @@ public class ProfileApplyRulesTest {
     }
 
     @Test
+    public void resetAsksForSecurityConfirmationOnlyWithGuardAndSecureDevice() {
+        ProfileSettings guardOn = settings(
+                ModuleId.APP_LOCK.key(), "true",
+                ModuleId.LOCK_CONFIRM_DISABLE.key(), "true");
+        assertTrue(ProfileApplyRules.requiresResetSecurityConfirmation(guardOn, true));
+        assertFalse(ProfileApplyRules.requiresResetSecurityConfirmation(guardOn, false));
+        ProfileSettings guardOff = settings(
+                ModuleId.APP_LOCK.key(), "true",
+                ModuleId.LOCK_CONFIRM_DISABLE.key(), "false");
+        assertFalse(ProfileApplyRules.requiresResetSecurityConfirmation(guardOff, true));
+        assertFalse(ProfileApplyRules.requiresResetSecurityConfirmation(null, true));
+    }
+
+    @Test
     public void replacementWarningOnlyWhenRemovingOrChangingExistingProfiles() {
         AccessProfile pc = access(1L, "PC", "http://192.0.2.10:3080");
         AccessProfile tel = access(2L, "Celular", "http://192.0.2.11:3080");

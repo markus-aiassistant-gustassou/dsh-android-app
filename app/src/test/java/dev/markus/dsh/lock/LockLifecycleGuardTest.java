@@ -90,4 +90,21 @@ public class LockLifecycleGuardTest {
             assertTrue(locale + " sem lock_error", strings.contains("name=\"lock_error\""));
         }
     }
+
+    @Test
+    public void systemCancelReopensLockWhileUserCancelClosesTask() throws IOException {
+        String guard = read("java/dev/markus/dsh/lock/AppLockGuard.java");
+        assertTrue(guard.contains(
+                "RESULT_USER_CANCELED = Activity.RESULT_FIRST_USER"));
+        String result = region(guard, "public boolean handleResult(",
+                "private boolean shouldLock()");
+        assertTrue(result.contains("else if (resultCode == RESULT_USER_CANCELED)"));
+        assertTrue(result.contains("activity.finishAndRemoveTask();"));
+        assertTrue(result.contains("showCover();"));
+        assertTrue(result.contains("startLock();"));
+        String activity = read("java/dev/markus/dsh/lock/LockActivity.java");
+        String cancel = region(activity, "private void cancelAuth()",
+                "private void cancelPendingPrompt()");
+        assertTrue(cancel.contains("setResult(AppLockGuard.RESULT_USER_CANCELED)"));
+    }
 }

@@ -142,7 +142,8 @@ public final class NativeDownload {
             return false;
         }
         expireStaleSessions();
-        if (sessions.containsKey(token)) {
+        if (sessions.containsKey(token)
+                || finishingTemps.contains(token + ".tmp")) {
             return false;
         }
         if (sessions.size() >= MAX_SESSIONS) {

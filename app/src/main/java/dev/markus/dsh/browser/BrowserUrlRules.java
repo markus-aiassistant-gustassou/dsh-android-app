@@ -108,6 +108,39 @@ public final class BrowserUrlRules {
                 + queryAndFragment(uri));
     }
 
+    /**
+     * Verdadeiro para qualquer pedido HTTP(S) que aponte para um servidor DSH
+     * configurado, inclusive subrecursos, iframes e destinos de redirecionamento.
+     * Diferente de parse, nao valida nem reescreve o endereco: so responde se o
+     * pedido precisa ser barrado antes de sair do aparelho.
+     */
+    public static boolean isConfiguredServerRequest(String raw,
+                                                    List<String> serverUrls) {
+        if (raw == null || serverUrls == null || serverUrls.isEmpty()) {
+            return false;
+        }
+        String trimmed = raw.trim();
+        if (trimmed.isEmpty()) {
+            return false;
+        }
+        try {
+            URI uri = new URI(trimmed);
+            String scheme = uri.getScheme();
+            String host = uri.getHost();
+            if (scheme == null || host == null || host.isEmpty()) {
+                return false;
+            }
+            scheme = scheme.toLowerCase(Locale.ROOT);
+            if (!"http".equals(scheme) && !"https".equals(scheme)) {
+                return false;
+            }
+            return ServerAddresses.isConfiguredServer(
+                    scheme, host, uri.getPort(), serverUrls);
+        } catch (URISyntaxException error) {
+            return false;
+        }
+    }
+
     private static String hostForUrl(String host) {
         String lower = host.toLowerCase(Locale.ROOT);
         if (lower.indexOf(':') >= 0 && !lower.startsWith("[")) {

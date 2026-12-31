@@ -59,6 +59,15 @@ public class ShareReceiveActivity extends Activity {
                 streams.add(stream);
             }
         }
+        ClipData receivedClip = received.getClipData();
+        if (receivedClip != null) {
+            for (int index = 0; index < receivedClip.getItemCount(); index++) {
+                Uri uri = receivedClip.getItemAt(index).getUri();
+                if (uri != null && !streams.contains(uri)) {
+                    streams.add(uri);
+                }
+            }
+        }
         if (Intent.ACTION_SEND_MULTIPLE.equals(action) && !streams.isEmpty()) {
             forward.putParcelableArrayListExtra(Intent.EXTRA_STREAM, streams);
         } else if (!streams.isEmpty()) {

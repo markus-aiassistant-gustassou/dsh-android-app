@@ -69,4 +69,53 @@ public class BrowserPaneGuardTest {
         String manifest = read("AndroidManifest.xml");
         assertFalse(manifest.contains("BrowserActivity"));
     }
+
+    @Test
+    public void paneBlocksServerRequestsAndThirdPartyCookies() throws IOException {
+        String session = read("java/dev/markus/dsh/browser/BrowserTabSession.java");
+        assertTrue(session.contains("volatile List<String> serverUrls"));
+        assertTrue(session.contains(
+                "setAcceptThirdPartyCookies(web, false)"));
+        assertTrue(session.contains(
+                "public WebResourceResponse shouldInterceptRequest("));
+        assertTrue(session.contains("isConfiguredServerRequest("));
+        String popup = region(session, "public boolean onCreateWindow(",
+                "private final class BrowserWebClient");
+        assertTrue(popup.contains("setJavaScriptEnabled(false)"));
+        assertTrue(popup.contains("shouldInterceptRequest("));
+        assertTrue(popup.contains("capture(request.getUrl().toString())"));
+    }
+
+    @Test
+    public void managerKeepsTabPageAndSuspendsForTableFullscreen()
+            throws IOException {
+        String manager = read("java/dev/markus/dsh/browser/BrowserPaneManager.java");
+        String attach = region(manager, "private void attach(",
+                "private void navigate(");
+        assertTrue(attach.contains("if (existing == null)"));
+        assertTrue(attach.contains("lastUrls.get(key)"));
+        assertTrue(manager.contains("lastUrls.put(evictKey"));
+        assertTrue(manager.contains("public void setSuspended("));
+        assertTrue(manager.contains("public boolean canGoBack()"));
+        String main = read("java/dev/markus/dsh/main/MainActivity.java");
+        String enter = region(main, "private void enterTableFullscreen()",
+                "private void leaveTableFullscreen(");
+        assertTrue(enter.contains("browserPanes.setSuspended(true)"));
+        String leave = region(main, "private void leaveTableFullscreen(",
+                "private void restoreRequestedOrientation()");
+        assertTrue(leave.contains("browserPanes.setSuspended(false)"));
+        String back = region(main, "private void handleBack()",
+                "private void handleExitBack()");
+        assertFalse(back.contains("browserPanes.onBackPressed()"));
+        assertTrue(back.contains("browserPanes.canGoBack()"));
+        assertTrue(back.contains("case BROWSER_BACK:"));
+    }
+
+    private static String region(String source, String start, String end) {
+        int from = source.indexOf(start);
+        int to = source.indexOf(end, from + start.length());
+        assertTrue("trecho ausente: " + start, from >= 0);
+        assertTrue("fim ausente: " + end, to > from);
+        return source.substring(from, to);
+    }
 }

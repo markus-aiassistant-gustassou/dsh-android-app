@@ -28,6 +28,18 @@ public final class ProfileApplyRules {
     }
 
     /**
+     * Restaurar padroes volta ao estado de fabrica, que desliga o bloqueio do
+     * app e a confirmacao ao desativar. Com a guarda ligada e aparelho seguro,
+     * a mesma confirmacao de identidade exigida ao desligar o modulo precisa
+     * vir antes do reset.
+     */
+    public static boolean requiresResetSecurityConfirmation(
+            ProfileSettings atual, boolean aparelhoSeguro) {
+        return requiresSecurityConfirmation(
+                atual, ProfileSettings.defaults(), aparelhoSeguro);
+    }
+
+    /**
      * Verdadeiro quando o conjunto novo removeria ou alteraria um perfil de
      * acesso atual. Só acrescentar perfis novos ou trocar o ativo não avisa.
      */

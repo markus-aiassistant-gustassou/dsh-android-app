@@ -69,4 +69,12 @@ public class NativeDownloadGuardTest {
         assertTrue("checagem consulta o registro do processo além da instância",
                 activeCheck.contains("ActiveTempRegistry.isActive("));
     }
+
+    @Test
+    public void startingAgainCannotReuseTokenStillBeingCopied() throws IOException {
+        String source = readNativeDownload();
+        String start = region(source, "public synchronized boolean startBlob(",
+                "public synchronized boolean appendBlob(");
+        assertTrue(start.contains("finishingTemps.contains(token + \".tmp\")"));
+    }
 }

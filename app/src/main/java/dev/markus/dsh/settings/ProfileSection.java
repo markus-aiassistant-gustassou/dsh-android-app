@@ -99,7 +99,7 @@ public final class ProfileSection {
     void refresh() {
         List<CustomProfile> profiles = CustomProfileStore.loadAll(activity);
         ProfileSettings current = AppProfiles.capture(activity);
-        boolean defaultMatched = CustomProfileRules.matchesFactoryDefaults(current);
+        boolean defaultMatched = CustomProfileRules.isFactoryDefault(current);
         CustomProfile matched = CustomProfileRules.findCurrent(profiles, current);
         profileList.removeAllViews();
         profileEmpty.setVisibility(profiles.isEmpty() ? View.VISIBLE : View.GONE);

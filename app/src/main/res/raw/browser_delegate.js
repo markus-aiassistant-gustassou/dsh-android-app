@@ -11,7 +11,7 @@
   var SESSION = '[data-sidebar-right-session]';
   var MAX_FRAME_AGE_MS = 3000;
 
-  // key -> { tabEl, frameHandled: WeakSet } ; frameHandled fica por entrada.
+  // key -> { tabEl, tabId, sessionEl, frameEl, url }.
   var entries = new Map();
   var handledFrames = new WeakSet();
   var attachedKey = null;
@@ -41,16 +41,39 @@
     return false;
   }
 
-  function keyFor(tabEl) {
-    var sessionEl = tabEl.closest(SESSION);
+  function sessionKey(tabEl) {
+    var sessionEl = tabEl ? tabEl.closest(SESSION) : null;
     var session = sessionEl
       ? String(sessionEl.getAttribute('data-sidebar-right-session') || '')
       : '';
-    var tabId = String(tabEl.getAttribute('data-sidebar-right-tab') || '');
+    var tabId = String(tabEl ? (tabEl.getAttribute('data-sidebar-right-tab') || '') : '');
     if (!tabId) {
-      tabId = String(tabEl.getAttribute('data-sidebar-right-occurrence') || '');
+      tabId = String(tabEl ? (tabEl.getAttribute('data-sidebar-right-occurrence') || '') : '');
     }
-    return (session || 'session') + '|' + (tabId || 'tab');
+    return { session: session || 'session', tabId: tabId || 'tab' };
+  }
+
+  function keyFor(tabEl) {
+    var ids = sessionKey(tabEl);
+    return ids.session + '|' + ids.tabId;
+  }
+
+  function attributeValue(value) {
+    return String(value || '').replace(/\\/g, '\\\\').replace(/"/g, '\\"');
+  }
+
+  function tabChipOpen(entry) {
+    if (!entry || !entry.sessionEl || !entry.sessionEl.isConnected
+        || !entry.tabId) {
+      return false;
+    }
+    try {
+      var selector = '[data-dockkit-tab="'
+        + attributeValue(entry.tabId) + '"]';
+      return !!entry.sessionEl.querySelector(selector);
+    } catch (error) {
+      return false;
+    }
   }
 
   function isBrowserBody(tabEl) {
@@ -62,17 +85,39 @@
   function mark(tabEl) {
     if (!tabEl || !tabEl.isConnected) return null;
     var key = keyFor(tabEl);
+    var ids = sessionKey(tabEl);
+    var sessionEl = tabEl.closest(SESSION);
     var entry = entries.get(key);
     if (!entry || entry.tabEl !== tabEl) {
       entry = {
         tabEl: tabEl,
-        tabId: String(tabEl.getAttribute('data-sidebar-right-tab') || ''),
+        tabId: ids.tabId,
+        sessionEl: sessionEl,
+        frameEl: null,
+        url: '',
+        handled: false,
         missingSince: 0
       };
       entries.set(key, entry);
     }
+    entry.tabId = ids.tabId;
+    entry.sessionEl = sessionEl || entry.sessionEl;
     entry.missingSince = 0;
     return entry;
+  }
+
+  function isCovered(tabEl, rect) {
+    if (typeof document.elementFromPoint !== 'function') {
+      return false;
+    }
+    var x = rect.left + rect.width / 2;
+    var y = rect.top + rect.height / 2;
+    if (x < 0 || y < 0 || x > (window.innerWidth || 0)
+        || y > (window.innerHeight || 0)) {
+      return true;
+    }
+    var hit = document.elementFromPoint(x, y);
+    return !hit || (hit !== tabEl && !tabEl.contains(hit));
   }
 
   function frameOf(tabEl) {
@@ -93,18 +138,32 @@
     if (!/^https?:\/\//i.test(src)) return;
     var tabEl = frameEl.closest(TAB_BODY);
     if (!tabEl) return;
+    var key = keyFor(tabEl);
+    var prior = entries.get(key);
+    var known = !!(prior && prior.handled && prior.tabId && tabChipOpen(prior));
     var entry = mark(tabEl);
     if (!entry) return;
-    handledFrames.add(frameEl);
-    var key = keyFor(tabEl);
     var frame = frameOf(tabEl);
+    var delivered;
     if (frame) {
-      send('attach', key, src, frame);
+      delivered = send('attach', key, known ? null : src, frame);
+    } else if (known) {
+      // Corpo remontado de uma aba que ja tem sessao nativa: nao recarrega.
+      delivered = true;
+    } else {
+      delivered = send('navigate', key, src, null);
+    }
+    if (!delivered) {
+      return;
+    }
+    handledFrames.add(frameEl);
+    entry.handled = true;
+    entry.url = src;
+    entry.frameEl = frameEl;
+    if (frame) {
       attachedKey = key;
       lastFrameJson = JSON.stringify(frame);
       lastSentAt = Date.now();
-    } else {
-      send('navigate', key, src, null);
     }
     try {
       frameEl.setAttribute('src', 'about:blank');
@@ -120,9 +179,30 @@
       var el = tabs[i];
       if (!isBrowserBody(el)) continue;
       var rect = el.getBoundingClientRect();
-      if (rect.width > 0 && rect.height > 0) visible.push(el);
+      if (rect.width > 0 && rect.height > 0 && !isCovered(el, rect)) {
+        visible.push(el);
+      }
     }
     return visible;
+  }
+
+  function restoreFrames() {
+    entries.forEach(function (entry) {
+      if (!entry.frameEl || !entry.frameEl.isConnected || !entry.url) {
+        return;
+      }
+      try {
+        entry.frameEl.setAttribute('src', entry.url);
+      } catch (error) {
+        // Sem o iframe restaurado, o DSH ainda pode recarregar a aba.
+      }
+      handledFrames.delete(entry.frameEl);
+    });
+    entries.clear();
+    handledFrames = new WeakSet();
+    attachedKey = null;
+    lastFrameJson = '';
+    lastSentAt = 0;
   }
 
   function scan() {
@@ -153,28 +233,35 @@
         attachedKey = null;
         lastFrameJson = '';
       }
+      if (entries.size > 0) {
+        restoreFrames();
+      }
       return;
     }
-    // Abas marcadas removidas do DOM: encerra a sessão nativa. O DSH troca
-    // o nó da aba ao alternar entre abas, então antes de encerrar procura a
-    // aba nova com o mesmo identificador e tolera a troca por um instante.
+    // Corpo desmontado nao e aba fechada: o DSH desmonta a aba inativa no
+    // WebView. So encerra a sessao quando a aba some de vez, depois de tolerar
+    // a troca de no do DSH por um instante.
     entries.forEach(function (entry, key) {
       if (entry.tabEl.isConnected) {
         entry.missingSince = 0;
         return;
       }
       var replacement = null;
-      if (entry.tabId) {
+      if (entry.tabId && entry.sessionEl && entry.sessionEl.isConnected) {
         var selector = '[data-sidebar-right-tab="'
-          + entry.tabId.replace(/\\/g, '\\\\').replace(/"/g, '\\"') + '"]';
+          + attributeValue(entry.tabId) + '"]';
         try {
-          replacement = document.querySelector(selector);
+          replacement = entry.sessionEl.querySelector(selector);
         } catch (error) {
           replacement = null;
         }
       }
       if (replacement && replacement !== entry.tabEl && replacement.isConnected) {
         entry.tabEl = replacement;
+        entry.missingSince = 0;
+        return;
+      }
+      if (tabChipOpen(entry)) {
         entry.missingSince = 0;
         return;
       }
@@ -199,6 +286,16 @@
       var el = visible[i];
       var entry = mark(el);
       if (!entry) continue;
+      if (!entry.handled) {
+        var frameEl = el.querySelector(BROWSER_FRAME);
+        if (frameEl) {
+          handleFrame(frameEl);
+        }
+        entry = mark(el);
+        if (!entry || !entry.handled) {
+          continue;
+        }
+      }
       currentKey = keyFor(el);
       currentFrame = frameOf(el);
       break;
@@ -227,7 +324,15 @@
     window.requestAnimationFrame(loop);
   }
 
-  window.__dshBrowserDelegate = { scan: scan };
+  window.__dshBrowserDelegate = {
+    scan: scan,
+    sync: function () {
+      if (enabled()) {
+        scan();
+      }
+      update();
+    }
+  };
   scan();
 
   if (!loopStarted) {

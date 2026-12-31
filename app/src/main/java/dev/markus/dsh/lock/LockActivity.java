@@ -121,7 +121,7 @@ public class LockActivity extends Activity {
             return;
         }
         cancelPendingPrompt();
-        setResult(RESULT_CANCELED);
+        setResult(AppLockGuard.RESULT_USER_CANCELED);
         finish();
     }
 

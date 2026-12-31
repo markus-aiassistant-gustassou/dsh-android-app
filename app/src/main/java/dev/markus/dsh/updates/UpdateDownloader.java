@@ -223,9 +223,17 @@ public final class UpdateDownloader {
                 post(main, task, () -> listener.onError(verification));
                 return;
             }
-            if (!task.isCancelled()) {
-                post(main, task, () -> listener.onComplete(target));
+            if (task.isCancelled()) {
+                delete(target);
+                return;
             }
+            main.post(() -> {
+                if (task.isCancelled()) {
+                    delete(target);
+                } else {
+                    listener.onComplete(target);
+                }
+            });
         } catch (Exception error) {
             delete(target);
             if (!task.isCancelled()) {

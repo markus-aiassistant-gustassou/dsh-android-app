@@ -135,4 +135,23 @@ public class BrowserUrlRulesTest {
         assertTrue(BrowserUrlRules.parse("http://192.0.2.10:3080/",
                 null).ok);
     }
+
+    @Test
+    public void configuredServerRequestsAreBlockedEvenAsSubresources() {
+        assertTrue(BrowserUrlRules.isConfiguredServerRequest(
+                "http://192.0.2.10:3080/__dsh-status", SERVERS));
+        assertTrue(BrowserUrlRules.isConfiguredServerRequest(
+                "https://dsh.example.test:443/image.png", SERVERS));
+        assertTrue(BrowserUrlRules.isConfiguredServerRequest(
+                "https://user:pass@dsh.example.test/api", SERVERS));
+        assertFalse(BrowserUrlRules.isConfiguredServerRequest(
+                "http://192.0.2.10:9999/asset.js", SERVERS));
+        assertFalse(BrowserUrlRules.isConfiguredServerRequest(
+                "https://example.com/asset.js", SERVERS));
+        assertFalse(BrowserUrlRules.isConfiguredServerRequest(
+                "data:text/plain,oi", SERVERS));
+        assertFalse(BrowserUrlRules.isConfiguredServerRequest(null, SERVERS));
+        assertFalse(BrowserUrlRules.isConfiguredServerRequest(
+                "http://192.0.2.10:3080/", Collections.<String>emptyList()));
+    }
 }

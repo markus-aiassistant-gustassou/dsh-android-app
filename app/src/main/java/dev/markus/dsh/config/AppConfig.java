@@ -260,12 +260,16 @@ public final class AppConfig {
     }
 
     public static PasswordStorage passwordStorage(Context context) {
-        String stored = credString(context, KEY_PASS);
+        return classifyPassword(credString(context, KEY_PASS),
+                credBool(context, KEY_PASS_UNREADABLE, false));
+    }
+
+    static PasswordStorage classifyPassword(String stored, boolean unreadable) {
+        if (unreadable) {
+            return PasswordStorage.UNREADABLE;
+        }
         if (stored == null || stored.isEmpty()) {
             return PasswordStorage.EMPTY;
-        }
-        if (credBool(context, KEY_PASS_UNREADABLE, false)) {
-            return PasswordStorage.UNREADABLE;
         }
         return CredentialFormat.decode(stored) != null
                 ? PasswordStorage.ENCRYPTED : PasswordStorage.PLAINTEXT;

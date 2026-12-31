@@ -75,6 +75,19 @@ public class ReconnectRulesTest {
     }
 
     @Test
+    public void gateReportsWhetherAnyNetworkRemains() {
+        ReconnectRules.NetworkGate<String> gate =
+                new ReconnectRules.NetworkGate<>(Arrays.asList("wifi", "vpn"));
+        assertTrue(gate.hasActive());
+        gate.onLost("wifi");
+        assertTrue(gate.hasActive());
+        gate.onLost("vpn");
+        assertFalse(gate.hasActive());
+        assertTrue(gate.onAvailable("cell"));
+        assertTrue(gate.hasActive());
+    }
+
+    @Test
     public void ignoresNullNetworks() {
         ReconnectRules.NetworkGate<String> gate =
                 new ReconnectRules.NetworkGate<>(Arrays.asList(null, "wifi"));

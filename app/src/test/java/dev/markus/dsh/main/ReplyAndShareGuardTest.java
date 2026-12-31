@@ -59,7 +59,11 @@ public class ReplyAndShareGuardTest {
     @Test
     public void shareReceiveBuildsCleanClipDataWithAllStreamUris() throws IOException {
         String share = read("java/dev/markus/dsh/integrations/ShareReceiveActivity.java");
-        assertFalse("não reaproveita clip sujo da origem", share.contains("received.getClipData()"));
+        assertTrue("lê as URIs que alguns apps só mandam no ClipData",
+                share.contains("received.getClipData()"));
+        assertFalse("não reaproveita clip sujo da origem",
+                share.contains("forward.setClipData(received"));
+        assertTrue(share.contains("receivedClip.getItemAt("));
         assertTrue(share.contains("new ClipData("));
         assertTrue(share.contains("ClipDescription"));
         assertTrue(share.contains("forward.setClipData(clip)"));

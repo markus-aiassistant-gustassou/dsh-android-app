@@ -28,6 +28,14 @@ public class ScriptBehaviorTest {
         return new String(Files.readAllBytes(path), StandardCharsets.UTF_8);
     }
 
+    private static String mainSource(String relative) throws IOException {
+        Path path = Paths.get("src/main/" + relative);
+        if (!Files.exists(path)) {
+            path = Paths.get("app/src/main/" + relative);
+        }
+        return new String(Files.readAllBytes(path), StandardCharsets.UTF_8);
+    }
+
     @Test
     public void notifyThrottlesMutationBurstsWithoutDroppingTheTail() throws IOException {
         String js = raw("notify.js");
@@ -321,5 +329,28 @@ public class ScriptBehaviorTest {
         assertTrue(js.contains("addEventListener('message', handleReply)"));
         assertTrue(js.contains("replyListenerRegistered"));
         assertTrue(js.contains("throw new Error('início recusado')"));
+    }
+
+    @Test
+    public void notifyRescansPendingCardsWhenAppLeavesForeground()
+            throws IOException {
+        String js = raw("notify.js");
+        assertTrue(js.contains("function rescanForBackground()"));
+        assertTrue(js.contains("window.__dshNotifyRescan = rescanForBackground"));
+        assertTrue(js.contains("document.addEventListener('visibilitychange'"));
+        String scripts = javaSource("PageScripts.java");
+        assertTrue(scripts.contains("public void rescanNotifyForBackground()"));
+        assertTrue(scripts.contains("window.__dshNotifyRescan"));
+        String main = mainSource("java/dev/markus/dsh/main/MainActivity.java");
+        int pause = main.indexOf("protected void onPause()");
+        int pauseEnd = main.indexOf("protected void onSaveInstanceState", pause);
+        String block = main.substring(pause, pauseEnd);
+        int visible = block.indexOf("NotificationCenter.setAppVisible(false)");
+        int rescan = block.indexOf("pageScripts.rescanNotifyForBackground()");
+        int webPause = block.indexOf("web.onPause()");
+        assertTrue("rescan depois de marcar invisível",
+                visible >= 0 && rescan > visible);
+        assertTrue("rescan antes de pausar o WebView",
+                webPause < 0 || rescan < webPause);
     }
 }

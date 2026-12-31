@@ -60,6 +60,16 @@ public final class PageScripts {
         web.evaluateJavascript(js, null);
     }
 
+    /**
+     * Reenvia cartoes abertos depois que a tela sai da frente. O chamador
+     * precisa ja ter marcado o app como nao visivel para o aviso nativo.
+     */
+    public void rescanNotifyForBackground() {
+        String js = "(function(){if(window.__dshNotifyRescan){"
+                + "window.__dshNotifyRescan();}})();";
+        web.evaluateJavascript(js, null);
+    }
+
     public void applyPanelState() {
         web.evaluateJavascript(readRaw(R.raw.panel_state), null);
     }
@@ -284,8 +294,8 @@ public final class PageScripts {
                 + (enabled ? "true" : "false") + ";"
                 + "if(!window.__dshBrowserDelegate){" + script + "}"
                 + "if(window.__dshBrowserDelegate"
-                + "&&window.__dshBrowserDelegate.scan)"
-                + "{window.__dshBrowserDelegate.scan();}})();";
+                + "&&window.__dshBrowserDelegate.sync)"
+                + "{window.__dshBrowserDelegate.sync();}})();";
         web.evaluateJavascript(js, null);
     }
 

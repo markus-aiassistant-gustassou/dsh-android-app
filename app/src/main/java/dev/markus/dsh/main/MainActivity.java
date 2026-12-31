@@ -931,6 +931,9 @@ public class MainActivity extends Activity {
             return;
         }
         tableFullscreenActive = true;
+        if (browserPanes != null) {
+            browserPanes.setSuspended(true);
+        }
         int previous = getRequestedOrientation();
         tablePrevOrientation = previous == ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED
                 ? currentConcreteOrientation() : previous;
@@ -953,6 +956,9 @@ public class MainActivity extends Activity {
             return;
         }
         tableFullscreenActive = false;
+        if (browserPanes != null) {
+            browserPanes.setSuspended(false);
+        }
         if (closeOverlay && pageScripts != null) {
             pageScripts.closeTableFullscreen();
         }
@@ -1614,6 +1620,10 @@ public class MainActivity extends Activity {
         activityResumed = false;
         resetBackExit();
         NotificationCenter.setAppVisible(false);
+        if (pageScripts != null && !isChangingConfigurations()
+                && !DshApp.isInternalRecreation(this)) {
+            pageScripts.rescanNotifyForBackground();
+        }
         if (!isChangingConfigurations() && !DshApp.isInternalRecreation(this)) {
             notifyServiceStarted = NotifyService.sync(this);
         }
@@ -1813,10 +1823,6 @@ public class MainActivity extends Activity {
     }
 
     private void handleBack() {
-        if (browserPanes != null && browserPanes.onBackPressed()) {
-            resetBackExit();
-            return;
-        }
         BackNavigationRules.Action action = BackNavigationRules.decide(
                 tableFullscreenActive,
                 AppModules.isEnabled(this, ModuleId.BACK_CLOSES_PANELS),
@@ -1824,6 +1830,7 @@ public class MainActivity extends Activity {
                 rightPanelOpen,
                 sidebarChatOpen,
                 pageBackAvailable,
+                browserPanes != null && browserPanes.canGoBack(),
                 web != null && web.canGoBack(),
                 settingsOpen,
                 pluginPageOpen,
@@ -1848,6 +1855,11 @@ public class MainActivity extends Activity {
             case PAGE_BACK:
                 if (pageScripts != null) {
                     pageScripts.clickPageBack();
+                }
+                return;
+            case BROWSER_BACK:
+                if (browserPanes != null) {
+                    browserPanes.goBack();
                 }
                 return;
             case WEB_BACK:

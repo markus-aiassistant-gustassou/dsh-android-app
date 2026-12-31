@@ -13,10 +13,12 @@ import android.view.View;
 import android.view.inputmethod.EditorInfo;
 import android.view.inputmethod.InputMethodManager;
 import android.webkit.HttpAuthHandler;
+import android.webkit.CookieManager;
 import android.webkit.SslErrorHandler;
 import android.webkit.WebChromeClient;
 import android.webkit.WebResourceError;
 import android.webkit.WebResourceRequest;
+import android.webkit.WebResourceResponse;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
@@ -26,8 +28,11 @@ import android.widget.ImageButton;
 import android.widget.ProgressBar;
 import android.widget.TextView;
 import android.widget.Toast;
+import java.io.ByteArrayInputStream;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
+import java.util.concurrent.atomic.AtomicBoolean;
 import dev.markus.dsh.ui.ThemeUtil;
 import dev.markus.dsh.web.ExternalLinkRules;
 
@@ -50,8 +55,8 @@ final class BrowserTabSession {
     private final View errorPanel;
     private final TextView errorTitle;
     private final TextView errorMessage;
-    private List<String> serverUrls;
-    private boolean destroyed;
+    private volatile List<String> serverUrls;
+    private volatile boolean destroyed;
     private boolean fatalError;
     private String mainUrl;
 
@@ -63,8 +68,7 @@ final class BrowserTabSession {
                 ? ThemeUtil.settingsContext((Activity) context) : context;
         this.context = themed;
         this.key = key;
-        this.serverUrls = servers == null
-                ? new ArrayList<String>() : new ArrayList<>(servers);
+        this.serverUrls = immutableServers(servers);
         root = LayoutInflater.from(themed)
                 .inflate(R.layout.view_browser_pane, parent, false);
         web = root.findViewById(R.id.browserWeb);
@@ -148,24 +152,31 @@ final class BrowserTabSession {
     }
 
     void updateServers(List<String> servers) {
-        serverUrls = servers == null
-                ? new ArrayList<String>() : new ArrayList<>(servers);
+        serverUrls = immutableServers(servers);
     }
 
-    void loadParsed(String raw) {
+    String loadParsed(String raw) {
         if (destroyed || raw == null || raw.trim().isEmpty()) {
-            return;
+            return null;
         }
         BrowserUrlRules.Result result = BrowserUrlRules.parse(raw, serverUrls);
         if (!result.ok) {
             address.setError(context.getString(errorRes(result.error)));
             showError(R.string.browser_error_load_title,
                     errorRes(result.error));
-            return;
+            return null;
         }
         hideError();
         address.setText(result.url);
         web.loadUrl(result.url);
+        return result.url;
+    }
+
+    String currentUrl() {
+        if (mainUrl != null && !mainUrl.isEmpty()) {
+            return mainUrl;
+        }
+        return web == null ? null : web.getUrl();
     }
 
     boolean canGoBack() {
@@ -210,6 +221,7 @@ final class BrowserTabSession {
         settings.setAllowFileAccess(false);
         settings.setAllowContentAccess(false);
         settings.setSupportMultipleWindows(true);
+        CookieManager.getInstance().setAcceptThirdPartyCookies(web, false);
         web.setWebViewClient(new BrowserWebClient());
         web.setWebChromeClient(new BrowserWebChromeClient());
         web.setDownloadListener((url, userAgent, contentDisposition,
@@ -260,8 +272,7 @@ final class BrowserTabSession {
             toast(context.getString(R.string.toast_link));
             return;
         }
-        if (BrowserUrlRules.parse(url, serverUrls).error
-                == BrowserUrlRules.Error.SERVER) {
+        if (BrowserUrlRules.isConfiguredServerRequest(url, serverUrls)) {
             toast(context.getString(R.string.browser_error_server));
             return;
         }
@@ -307,6 +318,19 @@ final class BrowserTabSession {
         Toast.makeText(context, text, Toast.LENGTH_SHORT).show();
     }
 
+    private static List<String> immutableServers(List<String> servers) {
+        if (servers == null || servers.isEmpty()) {
+            return Collections.emptyList();
+        }
+        return Collections.unmodifiableList(new ArrayList<>(servers));
+    }
+
+    private static WebResourceResponse blockedResponse() {
+        return new WebResourceResponse("text/plain", "utf-8", 403, "Forbidden",
+                Collections.<String, String>emptyMap(),
+                new ByteArrayInputStream(new byte[0]));
+    }
+
     private final class BrowserWebChromeClient extends WebChromeClient {
 
         @Override
@@ -323,21 +347,61 @@ final class BrowserTabSession {
         public boolean onCreateWindow(WebView view, boolean isDialog,
                                       boolean isUserGesture,
                                       Message resultMsg) {
-            // window.open e target=_blank carregam na mesma sessão: o WebView
-            // de transporte só pega o endereço e entrega para este.
+            // window.open e target=_blank carregam na mesma sessão. O WebView
+            // de transporte nao acessa a rede: intercepta a primeira navegacao,
+            // valida o endereco e so entao entrega para este WebView.
+            if (resultMsg == null || !(resultMsg.obj instanceof WebView.WebViewTransport)) {
+                return false;
+            }
             WebView transport = new WebView(context);
-            transport.getSettings().setJavaScriptEnabled(true);
+            transport.getSettings().setJavaScriptEnabled(false);
+            transport.getSettings().setDomStorageEnabled(false);
+            transport.getSettings().setAllowFileAccess(false);
+            transport.getSettings().setAllowContentAccess(false);
             transport.setWebViewClient(new WebViewClient() {
-                @Override
-                public void onPageStarted(WebView startedView, String url,
-                                          Bitmap favicon) {
+                private final AtomicBoolean captured = new AtomicBoolean(false);
+
+                private void capture(String url) {
+                    if (url == null || url.trim().isEmpty()
+                            || !captured.compareAndSet(false, true)) {
+                        return;
+                    }
                     BrowserUrlRules.Result result = BrowserUrlRules.parse(
                             url, serverUrls);
                     if (result.ok && !destroyed) {
-                        hideError();
-                        web.loadUrl(result.url);
+                        web.post(() -> {
+                            if (!destroyed) {
+                                hideError();
+                                web.loadUrl(result.url);
+                            }
+                        });
                     }
-                    startedView.post(startedView::destroy);
+                    transport.post(transport::destroy);
+                }
+
+                @Override
+                public WebResourceResponse shouldInterceptRequest(
+                        WebView startedView, WebResourceRequest request) {
+                    if (request != null && request.isForMainFrame()
+                            && request.getUrl() != null) {
+                        capture(request.getUrl().toString());
+                    }
+                    return blockedResponse();
+                }
+
+                @Override
+                public boolean shouldOverrideUrlLoading(WebView startedView,
+                                                        WebResourceRequest request) {
+                    if (request != null && request.getUrl() != null) {
+                        capture(request.getUrl().toString());
+                    }
+                    return true;
+                }
+
+                @Override
+                public void onPageStarted(WebView startedView, String url,
+                                          Bitmap favicon) {
+                    capture(url);
                 }
             });
             WebView.WebViewTransport transportObject =
@@ -355,8 +419,10 @@ final class BrowserTabSession {
             mainUrl = url;
             hideError();
             if (url != null
-                    && BrowserUrlRules.parse(url, serverUrls).error
-                            == BrowserUrlRules.Error.SERVER) {
+                    && (BrowserUrlRules.parse(url, serverUrls).error
+                            == BrowserUrlRules.Error.SERVER
+                        || BrowserUrlRules.isConfiguredServerRequest(
+                                url, serverUrls))) {
                 view.stopLoading();
                 showError(R.string.browser_error_load_title,
                         R.string.browser_error_server);
@@ -367,6 +433,28 @@ final class BrowserTabSession {
                 address.setText(url);
             }
             updateNavButtons();
+        }
+
+        @Override
+        public WebResourceResponse shouldInterceptRequest(
+                WebView view, WebResourceRequest request) {
+            if (request == null || request.getUrl() == null) {
+                return null;
+            }
+            if (BrowserUrlRules.isConfiguredServerRequest(
+                    request.getUrl().toString(), serverUrls)) {
+                if (request.isForMainFrame()) {
+                    web.post(() -> {
+                        if (!destroyed) {
+                            web.stopLoading();
+                            showError(R.string.browser_error_load_title,
+                                    R.string.browser_error_server);
+                        }
+                    });
+                }
+                return blockedResponse();
+            }
+            return null;
         }
 
         @Override

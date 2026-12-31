@@ -18,6 +18,7 @@ public final class BackNavigationRules {
         CLOSE_RIGHT_PANEL,
         RETURN_TO_SESSION,
         PAGE_BACK,
+        BROWSER_BACK,
         WEB_BACK,
         FINISH
     }
@@ -31,6 +32,23 @@ public final class BackNavigationRules {
                                 boolean rightPanelOpen,
                                 boolean sidebarChatOpen,
                                 boolean pageBackAvailable,
+                                boolean canGoBack,
+                                boolean settingsOpen,
+                                boolean pluginPageOpen,
+                                boolean previousSessionAvailable) {
+        return decide(tableFullscreenActive, backClosesPanels, leftPanelOpen,
+                rightPanelOpen, sidebarChatOpen, pageBackAvailable, false,
+                canGoBack, settingsOpen, pluginPageOpen,
+                previousSessionAvailable);
+    }
+
+    public static Action decide(boolean tableFullscreenActive,
+                                boolean backClosesPanels,
+                                boolean leftPanelOpen,
+                                boolean rightPanelOpen,
+                                boolean sidebarChatOpen,
+                                boolean pageBackAvailable,
+                                boolean browserCanGoBack,
                                 boolean canGoBack,
                                 boolean settingsOpen,
                                 boolean pluginPageOpen,
@@ -60,6 +78,9 @@ public final class BackNavigationRules {
         }
         if (pageBackAvailable) {
             return Action.PAGE_BACK;
+        }
+        if (browserCanGoBack) {
+            return Action.BROWSER_BACK;
         }
         return canGoBack ? Action.WEB_BACK : Action.FINISH;
     }

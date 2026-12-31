@@ -113,4 +113,19 @@ public class UpdateDownloaderTest {
         int open = source.indexOf("new URL(targetUrl).openConnection()");
         assertTrue("valida destino antes de abrir conexão", resolve > 0 && open > 0);
     }
+
+    @Test
+    public void cancelDuringVerificationOrDeliveryDeletesDownloadedApk()
+            throws IOException {
+        Path path = Paths.get("src/main/java/dev/markus/dsh/updates/UpdateDownloader.java");
+        if (!Files.exists(path)) {
+            path = Paths.get("app/src/main/java/dev/markus/dsh/updates/UpdateDownloader.java");
+        }
+        String source = new String(Files.readAllBytes(path), StandardCharsets.UTF_8);
+        int verify = source.indexOf("ApkUpdateVerifier.verify(");
+        assertTrue(verify >= 0);
+        String afterVerify = source.substring(verify);
+        assertTrue(afterVerify.contains("if (task.isCancelled()) {\n                delete(target);\n                return;"));
+        assertTrue(afterVerify.contains("if (task.isCancelled()) {\n                    delete(target);\n                } else {\n                    listener.onComplete(target);"));
+    }
 }

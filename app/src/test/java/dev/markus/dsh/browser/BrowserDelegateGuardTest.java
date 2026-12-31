@@ -84,4 +84,25 @@ public class BrowserDelegateGuardTest {
         assertTrue(catalog.contains("ModuleId.IN_APP_BROWSER"));
         assertTrue(catalog.contains("group_integrations_browser"));
     }
+
+    @Test
+    public void delegatePreservesPagesAndAvoidsCoveringDshOverlays()
+            throws IOException {
+        String script = read("res/raw/browser_delegate.js");
+        assertTrue(script.contains("elementFromPoint"));
+        assertTrue(script.contains("restoreFrames()"));
+        assertTrue(script.contains("tabChipOpen(entry)"));
+        assertTrue(script.contains("data-dockkit-tab="));
+        assertTrue(script.contains("known ? null : src"));
+        assertTrue(script.contains("if (!delivered)"));
+        assertTrue(script.contains("entry.frameEl = frameEl;"));
+        assertTrue(script.contains("handled: false"));
+        assertTrue(script.contains("prior.handled"));
+        assertTrue(script.contains("entry.handled = true;"));
+        assertTrue(script.contains("if (!entry.handled)"));
+        assertTrue(script.contains("handleFrame(frameEl)"));
+        int disabled = script.indexOf("if (!enabled())");
+        assertTrue(script.substring(disabled).contains("entries.size > 0"));
+        assertTrue(script.substring(disabled).contains("restoreFrames()"));
+    }
 }

@@ -23,6 +23,7 @@ import dev.markus.dsh.ui.ThemeUtil;
 public final class AppLockGuard {
 
     public static final int REQUEST_CODE = 9001;
+    public static final int RESULT_USER_CANCELED = Activity.RESULT_FIRST_USER;
 
     private final Activity activity;
     private boolean requesting;
@@ -96,10 +97,17 @@ public final class AppLockGuard {
             DshApp.markUnlocked();
             DshApp.clearBackgroundSince();
             hideCover();
-        } else {
+        } else if (resultCode == RESULT_USER_CANCELED) {
             // Cancela o bloqueio: fecha a tarefa inteira para não revelar a
             // tela que estava atrás do pedido de autenticação.
             activity.finishAndRemoveTask();
+        } else if (!activity.isFinishing() && !activity.isDestroyed()) {
+            // O sistema pode encerrar a LockActivity para entregar uma nova
+            // intencao a Activity em singleTask (notificacao, atalho ou
+            // compartilhamento). Isso nao e cancelamento do usuario: reabre o
+            // pedido e preserva as intencoes ja capturadas.
+            showCover();
+            startLock();
         }
         return true;
     }

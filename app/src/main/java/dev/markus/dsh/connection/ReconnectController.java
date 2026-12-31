@@ -167,6 +167,9 @@ public final class ReconnectController {
             return;
         }
         networkGate.onLost(network);
+        if (!networkGate.hasActive()) {
+            cancelNetworkRetry();
+        }
     }
 
     private void registerCallback() {

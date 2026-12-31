@@ -68,5 +68,9 @@ public final class ReconnectRules {
             pendingInitial.remove(network);
             active.remove(network);
         }
+
+        public boolean hasActive() {
+            return !active.isEmpty();
+        }
     }
 }

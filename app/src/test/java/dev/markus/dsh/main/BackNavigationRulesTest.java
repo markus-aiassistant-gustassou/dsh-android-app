@@ -165,4 +165,33 @@ public class BackNavigationRulesTest {
         assertEquals(BackNavigationRules.Action.FINISH,
                 BackNavigationRules.decide(false, false, false, false, false, false, false, false, false, true));
     }
+
+    @Test
+    public void browserBackComesAfterPageBackAndBeforeWebBack() {
+        assertEquals(BackNavigationRules.Action.BROWSER_BACK,
+                BackNavigationRules.decide(false, false, false, false, false,
+                        false, true, true, false, false, false));
+        assertEquals(BackNavigationRules.Action.PAGE_BACK,
+                BackNavigationRules.decide(false, false, false, false, false,
+                        true, true, true, false, false, false));
+        assertEquals(BackNavigationRules.Action.WEB_BACK,
+                BackNavigationRules.decide(false, false, false, false, false,
+                        false, false, true, false, false, false));
+    }
+
+    @Test
+    public void overlaysAndPanelsCloseBeforeEmbeddedBrowserBack() {
+        assertEquals(BackNavigationRules.Action.CLOSE_TABLE_FULLSCREEN,
+                BackNavigationRules.decide(true, false, false, false, false,
+                        false, true, true, false, false, false));
+        assertEquals(BackNavigationRules.Action.RETURN_TO_SESSION,
+                BackNavigationRules.decide(false, false, false, false, false,
+                        false, true, true, true, false, true));
+        assertEquals(BackNavigationRules.Action.CLOSE_RIGHT_PANEL,
+                BackNavigationRules.decide(false, true, false, true, false,
+                        false, true, true, false, false, false));
+        assertEquals(BackNavigationRules.Action.RETURN_TO_SESSION,
+                BackNavigationRules.decide(false, false, false, true, false,
+                        false, true, true, false, false, true));
+    }
 }

@@ -222,4 +222,35 @@ public class SettingsFinalReviewGuardTest {
         assertTrue(downloader.contains("main.post(() -> {"));
         assertTrue(downloader.contains("if (task.isCancelled()) return;"));
     }
+
+    @Test
+    public void resetDefaultsAsksForSecurityConfirmationWhenGuardIsOn()
+            throws IOException {
+        String setup = read("java/dev/markus/dsh/settings/SetupActivity.java");
+        String dialog = region(setup, "private void confirmReset()",
+                "private void confirmResetSecurity()");
+        assertFalse("o diálogo não pode resetar direto",
+                dialog.contains("restoreDefaults()"));
+        assertTrue(dialog.contains("confirmResetSecurity()"));
+        String confirm = region(setup, "private void confirmResetSecurity()",
+                "private void restoreDefaults()");
+        assertTrue(confirm.contains("requiresResetSecurityConfirmation("));
+        assertTrue(confirm.contains("new StepUpPrompt("));
+        assertTrue(confirm.contains("restoreDefaults();"));
+        String destroy = region(setup, "protected void onDestroy()",
+                "private static void dismissDialog");
+        assertTrue(destroy.contains("pendingResetStepUp.cancel()"));
+    }
+
+    @Test
+    public void profileStatusUsesFactoryDefaultIncludingAccessProfiles()
+            throws IOException {
+        String section = read("java/dev/markus/dsh/settings/ProfileSection.java");
+        String refresh = region(section, "void refresh()",
+                "void saveImportState(");
+        assertTrue(refresh.contains(
+                "CustomProfileRules.isFactoryDefault(current)"));
+        assertFalse(refresh.contains(
+                "CustomProfileRules.matchesFactoryDefaults(current)"));
+    }
 }

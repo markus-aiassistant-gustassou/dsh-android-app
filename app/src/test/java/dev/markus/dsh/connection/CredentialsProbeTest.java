@@ -357,4 +357,36 @@ public class CredentialsProbeTest {
         assertEquals("pt-BR,pt;q=0.9,en;q=0.8",
                 CredentialsProbe.acceptLanguage(null));
     }
+
+    @Test
+    public void slowBodyCannotExtendProbePastTheTotalTimeout() throws Exception {
+        try (LocalHttpServer server = new LocalHttpServer((request, response) -> {
+            response.out.write(("HTTP/1.1 200 OK\r\n"
+                    + "Content-Length: 100000\r\n"
+                    + "Content-Type: text/plain\r\n"
+                    + "Connection: close\r\n\r\n")
+                    .getBytes(StandardCharsets.US_ASCII));
+            response.out.flush();
+            for (int i = 0; i < 60; i++) {
+                response.out.write('.');
+                response.out.flush();
+                try {
+                    Thread.sleep(60L);
+                } catch (InterruptedException interrupted) {
+                    Thread.currentThread().interrupt();
+                    return;
+                }
+            }
+        })) {
+            long started = System.nanoTime();
+            CredentialsProbe.Result result = CredentialsProbe.test(
+                    server.baseUrl(), "Basic abc", "", "Mozilla/5.0",
+                    250, Locale.getDefault());
+            long elapsedMs = TimeUnit.NANOSECONDS.toMillis(
+                    System.nanoTime() - started);
+            assertEquals(CredentialsProbe.Outcome.UNREACHABLE, result.outcome);
+            assertTrue("sonda passou do prazo total: " + elapsedMs + " ms",
+                    elapsedMs < 2000L);
+        }
+    }
 }
