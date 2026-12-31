@@ -86,9 +86,15 @@ public class Lote4MigrationGuardTest {
         assertTrue("MaterialAlertDialogBuilder ausente",
                 count(profiles, "new MaterialAlertDialogBuilder(this)") >= 3);
         String manifest = read("AndroidManifest.xml");
+        int normal = count(manifest,
+                "android:theme=\"@style/AppTheme.Settings\"");
+        int swipe = count(manifest,
+                "android:theme=\"@style/AppTheme.Settings.Swipe\"");
         assertTrue("tema Settings no manifesto: "
-                        + count(manifest, "android:theme=\"@style/AppTheme.Settings\""),
-                count(manifest, "android:theme=\"@style/AppTheme.Settings\"") >= 6);
+                        + normal + " normais e " + swipe + " translúcidos",
+                normal + swipe >= 6);
+        assertTrue("apenas Configurar e a página de seção podem ser translúcidas",
+                swipe == 2);
     }
 
     @Test

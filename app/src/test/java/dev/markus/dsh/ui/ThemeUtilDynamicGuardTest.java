@@ -35,10 +35,16 @@ public class ThemeUtilDynamicGuardTest {
     public void settingsApplyDynamicColorsOnlyForDynamicAccent() throws IOException {
         String theme = read("java/dev/markus/dsh/ui/ThemeUtil.java");
         String apply = region(theme, "public static void applySettings(Activity activity)",
-                "public static int accentIndex(");
+                "public static void applySwipeSettings(Activity activity)");
         assertTrue(apply.contains("SettingOptions.ACCENT_DYNAMIC"));
         assertTrue(apply.contains("DynamicColors.applyToActivityIfAvailable(activity)"));
         assertTrue(apply.contains("applyAccent(activity, dark, accent)"));
+        String swipe = region(theme,
+                "public static void applySwipeSettings(Activity activity)",
+                "public static Context settingsContext(Activity activity)");
+        assertTrue(swipe.contains("SettingOptions.ACCENT_DYNAMIC"));
+        assertTrue(swipe.contains("DynamicColors.applyToActivityIfAvailable(activity)"));
+        assertTrue(swipe.contains("applyAccent(activity, dark, accent)"));
         String platform = region(theme, "public static void apply(Activity activity)",
                 "public static void applySettings(Activity activity)");
         assertFalse(platform.contains("DynamicColors"));

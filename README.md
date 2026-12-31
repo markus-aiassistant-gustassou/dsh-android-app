@@ -189,6 +189,13 @@ mostraria, com atalhos e avisos que faltam no navegador.
   em uma tabela ou em qualquer conteúdo que passe da largura da tela, o arrasto
   rola esse conteúdo em vez de fechar o painel. O gesto pode ser desligado no
   cartão **Tela e gestos**.
+- Nas telas **Configurar** e nas páginas de seção, arrastar a página para a
+  direita também fecha e volta à tela anterior. A página acompanha o dedo
+  sobre um fundo escurecido. Soltar depois de cerca de um quarto da largura ou
+  com um deslize rápido fecha; soltar antes devolve a página ao lugar. Campos
+  de texto, interruptores, controles deslizantes e áreas que rolam na
+  horizontal continuam com o gesto próprio. O botão voltar e o voltar do
+  sistema não mudam.
 - Em **Configurar > Tela e gestos**, o módulo opcional **Tela cheia** oculta a
   barra de notificações e a barra de navegação enquanto o DSH está aberto. A
   janela usa edge-to-edge com insets modernos: o conteúdo se estende até

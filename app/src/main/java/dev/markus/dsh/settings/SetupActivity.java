@@ -9,6 +9,7 @@ import android.content.DialogInterface;
 import android.content.Intent;
 import android.content.pm.PackageManager;
 import android.net.Uri;
+import android.os.Build;
 import android.os.Bundle;
 import android.provider.Settings;
 import android.text.Editable;
@@ -59,6 +60,7 @@ import dev.markus.dsh.main.MainActivityRef;
 import dev.markus.dsh.notifications.NotificationCenter;
 import dev.markus.dsh.notifications.NotifyService;
 import dev.markus.dsh.ui.ChangelogActivity;
+import dev.markus.dsh.ui.SwipeDismissLayout;
 import dev.markus.dsh.ui.ThemeUtil;
 import dev.markus.dsh.updates.UpdateFlow;
 import dev.markus.dsh.updates.UpdateNoticeManager;
@@ -111,12 +113,13 @@ public class SetupActivity extends AppCompatActivity {
     private Bundle pendingState;
     private boolean contentReady;
     private String pendingDetailAction;
+    private SwipeDismissLayout swipeDismiss;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
-        ThemeUtil.applySettings(this);
+        ThemeUtil.applySwipeSettings(this);
         super.onCreate(savedInstanceState);
-        ThemeUtil.applySystemBars(this);
+        ThemeUtil.applySwipeSystemBars(this);
         SecureScreen.apply(this);
         lockGuard = new AppLockGuard(this);
         lockGuard.restoreState(savedInstanceState);
@@ -139,6 +142,8 @@ public class SetupActivity extends AppCompatActivity {
         appliedDark = ThemeUtil.isDark(this);
         appliedAccent = ThemeUtil.accentIndex(this);
         setContentView(R.layout.activity_setup);
+        swipeDismiss = findViewById(R.id.settingsSwipe);
+        swipeDismiss.setOnDismissListener(this::finishFromSwipe);
         scrollView = findViewById(R.id.setupScroll);
         profileCard = findViewById(R.id.profileCard);
         updateBanner = findViewById(R.id.updateBanner);
@@ -656,9 +661,17 @@ public class SetupActivity extends AppCompatActivity {
     }
 
     @Override
+    protected void onPause() {
+        if (swipeDismiss != null && !isFinishing()) {
+            swipeDismiss.cancelInteraction();
+        }
+        super.onPause();
+    }
+
+    @Override
     protected void onResume() {
         super.onResume();
-        ThemeUtil.applySystemBars(this);
+        ThemeUtil.applySwipeSystemBars(this);
         SecureScreen.apply(this);
         if (!contentReady || lockGuard.blocksWithCover()) {
             return;
@@ -673,6 +686,19 @@ public class SetupActivity extends AppCompatActivity {
         profileSection.refresh();
         settingsPanel.updateNotifyUi();
         refreshUpdateBanner();
+    }
+
+    @SuppressWarnings("deprecation")
+    private void finishFromSwipe() {
+        if (isFinishing() || isDestroyed()) {
+            return;
+        }
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
+            overrideActivityTransition(OVERRIDE_TRANSITION_CLOSE, 0, 0);
+        } else {
+            overridePendingTransition(0, 0);
+        }
+        finish();
     }
 
     @Override

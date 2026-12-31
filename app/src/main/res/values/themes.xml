@@ -94,6 +94,16 @@
         <item name="android:textColorHint">@color/menu_on_surface_variant_dark</item>
     </style>
 
+    <style name="AppTheme.Settings.Swipe" parent="AppTheme.Settings">
+        <item name="android:windowIsTranslucent">true</item>
+        <item name="android:windowBackground">@android:color/transparent</item>
+    </style>
+
+    <style name="AppTheme.Settings.Swipe.Dark" parent="AppTheme.Settings.Dark">
+        <item name="android:windowIsTranslucent">true</item>
+        <item name="android:windowBackground">@android:color/transparent</item>
+    </style>
+
     <style name="ThemeOverlay.Dsh.Menu.Indigo" parent="">
         <item name="colorPrimary">@color/menu_indigo_light_primary</item>
         <item name="colorOnPrimary">@color/menu_indigo_light_on_primary</item>

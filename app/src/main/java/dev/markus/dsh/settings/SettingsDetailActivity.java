@@ -6,6 +6,7 @@ import android.Manifest;
 import android.content.Intent;
 import android.content.pm.PackageManager;
 import android.net.Uri;
+import android.os.Build;
 import android.os.Bundle;
 import android.provider.Settings;
 import android.view.View;
@@ -23,6 +24,7 @@ import dev.markus.dsh.lock.AppLockGuard;
 import dev.markus.dsh.lock.SecureScreen;
 import dev.markus.dsh.main.MainActivityRef;
 import dev.markus.dsh.notifications.NotifyService;
+import dev.markus.dsh.ui.SwipeDismissLayout;
 import dev.markus.dsh.ui.ThemeUtil;
 
 
@@ -49,12 +51,13 @@ public class SettingsDetailActivity extends AppCompatActivity {
     private boolean contentReady;
     private boolean appliedDark;
     private int appliedAccent;
+    private SwipeDismissLayout swipeDismiss;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
-        ThemeUtil.applySettings(this);
+        ThemeUtil.applySwipeSettings(this);
         super.onCreate(savedInstanceState);
-        ThemeUtil.applySystemBars(this);
+        ThemeUtil.applySwipeSystemBars(this);
         SecureScreen.apply(this);
         lockGuard = new AppLockGuard(this);
         lockGuard.restoreState(savedInstanceState);
@@ -77,6 +80,8 @@ public class SettingsDetailActivity extends AppCompatActivity {
             return;
         }
         setContentView(R.layout.activity_settings_detail);
+        swipeDismiss = findViewById(R.id.settingsSwipe);
+        swipeDismiss.setOnDismissListener(this::finishFromSwipe);
         scrollView = findViewById(R.id.detailScroll);
         findViewById(R.id.btnDetailBack).setOnClickListener(v -> finish());
         LinearLayout container = findViewById(R.id.detailContainer);
@@ -246,9 +251,17 @@ public class SettingsDetailActivity extends AppCompatActivity {
     }
 
     @Override
+    protected void onPause() {
+        if (swipeDismiss != null && !isFinishing()) {
+            swipeDismiss.cancelInteraction();
+        }
+        super.onPause();
+    }
+
+    @Override
     protected void onResume() {
         super.onResume();
-        ThemeUtil.applySystemBars(this);
+        ThemeUtil.applySwipeSystemBars(this);
         SecureScreen.apply(this);
         if (contentReady && (ThemeUtil.isDark(this) != appliedDark
                 || ThemeUtil.accentIndex(this) != appliedAccent)) {
@@ -263,6 +276,19 @@ public class SettingsDetailActivity extends AppCompatActivity {
             settingsPanel.refreshCardState();
             settingsPanel.updateNotifyUi();
         }
+    }
+
+    @SuppressWarnings("deprecation")
+    private void finishFromSwipe() {
+        if (isFinishing() || isDestroyed()) {
+            return;
+        }
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
+            overrideActivityTransition(OVERRIDE_TRANSITION_CLOSE, 0, 0);
+        } else {
+            overridePendingTransition(0, 0);
+        }
+        finish();
     }
 
     @Override

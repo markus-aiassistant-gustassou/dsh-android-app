@@ -73,8 +73,11 @@ public class SettingsAppearanceGuardTest {
         assertTrue(theme.contains("accentStyle("));
         assertTrue(theme.contains("applyStyle("));
         String settings = region(theme, "public static void applySettings(",
-                "public static boolean isDark(");
+                "public static void applySwipeSettings(");
         assertTrue(settings.contains("applyAccent("));
+        String swipe = region(theme, "public static void applySwipeSettings(",
+                "public static Context settingsContext(");
+        assertTrue(swipe.contains("applyAccent("));
         String platform = region(theme, "public static void apply(Activity activity)",
                 "public static void applySettings(");
         assertTrue(!platform.contains("applyAccent("));

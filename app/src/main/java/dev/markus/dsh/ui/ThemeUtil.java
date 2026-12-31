@@ -53,6 +53,19 @@ public final class ThemeUtil {
         }
     }
 
+    public static void applySwipeSettings(Activity activity) {
+        boolean dark = isDark(activity);
+        activity.setTheme(dark
+                ? R.style.AppTheme_Settings_Swipe_Dark
+                : R.style.AppTheme_Settings_Swipe);
+        int accent = accentIndex(activity);
+        if (SettingOptions.accentIndex(accent) == SettingOptions.ACCENT_DYNAMIC) {
+            DynamicColors.applyToActivityIfAvailable(activity);
+        } else {
+            applyAccent(activity, dark, accent);
+        }
+    }
+
     public static Context settingsContext(Activity activity) {
         boolean dark = isDark(activity);
         ContextThemeWrapper wrapper = new ContextThemeWrapper(activity,
@@ -216,6 +229,15 @@ public final class ThemeUtil {
      */
     @SuppressWarnings("deprecation")
     public static void applySystemBars(Activity activity) {
+        applySystemBars(activity, true);
+    }
+
+    public static void applySwipeSystemBars(Activity activity) {
+        applySystemBars(activity, false);
+    }
+
+    @SuppressWarnings("deprecation")
+    private static void applySystemBars(Activity activity, boolean fillCenter) {
         Window window = activity.getWindow();
         boolean dark = isDark(activity);
         int barColor = barColor(activity);
@@ -234,7 +256,7 @@ public final class ThemeUtil {
         if (!(activity instanceof MainActivity)) {
             View content = activity.findViewById(android.R.id.content);
             SystemBarScrimDrawable scrim =
-                    obtainScrim(content, backgroundColor, barColor);
+                    obtainScrim(content, backgroundColor, barColor, fillCenter);
             ViewCompat.setOnApplyWindowInsetsListener(content, (view, insets) -> {
                 Insets systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars());
                 Insets cutout = insets.getInsets(WindowInsetsCompat.Type.displayCutout());
@@ -259,6 +281,11 @@ public final class ThemeUtil {
 
     static SystemBarScrimDrawable obtainScrim(View content, int backgroundColor,
                                              int barColor) {
+        return obtainScrim(content, backgroundColor, barColor, true);
+    }
+
+    static SystemBarScrimDrawable obtainScrim(View content, int backgroundColor,
+                                             int barColor, boolean fillCenter) {
         Drawable current = content.getBackground();
         SystemBarScrimDrawable scrim;
         if (current instanceof SystemBarScrimDrawable) {
@@ -268,6 +295,7 @@ public final class ThemeUtil {
             content.setBackground(scrim);
         }
         scrim.setColors(backgroundColor, barColor);
+        scrim.setFillCenter(fillCenter);
         return scrim;
     }
 }

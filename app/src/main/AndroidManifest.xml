@@ -36,7 +36,7 @@
             android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboardHidden"
             android:exported="false"
             android:label="@string/setup_title"
-            android:theme="@style/AppTheme.Settings"
+            android:theme="@style/AppTheme.Settings.Swipe"
             android:windowSoftInputMode="adjustResize" />
 
         <activity
@@ -44,7 +44,7 @@
             android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboardHidden"
             android:exported="false"
             android:label="@string/setup_title"
-            android:theme="@style/AppTheme.Settings"
+            android:theme="@style/AppTheme.Settings.Swipe"
             android:windowSoftInputMode="adjustResize" />
 
         <activity

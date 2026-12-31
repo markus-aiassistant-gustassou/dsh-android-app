@@ -20,6 +20,7 @@ public final class SystemBarScrimDrawable extends Drawable {
     private int insetTop;
     private int insetRight;
     private int insetBottom;
+    private boolean fillCenter = true;
 
     public SystemBarScrimDrawable(int backgroundColor, int barColor) {
         this.backgroundColor = backgroundColor;
@@ -59,6 +60,14 @@ public final class SystemBarScrimDrawable extends Drawable {
         invalidateSelf();
     }
 
+    public void setFillCenter(boolean fillCenter) {
+        if (this.fillCenter == fillCenter) {
+            return;
+        }
+        this.fillCenter = fillCenter;
+        invalidateSelf();
+    }
+
     @Override
     public void draw(Canvas canvas) {
         Rect bounds = getBounds();
@@ -69,8 +78,10 @@ public final class SystemBarScrimDrawable extends Drawable {
         int top = bounds.top;
         int right = bounds.right;
         int bottom = bounds.bottom;
-        paint.setColor(backgroundColor);
-        canvas.drawRect(left, top, right, bottom, paint);
+        if (fillCenter) {
+            paint.setColor(backgroundColor);
+            canvas.drawRect(left, top, right, bottom, paint);
+        }
         if (insetLeft == 0 && insetTop == 0
                 && insetRight == 0 && insetBottom == 0) {
             return;
@@ -105,6 +116,6 @@ public final class SystemBarScrimDrawable extends Drawable {
     @Override
     @SuppressWarnings("deprecation")
     public int getOpacity() {
-        return PixelFormat.OPAQUE;
+        return fillCenter ? PixelFormat.OPAQUE : PixelFormat.TRANSLUCENT;
     }
 }
