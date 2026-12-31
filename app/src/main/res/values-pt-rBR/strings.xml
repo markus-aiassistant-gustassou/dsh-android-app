@@ -266,6 +266,8 @@
     <string name="notify_channel_messages_desc">Avisos quando o agente termina uma resposta.</string>
     <string name="notify_channel_service">Serviço de avisos</string>
     <string name="notify_channel_service_desc">Notificação fixa que mantém os avisos funcionando em segundo plano.</string>
+    <string name="notify_channel_service_alerts">Alertas de monitoramento</string>
+    <string name="notify_channel_service_alerts_desc">Aviso quando o Android encerra o monitoramento em segundo plano.</string>
     <string name="notify_channel_downloads">Downloads</string>
     <string name="notify_channel_downloads_desc">Arquivos salvos a partir do chat do DSH.</string>
     <string name="notify_service_title">Avisos do DSH ativos</string>

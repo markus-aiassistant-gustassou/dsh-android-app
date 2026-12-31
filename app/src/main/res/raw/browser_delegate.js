@@ -10,6 +10,7 @@
   var TAB_BODY = '[data-sidebar-right-tab]';
   var SESSION = '[data-sidebar-right-session]';
   var MAX_FRAME_AGE_MS = 3000;
+  var IDLE_SYNC_MS = 1000;
 
   // key -> { tabEl, tabId, sessionEl, frameEl, url }.
   var entries = new Map();
@@ -18,7 +19,10 @@
   var lastFrameJson = '';
   var lastSentAt = 0;
   var scanPending = false;
-  var loopStarted = false;
+  var scanTimer = null;
+  var frameHandle = 0;
+  var idleTimer = null;
+  var missingTimer = null;
 
   function enabled() {
     return window.__dshInAppBrowserEnabled === true;
@@ -120,9 +124,7 @@
     return !hit || (hit !== tabEl && !tabEl.contains(hit));
   }
 
-  function frameOf(tabEl) {
-    var rect = tabEl.getBoundingClientRect();
-    if (!(rect.width > 0) || !(rect.height > 0)) return null;
+  function frameFromRect(rect) {
     return {
       x: rect.x,
       y: rect.y,
@@ -130,6 +132,12 @@
       height: rect.height,
       dpr: window.devicePixelRatio || 1
     };
+  }
+
+  function frameOf(tabEl) {
+    var rect = tabEl.getBoundingClientRect();
+    if (!(rect.width > 0) || !(rect.height > 0)) return null;
+    return frameFromRect(rect);
   }
 
   function handleFrame(frameEl) {
@@ -218,12 +226,116 @@
   }
 
   function scheduleScan() {
-    if (scanPending) return;
+    if (!enabled() || scanPending) return;
     scanPending = true;
-    setTimeout(function () {
+    scanTimer = setTimeout(function () {
       scanPending = false;
+      scanTimer = null;
       scan();
+      update();
     }, 200);
+  }
+
+  function cancelScheduledScan() {
+    if (scanTimer !== null) {
+      clearTimeout(scanTimer);
+      scanTimer = null;
+    }
+    scanPending = false;
+  }
+
+  function stopFrameTracking() {
+    if (frameHandle && typeof window.cancelAnimationFrame === 'function') {
+      window.cancelAnimationFrame(frameHandle);
+    }
+    frameHandle = 0;
+  }
+
+  function stopIdleSync() {
+    if (idleTimer !== null) {
+      clearTimeout(idleTimer);
+      idleTimer = null;
+    }
+  }
+
+  function stopMissingCleanup() {
+    if (missingTimer !== null) {
+      clearTimeout(missingTimer);
+      missingTimer = null;
+    }
+  }
+
+  function scheduleMissingCleanup() {
+    if (missingTimer !== null || !enabled()) {
+      return;
+    }
+    missingTimer = setTimeout(function () {
+      missingTimer = null;
+      if (!enabled()) {
+        return;
+      }
+      scan();
+      update();
+    }, 2100);
+  }
+
+  function scheduleIdleSync() {
+    if (idleTimer !== null || !enabled() || attachedKey || entries.size === 0) {
+      return;
+    }
+    idleTimer = setTimeout(function () {
+      idleTimer = null;
+      if (!enabled() || attachedKey) return;
+      scan();
+      update();
+    }, IDLE_SYNC_MS);
+  }
+
+  function stopTracking() {
+    stopFrameTracking();
+    stopIdleSync();
+    stopMissingCleanup();
+  }
+
+  function startFrameTracking() {
+    if (!enabled() || !attachedKey || frameHandle
+        || typeof window.requestAnimationFrame !== 'function') {
+      return;
+    }
+    stopIdleSync();
+    frameHandle = window.requestAnimationFrame(trackFrame);
+  }
+
+  function trackFrame() {
+    frameHandle = 0;
+    if (!enabled()) {
+      update();
+      return;
+    }
+    var entry = attachedKey ? entries.get(attachedKey) : null;
+    if (!entry || !entry.tabEl || !entry.tabEl.isConnected) {
+      update();
+      return;
+    }
+    var rect = entry.tabEl.getBoundingClientRect();
+    if (!(rect.width > 0) || !(rect.height > 0) || isCovered(entry.tabEl, rect)) {
+      update();
+      return;
+    }
+    var frame = frameFromRect(rect);
+    var json = JSON.stringify(frame);
+    var now = Date.now();
+    if (json !== lastFrameJson || now - lastSentAt > MAX_FRAME_AGE_MS) {
+      if (send('attach', attachedKey, null, frame)) {
+        lastFrameJson = json;
+        lastSentAt = now;
+      }
+    }
+    if (enabled() && attachedKey) {
+      frameHandle = window.requestAnimationFrame(trackFrame);
+    } else {
+      update();
+    }
   }
 
   function update() {
@@ -236,6 +348,7 @@
       if (entries.size > 0) {
         restoreFrames();
       }
+      stopTracking();
       return;
     }
     // Corpo desmontado nao e aba fechada: o DSH desmonta a aba inativa no
@@ -278,6 +391,15 @@
         }
       }
     });
+    var pendingMissing = false;
+    entries.forEach(function (entry) {
+      if (entry.missingSince) {
+        pendingMissing = true;
+      }
+    });
+    if (pendingMissing) {
+      scheduleMissingCleanup();
+    }
 
     var visible = visibleBrowserTabs();
     var currentKey = null;
@@ -317,11 +439,16 @@
       attachedKey = null;
       lastFrameJson = '';
     }
-  }
-
-  function loop() {
-    update();
-    window.requestAnimationFrame(loop);
+    if (attachedKey) {
+      startFrameTracking();
+    } else {
+      stopFrameTracking();
+      if (entries.size > 0) {
+        scheduleIdleSync();
+      } else {
+        stopIdleSync();
+      }
+    }
   }
 
   window.__dshBrowserDelegate = {
@@ -334,28 +461,63 @@
     }
   };
   scan();
-
-  if (!loopStarted) {
-    loopStarted = true;
-    window.requestAnimationFrame(loop);
-  }
+  update();
 
   try {
     document.addEventListener('click', function (event) {
+      if (!enabled()) {
+        return;
+      }
       var target = event.target;
       var button = target && target.closest
-        ? target.closest(GUIDE_ENTRY) : null;
+          ? target.closest(GUIDE_ENTRY) : null;
       if (button) {
         window.requestAnimationFrame(function () {
           scan();
           update();
         });
         scheduleScan();
+        return;
+      }
+      if (entries.size > 0) {
+        scheduleScan();
       }
     }, true);
   } catch (error) {
     // Sem o clique no guia, a varredura por mutação cobre a abertura.
   }
+
+  window.addEventListener('scroll', function () {
+    if (enabled() && entries.size > 0) {
+      scheduleScan();
+    }
+  }, true);
+
+  window.addEventListener('resize', function () {
+    if (enabled() && entries.size > 0) {
+      scheduleScan();
+    }
+  });
+
+  window.addEventListener('pagehide', function () {
+    cancelScheduledScan();
+    stopTracking();
+  });
+
+  window.addEventListener('pageshow', function (event) {
+    if (!event.persisted) {
+      return;
+    }
+    cancelScheduledScan();
+    stopTracking();
+    attachedKey = null;
+    lastFrameJson = '';
+    lastSentAt = 0;
+    if (enabled()) {
+      scan();
+    }
+    update();
+  });
 
   try {
     new MutationObserver(scheduleScan).observe(document.documentElement, {
@@ -373,6 +535,6 @@
       new ResizeObserver(scheduleScan).observe(document.documentElement);
     }
   } catch (error) {
-    // O laço de animação já acompanha a geometria.
+    // O acompanhamento do quadro anexado cobre a geometria.
   }
 })();

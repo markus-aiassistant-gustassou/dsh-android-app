@@ -25,6 +25,7 @@ public final class NotificationRules {
     static final String CHANNEL_ATTENTION = "dsh_atencao";
     static final String CHANNEL_MESSAGES = "dsh_mensagens";
     static final String CHANNEL_SERVICE = "dsh_servico";
+    static final String CHANNEL_SERVICE_ALERTS = "dsh_servico_avisos";
     static final String CHANNEL_UPDATE = "dsh_atualizacoes";
     static final String CHANNEL_DOWNLOAD = "dsh_downloads";
 

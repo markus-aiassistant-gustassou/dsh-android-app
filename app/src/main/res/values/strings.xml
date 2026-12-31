@@ -264,6 +264,8 @@
     <string name="notify_channel_messages_desc">Warnings when the agent finishes a response.</string>
     <string name="notify_channel_service">Notice service</string>
     <string name="notify_channel_service_desc">Pinned notification that keeps warnings running in the background.</string>
+    <string name="notify_channel_service_alerts">Monitoring alerts</string>
+    <string name="notify_channel_service_alerts_desc">Notice when Android ends background monitoring.</string>
     <string name="notify_channel_downloads">Downloads</string>
     <string name="notify_channel_downloads_desc">Files saved from the DSH chat.</string>
     <string name="notify_service_title">Active DSH Warnings</string>

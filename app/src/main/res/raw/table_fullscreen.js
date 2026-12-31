@@ -15,6 +15,8 @@
   var labels = { open: '', close: '' };
   var observer = null;
   var refreshQueued = false;
+  var refreshFrame = 0;
+  var refreshTimer = 0;
   var listenersAttached = false;
   var overlay = null;
   var openButton = null;
@@ -156,13 +158,27 @@
     refreshQueued = true;
     var run = function () {
       refreshQueued = false;
+      refreshFrame = 0;
+      refreshTimer = 0;
       positionButtons();
     };
     if (typeof window.requestAnimationFrame === 'function') {
-      window.requestAnimationFrame(run);
+      refreshFrame = window.requestAnimationFrame(run);
     } else {
-      setTimeout(run, 50);
+      refreshTimer = setTimeout(run, 50);
     }
+  }
+
+  function cancelRefresh() {
+    if (refreshFrame && typeof window.cancelAnimationFrame === 'function') {
+      window.cancelAnimationFrame(refreshFrame);
+    }
+    if (refreshTimer) {
+      clearTimeout(refreshTimer);
+    }
+    refreshFrame = 0;
+    refreshTimer = 0;
+    refreshQueued = false;
   }
 
   function startObserver() {
@@ -296,11 +312,25 @@
   });
 
   window.addEventListener('pagehide', function () {
+    cancelRefresh();
     stopObserver();
     if (overlay) {
       closeFullscreen(false);
     }
     removeAllButtons();
+  });
+
+  window.addEventListener('pageshow', function (event) {
+    if (!enabled || !event.persisted) {
+      return;
+    }
+    // O histórico pode restaurar a página sem recarregar o script. Nesse
+    // caso o observador foi desligado no pagehide e precisa voltar junto
+    // com os botões, sem depender de uma rolagem ou de um toque.
+    cancelRefresh();
+    attachListeners();
+    startObserver();
+    queueRefresh();
   });
 
   window.__dshTableFullscreen = {

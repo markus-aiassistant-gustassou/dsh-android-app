@@ -128,6 +128,44 @@ public class MainErrorPanelGuardTest {
     }
 
     @Test
+    public void probeReloadsThePageAtMostOncePerFailureEpisode()
+            throws IOException {
+        String main = read("java/dev/markus/dsh/main/MainActivity.java");
+        String show = region(main, "private void showMainFrameError(",
+                "private String activeAddressForError(");
+        assertFalse("o erro não pode rearmar a recarga automática",
+                show.contains("probeRetryGate.arm()"));
+        assertFalse(show.contains("connectionTestRetried"));
+
+        String probe = region(main, "private void runConnectionTest()",
+                "private void cancelConnectionTest()");
+        assertTrue(probe.contains("probeRetryGate.allowAutoReload("));
+        assertFalse(probe.contains("connectionTestRetried"));
+
+        String finish = region(main, "public void onPageFinished(String url)",
+                "private void migrateLegacyPrompts()");
+        assertTrue("carga concluída rearma a próxima falha",
+                finish.contains("probeRetryGate.arm()"));
+
+        String reload = region(main, "private void reloadActiveAccess(",
+                "private void clearWebViewSessionData()");
+        assertTrue("trocar perfil ou credencial rearma",
+                reload.contains("probeRetryGate.arm()"));
+
+        String select = region(main, "private void selectManualServer(",
+                "private void openTailscale()");
+        assertTrue("trocar servidor rearma",
+                select.contains("probeRetryGate.arm()"));
+
+        String buttons = region(main, "private void installMainButtonsAndKeyboard()",
+                "private void requestSideBarRelayout(");
+        assertTrue("o teste manual do usuário pode tentar uma vez",
+                buttons.contains("probeRetryGate.arm()"));
+        assertTrue(buttons.indexOf("probeRetryGate.arm()")
+                < buttons.indexOf("runConnectionTest()"));
+    }
+
+    @Test
     public void probeLifecycleEndsOnPauseAndDestroy() throws IOException {
         String main = read("java/dev/markus/dsh/main/MainActivity.java");
         String pause = region(main, "protected void onPause()", "protected void onSaveInstanceState(");

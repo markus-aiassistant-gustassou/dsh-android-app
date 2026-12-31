@@ -105,4 +105,28 @@ public class BrowserDelegateGuardTest {
         assertTrue(script.substring(disabled).contains("entries.size > 0"));
         assertTrue(script.substring(disabled).contains("restoreFrames()"));
     }
+
+    @Test
+    public void delegateDoesNotScanTheWholePageOnEveryFrame()
+            throws IOException {
+        String script = read("res/raw/browser_delegate.js");
+        assertFalse(script.contains("function loop()"));
+        assertFalse(script.contains("requestAnimationFrame(loop)"));
+        assertTrue(script.contains("function trackFrame()"));
+        assertTrue(script.contains("startFrameTracking()"));
+        assertTrue(script.contains("stopFrameTracking()"));
+        assertTrue(script.contains("scheduleIdleSync()"));
+        assertTrue(script.contains("scheduleMissingCleanup()"));
+        assertTrue(script.contains("stopMissingCleanup()"));
+        assertTrue(script.contains("pendingMissing"));
+        assertTrue(script.contains("IDLE_SYNC_MS"));
+        assertTrue(script.contains("cancelScheduledScan()"));
+        assertTrue(script.contains("window.addEventListener('scroll'"));
+        assertTrue(script.contains("window.addEventListener('resize'"));
+        assertTrue(script.contains("window.addEventListener('pageshow'"));
+        assertTrue("o quadro anexado acompanha a geometria",
+                script.contains("entry.tabEl.getBoundingClientRect()"));
+        assertTrue("a sincronização por mutação precisa atualizar o painel",
+                script.contains("scan();\n      update();"));
+    }
 }

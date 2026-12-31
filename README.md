@@ -75,7 +75,9 @@ mostraria, com atalhos e avisos que faltam no navegador.
   que recusam aparecer dentro de uma moldura de página e mostravam erro de
   página indisponível no painel. O cabeçalho de abas continua sendo o do
   DSH, e trocar de aba esconde o navegador sem perder a página. Essa área
-  nunca usa o usuário e a senha do servidor, recusa endereços dos servidores
+  só acompanha a posição do painel enquanto ele está visível; fechado, não
+  fica varrendo a página do DSH a cada quadro. Ela nunca usa o usuário e a
+  senha do servidor, recusa endereços dos servidores
   do DSH configurados e certificados inválidos, e bloqueia conexões WebSocket
   para esses servidores, inclusive as abertas por Workers e Shared Workers.
   Quando a lista de servidores muda, a página aberta é recarregada com a regra
@@ -302,6 +304,9 @@ mostraria, com atalhos e avisos que faltam no navegador.
   Avisos gerados por esse ouvinte não mostram botões de aprovar, recusar ou
   responder; eles informam e abrem o app. O fim do turno também encerra o
   serviço e libera os bloqueios de tela quando eles não são mais necessários.
+  Se o Android encerrar o monitoramento em segundo plano, um aviso próprio,
+  com som e ícone na barra de status, informa isso. Esse aviso usa um canal
+  separado da notificação fixa do serviço, que continua discreta.
   A tela **Configurar** reúne os controles de aviso, inclusive a opção de
   continuar avisando em segundo plano e a de manter a conexão com a tela
   desligada, que gasta mais bateria. As travas de tela desligada só ficam
@@ -314,8 +319,11 @@ mostraria, com atalhos e avisos que faltam no navegador.
   aprovação, pergunta ou plano, e para quando o turno termina sem pendência.
 - Com **Reconectar sozinho** ligado, o app tenta recarregar a página quando a
   conexão falha e quando a rede volta, com espera crescente entre tentativas;
-  não tenta em segundo plano. Com **Recuperar o WebView sozinho** ligado, a
-  interface é recriada quando o WebView trava, até 3 vezes em 60 segundos.
+  não tenta em segundo plano. Se o teste de conexão automático responder bem
+  mas a página continuar falhando, o app recarrega uma vez e depois mostra o
+  diagnóstico sem repetir a recarga sozinho. Com **Recuperar o WebView
+  sozinho** ligado, a interface é recriada quando o WebView trava, até 3
+  vezes em 60 segundos.
 - Com **Voltar fecha painéis do DSH** ligado, o botão voltar fecha o painel
   lateral aberto antes de qualquer outra ação. Quando há um chat aberto na
   barra lateral direita, o voltar fecha primeiro o painel esquerdo, se estiver

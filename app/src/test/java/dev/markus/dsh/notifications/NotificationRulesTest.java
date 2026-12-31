@@ -20,6 +20,13 @@ public class NotificationRulesTest {
     }
 
     @Test
+    public void serviceTimeoutUsesItsOwnAlertChannel() {
+        assertEquals("dsh_servico_avisos", NotificationRules.CHANNEL_SERVICE_ALERTS);
+        assertFalse(NotificationRules.CHANNEL_SERVICE
+                .equals(NotificationRules.CHANNEL_SERVICE_ALERTS));
+    }
+
+    @Test
     public void downloadIdsCycleInsideReservedRange() {
         Set<Integer> seen = new HashSet<>();
         int first = NotificationRules.nextDownloadId();

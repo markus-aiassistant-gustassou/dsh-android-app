@@ -52,6 +52,7 @@ import dev.markus.dsh.connection.ConnectivityInspector;
 import dev.markus.dsh.connection.ConnectivityRules;
 import dev.markus.dsh.connection.CredentialsProbe;
 import dev.markus.dsh.connection.ProbeConnectionTracker;
+import dev.markus.dsh.connection.ProbeRetryGate;
 import dev.markus.dsh.connection.ServerRules;
 import dev.markus.dsh.connection.UrlRules;
 import dev.markus.dsh.connection.UserAgent;
@@ -155,7 +156,7 @@ public class MainActivity extends Activity {
     private Future<?> connectionTestTask;
     private volatile ProbeConnectionTracker connectionTestTracker;
     private int connectionTestGeneration;
-    private boolean connectionTestRetried;
+    private final ProbeRetryGate probeRetryGate = new ProbeRetryGate();
     private boolean connectivityGateBypassNextLoad;
     private long lastExitBackAt;
     private KeyboardWatcher keyboardWatcher;
@@ -454,6 +455,7 @@ public class MainActivity extends Activity {
         if (webClient != null) {
             webClient.resetAuthFailures();
         }
+        probeRetryGate.arm();
         int generation = ++reloadGeneration;
         if (clearCookies) {
             CookieManager.getInstance().removeAllCookies(removed -> runOnUiThread(() -> {
@@ -1061,7 +1063,10 @@ public class MainActivity extends Activity {
 
     private void installMainButtonsAndKeyboard() {
         findViewById(R.id.btnRetry).setOnClickListener(v -> retry());
-        findViewById(R.id.btnTestConnection).setOnClickListener(v -> runConnectionTest());
+        findViewById(R.id.btnTestConnection).setOnClickListener(v -> {
+            probeRetryGate.arm();
+            runConnectionTest();
+        });
         findViewById(R.id.btnDiagnostics).setOnClickListener(v -> startActivity(
                 new Intent(MainActivity.this, DiagnosticsActivity.class)));
         findViewById(R.id.btnTailscale).setOnClickListener(v -> openTailscale());
@@ -1175,6 +1180,7 @@ public class MainActivity extends Activity {
         if (sessionRouter == null || !sessionRouter.selectServer(url)) {
             return;
         }
+        probeRetryGate.arm();
         if (webClient != null) {
             webClient.resetAuthFailures();
         }
@@ -1245,7 +1251,6 @@ public class MainActivity extends Activity {
         mainLoadInProgress = false;
         mainLoadFailed = true;
         cancelConnectionTest();
-        connectionTestRetried = false;
         ConnectivityRules.State state = ConnectivityInspector.read(this);
         views.showTroubleshooting(kind, httpStatus, webErrorCode,
                 UrlRules.redactUserInfo(activeAddressForError()), state);
@@ -1354,10 +1359,9 @@ public class MainActivity extends Activity {
                     if (result.outcome == CredentialsProbe.Outcome.UNAUTHORIZED) {
                         views.setCredentialsVisible(true);
                     }
-                    if ((result.outcome == CredentialsProbe.Outcome.STATUS_OK
-                            || result.outcome == CredentialsProbe.Outcome.ROOT_OK)
-                            && !connectionTestRetried) {
-                        connectionTestRetried = true;
+                    if (probeRetryGate.allowAutoReload(
+                            result.outcome == CredentialsProbe.Outcome.STATUS_OK
+                                    || result.outcome == CredentialsProbe.Outcome.ROOT_OK)) {
                         connectivityGateBypassNextLoad = true;
                         retryNow();
                     }
@@ -2152,6 +2156,7 @@ public class MainActivity extends Activity {
             return;
         }
         revealWebContent();
+        probeRetryGate.arm();
         pageUrl = url;
         pageLoaded = true;
         if (clearHistoryAfterLoad && web != null) {

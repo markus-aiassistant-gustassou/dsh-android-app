@@ -88,6 +88,14 @@ public final class NotificationCenter {
         service.setDescription(context.getString(R.string.notify_channel_service_desc));
         service.setShowBadge(false);
 
+        NotificationChannel serviceAlerts = new NotificationChannel(
+                NotificationRules.CHANNEL_SERVICE_ALERTS,
+                context.getString(R.string.notify_channel_service_alerts),
+                NotificationManager.IMPORTANCE_DEFAULT);
+        serviceAlerts.setDescription(context.getString(
+                R.string.notify_channel_service_alerts_desc));
+        serviceAlerts.setShowBadge(false);
+
         NotificationChannel update = new NotificationChannel(
                 NotificationRules.CHANNEL_UPDATE,
                 context.getString(R.string.update_notification_channel),
@@ -103,7 +111,7 @@ public final class NotificationCenter {
                 R.string.notify_channel_downloads_desc));
 
         manager.createNotificationChannels(Arrays.asList(
-                attention, messages, service, update, downloads));
+                attention, messages, service, serviceAlerts, update, downloads));
     }
 
     public static boolean canPost(Context context) {
@@ -393,9 +401,10 @@ public final class NotificationCenter {
                 || !AppModules.isEnabled(context, ModuleId.NOTIFICATIONS)) {
             return;
         }
+        ensureChannels(context);
         String body = context.getString(R.string.notify_service_timeout_body);
         Notification notification = new Notification.Builder(
-                context, NotificationRules.CHANNEL_SERVICE)
+                context, NotificationRules.CHANNEL_SERVICE_ALERTS)
                 .setSmallIcon(R.drawable.ic_notification_whale)
                 .setContentTitle(context.getString(
                         R.string.notify_service_timeout_title))

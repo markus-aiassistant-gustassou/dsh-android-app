@@ -262,6 +262,8 @@
     <string name="notify_channel_messages_desc">代理完成响应时发出警告。</string>
     <string name="notify_channel_service">通知服务</string>
     <string name="notify_channel_service_desc">固定通知使警告在后台运行。</string>
+    <string name="notify_channel_service_alerts">监控提醒</string>
+    <string name="notify_channel_service_alerts_desc">当 Android 结束后台监控时发出通知。</string>
     <string name="notify_channel_downloads">下载</string>
     <string name="notify_channel_downloads_desc">从 DSH 聊天保存的文件。</string>
     <string name="notify_service_title">主动 DSH 警告</string>

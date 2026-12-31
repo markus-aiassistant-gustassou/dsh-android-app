@@ -45,6 +45,19 @@ public class TableFullscreenGuardTest {
         assertTrue(js.contains("tableFullscreen"));
         assertTrue(js.contains("DSHNotify"));
         assertTrue(js.contains("pagehide"));
+        assertTrue(js.contains("pageshow"));
+        assertTrue(js.contains("event.persisted"));
+        assertTrue(js.contains("cancelRefresh"));
+        assertTrue(js.contains("startObserver"));
+        int restoredStart = js.indexOf("window.addEventListener('pageshow'");
+        assertTrue("tratamento de pageshow ausente", restoredStart >= 0);
+        int restoredEnd = js.indexOf("\n  });", restoredStart);
+        assertTrue("fim do tratamento de pageshow ausente", restoredEnd > restoredStart);
+        String restored = js.substring(restoredStart, restoredEnd);
+        assertTrue("a página restaurada precisa religar o observador",
+                restored.contains("startObserver();"));
+        assertTrue("a página restaurada precisa agendar os botões",
+                restored.contains("queueRefresh();"));
         assertFalse(js.contains("G5Nw3G_"));
         assertFalse(js.contains("hWmORq_"));
     }
