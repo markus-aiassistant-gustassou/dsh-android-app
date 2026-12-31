@@ -45,8 +45,6 @@ public final class NativeDownload {
 
     private static final int MAX_SESSIONS = 5;
 
-    private static final long SESSION_TTL_MS = 5L * 60L * 1000L;
-
     private static final String FOLDER = "DSH";
 
     private static final class Session {
@@ -57,7 +55,7 @@ public final class NativeDownload {
         FileOutputStream output;
         long written;
         final long expectedSize;
-        final long createdAtMs;
+        long lastActivityMs;
 
         Session(String token, String name, String mime, File temp, FileOutputStream output,
                 long expectedSize) {
@@ -67,7 +65,7 @@ public final class NativeDownload {
             this.temp = temp;
             this.output = output;
             this.expectedSize = expectedSize;
-            this.createdAtMs = SystemClock.elapsedRealtime();
+            this.lastActivityMs = SystemClock.elapsedRealtime();
         }
     }
 
@@ -81,6 +79,7 @@ public final class NativeDownload {
         thread.setDaemon(true);
         return thread;
     });
+    private final Runnable idleSweep = this::expireIdleSessions;
 
     public NativeDownload(Context context) {
         this.context = context.getApplicationContext();
@@ -141,7 +140,7 @@ public final class NativeDownload {
         if (!validToken(token) || !DownloadRules.isAllowedBlobSize(size)) {
             return false;
         }
-        expireStaleSessions();
+        expireIdleSessions();
         if (sessions.containsKey(token)
                 || finishingTemps.contains(token + ".tmp")) {
             return false;
@@ -161,6 +160,7 @@ public final class NativeDownload {
             FileOutputStream output = new FileOutputStream(temp);
             sessions.put(token, new Session(token, safeName, safeMime, temp, output, size));
             ActiveTempRegistry.register(temp.getAbsolutePath());
+            scheduleIdleSweepLocked();
             return true;
         } catch (Exception error) {
             return false;
@@ -168,6 +168,7 @@ public final class NativeDownload {
     }
 
     public synchronized boolean appendBlob(String token, String base64) {
+        expireIdleSessions();
         Session session = token == null ? null : sessions.get(token);
         if (session == null || base64 == null) {
             return false;
@@ -177,15 +178,19 @@ public final class NativeDownload {
             if (session.written + bytes.length > DownloadRules.MAX_BLOB_BYTES) {
                 dispose(session);
                 sessions.remove(token);
+                scheduleIdleSweepLocked();
                 toast(R.string.download_too_large);
                 return false;
             }
             session.output.write(bytes);
             session.written += bytes.length;
+            session.lastActivityMs = SystemClock.elapsedRealtime();
+            scheduleIdleSweepLocked();
             return true;
         } catch (Exception error) {
             dispose(session);
             sessions.remove(token);
+            scheduleIdleSweepLocked();
             return false;
         }
     }
@@ -194,6 +199,7 @@ public final class NativeDownload {
         Session session;
         boolean sizeMatches;
         synchronized (this) {
+            expireIdleSessions();
             session = token == null ? null : sessions.remove(token);
             if (session == null) {
                 return false;
@@ -202,6 +208,7 @@ public final class NativeDownload {
                     session.expectedSize, session.written);
             finishingTemps.add(session.temp.getName());
             ActiveTempRegistry.register(session.temp.getAbsolutePath());
+            scheduleIdleSweepLocked();
             try {
                 if (session.output != null) {
                     session.output.close();
@@ -267,6 +274,7 @@ public final class NativeDownload {
         if (session != null) {
             dispose(session);
         }
+        scheduleIdleSweepLocked();
     }
 
     public void failedBlob(String token) {
@@ -279,6 +287,7 @@ public final class NativeDownload {
         synchronized (this) {
             pending = new ArrayList<>(sessions.values());
             sessions.clear();
+            main.removeCallbacks(idleSweep);
         }
         for (Session session : pending) {
             dispose(session);
@@ -286,16 +295,35 @@ public final class NativeDownload {
         ioExecutor.shutdown();
     }
 
-    private void expireStaleSessions() {
+    private synchronized void expireIdleSessions() {
         long now = SystemClock.elapsedRealtime();
         Iterator<Map.Entry<String, Session>> iterator = sessions.entrySet().iterator();
         while (iterator.hasNext()) {
             Session session = iterator.next().getValue();
-            if (now - session.createdAtMs > SESSION_TTL_MS) {
+            if (DownloadRules.isBlobSessionExpired(session.lastActivityMs, now)) {
                 iterator.remove();
                 dispose(session);
             }
         }
+        scheduleIdleSweepLocked();
+    }
+
+    private void scheduleIdleSweepLocked() {
+        main.removeCallbacks(idleSweep);
+        if (sessions.isEmpty()) {
+            return;
+        }
+        long now = SystemClock.elapsedRealtime();
+        long next = Long.MAX_VALUE;
+        for (Session session : sessions.values()) {
+            long expiry = session.lastActivityMs
+                    + DownloadRules.BLOB_SESSION_IDLE_MS;
+            if (expiry < next) {
+                next = expiry;
+            }
+        }
+        long delay = Math.max(1L, next - now);
+        main.postDelayed(idleSweep, delay);
     }
 
     private void cleanupOrphanTemps() {

@@ -95,6 +95,19 @@ public class DownloadRulesTest {
     }
 
     @Test
+    public void blobSessionExpiresOnlyAfterIdleLimit() {
+        long start = 10_000L;
+        assertFalse(DownloadRules.isBlobSessionExpired(start, start + 1L));
+        assertFalse(DownloadRules.isBlobSessionExpired(
+                start, start + DownloadRules.BLOB_SESSION_IDLE_MS));
+        assertTrue(DownloadRules.isBlobSessionExpired(
+                start, start + DownloadRules.BLOB_SESSION_IDLE_MS + 1L));
+        assertFalse("relógio para trás não encerra sessão válida",
+                DownloadRules.isBlobSessionExpired(start, start - 50L));
+        assertFalse(DownloadRules.isBlobSessionExpired(start, start));
+    }
+
+    @Test
     public void suggestsBlobNameWithoutForcingBin() {
         assertEquals("123e4567-e89b-12d3-a456-426614174000",
                 DownloadRules.suggestBlobName(

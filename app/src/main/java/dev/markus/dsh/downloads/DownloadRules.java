@@ -20,6 +20,7 @@ public final class DownloadRules {
 
     static final long MAX_BLOB_BYTES = 100L * 1024L * 1024L;
     public static final long PENDING_NAME_TTL_MS = 5000L;
+    public static final long BLOB_SESSION_IDLE_MS = 5L * 60L * 1000L;
     private static final int MAX_NAME_LENGTH = 100;
 
     private DownloadRules() {
@@ -73,6 +74,15 @@ public final class DownloadRules {
     public static boolean isPendingNameFresh(long savedAtMs, long nowMs) {
         return savedAtMs > 0L && nowMs >= savedAtMs
                 && nowMs - savedAtMs <= PENDING_NAME_TTL_MS;
+    }
+
+    /**
+     * Uma sessao de download blob so expira por ociosidade. O relogio para
+     * tras nao pode encerrar um download valido, e o limite exato ainda vale.
+     */
+    public static boolean isBlobSessionExpired(long lastActivityMs, long nowMs) {
+        return nowMs > lastActivityMs
+                && nowMs - lastActivityMs > BLOB_SESSION_IDLE_MS;
     }
 
     public static String concreteMime(String mimeType) {

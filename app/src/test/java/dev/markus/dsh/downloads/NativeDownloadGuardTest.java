@@ -77,4 +77,31 @@ public class NativeDownloadGuardTest {
                 "public synchronized boolean appendBlob(");
         assertTrue(start.contains("finishingTemps.contains(token + \".tmp\")"));
     }
+
+    @Test
+    public void idleBlobSessionsExpireAndAreSweptByTheHandler() throws IOException {
+        String source = readNativeDownload();
+        String session = region(source, "private static final class Session {",
+                "private final Context context;");
+        assertTrue(session.contains("long lastActivityMs;"));
+        assertTrue(session.contains("this.lastActivityMs = SystemClock.elapsedRealtime();"));
+        String append = region(source, "public synchronized boolean appendBlob(",
+                "public boolean finishBlob(");
+        assertTrue("append expira sessão parada antes de aceitar bloco",
+                append.indexOf("expireIdleSessions();") >= 0);
+        assertTrue("bloco aceito renova a ociosidade",
+                append.contains("session.lastActivityMs = SystemClock.elapsedRealtime();"));
+        assertTrue(append.contains("scheduleIdleSweepLocked();"));
+        String finish = region(source, "public boolean finishBlob(",
+                "public synchronized void cancelBlob(");
+        assertTrue("finish não conclui sessão expirada",
+                finish.indexOf("expireIdleSessions();") >= 0);
+        String sweep = region(source, "private synchronized void expireIdleSessions()",
+                "private void cleanupOrphanTemps()");
+        assertTrue(sweep.contains("DownloadRules.isBlobSessionExpired("));
+        assertTrue(sweep.contains("scheduleIdleSweepLocked();"));
+        assertTrue(source.contains("private final Runnable idleSweep = this::expireIdleSessions;"));
+        assertTrue(source.contains("main.postDelayed(idleSweep, delay);"));
+        assertTrue(source.contains("main.removeCallbacks(idleSweep);"));
+    }
 }
