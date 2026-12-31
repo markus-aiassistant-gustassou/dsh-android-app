@@ -66,7 +66,8 @@ mostraria, com atalhos e avisos que faltam no navegador.
   `?`, `#` ou `%` são mantidos literalmente, no máximo cinco blobs ficam
   abertos ao mesmo tempo e um arquivo acima de 100 MB avisa que é grande
   demais. Ao terminar, um download `blob:` ou `data:` gera uma notificação
-  que abre o arquivo salvo.
+  que abre o arquivo salvo. Um download blob que fica 5 minutos sem receber
+  dados é fechado e apagado, em vez de continuar aceitando blocos.
 - Com **Abrir links no navegador do app** ligado (padrão), as páginas do
   painel **Navegador** do DSH abrem dentro do próprio painel lateral direito
   do DSH, numa área nativa do app com barra de endereço, Voltar, Avançar,
@@ -75,7 +76,10 @@ mostraria, com atalhos e avisos que faltam no navegador.
   página indisponível no painel. O cabeçalho de abas continua sendo o do
   DSH, e trocar de aba esconde o navegador sem perder a página. Essa área
   nunca usa o usuário e a senha do servidor, recusa endereços dos servidores
-  do DSH configurados e certificados inválidos. Desligar a opção devolve o
+  do DSH configurados e certificados inválidos, e bloqueia conexões WebSocket
+  para esses servidores. Se o Android System WebView for antigo demais para
+  aplicar o bloqueio no início do documento, o painel pede atualização em vez
+  de abrir a página. Desligar a opção devolve o
   comportamento antigo do painel. Upload de arquivo fica de fora desta
   área, e download nela abre no navegador do sistema.
 - Com **Trocar de endereço sozinho** ligado, o app guarda até cinco endereços
@@ -289,6 +293,8 @@ mostraria, com atalhos e avisos que faltam no navegador.
   título traz o nome do chat que terminou. Os avisos são locais e funcionam
   com o app aberto ou em segundo plano. Com o app fechado de vez, eles não
   chegam; para isso seria preciso um envio de notificação pelo servidor.
+  Se o Android encerrar a tela principal com o app atrás, o serviço mantém um
+  ouvinte oculto do DSH e o fecha quando você volta.
   A tela **Configurar** reúne os controles de aviso, inclusive a opção de
   continuar avisando em segundo plano e a de manter a conexão com a tela
   desligada, que gasta mais bateria. As travas de tela desligada só ficam
