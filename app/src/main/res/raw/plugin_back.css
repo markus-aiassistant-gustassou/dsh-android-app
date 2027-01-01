@@ -9,8 +9,10 @@ html.dsh-plugin-back-transition [data-global-panel] {
 
 /* O fundo vem do painel capturado na fotografia antiga; o token do tema mora
    no body, fora do alcance dos pseudo-elementos da transição. */
+/* A saída do gesto precisa começar e terminar rápido: 180 ms com curva que
+   anda mais no início evita a espera percebida da animação longa do DSH. */
 html.dsh-plugin-back-transition::view-transition-old(dsh-plugin-panel) {
-  animation: dsh-plugin-back-out var(--ds-transition-duration-slow, 300ms) var(--ds-ease-in-out, cubic-bezier(0.4, 0, 0.2, 1)) both;
+  animation: dsh-plugin-back-out 180ms cubic-bezier(0.2, 0, 0, 1) both;
 }
 
 html.dsh-plugin-back-transition::view-transition-old(root),

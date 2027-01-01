@@ -31,14 +31,16 @@ public class PluginBackTransitionCssTest {
     }
 
     @Test
-    public void cssSlidesPluginPanelLeftWithDshTokens() throws IOException {
+    public void cssSlidesPluginPanelLeftFasterWithDshColorTokens() throws IOException {
         String css = raw("plugin_back.css");
         assertTrue(css.contains("[data-global-panel]"));
         assertTrue(css.contains("view-transition-name: dsh-plugin-panel;"));
         assertTrue(css.contains("::view-transition-old(dsh-plugin-panel)"));
         assertTrue(css.contains("translateX(-100%)"));
-        assertTrue(css.contains("--ds-transition-duration-slow"));
-        assertTrue(css.contains("--ds-ease-in-out"));
+        assertTrue(css.contains("180ms"));
+        assertTrue(css.contains("cubic-bezier(0.2, 0, 0, 1)"));
+        assertFalse(css.contains("var(--ds-transition-duration-slow"));
+        assertFalse(css.contains("var(--ds-ease-in-out"));
         assertTrue(css.contains("--dsw-alias-bg-base"));
     }
 

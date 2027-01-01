@@ -416,22 +416,57 @@
       && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   }
 
+  function pluginExitReady() {
+    return !globalPanelElement()
+      && !!document.querySelector('[data-conversation-session]');
+  }
+
   function waitForPluginExit() {
     return new Promise(function (resolve) {
+      if (pluginExitReady()) {
+        resolve();
+        return;
+      }
       var startedAt = Date.now();
-      var check = function () {
-        if (!globalPanelElement()
-            && document.querySelector('[data-conversation-session]')) {
-          resolve();
+      var settled = false;
+      var observer = null;
+      var timer = null;
+      var finish = function () {
+        if (settled) {
           return;
         }
-        if (Date.now() - startedAt >= 600) {
-          resolve();
-          return;
+        settled = true;
+        if (observer !== null) {
+          observer.disconnect();
         }
-        setTimeout(check, 16);
+        if (timer !== null) {
+          clearTimeout(timer);
+        }
+        resolve();
       };
-      check();
+      var onExitMutation = function () {
+        if (pluginExitReady() || Date.now() - startedAt >= 600) {
+          finish();
+        }
+      };
+      observer = new MutationObserver(onExitMutation);
+      observer.observe(document.documentElement, {
+        subtree: true,
+        childList: true,
+        attributes: true,
+        attributeFilter: [
+          'data-global-panel',
+          'data-conversation-session',
+          'hidden',
+          'class',
+          'style'
+        ]
+      });
+      timer = setTimeout(function () {
+        if (pluginExitReady() || Date.now() - startedAt >= 600) {
+          finish();
+        }
+      }, 600);
     });
   }
 
@@ -455,6 +490,7 @@
       var finish = function () {
         pluginBackTransitionActive = false;
         root.classList.remove('dsh-plugin-back-transition');
+        reportPluginBackState(false);
       };
       if (transition && transition.finished
           && typeof transition.finished.then === 'function') {
@@ -716,6 +752,23 @@
       'hidden',
       'data-conversation-session',
       'aria-haspopup'
+    ]
+  });
+  // Abrir ou fechar a página de plugin precisa armar ou desarmar o gesto
+  // nativo na hora, sem esperar os 200 ms do agrupamento do estado dos painéis.
+  var pluginStateObserver = new MutationObserver(reportPluginStateNow);
+  function reportPluginStateNow() {
+    reportPluginBackState(false);
+  }
+  pluginStateObserver.observe(document.documentElement, {
+    subtree: true,
+    attributes: true,
+    attributeFilter: [
+      'aria-modal',
+      'data-menu-popup',
+      'data-global-panel',
+      'hidden',
+      'data-conversation-session'
     ]
   });
   window.addEventListener('pagehide', function () {

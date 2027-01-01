@@ -195,12 +195,14 @@ mostraria, com atalhos e avisos que faltam no navegador.
   rola esse conteúdo em vez de fechar o painel. O gesto pode ser desligado no
   cartão **Tela e gestos**.
 - Com uma página de plugin aberta e nenhum painel lateral na frente, arrastar
-  a página para a esquerda fecha e volta à sessão anterior, com a mesma
-  animação de saída do botão voltar. O gesto não começa com diálogo, menu,
-  campo de texto, seleção de texto ou conteúdo com rolagem horizontal por
-  baixo do dedo, nem sem uma sessão anterior. Ele tem um interruptor próprio,
-  **Arrasto para fechar página de plugin**, em **Configurar > Tela e gestos**,
-  ligado por padrão e independente do arrasto dos painéis.
+  a página para a esquerda fecha e volta à sessão anterior. O gesto começa
+  depois de 16 dp de deslocamento e a saída usa a direção do botão voltar
+  numa animação curta, de 180 ms. O gesto não começa com diálogo, menu, campo
+  de texto, seleção de texto ou conteúdo com rolagem horizontal por baixo do
+  dedo, nem sem uma sessão anterior, e fica disponível assim que a página de
+  plugin aparece. Ele tem um interruptor próprio, **Arrasto para fechar
+  página de plugin**, em **Configurar > Tela e gestos**, ligado por padrão e
+  independente do arrasto dos painéis.
 - Nas telas **Configurar** e nas páginas de seção, arrastar a página para a
   direita também fecha e volta à tela anterior. A página acompanha o dedo
   sobre um fundo escurecido. Soltar depois de cerca de um quarto da largura ou
@@ -357,7 +359,8 @@ mostraria, com atalhos e avisos que faltam no navegador.
   em até 2 segundos fecha o app. A saída da página de plugin é animada: o
   painel do plugin desliza inteiro para a esquerda e sai da tela, com o
   fundo acompanhando o texto, como a gaveta esquerda do DSH, revelando o
-  chat por baixo. O arrasto para a esquerda também dispara essa saída. Só
+  chat por baixo, em 180 ms. O arrasto para a esquerda também dispara essa
+  saída. Só
   depois disso ele navega no histórico do WebView e, sem histórico,
   mostra na parte de baixo o aviso **Aperte Voltar mais uma vez para sair**; o
   segundo toque em até 2 segundos fecha o app. O interruptor **Voltar duas

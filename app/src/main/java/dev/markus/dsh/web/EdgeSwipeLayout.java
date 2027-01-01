@@ -28,6 +28,7 @@ public final class EdgeSwipeLayout extends FrameLayout {
     private static final int EDGE_WIDTH_DP = 48;
     private static final int OPEN_DISTANCE_DP = 28;
     private static final int CLOSE_DISTANCE_DP = 36;
+    private static final int PLUGIN_CLOSE_DISTANCE_DP = 16;
 
     public interface OnEdgeSwipeListener {
         void onEdgeSwipe(EdgeSwipeRules.Side side, boolean opening);
@@ -37,6 +38,7 @@ public final class EdgeSwipeLayout extends FrameLayout {
     private final float edgeWidthPx;
     private final float openDistancePx;
     private final float closeDistancePx;
+    private final float pluginCloseDistancePx;
     private final float touchSlopPx;
     private OnEdgeSwipeListener listener;
     private boolean panelSwipeEnabled = true;
@@ -61,6 +63,7 @@ public final class EdgeSwipeLayout extends FrameLayout {
         edgeWidthPx = EDGE_WIDTH_DP * density;
         openDistancePx = OPEN_DISTANCE_DP * density;
         closeDistancePx = CLOSE_DISTANCE_DP * density;
+        pluginCloseDistancePx = PLUGIN_CLOSE_DISTANCE_DP * density;
         touchSlopPx = ViewConfiguration.get(context).getScaledTouchSlop();
     }
 
@@ -179,7 +182,8 @@ public final class EdgeSwipeLayout extends FrameLayout {
                     EdgeSwipeRules.CloseTarget target = EdgeSwipeRules.closingTarget(
                             leftOpen, rightOpen, pluginPageDismissible,
                             panelSwipeEnabled, pluginSwipeEnabled,
-                            planHandleDrag, dx, dy, closeDistancePx);
+                            planHandleDrag, dx, dy,
+                            closeDistancePx, pluginCloseDistancePx);
                     if (target == null) {
                         return false;
                     }

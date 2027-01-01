@@ -187,4 +187,46 @@ public class PluginSwipeGuardTest {
         assertTrue(exclusion.contains("pluginSwipeAvailable"));
         assertTrue(exclusion.contains("else if (pluginSwipe)"));
     }
+
+    @Test
+    public void pluginGestureUsesAShorterDistanceThanPanels() throws IOException {
+        String layout = source("java/dev/markus/dsh/web/EdgeSwipeLayout.java");
+        assertTrue(layout.contains("CLOSE_DISTANCE_DP = 36"));
+        assertTrue(layout.contains("PLUGIN_CLOSE_DISTANCE_DP = 16"));
+        assertTrue(layout.contains(
+                "pluginCloseDistancePx = PLUGIN_CLOSE_DISTANCE_DP * density"));
+        assertTrue(layout.contains("closeDistancePx, pluginCloseDistancePx"));
+        String rules = source("java/dev/markus/dsh/web/EdgeSwipeRules.java");
+        assertTrue(rules.contains("float panelDistance, float pluginDistance"));
+        assertTrue(rules.contains("isOutward(Side.LEFT, dx, dy, panelDistance)"));
+        assertTrue(rules.contains("isOutward(Side.LEFT, dx, dy, pluginDistance)"));
+    }
+
+    @Test
+    public void pluginGestureArmsAsSoonAsThePageOpensAndWaitsByMutation()
+            throws IOException {
+        String js = raw("panel_state.js");
+        assertTrue(js.contains(
+                "var pluginStateObserver = new MutationObserver(reportPluginStateNow);"));
+        assertTrue(js.contains("function reportPluginStateNow()"));
+        int observer = js.indexOf("var pluginStateObserver");
+        int observe = js.indexOf("pluginStateObserver.observe", observer);
+        int observeEnd = js.indexOf("});", observe);
+        assertTrue(observer >= 0 && observe > observer && observeEnd > observe);
+        String block = js.substring(observer, observeEnd);
+        assertTrue(block.contains("subtree: true"));
+        assertTrue(block.contains("attributes: true"));
+        assertTrue(block.contains("'aria-modal'"));
+        assertTrue(block.contains("'data-menu-popup'"));
+        assertTrue(block.contains("'data-global-panel'"));
+        assertTrue(block.contains("'hidden'"));
+        assertTrue(block.contains("'data-conversation-session'"));
+        assertFalse(block.contains("setTimeout"));
+        assertTrue(js.contains("new MutationObserver(scheduleRefresh)"));
+        assertTrue(js.contains("REFRESH_DELAY_MS = 200"));
+        assertTrue(js.contains("function pluginExitReady()"));
+        assertTrue(js.contains("new MutationObserver(onExitMutation)"));
+        assertFalse(js.contains("setTimeout(check, 16)"));
+        assertFalse(js.contains("new MutationObserver(function"));
+    }
 }

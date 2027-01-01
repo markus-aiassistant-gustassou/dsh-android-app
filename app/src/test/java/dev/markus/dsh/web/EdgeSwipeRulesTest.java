@@ -151,4 +151,24 @@ public class EdgeSwipeRulesTest {
         assertNull(EdgeSwipeRules.closingTarget(false, true, true,
                 false, true, false, 60f, 10f, 40f));
     }
+
+    @Test
+    public void pluginClosesBeforeThePanelDistanceIsReached() {
+        float panelDistance = 100f;
+        float pluginDistance = 44f;
+        assertEquals(EdgeSwipeRules.CloseTarget.PLUGIN_PAGE,
+                EdgeSwipeRules.closingTarget(false, false, true,
+                        true, true, false, -46f, 0f,
+                        panelDistance, pluginDistance));
+        assertNull(EdgeSwipeRules.closingTarget(false, false, true,
+                true, true, false, -43f, 0f, panelDistance, pluginDistance));
+        assertNull(EdgeSwipeRules.closingTarget(false, false, true,
+                true, true, false, -46f, 40f, panelDistance, pluginDistance));
+        assertEquals(EdgeSwipeRules.CloseTarget.LEFT_PANEL,
+                EdgeSwipeRules.closingTarget(true, false, false,
+                        true, true, false, -100f, 0f,
+                        panelDistance, pluginDistance));
+        assertNull(EdgeSwipeRules.closingTarget(true, false, false,
+                true, true, false, -60f, 0f, panelDistance, pluginDistance));
+    }
 }
