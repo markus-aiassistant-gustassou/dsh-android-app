@@ -143,8 +143,8 @@ public class HygieneConfigGuardTest {
         assertTrue(gradle.contains("signingConfig signingConfigs.release"));
         assertTrue(gradle.contains("minifyEnabled true"));
         assertTrue(gradle.contains("shrinkResources true"));
-        assertTrue(gradle.contains("versionCode 155"));
-        assertTrue(gradle.contains("versionName '1.7.3'"));
+        assertTrue(gradle.contains("versionCode 156"));
+        assertTrue(gradle.contains("versionName '1.7.4'"));
         String gitignore = readFirst(".gitignore", "../.gitignore");
         assertTrue(gitignore.contains("keystore.properties"));
         String proguard = readFirst("app/proguard-rules.pro", "../app/proguard-rules.pro",

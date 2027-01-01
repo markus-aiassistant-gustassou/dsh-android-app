@@ -240,6 +240,28 @@ public class PluginSwipeGuardTest {
     }
 
     @Test
+    public void pluginPageOpensTheLeftPanelOnlyAfterClosingFindsNothing()
+            throws IOException {
+        String layout = source("java/dev/markus/dsh/web/EdgeSwipeLayout.java");
+        int horizontal = layout.indexOf("if (closingMode && horizontalContent)");
+        int target = layout.indexOf(
+                "EdgeSwipeRules.CloseTarget target = EdgeSwipeRules.closingTarget(");
+        int opening = layout.indexOf("EdgeSwipeRules.pluginOpeningSide(");
+        int dispatch = layout.indexOf("dispatch(opening, true);");
+        assertTrue(horizontal >= 0);
+        assertTrue(target > horizontal);
+        assertTrue(opening > target);
+        assertTrue(dispatch > opening);
+        assertTrue(layout.contains("EdgeSwipeRules.Side opening ="));
+        assertTrue(layout.contains("if (opening != null) {"));
+        String rules = source("java/dev/markus/dsh/web/EdgeSwipeRules.java");
+        assertTrue(rules.contains("static Side pluginOpeningSide("));
+        assertTrue(rules.contains("if (!panelSwipeEnabled || leftOpen || rightOpen)"));
+        assertTrue(rules.contains(
+                "if (!isInward(Side.LEFT, x - startX, y - startY, distance))"));
+    }
+
+    @Test
     public void pluginGestureArmsAsSoonAsThePageOpensAndWaitsByMutation()
             throws IOException {
         String js = raw("panel_state.js");

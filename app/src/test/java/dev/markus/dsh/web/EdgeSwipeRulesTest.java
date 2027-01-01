@@ -153,6 +153,40 @@ public class EdgeSwipeRulesTest {
     }
 
     @Test
+    public void pluginPageStillOpensTheLeftPanelFromTheLeftEdge() {
+        assertEquals(EdgeSwipeRules.Side.LEFT,
+                EdgeSwipeRules.pluginOpeningSide(false, false, true,
+                        EDGE, DISTANCE, 10f, 400f, 80f, 402f));
+        assertEquals(EdgeSwipeRules.Side.LEFT,
+                EdgeSwipeRules.pluginOpeningSide(false, false, true,
+                        EDGE, DISTANCE, 10f, 100f, 60f, 130f));
+    }
+
+    @Test
+    public void pluginPageOpeningUsesTheSameEdgeAndDirectionGuards() {
+        assertNull(EdgeSwipeRules.pluginOpeningSide(false, false, true,
+                EDGE, DISTANCE, 25f, 100f, 100f, 100f));
+        assertNull(EdgeSwipeRules.pluginOpeningSide(false, false, true,
+                EDGE, DISTANCE, 10f, 100f, 49f, 100f));
+        assertNull(EdgeSwipeRules.pluginOpeningSide(false, false, true,
+                EDGE, DISTANCE, 10f, 100f, 0f, 100f));
+        assertNull(EdgeSwipeRules.pluginOpeningSide(false, false, true,
+                EDGE, DISTANCE, 10f, 100f, 10f, 200f));
+        assertNull(EdgeSwipeRules.pluginOpeningSide(false, false, true,
+                EDGE, DISTANCE, 422f, 100f, 352f, 100f));
+    }
+
+    @Test
+    public void pluginPageOpeningNeedsNoOpenPanelAndPanelSwipeEnabled() {
+        assertNull(EdgeSwipeRules.pluginOpeningSide(true, false, true,
+                EDGE, DISTANCE, 10f, 400f, 80f, 402f));
+        assertNull(EdgeSwipeRules.pluginOpeningSide(false, true, true,
+                EDGE, DISTANCE, 10f, 400f, 80f, 402f));
+        assertNull(EdgeSwipeRules.pluginOpeningSide(false, false, false,
+                EDGE, DISTANCE, 10f, 400f, 80f, 402f));
+    }
+
+    @Test
     public void pluginClosesBeforeThePanelDistanceIsReached() {
         float panelDistance = 100f;
         float pluginDistance = 44f;

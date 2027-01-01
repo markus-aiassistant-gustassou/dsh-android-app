@@ -40,6 +40,28 @@ public final class EdgeSwipeRules {
         return null;
     }
 
+    /**
+     * Decide se o arrasto iniciado na borda esquerda abre o painel esquerdo
+     * quando a página de plugin está fechável. Nesse modo o fechamento da
+     * página só olha o movimento para a esquerda, então o movimento para a
+     * direita precisa de uma regra própria para não ser engolido.
+     */
+    static Side pluginOpeningSide(boolean leftOpen, boolean rightOpen,
+                                  boolean panelSwipeEnabled,
+                                  float edgeWidth, float distance,
+                                  float startX, float startY, float x, float y) {
+        if (!panelSwipeEnabled || leftOpen || rightOpen) {
+            return null;
+        }
+        if (edgeWidth <= 0f || distance <= 0f || startX > edgeWidth) {
+            return null;
+        }
+        if (!isInward(Side.LEFT, x - startX, y - startY, distance)) {
+            return null;
+        }
+        return Side.LEFT;
+    }
+
     public static boolean isInward(Side side, float dx, float dy, float distance) {
         float inward = side == Side.LEFT ? dx : -dx;
         return inward >= distance

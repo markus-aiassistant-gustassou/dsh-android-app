@@ -204,7 +204,9 @@ mostraria, com atalhos e avisos que faltam no navegador.
   sem uma sessão anterior, e fica disponível assim que a página de plugin
   aparece. Ele tem um interruptor próprio, **Arrasto para fechar página de
   plugin**, em **Configurar > Tela e gestos**, ligado por padrão e
-  independente do arrasto dos painéis.
+  independente do arrasto dos painéis. Com a página de plugin na frente,
+  arrastar da borda esquerda para a direita abre o painel esquerdo do DSH,
+  também em tela larga pelo botão visível da barra recolhida.
 - Nas telas **Configurar** e nas páginas de seção, arrastar a página para a
   direita também fecha e volta à tela anterior. A página acompanha o dedo
   sobre um fundo escurecido. Soltar depois de cerca de um quarto da largura ou

@@ -20,7 +20,8 @@ import dev.markus.dsh.config.ModuleId;
  * Envolve apenas o WebView. Um arrasto que começa junto a uma borda e vai
  * para dentro abre o painel do DSH daquele lado. Com um painel aberto, um
  * arrasto para fora fecha esse painel. Com uma página de plugin aberta, um
- * arrasto para a esquerda acompanha o dedo e conclui a saída ao soltar.
+ * arrasto para a esquerda acompanha o dedo e conclui a saída ao soltar; o
+ * arrasto para a direita a partir da borda esquerda abre o painel esquerdo.
  * Os dois gestos têm ligação própria. Toques comuns, rolagem e o puxar para
  * atualizar continuam com os filhos.
  */
@@ -188,6 +189,17 @@ public final class EdgeSwipeLayout extends FrameLayout {
                             planHandleDrag, dx, dy,
                             closeDistancePx, pluginCloseDistancePx);
                     if (target == null) {
+                        EdgeSwipeRules.Side opening =
+                                EdgeSwipeRules.pluginOpeningSide(
+                                        leftOpen, rightOpen, panelSwipeEnabled,
+                                        edgeWidthPx, openDistancePx,
+                                        startX, startY, x, y);
+                        if (opening != null) {
+                            intercepted = true;
+                            tracking = false;
+                            dispatch(opening, true);
+                            return true;
+                        }
                         return false;
                     }
                     intercepted = true;

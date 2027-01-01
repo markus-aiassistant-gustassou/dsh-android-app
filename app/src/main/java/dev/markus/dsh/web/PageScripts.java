@@ -518,8 +518,11 @@ public final class PageScripts {
     }
 
     public void openPanel(EdgeSwipeRules.Side side) {
-        clickFirstUsable(side == EdgeSwipeRules.Side.LEFT
-                ? "[data-sidebar-opener]" : "[data-sidebar-right-expand]");
+        if (side == EdgeSwipeRules.Side.LEFT) {
+            clickFirstUsable("[data-sidebar-opener]", "[data-sidebar-toggle]");
+        } else {
+            clickFirstUsable("[data-sidebar-right-expand]");
+        }
     }
 
     public void clickNewChat(ValueCallback<String> callback) {
@@ -543,21 +546,30 @@ public final class PageScripts {
                         + " [data-sidebar-right-toggle]");
     }
 
-    private void clickFirstUsable(String selector) {
-        String js = "(function(){"
-                + "var nodes=document.querySelectorAll(" + JSONObject.quote(selector) + ");"
-                + "for(var i=0;i<nodes.length;i++){"
-                + "var b=nodes[i],r=b.getBoundingClientRect();"
-                + "if(b.disabled||r.width<=0||r.height<=0)continue;"
-                + "var s=window.getComputedStyle(b);"
-                + "if(s.visibility==='hidden'||s.display==='none')continue;"
-                + "var e=document.elementFromPoint("
-                + "r.left+r.width/2,r.top+r.height/2);"
-                + "if(!e||!(e===b||b.contains(e)))continue;"
-                + "b.click();return;"
-                + "}"
-                + "})();";
-        web.evaluateJavascript(js, null);
+    private void clickFirstUsable(String... selectors) {
+        StringBuilder js = new StringBuilder("(function(){var groups=[");
+        for (int i = 0; i < selectors.length; i++) {
+            if (i > 0) {
+                js.append(',');
+            }
+            js.append(JSONObject.quote(selectors[i]));
+        }
+        js.append("];")
+                .append("for(var g=0;g<groups.length;g++){")
+                .append("var nodes=document.querySelectorAll(groups[g]);")
+                .append("for(var i=0;i<nodes.length;i++){")
+                .append("var b=nodes[i],r=b.getBoundingClientRect();")
+                .append("if(b.disabled||r.width<=0||r.height<=0)continue;")
+                .append("var s=window.getComputedStyle(b);")
+                .append("if(s.visibility==='hidden'||s.display==='none')continue;")
+                .append("var e=document.elementFromPoint(")
+                .append("r.left+r.width/2,r.top+r.height/2);")
+                .append("if(!e||!(e===b||b.contains(e)))continue;")
+                .append("b.click();return;")
+                .append("}")
+                .append("}")
+                .append("})();");
+        web.evaluateJavascript(js.toString(), null);
     }
 
     private String readRaw(int resId) {
