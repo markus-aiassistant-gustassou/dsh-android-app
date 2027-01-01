@@ -266,4 +266,27 @@ public class PluginSwipeGuardTest {
         assertFalse(js.contains("setTimeout(check, 16)"));
         assertFalse(js.contains("new MutationObserver(function"));
     }
+
+    @Test
+    public void scriptShowsTheCachedConversationBehindThePluginDuringTheDrag()
+            throws IOException {
+        String js = raw("panel_state.js");
+        assertTrue(js.contains("function sanitizeConversationSnapshot(root)"));
+        assertTrue(js.contains("function showConversationSnapshot(panel)"));
+        assertTrue(js.contains("function hideConversationSnapshot()"));
+        assertTrue(js.contains("function clearConversationSnapshot()"));
+        assertTrue(js.contains("function rememberConversationScroll()"));
+        assertTrue(js.contains("conversationSnapshot = removedNode"));
+        assertTrue(js.contains("'data-composer-input'"));
+        assertTrue(js.contains("'data-conversation-session'"));
+        assertTrue(js.contains("showConversationSnapshot(pluginDragPanel)"));
+        assertTrue(js.contains("data-dsh-conversation-cache"));
+        assertTrue(js.contains("pluginDragSaved"));
+        assertTrue(js.contains("backgroundColor = 'var(--dsw-alias-bg-base)'"));
+        assertTrue(js.contains("pluginDragPanel.style.position = 'relative'"));
+        assertTrue(js.contains("pluginDragPanel.style.zIndex = '1'"));
+        assertTrue(js.contains("conversationCacheObserver"));
+        assertTrue(js.contains("onConversationCacheMutation"));
+        assertFalse(js.contains("new MutationObserver(function"));
+    }
 }

@@ -26,6 +26,12 @@
   var pluginDragPanel = null;
   var pluginDragProgress = 0;
   var pluginDragSeq = 0;
+  var pluginDragSaved = null;
+  var conversationSnapshot = null;
+  var conversationSnapshotHost = null;
+  var conversationSnapshotCenter = null;
+  var conversationSnapshotCenterPosition = '';
+  var conversationScroll = [];
   var lastPluginDismissAt = -10000;
   var PLUGIN_DISMISS_GUARD_MS = 600;
 
@@ -522,6 +528,137 @@
     return true;
   }
 
+  function rememberConversationScroll() {
+    var nodes = document.querySelectorAll('[data-conversation-scroll]');
+    var positions = [];
+    for (var i = 0; i < nodes.length; i++) {
+      if (nodes[i].closest
+          && nodes[i].closest('[data-dsh-conversation-cache]')) {
+        continue;
+      }
+      positions.push({ top: nodes[i].scrollTop, left: nodes[i].scrollLeft });
+    }
+    conversationScroll = positions;
+  }
+
+  function sanitizeConversationSnapshot(root) {
+    if (!root) {
+      return;
+    }
+    var overlays = root.querySelectorAll
+      ? root.querySelectorAll('[role="dialog"][aria-modal="true"], '
+          + '[data-menu-popup], [role="menu"]')
+      : [];
+    for (var o = overlays.length - 1; o >= 0; o--) {
+      if (overlays[o].parentNode) {
+        overlays[o].parentNode.removeChild(overlays[o]);
+      }
+    }
+    var remove = [
+      'data-conversation-session',
+      'data-composer-input',
+      'data-composer-seat',
+      'data-composer-card',
+      'data-composer-overlay',
+      'data-approval-key',
+      'data-approval-scroll',
+      'data-question-key',
+      'data-question-scroll',
+      'data-plan-review-key',
+      'data-chat-running',
+      'data-row-key',
+      'data-sidebar-chat',
+      'data-shortcut-modal',
+      'data-menu-popup',
+      'aria-modal'
+    ];
+    var elements = [root];
+    var nodes = root.querySelectorAll ? root.querySelectorAll('*') : [];
+    for (var i = 0; i < nodes.length; i++) {
+      elements.push(nodes[i]);
+    }
+    for (var j = 0; j < elements.length; j++) {
+      var element = elements[j];
+      if (!element || element.nodeType !== 1) {
+        continue;
+      }
+      for (var k = 0; k < remove.length; k++) {
+        element.removeAttribute(remove[k]);
+      }
+    }
+    root.setAttribute('aria-hidden', 'true');
+    root.setAttribute('inert', '');
+  }
+
+  function hideConversationSnapshot() {
+    if (conversationSnapshotHost && conversationSnapshotHost.parentNode) {
+      conversationSnapshotHost.parentNode.removeChild(conversationSnapshotHost);
+    }
+    if (conversationSnapshotCenter) {
+      conversationSnapshotCenter.style.position = conversationSnapshotCenterPosition;
+    }
+    conversationSnapshotHost = null;
+    conversationSnapshotCenter = null;
+    conversationSnapshotCenterPosition = '';
+  }
+
+  function clearConversationSnapshot() {
+    hideConversationSnapshot();
+    conversationSnapshot = null;
+    conversationScroll = [];
+  }
+
+  function showConversationSnapshot(panel) {
+    if (!conversationSnapshot || !panel || !panel.parentNode) {
+      return;
+    }
+    if (conversationSnapshotHost && conversationSnapshotHost.parentNode) {
+      return;
+    }
+    var center = panel.parentElement;
+    if (!center) {
+      return;
+    }
+    var host = document.createElement('div');
+    host.setAttribute('data-dsh-conversation-cache', '');
+    host.setAttribute('aria-hidden', 'true');
+    host.setAttribute('inert', '');
+    host.style.cssText = 'position:absolute;left:0;top:0;width:100%;'
+      + 'height:100%;overflow:hidden;pointer-events:none;'
+      + 'background:var(--dsw-alias-bg-base);z-index:0;';
+    var wrap = document.createElement('div');
+    wrap.style.cssText = 'display:flex;flex-direction:column;flex:1;'
+      + 'min-width:0;min-height:0;width:100%;height:100%;';
+    wrap.appendChild(conversationSnapshot);
+    host.appendChild(wrap);
+    conversationSnapshotCenter = center;
+    conversationSnapshotCenterPosition = center.style.position;
+    if (center.style.position !== 'relative'
+        && center.style.position !== 'absolute') {
+      center.style.position = 'relative';
+    }
+    center.insertBefore(host, panel);
+    var scrollNodes = host.querySelectorAll('[data-conversation-scroll]');
+    for (var i = 0; i < scrollNodes.length && i < conversationScroll.length; i++) {
+      scrollNodes[i].scrollTop = conversationScroll[i].top;
+      scrollNodes[i].scrollLeft = conversationScroll[i].left;
+    }
+    conversationSnapshotHost = host;
+  }
+
+  function restorePluginDragStyles(panel) {
+    if (!panel || !pluginDragSaved) {
+      return;
+    }
+    panel.style.position = pluginDragSaved.position;
+    panel.style.zIndex = pluginDragSaved.zIndex;
+    panel.style.backgroundColor = pluginDragSaved.background;
+    panel.style.transition = pluginDragSaved.transition;
+    panel.style.transform = pluginDragSaved.transform;
+    panel.style.willChange = pluginDragSaved.willChange;
+    pluginDragSaved = null;
+  }
+
   function resetPluginDragPanel(panel) {
     if (!panel) {
       return;
@@ -530,12 +667,13 @@
     panel.style.transition = 'transform 140ms cubic-bezier(0.2, 0, 0, 1)';
     panel.style.transform = 'translate3d(0px, 0px, 0px)';
     setTimeout(function () {
-      if (seq !== pluginDragSeq || !panel.parentNode) {
+      if (seq !== pluginDragSeq) {
         return;
       }
-      panel.style.transition = '';
-      panel.style.transform = '';
-      panel.style.willChange = '';
+      if (panel.parentNode) {
+        restorePluginDragStyles(panel);
+      }
+      hideConversationSnapshot();
     }, 180);
   }
 
@@ -559,8 +697,20 @@
       pluginDragActive = true;
       pluginDragProgress = 0;
       pluginDragSeq++;
+      pluginDragSaved = {
+        position: pluginDragPanel.style.position,
+        zIndex: pluginDragPanel.style.zIndex,
+        background: pluginDragPanel.style.backgroundColor,
+        transition: pluginDragPanel.style.transition,
+        transform: pluginDragPanel.style.transform,
+        willChange: pluginDragPanel.style.willChange
+      };
       pluginDragPanel.style.transition = 'none';
       pluginDragPanel.style.willChange = 'transform';
+      pluginDragPanel.style.position = 'relative';
+      pluginDragPanel.style.zIndex = '1';
+      pluginDragPanel.style.backgroundColor = 'var(--dsw-alias-bg-base)';
+      showConversationSnapshot(pluginDragPanel);
     }
     pluginDragProgress = value;
     pluginDragPanel.style.transform =
@@ -616,10 +766,12 @@
         }
         if (globalPanelElement()) {
           resetPluginDragPanel(panel);
-        } else if (panel.parentNode) {
-          panel.style.transition = '';
-          panel.style.transform = '';
-          panel.style.willChange = '';
+        } else {
+          if (panel.parentNode) {
+            restorePluginDragStyles(panel);
+          }
+          hideConversationSnapshot();
+          conversationSnapshot = null;
         }
         pluginBackTransitionActive = false;
         reportPluginBackState(false);
@@ -866,6 +1018,59 @@
       'data-conversation-session'
     ]
   });
+  document.addEventListener('scroll', function (event) {
+    var target = event.target;
+    if (!target || typeof target.matches !== 'function'
+        || !target.matches('[data-conversation-scroll]')
+        || (target.closest
+        && target.closest('[data-dsh-conversation-cache]'))) {
+      return;
+    }
+    rememberConversationScroll();
+  }, true);
+  function onConversationCacheMutation(mutations) {
+    for (var i = 0; i < mutations.length; i++) {
+      var mutation = mutations[i];
+      if (mutation.type !== 'childList') {
+        continue;
+      }
+      var added = mutation.addedNodes;
+      for (var a = 0; a < added.length; a++) {
+        var addedNode = added[a];
+        if (addedNode.nodeType !== 1) {
+          continue;
+        }
+        if ((addedNode.matches
+            && addedNode.matches('[data-conversation-session]'))
+            || (addedNode.querySelector
+            && addedNode.querySelector('[data-conversation-session]'))) {
+          clearConversationSnapshot();
+        }
+      }
+      var removed = mutation.removedNodes;
+      for (var r = 0; r < removed.length; r++) {
+        var removedNode = removed[r];
+        if (removedNode.nodeType !== 1) {
+          continue;
+        }
+        if ((removedNode.matches
+            && removedNode.matches('[data-conversation-session]'))
+            || (removedNode.querySelector
+            && removedNode.querySelector('[data-conversation-session]'))) {
+          if (document.querySelector('[data-global-panel]')) {
+            sanitizeConversationSnapshot(removedNode);
+            hideConversationSnapshot();
+            conversationSnapshot = removedNode;
+          }
+        }
+      }
+    }
+  }
+  var conversationCacheObserver = new MutationObserver(onConversationCacheMutation);
+  conversationCacheObserver.observe(document.documentElement, {
+    subtree: true,
+    childList: true
+  });
   window.addEventListener('pagehide', function () {
     if (refreshTimer !== null) {
       clearTimeout(refreshTimer);
@@ -893,11 +1098,12 @@
     pluginDragBlocked = false;
     pluginDragActive = false;
     pluginDragSeq++;
-    if (pluginDragPanel && pluginDragPanel.style) {
-      pluginDragPanel.style.transition = '';
-      pluginDragPanel.style.transform = '';
-      pluginDragPanel.style.willChange = '';
+    if (pluginDragPanel) {
+      restorePluginDragStyles(pluginDragPanel);
     }
+    hideConversationSnapshot();
+    conversationSnapshot = null;
+    conversationScroll = [];
     pluginDragPanel = null;
     pluginDragProgress = 0;
     var root = document.documentElement;
@@ -921,6 +1127,7 @@
     syncPlanSelection();
     syncWorkspacePickerAfterResolve();
   });
+  rememberConversationScroll();
   var initialRightState = rightPanelState();
   report(true, initialRightState);
   reportBack(true);
