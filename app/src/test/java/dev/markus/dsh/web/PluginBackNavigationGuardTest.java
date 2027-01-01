@@ -115,21 +115,22 @@ public class PluginBackNavigationGuardTest {
     }
 
     @Test
-    public void scriptDismissesPluginByGestureWithoutClosingTopModalsOrExiting() throws IOException {
+    public void scriptDragEndKeepsTopModalGuardsAndDoesNotExit() throws IOException {
         String js = raw("panel_state.js");
-        int start = js.indexOf("window.__dshDismissPluginPage = function");
+        int start = js.indexOf("window.__dshPluginDragEnd = function");
         int end = js.indexOf("window.__dshReturnToSession", start);
         assertTrue(start >= 0 && end > start);
-        String dismiss = js.substring(start, end);
-        assertTrue(dismiss.contains("blockingOverlay()"));
-        assertTrue(dismiss.contains("settingsDialog()"));
-        assertTrue(dismiss.contains("findSessionRow()"));
-        assertTrue(dismiss.contains("closePluginToSession(row)"));
-        assertTrue(dismiss.contains("lastPluginDismissAt"));
-        assertTrue(dismiss.contains("PLUGIN_DISMISS_GUARD_MS"));
-        assertFalse(dismiss.contains("dispatchEscapeKey"));
-        assertFalse(dismiss.contains("__dshReturnToSession"));
-        assertFalse(dismiss.contains("handleExitBack"));
+        String dragEnd = js.substring(start, end);
+        assertTrue(dragEnd.contains("blockingOverlay()"));
+        assertTrue(dragEnd.contains("settingsDialog()"));
+        assertTrue(dragEnd.contains("findSessionRow()"));
+        assertTrue(dragEnd.contains("row.click()"));
+        assertTrue(dragEnd.contains("lastPluginDismissAt"));
+        assertTrue(dragEnd.contains("PLUGIN_DISMISS_GUARD_MS"));
+        assertTrue(dragEnd.contains("waitForPluginExit()"));
+        assertFalse(dragEnd.contains("dispatchEscapeKey"));
+        assertFalse(dragEnd.contains("__dshReturnToSession"));
+        assertFalse(dragEnd.contains("handleExitBack"));
     }
 
     @Test
@@ -138,7 +139,7 @@ public class PluginBackNavigationGuardTest {
         assertTrue(js.contains("function closePluginToSession(row)"));
         int close = js.indexOf("function closePluginToSession(row)");
         String closeBody = js.substring(close,
-                js.indexOf("window.__dshDismissPluginPage", close));
+                js.indexOf("function resetPluginDragPanel", close));
         assertTrue(closeBody.contains("animatePluginBack(row)"));
         assertTrue(closeBody.contains("row.click()"));
         assertTrue(js.indexOf("closePluginToSession(row)", close + 1)

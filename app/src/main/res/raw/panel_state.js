@@ -21,6 +21,11 @@
   var lastSessionId = null;
   var lastPluginBackKey = null;
   var pluginBackTransitionActive = false;
+  var pluginDragBlocked = false;
+  var pluginDragActive = false;
+  var pluginDragPanel = null;
+  var pluginDragProgress = 0;
+  var pluginDragSeq = 0;
   var lastPluginDismissAt = -10000;
   var PLUGIN_DISMISS_GUARD_MS = 600;
 
@@ -517,22 +522,110 @@
     return true;
   }
 
-  window.__dshDismissPluginPage = function () {
-    updateLastSeenSession();
-    if (pluginBackTransitionActive
-        || Date.now() - lastPluginDismissAt < PLUGIN_DISMISS_GUARD_MS) {
+  function resetPluginDragPanel(panel) {
+    if (!panel) {
+      return;
+    }
+    var seq = ++pluginDragSeq;
+    panel.style.transition = 'transform 140ms cubic-bezier(0.2, 0, 0, 1)';
+    panel.style.transform = 'translate3d(0px, 0px, 0px)';
+    setTimeout(function () {
+      if (seq !== pluginDragSeq || !panel.parentNode) {
+        return;
+      }
+      panel.style.transition = '';
+      panel.style.transform = '';
+      panel.style.willChange = '';
+    }, 180);
+  }
+
+  window.__dshPluginDrag = function (progress) {
+    var value = Number(progress);
+    if (!isFinite(value)) {
       return false;
     }
-    if (settingsDialog() !== null || !globalPanelElement()
-        || blockingOverlay()) {
+    value = Math.max(0, Math.min(1, value));
+    if (!pluginDragActive) {
+      if (pluginBackTransitionActive || pluginDragBlocked
+          || Date.now() - lastPluginDismissAt < PLUGIN_DISMISS_GUARD_MS
+          || settingsDialog() !== null || !globalPanelElement()
+          || blockingOverlay()) {
+        return false;
+      }
+      pluginDragPanel = globalPanelElement();
+      if (!pluginDragPanel) {
+        return false;
+      }
+      pluginDragActive = true;
+      pluginDragProgress = 0;
+      pluginDragSeq++;
+      pluginDragPanel.style.transition = 'none';
+      pluginDragPanel.style.willChange = 'transform';
+    }
+    pluginDragProgress = value;
+    pluginDragPanel.style.transform =
+      'translate3d(' + (-value * window.innerWidth) + 'px, 0px, 0px)';
+    return true;
+  };
+
+  window.__dshPluginDragEnd = function (commit) {
+    if (!pluginDragActive || !pluginDragPanel) {
+      return false;
+    }
+    var panel = pluginDragPanel;
+    var progress = pluginDragProgress;
+    pluginDragActive = false;
+    pluginDragPanel = null;
+    pluginDragProgress = 0;
+    if (!commit) {
+      resetPluginDragPanel(panel);
+      return false;
+    }
+    updateLastSeenSession();
+    if (pluginBackTransitionActive
+        || Date.now() - lastPluginDismissAt < PLUGIN_DISMISS_GUARD_MS
+        || settingsDialog() !== null || blockingOverlay()) {
+      resetPluginDragPanel(panel);
       return false;
     }
     var row = findSessionRow();
     if (!row) {
+      resetPluginDragPanel(panel);
       return false;
     }
     lastPluginDismissAt = Date.now();
-    return closePluginToSession(row);
+    pluginBackTransitionActive = true;
+    reportPluginBackState(false);
+    var remaining = Math.max(0, 1 - progress);
+    var duration = reducedMotionPreferred() ? 0
+      : Math.max(54, Math.min(110, Math.round(110 * remaining)));
+    panel.style.transition = duration > 0
+      ? 'transform ' + duration + 'ms cubic-bezier(0.2, 0, 0, 1)'
+      : 'none';
+    panel.style.transform = 'translate3d(-100%, 0px, 0px)';
+    var seq = ++pluginDragSeq;
+    var clickDelay = duration > 0 ? 16 : 0;
+    setTimeout(function () {
+      if (seq !== pluginDragSeq) {
+        return;
+      }
+      row.click();
+      waitForPluginExit().then(function () {
+        if (seq !== pluginDragSeq) {
+          return;
+        }
+        if (globalPanelElement()) {
+          resetPluginDragPanel(panel);
+        } else if (panel.parentNode) {
+          panel.style.transition = '';
+          panel.style.transform = '';
+          panel.style.willChange = '';
+        }
+        pluginBackTransitionActive = false;
+        reportPluginBackState(false);
+      });
+    }, clickDelay);
+    return true;
   };
 
   window.__dshReturnToSession = function () {
@@ -674,6 +767,7 @@
   }
 
   document.addEventListener('touchstart', function (event) {
+    pluginDragBlocked = false;
     if (!event.touches || event.touches.length !== 1) {
       reportHorizontal(false);
       reportPlanHandle(false);
@@ -692,6 +786,7 @@
     if (pluginRoot) {
       horizontal = horizontal
         || pluginContentOwnsDrag(event.target, pluginRoot);
+      pluginDragBlocked = horizontal;
     }
     reportHorizontal(horizontal);
     reportPlanHandle(planHandleBlocked(event.target, event.touches[0]));
@@ -795,6 +890,16 @@
     lastPickerOutsideCloseAt = -10000;
     lastPluginDismissAt = -10000;
     pluginBackTransitionActive = false;
+    pluginDragBlocked = false;
+    pluginDragActive = false;
+    pluginDragSeq++;
+    if (pluginDragPanel && pluginDragPanel.style) {
+      pluginDragPanel.style.transition = '';
+      pluginDragPanel.style.transform = '';
+      pluginDragPanel.style.willChange = '';
+    }
+    pluginDragPanel = null;
+    pluginDragProgress = 0;
     var root = document.documentElement;
     if (root && root.classList) {
       root.classList.remove('dsh-plan-preview-fullscreen');

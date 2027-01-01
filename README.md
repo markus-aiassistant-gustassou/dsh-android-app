@@ -195,13 +195,13 @@ mostraria, com atalhos e avisos que faltam no navegador.
   rola esse conteúdo em vez de fechar o painel. O gesto pode ser desligado no
   cartão **Tela e gestos**.
 - Com uma página de plugin aberta e nenhum painel lateral na frente, arrastar
-  a página para a esquerda fecha e volta à sessão anterior. O gesto começa
-  depois de 16 dp de deslocamento e a saída usa a direção do botão voltar
-  numa animação curta, de 180 ms. O gesto não começa com diálogo, menu, campo
-  de texto, seleção de texto ou conteúdo com rolagem horizontal por baixo do
-  dedo, nem sem uma sessão anterior, e fica disponível assim que a página de
-  plugin aparece. Ele tem um interruptor próprio, **Arrasto para fechar
-  página de plugin**, em **Configurar > Tela e gestos**, ligado por padrão e
+  a página para a esquerda fecha e volta à sessão anterior. Depois de 16 dp
+  de deslocamento, a página acompanha o dedo; ao soltar, ela termina de sair
+  e a conversa aparece. O gesto não começa com diálogo, menu, campo de texto,
+  seleção de texto ou conteúdo com rolagem horizontal por baixo do dedo, nem
+  sem uma sessão anterior, e fica disponível assim que a página de plugin
+  aparece. Ele tem um interruptor próprio, **Arrasto para fechar página de
+  plugin**, em **Configurar > Tela e gestos**, ligado por padrão e
   independente do arrasto dos painéis.
 - Nas telas **Configurar** e nas páginas de seção, arrastar a página para a
   direita também fecha e volta à tela anterior. A página acompanha o dedo
@@ -356,11 +356,11 @@ mostraria, com atalhos e avisos que faltam no navegador.
   página de plugin, no diálogo de Configurações do DSH ou num painel lateral de
   plugin, o voltar fecha essa superfície e retorna à sessão que você estava
   usando antes; sem sessão anterior, mostra o aviso de sair e o segundo toque
-  em até 2 segundos fecha o app. A saída da página de plugin é animada: o
-  painel do plugin desliza inteiro para a esquerda e sai da tela, com o
-  fundo acompanhando o texto, como a gaveta esquerda do DSH, revelando o
-  chat por baixo, em 180 ms. O arrasto para a esquerda também dispara essa
-  saída. Só
+  em até 2 segundos fecha o app. A saída da página de plugin é animada em
+  180 ms: o painel do plugin desliza inteiro para a esquerda e sai da tela,
+  com o fundo acompanhando o texto, como a gaveta esquerda do DSH, revelando
+  o chat por baixo. O arrasto para a esquerda acompanha o dedo e, ao soltar,
+  conclui essa saída. Só
   depois disso ele navega no histórico do WebView e, sem histórico,
   mostra na parte de baixo o aviso **Aperte Voltar mais uma vez para sair**; o
   segundo toque em até 2 segundos fecha o app. O interruptor **Voltar duas

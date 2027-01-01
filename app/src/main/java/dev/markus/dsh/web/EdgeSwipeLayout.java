@@ -20,8 +20,9 @@ import dev.markus.dsh.config.ModuleId;
  * Envolve apenas o WebView. Um arrasto que começa junto a uma borda e vai
  * para dentro abre o painel do DSH daquele lado. Com um painel aberto, um
  * arrasto para fora fecha esse painel. Com uma página de plugin aberta, um
- * arrasto para a esquerda fecha a página. Os dois gestos têm ligação própria.
- * Toques comuns, rolagem e o puxar para atualizar continuam com os filhos.
+ * arrasto para a esquerda acompanha o dedo e conclui a saída ao soltar.
+ * Os dois gestos têm ligação própria. Toques comuns, rolagem e o puxar para
+ * atualizar continuam com os filhos.
  */
 public final class EdgeSwipeLayout extends FrameLayout {
 
@@ -32,7 +33,8 @@ public final class EdgeSwipeLayout extends FrameLayout {
 
     public interface OnEdgeSwipeListener {
         void onEdgeSwipe(EdgeSwipeRules.Side side, boolean opening);
-        void onPluginPageSwipe();
+        void onPluginPageDrag(float progress);
+        void onPluginPageDragEnd(boolean commit);
     }
 
     private final float edgeWidthPx;
@@ -49,6 +51,7 @@ public final class EdgeSwipeLayout extends FrameLayout {
     private boolean leftOpen;
     private boolean rightOpen;
     private boolean pluginPageDismissible;
+    private boolean pluginDragging;
     private boolean exclusionLeft;
     private boolean exclusionRight;
     private volatile boolean horizontalContent;
@@ -189,7 +192,11 @@ public final class EdgeSwipeLayout extends FrameLayout {
                     }
                     intercepted = true;
                     tracking = false;
-                    dispatchClose(target);
+                    if (target == EdgeSwipeRules.CloseTarget.PLUGIN_PAGE) {
+                        startPluginDrag(event, index, dx);
+                    } else {
+                        dispatchClose(target);
+                    }
                     return true;
                 }
                 EdgeSwipeRules.Side side;
@@ -218,12 +225,36 @@ public final class EdgeSwipeLayout extends FrameLayout {
         }
     }
 
-    // O gesto dispara ao cruzar o limite, ainda com o dedo na tela. Depois
-    // disso o restante do toque é consumido até soltar.
+    // O gesto de plugin acompanha o dedo depois do limite e só termina ao
+    // soltar. O dos painéis ainda dispara ao cruzar o limite.
     @SuppressLint("ClickableViewAccessibility")
     @Override
     public boolean onTouchEvent(MotionEvent event) {
-        switch (event.getActionMasked()) {
+        int action = event.getActionMasked();
+        if (pluginDragging) {
+            switch (action) {
+                case MotionEvent.ACTION_MOVE: {
+                    int index = event.findPointerIndex(activePointerId);
+                    if (index >= 0 && listener != null) {
+                        float dx = event.getX(index) - startX;
+                        listener.onPluginPageDrag(pluginProgress(dx));
+                    }
+                    return true;
+                }
+                case MotionEvent.ACTION_POINTER_DOWN:
+                    finishPluginDrag(false);
+                    return true;
+                case MotionEvent.ACTION_UP:
+                    finishPluginDrag(true);
+                    return true;
+                case MotionEvent.ACTION_CANCEL:
+                    finishPluginDrag(false);
+                    return true;
+                default:
+                    return true;
+            }
+        }
+        switch (action) {
             case MotionEvent.ACTION_UP:
             case MotionEvent.ACTION_CANCEL:
                 clearGesture();
@@ -245,23 +276,51 @@ public final class EdgeSwipeLayout extends FrameLayout {
     }
 
     private void dispatchClose(EdgeSwipeRules.CloseTarget target) {
-        if (target == EdgeSwipeRules.CloseTarget.PLUGIN_PAGE) {
-            if (pluginSwipeEnabled && listener != null) {
-                if (AppModules.isEnabled(getContext(), ModuleId.HAPTIC_FEEDBACK)) {
-                    performHapticFeedback(HapticFeedbackConstants.CONTEXT_CLICK);
-                }
-                listener.onPluginPageSwipe();
-            }
-            return;
-        }
         dispatch(target == EdgeSwipeRules.CloseTarget.LEFT_PANEL
                 ? EdgeSwipeRules.Side.LEFT : EdgeSwipeRules.Side.RIGHT, false);
     }
 
+    private void startPluginDrag(MotionEvent event, int index, float dx) {
+        if (!pluginSwipeEnabled || listener == null) {
+            return;
+        }
+        pluginDragging = true;
+        activePointerId = event.getPointerId(index);
+        if (AppModules.isEnabled(getContext(), ModuleId.HAPTIC_FEEDBACK)) {
+            performHapticFeedback(HapticFeedbackConstants.CONTEXT_CLICK);
+        }
+        listener.onPluginPageDrag(pluginProgress(dx));
+    }
+
+    private float pluginProgress(float dx) {
+        float width = getWidth();
+        if (width <= 0f) {
+            return 0f;
+        }
+        float progress = -dx / width;
+        return Math.max(0f, Math.min(1f, progress));
+    }
+
+    private void finishPluginDrag(boolean commit) {
+        if (!pluginDragging) {
+            return;
+        }
+        pluginDragging = false;
+        clearGesture();
+        if (listener != null) {
+            listener.onPluginPageDragEnd(commit && pluginSwipeEnabled);
+        }
+    }
+
     private void clearGesture() {
+        boolean wasDragging = pluginDragging;
+        pluginDragging = false;
         tracking = false;
         intercepted = false;
         closingMode = false;
         activePointerId = -1;
+        if (wasDragging && listener != null) {
+            listener.onPluginPageDragEnd(false);
+        }
     }
 }

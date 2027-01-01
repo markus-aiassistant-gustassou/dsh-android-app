@@ -60,23 +60,41 @@ public class PluginSwipeGuardTest {
     }
 
     @Test
-    public void scriptDismissOnlyClosesWhenPluginIsTopmostAndSessionExists() throws IOException {
+    public void scriptDragStartsAndEndsOnlyWithGuards() throws IOException {
         String js = raw("panel_state.js");
-        String dismiss = region(js, "window.__dshDismissPluginPage = function",
+        String drag = region(js, "window.__dshPluginDrag = function",
+                "window.__dshPluginDragEnd = function");
+        assertTrue(drag.contains("pluginDragActive"));
+        assertTrue(drag.contains("pluginDragBlocked"));
+        assertTrue(drag.contains("pluginBackTransitionActive"));
+        assertTrue(drag.contains("PLUGIN_DISMISS_GUARD_MS"));
+        assertTrue(drag.contains("settingsDialog() !== null"));
+        assertTrue(drag.contains("!globalPanelElement()"));
+        assertTrue(drag.contains("blockingOverlay()"));
+        assertTrue(drag.contains("translate3d("));
+        assertFalse(drag.contains("dispatchEscapeKey"));
+        assertFalse(drag.contains("__dshReturnToSession"));
+        assertFalse(drag.contains("handleExitBack"));
+        assertFalse(drag.contains("startViewTransition"));
+        assertFalse(drag.contains("row.click()"));
+
+        String end = region(js, "window.__dshPluginDragEnd = function",
                 "window.__dshReturnToSession");
-        assertTrue(dismiss.contains("pluginBackTransitionActive"));
-        assertTrue(dismiss.contains("lastPluginDismissAt"));
-        assertTrue(dismiss.contains("PLUGIN_DISMISS_GUARD_MS"));
-        assertTrue(dismiss.contains("settingsDialog() !== null"));
-        assertTrue(dismiss.contains("!globalPanelElement()"));
-        assertTrue(dismiss.contains("blockingOverlay()"));
-        assertTrue(dismiss.contains("findSessionRow()"));
-        assertTrue(dismiss.contains("closePluginToSession(row)"));
-        assertFalse(dismiss.contains("dispatchEscapeKey"));
-        assertFalse(dismiss.contains("__dshReturnToSession"));
-        assertFalse(dismiss.contains("handleExitBack"));
-        assertFalse(dismiss.contains("startViewTransition"));
-        assertFalse(dismiss.contains("row.click()"));
+        assertTrue(end.contains("!commit"));
+        assertTrue(end.contains("resetPluginDragPanel(panel)"));
+        assertTrue(end.contains("pluginBackTransitionActive"));
+        assertTrue(end.contains("lastPluginDismissAt"));
+        assertTrue(end.contains("PLUGIN_DISMISS_GUARD_MS"));
+        assertTrue(end.contains("settingsDialog() !== null"));
+        assertTrue(end.contains("blockingOverlay()"));
+        assertTrue(end.contains("findSessionRow()"));
+        assertTrue(end.contains("row.click()"));
+        assertTrue(end.contains("waitForPluginExit()"));
+        assertFalse(end.contains("dispatchEscapeKey"));
+        assertFalse(end.contains("__dshReturnToSession"));
+        assertFalse(end.contains("handleExitBack"));
+        assertFalse(end.contains("startViewTransition"));
+        assertFalse(js.contains("__dshDismissPluginPage"));
     }
 
     @Test
@@ -91,30 +109,40 @@ public class PluginSwipeGuardTest {
         assertTrue(js.contains("var pluginRoot = null;"));
         assertTrue(js.contains("pluginRoot = globalPanelElement();"));
         assertTrue(js.contains("reportHorizontal(horizontal);"));
+        assertTrue(js.contains("pluginDragBlocked = horizontal;"));
+        assertTrue(js.contains("pluginDragBlocked = false;"));
         assertTrue(js.contains("}, { capture: true, passive: true });"));
     }
 
     @Test
-    public void appDismissesThePageThroughItsOwnCommand() throws IOException {
+    public void appDrivesThePluginDragThroughItsOwnCommands() throws IOException {
         String pageScripts = source("java/dev/markus/dsh/web/PageScripts.java");
-        String dismiss = region(pageScripts,
-                "public void dismissPluginPageBySwipe()",
+        String drag = region(pageScripts,
+                "public void dragPluginPage(float progress)",
                 "public void applyPluginBackCss()");
-        assertTrue(dismiss.contains("__dshDismissPluginPage"));
-        assertFalse(dismiss.contains("__dshReturnToSession"));
-        assertFalse(dismiss.contains("clickPageBack"));
+        assertTrue(drag.contains("__dshPluginDrag"));
+        assertTrue(drag.contains("__dshPluginDragEnd"));
+        assertTrue(drag.contains("Float.toString(progress)"));
+        assertTrue(drag.contains("commit ? \"true\" : \"false\""));
+        assertFalse(drag.contains("__dshDismissPluginPage"));
+        assertFalse(drag.contains("__dshReturnToSession"));
+        assertFalse(drag.contains("clickPageBack"));
 
         String main = source("java/dev/markus/dsh/main/MainActivity.java");
-        String nativeDismiss = region(main, "private void dismissPluginPageBySwipe()",
+        String nativeDrag = region(main, "private boolean canDrivePluginSwipe()",
                 "private void toggleDshPanel(");
-        assertTrue(nativeDismiss.contains("!pluginSwipeAvailable"));
-        assertTrue(nativeDismiss.contains("!pluginPageOpen"));
-        assertTrue(nativeDismiss.contains("!previousSessionAvailable"));
-        assertTrue(nativeDismiss.contains("ModuleId.PLUGIN_SWIPE"));
-        assertFalse(nativeDismiss.contains("ModuleId.PANEL_SWIPE"));
-        assertTrue(nativeDismiss.contains("pageScripts.dismissPluginPageBySwipe()"));
-        assertFalse(nativeDismiss.contains("returnToSession()"));
-        assertFalse(nativeDismiss.contains("handleExitBack()"));
+        assertTrue(nativeDrag.contains("pluginSwipeAvailable"));
+        assertTrue(nativeDrag.contains("pluginPageOpen"));
+        assertTrue(nativeDrag.contains("previousSessionAvailable"));
+        assertTrue(nativeDrag.contains("ModuleId.PLUGIN_SWIPE"));
+        assertFalse(nativeDrag.contains("ModuleId.PANEL_SWIPE"));
+        assertTrue(nativeDrag.contains("pageScripts.dragPluginPage(progress)"));
+        assertTrue(nativeDrag.contains("pageScripts.endPluginPageDrag(allowed)"));
+        assertTrue(nativeDrag.contains("resetTouchBlockers()"));
+        assertFalse(nativeDrag.contains("returnToSession()"));
+        assertFalse(nativeDrag.contains("handleExitBack()"));
+        assertTrue(main.contains("onPluginPageDrag(float progress)"));
+        assertTrue(main.contains("onPluginPageDragEnd(boolean commit)"));
     }
 
     @Test
@@ -128,7 +156,16 @@ public class PluginSwipeGuardTest {
         assertTrue(listener.contains("notifyPluginBackState(settingsOpen, pluginPageOpen,"));
 
         String layout = source("java/dev/markus/dsh/web/EdgeSwipeLayout.java");
-        assertTrue(layout.contains("void onPluginPageSwipe()"));
+        assertTrue(layout.contains("void onPluginPageDrag(float progress)"));
+        assertTrue(layout.contains("void onPluginPageDragEnd(boolean commit)"));
+        assertFalse(layout.contains("onPluginPageSwipe"));
+        assertTrue(layout.contains("pluginDragging"));
+        assertTrue(layout.contains("private void startPluginDrag("));
+        assertTrue(layout.contains("private void finishPluginDrag(boolean commit)"));
+        assertTrue(layout.contains("private float pluginProgress(float dx)"));
+        assertTrue(layout.contains("listener.onPluginPageDrag(pluginProgress(dx));"));
+        assertTrue(layout.contains(
+                "listener.onPluginPageDragEnd(commit && pluginSwipeEnabled);"));
         assertTrue(layout.contains("setPluginPageDismissible(boolean dismissible)"));
         assertTrue(layout.contains("setPanelSwipeEnabled(boolean enabled)"));
         assertTrue(layout.contains("setPluginSwipeEnabled(boolean enabled)"));

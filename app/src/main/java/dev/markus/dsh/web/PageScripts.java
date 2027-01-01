@@ -86,9 +86,15 @@ public final class PageScripts {
         web.evaluateJavascript(js, callback);
     }
 
-    public void dismissPluginPageBySwipe() {
-        String js = "(function(){return window.__dshDismissPluginPage"
-                + "&&window.__dshDismissPluginPage()===true;})()";
+    public void dragPluginPage(float progress) {
+        String js = "(function(){if(window.__dshPluginDrag){"
+                + "window.__dshPluginDrag(" + Float.toString(progress) + ");}})();";
+        web.evaluateJavascript(js, null);
+    }
+
+    public void endPluginPageDrag(boolean commit) {
+        String js = "(function(){if(window.__dshPluginDragEnd){"
+                + "window.__dshPluginDragEnd(" + (commit ? "true" : "false") + ");}})();";
         web.evaluateJavascript(js, null);
     }
 

@@ -735,8 +735,13 @@ public class MainActivity extends Activity {
             }
 
             @Override
-            public void onPluginPageSwipe() {
-                dismissPluginPageBySwipe();
+            public void onPluginPageDrag(float progress) {
+                dragPluginPageBySwipe(progress);
+            }
+
+            @Override
+            public void onPluginPageDragEnd(boolean commit) {
+                endPluginPageDragBySwipe(commit);
             }
         });
         edgeSwipe.setPanelSwipeEnabled(
@@ -2036,17 +2041,30 @@ public class MainActivity extends Activity {
         pageScripts.closePanel(side);
     }
 
-    private void dismissPluginPageBySwipe() {
-        if (web == null || pageScripts == null || isFinishing() || isDestroyed()
-                || isRendererGone() || !isCurrentPageConfigured()
-                || !AppModules.isEnabled(this, ModuleId.PLUGIN_SWIPE)
-                || settingsOpen || leftPanelOpen || rightPanelOpen
-                || !pluginPageOpen || !previousSessionAvailable
-                || !pluginSwipeAvailable) {
+    private boolean canDrivePluginSwipe() {
+        return web != null && pageScripts != null && !isFinishing() && !isDestroyed()
+                && !isRendererGone() && isCurrentPageConfigured()
+                && AppModules.isEnabled(this, ModuleId.PLUGIN_SWIPE)
+                && !settingsOpen && !leftPanelOpen && !rightPanelOpen
+                && pluginPageOpen && previousSessionAvailable
+                && pluginSwipeAvailable;
+    }
+
+    private void dragPluginPageBySwipe(float progress) {
+        if (!canDrivePluginSwipe() || progress <= 0f) {
             return;
         }
+        pageScripts.dragPluginPage(progress);
+    }
+
+    private void endPluginPageDragBySwipe(boolean commit) {
+        if (web == null || pageScripts == null || isFinishing() || isDestroyed()
+                || isRendererGone() || !isCurrentPageConfigured()) {
+            return;
+        }
+        boolean allowed = commit && canDrivePluginSwipe();
         resetTouchBlockers();
-        pageScripts.dismissPluginPageBySwipe();
+        pageScripts.endPluginPageDrag(allowed);
     }
 
     private void toggleDshPanel(boolean leftSide) {
